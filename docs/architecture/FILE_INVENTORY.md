@@ -827,11 +827,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/ManagerContext.agentEnvDefaults.test.ts` | tests | test | 60 |
 | `tests/unit/core/ManagerContext.bootstrapper.test.ts` | tests | test | 114 |
 | `tests/unit/core/ManagerContext.learningLoop.facade.test.ts` | tests | test | 73 |
-| `tests/unit/core/ManagerContext.learningLoop.recursive.test.ts` | tests | test | 192 |
+| `tests/unit/core/ManagerContext.learningLoop.recursive.test.ts` | tests | test | 193 |
 | `tests/unit/core/ManagerContext.learningLoop.test.ts` | tests | test | 209 |
 | `tests/unit/core/ManagerContext.recursa-wiring.test.ts` | tests | test | 199 |
 | `tests/unit/core/ManagerContext.test.ts` | tests | test | 1359 |
-| `tests/unit/core/mmap/FsReadMmapBackend.test.ts` | tests | test | 275 |
+| `tests/unit/core/mmap/FsReadMmapBackend.test.ts` | tests | test | 276 |
 | `tests/unit/core/mmap/GraphStorage-mmap-wiring.test.ts` | tests | test | 749 |
 | `tests/unit/core/mmap/IMmapBackend.test.ts` | tests | test | 198 |
 | `tests/unit/core/mmap/mmap-review-fixes.test.ts` | tests | test | 272 |

@@ -5527,7 +5527,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 192
+      "loc": 193
     },
     {
       "file": "tests/unit/core/ManagerContext.learningLoop.test.ts",
@@ -5555,7 +5555,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 275
+      "loc": 276
     },
     {
       "file": "tests/unit/core/mmap/GraphStorage-mmap-wiring.test.ts",
