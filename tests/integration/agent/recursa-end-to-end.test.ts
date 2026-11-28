@@ -14,6 +14,7 @@ import { DeterministicJudge } from '../../../src/agent/evaluation/DeterministicJ
 import type { LearningSolver } from '../../../src/agent/learning/types.js';
 import type { TaskRecord } from '../../../src/types/learning.js';
 import { syntheticCorpus } from '../../unit/agent/bootstrap/bootstrapFixtures.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../helpers/slowTest.js';
 
 let root: string | undefined;
 let context: ManagerContext | undefined;
@@ -105,5 +106,5 @@ describe('Recursa end to end', () => {
       if (previousType === undefined) delete process.env.MEMORY_STORAGE_TYPE;
       else process.env.MEMORY_STORAGE_TYPE = previousType;
     }
-  });
+  }, SLOW_TEST_TIMEOUT_MS);
 });

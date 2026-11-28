@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -10,6 +10,10 @@ import {
   applyFlips,
   runAudit,
 } from '../../../tools/plan-doc-audit/audit.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../helpers/slowTest.js';
+
+// Every test of this file starts git or touches hundreds of files. See the constant for the basis.
+vi.setConfig({ testTimeout: SLOW_TEST_TIMEOUT_MS });
 
 describe('plan-doc-audit / extractSymbols', () => {
   it('extracts backtick-quoted PascalCase symbols', () => {

@@ -2,7 +2,7 @@
  * AmrToolAdapter: the `amr.*` tool surface over one fixed memory root. The root comes only from
  * `deps.root`; writes need `deps.allowWrite`; budgets above the reader defaults are refused.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,6 +10,10 @@ import { join } from 'node:path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import { createAmrTools, type AmrToolSet } from '../../../src/adapters/AmrToolAdapter.js';
 import { AMR_READER_DEFAULTS, checkAmr } from '../../../src/features/amr/AmrReader.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../helpers/slowTest.js';
+
+// Every test of this file starts git or touches hundreds of files. See the constant for the basis.
+vi.setConfig({ testTimeout: SLOW_TEST_TIMEOUT_MS });
 
 /** Tool names of the surface, in order. */
 const EXPECTED_NAMES = ['amr.context', 'amr.check', 'amr.export', 'amr.import', 'amr.commit'];

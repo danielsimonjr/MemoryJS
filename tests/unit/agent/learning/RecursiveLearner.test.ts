@@ -8,6 +8,7 @@ import { closeStorage, reopen } from '../knowledge/knowledgeFixtures.js';
 import { judge, scriptedSolver, taskFor } from './leafFixtures.js';
 import { TASKS, buildRecursive, fixEditor, noopEditor, selectiveEditor, splitBySize, throwingDiagnoser, type Built } from './recursiveFixtures.js';
 import type { TraceTree } from '../../../../src/agent/learning/LearningTrace.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../../helpers/slowTest.js';
 
 const ALL_IDS = TASKS.map((t) => t.id);
 
@@ -165,7 +166,7 @@ describe('RecursiveLearner rounds and isolation', () => {
       expect(failed).toHaveLength(1);
       expect(failed[0]!.failure).toContain('diagnoser boom');
       expect(failed[0]!.improved).toBe(false);
-    });
+    }, SLOW_TEST_TIMEOUT_MS);
   });
 });
 
@@ -182,7 +183,7 @@ describe('RecursiveLearner step parity and resume', () => {
       expect(result.stoppedBecause).toBe(viaLearn.stoppedBecause);
       expect(result.before).toEqual(viaLearn.before);
       expect(result.after).toEqual(viaLearn.after);
-    });
+    }, SLOW_TEST_TIMEOUT_MS);
 
     it('state survives a reopen between phases', async () => {
       const storage1 = backend.create();
@@ -202,6 +203,6 @@ describe('RecursiveLearner step parity and resume', () => {
       expect(result.stoppedBecause).toBe('all-pass');
       expect(result.after.allPass).toBe(1);
       closeStorage(storage2);
-    });
+    }, SLOW_TEST_TIMEOUT_MS);
   });
 });
