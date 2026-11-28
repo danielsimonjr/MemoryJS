@@ -3,6 +3,7 @@ import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { removeTempDir } from '../../helpers/tempStorage.js';
 
 describe('AgentMemoryManager diary', () => {
   let tmpDir: string;
@@ -14,7 +15,7 @@ describe('AgentMemoryManager diary', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDir(tmpDir);
   });
 
   it('writeDiary creates diary entity on first write', async () => {

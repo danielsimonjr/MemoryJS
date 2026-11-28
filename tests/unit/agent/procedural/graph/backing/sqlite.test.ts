@@ -18,6 +18,7 @@ import {
   makeSnapshot,
   runBackingContract,
 } from './backingContract.js';
+import { removeTempDir } from '../../../../../helpers/tempStorage.js';
 
 const previousDriver = process.env.MEMORY_SQLITE_DRIVER;
 let dir: string;
@@ -29,7 +30,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  fs.rmSync(dir, { recursive: true, force: true });
+  removeTempDir(dir);
 });
 
 afterAll(() => {

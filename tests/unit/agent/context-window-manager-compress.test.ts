@@ -3,6 +3,7 @@ import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { removeTempDir } from '../../helpers/tempStorage.js';
 
 describe('ContextWindowManager.compressForContext', () => {
   let tmpDir: string;
@@ -14,7 +15,7 @@ describe('ContextWindowManager.compressForContext', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDir(tmpDir);
   });
 
   it('compresses repeated substrings with §-codes', () => {
@@ -100,7 +101,7 @@ describe('ContextWindowManager.compressEntitiesForContext', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDir(tmpDir);
   });
 
   it('formats entities and compresses the result', async () => {
@@ -145,7 +146,7 @@ describe('ContextWindowManager.wakeUp with compression', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDir(tmpDir);
   });
 
   it('compresses L1 when compress option is set', async () => {

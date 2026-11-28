@@ -16,6 +16,7 @@ import {
 import { InMemoryProceduralGraphBacking } from '../../../src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.js';
 import { ProceduralGraphManager } from '../../../src/agent/procedural/graph/ProceduralGraphManager.js';
 import { PG_BUILT_IN_RELATIONS } from '../../../src/types/proceduralGraph.js';
+import { removeTempDir } from '../../helpers/tempStorage.js';
 
 const mockSearch = (): SemanticSearch =>
   ({
@@ -50,7 +51,7 @@ describe('applyGuardedEdit', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDir(tmpDir);
   });
 
   it('chain length grows by one and the old entity reloads', async () => {

@@ -4,6 +4,7 @@ import { ProfileManager } from '../../../src/agent/ProfileManager.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { removeTempDir } from '../../helpers/tempStorage.js';
 
 describe('ProfileManager basics', () => {
   let tmpDir: string;
@@ -24,7 +25,7 @@ describe('ProfileManager basics', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDir(tmpDir);
   });
 
   it('returns empty profile when entity does not exist', async () => {

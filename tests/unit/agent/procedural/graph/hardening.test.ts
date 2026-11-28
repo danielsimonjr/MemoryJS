@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ManagerContext } from '../../../../../src/core/ManagerContext.js';
@@ -27,6 +27,7 @@ import { InMemoryProceduralGraphBacking } from '../../../../../src/agent/procedu
 import { createProceduralGraphBacking } from '../../../../../src/agent/procedural/graph/backing/IProceduralGraphBacking.js';
 import type { PGTokenizer } from '../../../../../src/agent/procedural/graph/tokenTail.js';
 import type { PGEditSet, PGSnapshot, PGTask, PGTrajectory } from '../../../../../src/types/proceduralGraph.js';
+import { removeTempDir } from '../../../../helpers/tempStorage.js';
 
 const TOOLS = ['search', 'finish'] as const;
 
@@ -399,7 +400,7 @@ describe('ManagerContext.storageType option', () => {
     } finally {
       if (previous === undefined) delete process.env.MEMORY_STORAGE_TYPE;
       else process.env.MEMORY_STORAGE_TYPE = previous;
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDir(dir);
     }
   });
 });
@@ -422,7 +423,7 @@ describe('ManagerContext.close() with a failing procedural-graph dispose', () =>
       }
       expect(unhandled).toEqual([]);
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDir(dir);
     }
   });
 });

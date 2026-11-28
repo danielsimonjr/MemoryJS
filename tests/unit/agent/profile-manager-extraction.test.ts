@@ -6,6 +6,7 @@ import type { SalienceEngine } from '../../../src/agent/SalienceEngine.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { removeTempDir } from '../../helpers/tempStorage.js';
 
 describe('ProfileManager.extractFromSession', () => {
   let tmpDir: string;
@@ -17,7 +18,7 @@ describe('ProfileManager.extractFromSession', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDir(tmpDir);
   });
 
   it('classifies high-importance low-recency facts as static', async () => {
