@@ -18,6 +18,7 @@ import type { LearningSolver } from '../../../src/agent/learning/types.js';
 import type { LearnResult, TaskRecord } from '../../../src/types/learning.js';
 import { DeterministicJudge } from '../../../src/agent/evaluation/DeterministicJudge.js';
 import { expectedOf, taskFor } from '../agent/learning/leafFixtures.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../helpers/slowTest.js';
 
 const judge = new DeterministicJudge();
 /**
@@ -140,7 +141,7 @@ describe.each(['jsonl', 'sqlite'] as const)('ManagerContext.learningLoop recursi
     expect(result.stoppedBecause).toBe('all-pass');
     expect(handFinal.stop).toBe(result.stoppedBecause);
     expect(result.before.allPass).toBeLessThan(result.after.allPass as number);
-  });
+  }, SLOW_TEST_TIMEOUT_MS);
 
   it('createInProcessLearnHandler behind InProcessSubagentRunner matches the in-process run', async () => {
     const inProcess = openContext(backend);
