@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { promises as fs, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, symlinkSync, writeFileSync } from 'fs';
-import { join } from 'path';
+import { basename, join } from 'path';
 import { SkillManager, type AddSkillInput } from '../../../../src/agent/skills/SkillManager.js';
 import { SkillPublisher } from '../../../../src/agent/skills/SkillPublisher.js';
 import { parseSkillMarkdown, serializeSkillMarkdown } from '../../../../src/agent/skills/SkillFormat.js';
@@ -110,14 +110,22 @@ withBothBackends('Skill hardening', (backend) => {
     const id = await skills.add(SKILL);
     await publisher.publish(tree);
     const realRename = fs.rename.bind(fs);
-    let n = 0;
+    // Fail by destination, not by call count. The move of the live tree aside is a real rename.
+    // On Windows that rename can meet a transient EPERM while a scanner holds the tree, and
+    // `renameOver` then repeats it. A count would tally the repeat as the swap and fail the
+    // move aside, which leaves the live tree in place. The two failures wanted here are the
+    // swap and its rollback, and both end at the live tree.
+    let injected = 0;
     const spy = vi.spyOn(fs, 'rename').mockImplementation(async (a, b) => {
-      n++;
-      if (n >= 2) throw new Error(`inject ${n}`);
+      if (basename(String(b)) === basename(tree)) {
+        injected++;
+        throw new Error(`inject ${injected}`);
+      }
       return realRename(a, b);
     });
     await expect(publisher.publish(tree)).rejects.toThrow();
     spy.mockRestore();
+    expect(injected).toBe(2);
     expect(existsSync(tree)).toBe(false);
     const report = await publisher.importSkills(tree);
     expect(existsSync(join(tree, id, 'SKILL.md'))).toBe(true);
