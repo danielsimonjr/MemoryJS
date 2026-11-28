@@ -18,7 +18,10 @@ export function makeTempDir(prefix: string): string {
 
 /** Remove a directory created by `makeTempDir` (best-effort, idempotent). */
 export function removeTempDir(dir: string): void {
-  rmSync(dir, { recursive: true, force: true });
+  // A late async write can recreate an entry during removal (ENOTEMPTY or EBUSY
+  // on Windows). The retry options give the handle time to close before the
+  // error reaches the test.
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   createdDirs.delete(dir);
 }
 
