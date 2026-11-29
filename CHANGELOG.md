@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `LearnedSkillLoadability.test.ts` removes the temp folder of its `maxSkills` test. The test made
+  a JSONL storage outside `withBothBackends`, so each run left one `memoryjs-jsonl-*` folder in the
+  temp folder. The file now calls `cleanupTempDirs()` after each test.
 - `ProcedureStore` now stores `Procedure.name`. Before, `load` always returned `name = id`, so a
   name given to `addProcedure` was lost. The name is a companion entity `<id>::name` (type
   `procedure-name`, one observation: the name, parent: the procedure) linked by a `has_name`

@@ -2,8 +2,8 @@
  * Loadability contract (spec §3.4, D1/D2): a skill the KnowledgeEditor builds for a task is
  * loaded for that task through a real SkillManager + KnowledgeRepository.
  */
-import { describe, it, expect } from 'vitest';
-import { withBothBackends } from '../../../helpers/tempStorage.js';
+import { afterEach, describe, it, expect } from 'vitest';
+import { BACKEND_CASES, cleanupTempDirs, withBothBackends } from '../../../helpers/tempStorage.js';
 import { Bootstrapper } from '../../../../src/agent/bootstrap/Bootstrapper.js';
 import { realKnowledge, syntheticCorpus } from '../bootstrap/bootstrapFixtures.js';
 import { isTaskEntity } from '../../../../src/types/agent-memory.js';
@@ -69,8 +69,10 @@ describe('learned skill loadability', () => {
     });
   });
 
+  afterEach(() => cleanupTempDirs());
+
   it('loads more than 5 relevant skills (maxSkills default 20) and honours maxSkills', async () => {
-    const { BACKEND_CASES } = await import('../../../helpers/tempStorage.js');
+    // Outside withBothBackends, so this file removes its own temp dir.
     const storage = BACKEND_CASES[0]!.create();
     const { skills, repository } = realKnowledge(storage);
     for (let i = 0; i < 8; i++) {

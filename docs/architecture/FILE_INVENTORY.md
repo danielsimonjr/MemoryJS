@@ -646,7 +646,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/LeafLearnerBounds.test.ts` | tests | test | 113 |
 | `tests/unit/agent/learning/LeafLearnerResume.test.ts` | tests | test | 138 |
 | `tests/unit/agent/learning/LeafValidationPlan.test.ts` | tests | test | 112 |
-| `tests/unit/agent/learning/LearnedSkillLoadability.test.ts` | tests | test | 97 |
+| `tests/unit/agent/learning/LearnedSkillLoadability.test.ts` | tests | test | 99 |
 | `tests/unit/agent/learning/LearningAccountant.test.ts` | tests | test | 193 |
 | `tests/unit/agent/learning/LearningReflector.test.ts` | tests | test | 175 |
 | `tests/unit/agent/learning/LearningTrace.test.ts` | tests | test | 268 |
