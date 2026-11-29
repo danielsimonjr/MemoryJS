@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and returns `name = id`. If an older memoryjs then rewrites the procedure (for example through
   `refineProcedure`), it folds the line into the description observation, and a newer reader then
   also returns `name = id` with the line inside `description`.
+- `ActiveRetrievalController.shouldRetrieve` can now grant a retrieval with the default config. The
+  old default `costThreshold` (1000) was below the smallest cost the estimate can produce (1505 with
+  the default `maxRounds` 3 and `resultsPerRound` 10), so the default always said no. The default
+  is now derived from the config: `resultsPerRound` x `maxRounds` x 50 plus 1000 tokens of query
+  headroom (2500 with the defaults). An explicit `costThreshold` keeps its meaning. No exported
+  type changes.
 
 ### Fixed
 
