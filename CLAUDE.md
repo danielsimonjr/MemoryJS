@@ -104,7 +104,7 @@ ctx.refIndex            // Named reference index for O(1) entity lookup
 ctx.semanticForget      // Two-tier deletion (exact → semantic fallback)
 ctx.queryNaturalLanguage(text) // LLM-planned query decomposition; provider set first via ctx.llmQueryPlanner({ llmProvider }); no env var
 ctx.agentMemory()       // Agent Memory System facade (incl. agentMemory().collaborativeSynthesis: CollaborativeSynthesis over the same storage + salience engine)
-ctx.procedureManager    // 3B.4 Procedural Memory (steps as procedure-step entities + has_step/precedes/has_fallback relations)
+ctx.procedureManager    // 3B.4 Procedural Memory (steps as procedure-step entities + has_step/precedes/has_fallback relations; a name that differs from the id is a procedure-name companion linked by has_name; deleteProcedure removes all of it)
 ctx.createProceduralGraph(config) // Procedural Graph factory (sessions, guidance, offline evolve)
 ctx.graphRankPrior      // Cached normalized-PageRank ranking signal (event-invalidated, degree fallback)
 ctx.hybridSearchManager // Semantic + lexical + symbolic (+ optional graph channel) layered search

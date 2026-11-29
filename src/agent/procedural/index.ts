@@ -20,6 +20,10 @@ export {
   HAS_STEP_RELATION,
   PRECEDES_RELATION,
   HAS_FALLBACK_RELATION,
+  HAS_NAME_RELATION,
+  PROCEDURE_NAME_ENTITY_TYPE,
+  PROCEDURE_OBSERVATION_PREFIXES,
+  nameEntityName,
 } from './ProcedureStore.js';
 export { StepSequencer } from './StepSequencer.js';
 export * from './graph/index.js';

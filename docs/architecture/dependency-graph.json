@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 427,
     "totalModules": 12,
-    "totalExports": 3112
+    "totalExports": 3117
   },
   "entryPoints": [
     {
@@ -6979,6 +6979,7 @@
               "decodeProcedure",
               "migrateLegacyProcedures",
               "PROCEDURE_ENTITY_TYPE",
+              "PROCEDURE_NAME_ENTITY_TYPE",
               "ProcedureManagerConfig"
             ],
             "reExport": true
@@ -7482,6 +7483,7 @@
           "decodeProcedure",
           "migrateLegacyProcedures",
           "PROCEDURE_ENTITY_TYPE",
+          "PROCEDURE_NAME_ENTITY_TYPE",
           "ProcedureManagerConfig",
           "ProceduralGraph",
           "ProceduralGraphManager",
@@ -7896,6 +7898,7 @@
           "decodeProcedure",
           "migrateLegacyProcedures",
           "PROCEDURE_ENTITY_TYPE",
+          "PROCEDURE_NAME_ENTITY_TYPE",
           "ProcedureManagerConfig",
           "ProceduralGraph",
           "ProceduralGraphManager",
@@ -13643,7 +13646,11 @@
               "PROCEDURE_STEP_ENTITY_TYPE",
               "HAS_STEP_RELATION",
               "PRECEDES_RELATION",
-              "HAS_FALLBACK_RELATION"
+              "HAS_FALLBACK_RELATION",
+              "HAS_NAME_RELATION",
+              "PROCEDURE_NAME_ENTITY_TYPE",
+              "PROCEDURE_OBSERVATION_PREFIXES",
+              "nameEntityName"
             ],
             "reExport": true
           },
@@ -13669,6 +13676,10 @@
           "HAS_STEP_RELATION",
           "PRECEDES_RELATION",
           "HAS_FALLBACK_RELATION",
+          "HAS_NAME_RELATION",
+          "PROCEDURE_NAME_ENTITY_TYPE",
+          "PROCEDURE_OBSERVATION_PREFIXES",
+          "nameEntityName",
           "StepSequencer"
         ],
         "reExported": [
@@ -13686,6 +13697,10 @@
           "HAS_STEP_RELATION",
           "PRECEDES_RELATION",
           "HAS_FALLBACK_RELATION",
+          "HAS_NAME_RELATION",
+          "PROCEDURE_NAME_ENTITY_TYPE",
+          "PROCEDURE_OBSERVATION_PREFIXES",
+          "nameEntityName",
           "StepSequencer"
         ]
       },
@@ -31861,15 +31876,15 @@
   "statistics": {
     "totalTypeScriptFiles": 427,
     "totalModules": 12,
-    "totalLinesOfCode": 140687,
-    "totalExports": 3112,
+    "totalLinesOfCode": 140696,
+    "totalExports": 3117,
     "totalClasses": 310,
     "totalInterfaces": 881,
     "totalFunctions": 734,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 207,
-    "totalReExports": 1858,
+    "totalReExports": 1863,
     "totalTypeOnlyImports": 886,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,

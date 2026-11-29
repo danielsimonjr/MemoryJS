@@ -718,7 +718,9 @@ type ConflictStrategy =
     first-class `procedure-step` entities (name
     `${procId}::step-${order}`, `parentId` = procedure) carrying
     `[order]`/`[action]`/`[timeout]`/`[param]` observation lines, linked
-    via `has_step`/`precedes`/`has_fallback` relations — not a single
+    via `has_step`/`precedes`/`has_fallback` relations (a name that differs
+    from the id is a `procedure-name` companion `${procId}::name` linked
+    by `has_name`) — not a single
     JSON blob. Legacy `[procedure-steps]:` blob entities auto-migrate on
     `load()`; `migrateLegacyProcedures(entityManager, relationManager)`
     bulk-migrates and `decodeProcedure` remains as the `@deprecated`
