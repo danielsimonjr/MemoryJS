@@ -77,9 +77,10 @@ export class ProcedureManager {
   }
 
   /**
-   * Persist a new procedure. Auto-generates `id` (and falls back to it
-   * for `name`) when caller omits them. Throws if the id collides — the
-   * caller should `getProcedure` first if upsert semantics are needed.
+   * Persist a procedure (upsert). Auto-generates `id` (and falls back to it
+   * for `name`) when caller omits them. When a procedure with the same id
+   * exists, the new procedure replaces it (description, triggers, scalars
+   * and all steps), so the stored procedure equals the returned one.
    */
   async addProcedure(input: Partial<Procedure>): Promise<Procedure> {
     if (!input.steps) {

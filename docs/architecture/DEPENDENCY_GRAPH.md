@@ -2894,6 +2894,8 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../core/RelationManager.js` | `RelationManager` | Import (type-only) |
 | `../../types/procedure.js` | `Procedure, ProcedureStep` | Import (type-only) |
 | `../keyValueLine.js` | `decodeKeyValueBody, encodeKeyValueBody` | Import |
+| `../../utils/schemas.js` | `BatchCreateEntitiesSchema, BatchCreateRelationsSchema` | Import |
+| `../../utils/errors.js` | `ValidationError` | Import |
 
 **Exports:**
 - Classes: `ProcedureStore`
@@ -7844,7 +7846,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/utils/index` | 37 files | 27 files |
 | `src/core/EntityManager` | 12 files | 49 files |
 | `src/search/index` | 51 files | 1 file |
-| `src/utils/errors` | 0 files | 50 files |
+| `src/utils/errors` | 0 files | 51 files |
 | `src/utils/logger` | 0 files | 39 files |
 | `src/agent/AgentMemoryManager` | 33 files | 3 files |
 | `src/types/learning` | 2 files | 34 files |
@@ -8127,7 +8129,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 427 |
 | Total Modules | 12 |
-| Total Lines of Code | 140375 |
+| Total Lines of Code | 140565 |
 | Total Exports | 3108 |
 | Total Re-exports | 1858 |
 | Total Classes | 310 |

@@ -34,6 +34,39 @@ import type { EntityManager } from '../../core/EntityManager.js';
 import type { RelationManager } from '../../core/RelationManager.js';
 import type { Procedure, ProcedureStep } from '../../types/procedure.js';
 import { decodeKeyValueBody, encodeKeyValueBody } from '../keyValueLine.js';
+import {
+  BatchCreateEntitiesSchema,
+  BatchCreateRelationsSchema,
+} from '../../utils/schemas.js';
+import { ValidationError } from '../../utils/errors.js';
+
+/**
+ * Per-graph, per-id write queues. Keyed by the `EntityManager`, so two
+ * stores over the same manager share one queue per procedure id.
+ */
+const writeQueues = new WeakMap<EntityManager, Map<string, Promise<void>>>();
+
+/** Run `task` after every earlier queued write of `id` on `entityManager`. */
+async function serializeById(
+  entityManager: EntityManager,
+  id: string,
+  task: () => Promise<void>,
+): Promise<void> {
+  let queues = writeQueues.get(entityManager);
+  if (!queues) {
+    queues = new Map();
+    writeQueues.set(entityManager, queues);
+  }
+  const previous = queues.get(id) ?? Promise.resolve();
+  const run = previous.then(task);
+  const tail = run.catch(() => undefined);
+  queues.set(id, tail);
+  try {
+    await run;
+  } finally {
+    if (queues.get(id) === tail) queues.delete(id);
+  }
+}
 
 /** Legacy sentinel prefixes for the JSON-blob observation lines. */
 const STEPS_PREFIX = '[procedure-steps]:';
@@ -82,23 +115,35 @@ export class ProcedureStore {
   ) {}
 
   /**
-   * Persist a new procedure. The entity name = `procedure.id`; each step
+   * Persist a procedure (upsert). The entity name = `procedure.id`; each step
    * (and recursive fallback) becomes its own `procedure-step` entity
    * linked via `has_step` / `precedes` / `has_fallback` relations.
-   * Idempotent on duplicate id (relies on `EntityManager.createEntities`
-   * skip-duplicate semantics). Step `order` values are assumed unique
-   * within a procedure (they name the step entities).
+   * When a procedure with the same id exists, `procedure` replaces it
+   * through `update`: description, triggers, scalars and the whole step
+   * graph are the new ones, and no old step remains. Step `order` values
+   * are assumed unique within a procedure (they name the step entities).
+   *
+   * The whole new graph is validated before any write, so a rejected
+   * procedure leaves the stored one unchanged. A later write failure
+   * writes the old procedure entity and step graph back. Saves and updates
+   * of one id run one at a time (per `EntityManager`), so parallel saves
+   * never mix steps.
+   *
+   * @throws ValidationError when an entity with this name exists and is
+   *   not a procedure, or when the new procedure fails validation.
    */
   async save(procedure: Procedure): Promise<void> {
-    await this.entityManager.createEntities([
-      {
-        name: procedure.id,
-        entityType: PROCEDURE_ENTITY_TYPE,
-        observations: encodeProcedureObservations(procedure),
-        tags: ['procedure', ...(procedure.triggers ?? [])],
-      },
-    ]);
-    await this.createStepGraph(procedure);
+    await serializeById(this.entityManager, procedure.id, async () => {
+      const existing = await this.entityManager.getEntity(procedure.id);
+      assertProcedureOrAbsent(procedure.id, existing);
+      validateProcedureGraph(procedure);
+      if (existing) {
+        await this.replace(procedure);
+        return;
+      }
+      await this.entityManager.createEntities([procedureEntity(procedure)]);
+      await this.createStepGraph(procedure);
+    });
   }
 
   /**
@@ -153,28 +198,120 @@ export class ProcedureStore {
    * Replace an existing procedure's steps + metadata. Deletes the
    * procedure's current step entities (cascading their relations — see
    * `EntityManager.deleteEntities`) and recreates the step graph from
-   * `procedure.steps`. Throws if the entity doesn't exist.
+   * `procedure.steps`. Throws if the entity doesn't exist. Validation,
+   * restore on failure and per-id ordering are the same as in `save`.
+   *
+   * @throws ValidationError when the entity is not a procedure, or when
+   *   the new procedure fails validation.
    */
   async update(procedure: Procedure): Promise<void> {
-    // updateEntity throws EntityNotFoundError when missing — keeps the
-    // "throws if the entity doesn't exist" contract before any deletion.
-    await this.entityManager.updateEntity(procedure.id, {
-      observations: encodeProcedureObservations(procedure),
-      tags: ['procedure', ...(procedure.triggers ?? [])],
+    await serializeById(this.entityManager, procedure.id, async () => {
+      const existing = await this.entityManager.getEntity(procedure.id);
+      assertProcedureOrAbsent(procedure.id, existing);
+      validateProcedureGraph(procedure);
+      await this.replace(procedure);
     });
-
-    const staleSteps = await this.collectStepEntityNames(procedure.id);
-    if (staleSteps.length > 0) {
-      // deleteEntities also drops every relation touching the deleted
-      // step entities (has_step / precedes / has_fallback) — no dangling
-      // relations survive.
-      await this.entityManager.deleteEntities(staleSteps);
-    }
-
-    await this.createStepGraph(procedure);
   }
 
   // -------- internals --------
+
+  /**
+   * Replace the stored procedure with `procedure`. The caller holds the
+   * id queue and has validated the new graph. On a write failure, the old
+   * entity fields and the old step graph are written back, and the
+   * original error is rethrown.
+   */
+  private async replace(procedure: Procedure): Promise<void> {
+    const old = await this.entityManager.getEntity(procedure.id);
+    const oldStepNames = await this.collectStepEntityNames(procedure.id);
+    const oldSteps: Entity[] = [];
+    for (const name of oldStepNames) {
+      const entity = await this.entityManager.getEntity(name);
+      if (entity) oldSteps.push(entity);
+    }
+    const oldRelations = await this.collectGraphRelations(procedure.id, oldStepNames);
+
+    // updateEntity throws EntityNotFoundError when missing, before any
+    // other write.
+    await this.entityManager.updateEntity(procedure.id, {
+      observations: encodeProcedureObservations(procedure),
+      tags: procedureTags(procedure),
+    });
+    try {
+      if (oldStepNames.length > 0) {
+        // deleteEntities also drops every relation touching the deleted
+        // step entities (has_step / precedes / has_fallback).
+        await this.entityManager.deleteEntities(oldStepNames);
+      }
+      await this.createStepGraph(procedure);
+    } catch (error) {
+      await this.restore(procedure, old, oldSteps, oldRelations);
+      throw error;
+    }
+  }
+
+  /** Write back a snapshot that `replace` took. Best effort. */
+  private async restore(
+    procedure: Procedure,
+    old: Entity | null,
+    oldSteps: Entity[],
+    oldRelations: Relation[],
+  ): Promise<void> {
+    try {
+      if (old) {
+        await this.entityManager.updateEntity(procedure.id, {
+          observations: old.observations,
+          tags: old.tags ?? [],
+        });
+      }
+      const candidates = new Set(buildStepGraph(procedure).entities.map(e => e.name));
+      for (const name of await this.collectStepEntityNames(procedure.id)) candidates.add(name);
+      const present: string[] = [];
+      for (const name of candidates) {
+        if (await this.entityManager.getEntity(name)) present.push(name);
+      }
+      if (present.length > 0) await this.entityManager.deleteEntities(present);
+      if (oldSteps.length > 0) {
+        await this.entityManager.createEntities(
+          oldSteps.map(e => ({
+            name: e.name,
+            entityType: e.entityType,
+            observations: e.observations,
+            ...(e.parentId !== undefined ? { parentId: e.parentId } : {}),
+            ...(e.tags !== undefined ? { tags: e.tags } : {}),
+          })),
+        );
+      }
+      if (oldRelations.length > 0) {
+        await this.relationManager.createRelations(
+          oldRelations.map(r => ({ from: r.from, to: r.to, relationType: r.relationType })),
+        );
+      }
+    } catch {
+      // The caller rethrows the original error; that error explains the
+      // failure better than a failed restore can.
+    }
+  }
+
+  /** The has_step / precedes / has_fallback relations of a step graph. */
+  private async collectGraphRelations(
+    procedureId: string,
+    stepNames: string[],
+  ): Promise<Relation[]> {
+    const types = new Set([HAS_STEP_RELATION, PRECEDES_RELATION, HAS_FALLBACK_RELATION]);
+    const seen = new Set<string>();
+    const out: Relation[] = [];
+    for (const name of [procedureId, ...stepNames]) {
+      for (const r of await this.relationManager.getRelations(name)) {
+        if (r.from !== name || !types.has(r.relationType)) continue;
+        const key = JSON.stringify([r.from, r.relationType, r.to]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(r);
+      }
+    }
+    return out;
+  }
 
   /** Create step entities + linking relations for `procedure.steps`. */
   private async createStepGraph(procedure: Procedure): Promise<void> {
@@ -298,7 +435,59 @@ export async function migrateLegacyProcedures(
   return legacyIds.length;
 }
 
+// -------- validation --------
+
+/** Throw when `entity` exists and is not a procedure entity. */
+function assertProcedureOrAbsent(id: string, entity: Entity | null | undefined): void {
+  if (entity && entity.entityType !== PROCEDURE_ENTITY_TYPE) {
+    throw new ValidationError(
+      `Entity '${id}' exists and is not a procedure (entityType '${entity.entityType}')`,
+      [`name: '${id}' is taken by a '${entity.entityType}' entity`],
+    );
+  }
+}
+
+/**
+ * Validate the procedure entity, every step entity and every relation
+ * with the schemas of `createEntities` and `createRelations`, so a
+ * rejected procedure fails before any write.
+ */
+function validateProcedureGraph(procedure: Procedure): void {
+  const { entities, relations } = buildStepGraph(procedure);
+  const entityCheck = BatchCreateEntitiesSchema.safeParse([procedureEntity(procedure), ...entities]);
+  if (!entityCheck.success) {
+    throw new ValidationError(
+      'Invalid entity data',
+      entityCheck.error.issues.map(e => `${e.path.join('.')}: ${e.message}`),
+    );
+  }
+  if (relations.length > 0) {
+    const relationCheck = BatchCreateRelationsSchema.safeParse(relations);
+    if (!relationCheck.success) {
+      throw new ValidationError(
+        'Invalid relation data',
+        relationCheck.error.issues.map(e => `${e.path.join('.')}: ${e.message}`),
+      );
+    }
+  }
+}
+
 // -------- encoding / decoding --------
+
+/** Tags of the procedure entity. */
+function procedureTags(procedure: Procedure): string[] {
+  return ['procedure', ...(procedure.triggers ?? [])];
+}
+
+/** The procedure entity in the shape that `createEntities` takes. */
+function procedureEntity(procedure: Procedure): Entity {
+  return {
+    name: procedure.id,
+    entityType: PROCEDURE_ENTITY_TYPE,
+    observations: encodeProcedureObservations(procedure),
+    tags: procedureTags(procedure),
+  };
+}
 
 /** True when the observation list still uses the legacy JSON-blob shape. */
 function hasLegacyEncoding(observations: string[]): boolean {

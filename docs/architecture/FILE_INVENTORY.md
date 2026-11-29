@@ -202,8 +202,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/procedural/graph/prompts.ts` | src | reachable | 96 |
 | `src/agent/procedural/graph/tokenTail.ts` | src | reachable | 51 |
 | `src/agent/procedural/index.ts` | src | reachable | 26 |
-| `src/agent/procedural/ProcedureManager.ts` | src | reachable | 236 |
-| `src/agent/procedural/ProcedureStore.ts` | src | reachable | 459 |
+| `src/agent/procedural/ProcedureManager.ts` | src | reachable | 237 |
+| `src/agent/procedural/ProcedureStore.ts` | src | reachable | 639 |
 | `src/agent/procedural/StepSequencer.ts` | src | reachable | 86 |
 | `src/agent/ProfileManager.ts` | src | reachable | 241 |
 | `src/agent/ProjectContextManager.ts` | src | reachable | 324 |
@@ -698,8 +698,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/procedural/graph/ProcedureGraphAdapter.test.ts` | tests | test | 135 |
 | `tests/unit/agent/procedural/graph/prompts.test.ts` | tests | test | 49 |
 | `tests/unit/agent/procedural/graph/tokenTail.test.ts` | tests | test | 93 |
-| `tests/unit/agent/ProcedureManager.test.ts` | tests | test | 413 |
-| `tests/unit/agent/ProcedureStore.test.ts` | tests | test | 523 |
+| `tests/unit/agent/ProcedureManager.test.ts` | tests | test | 565 |
+| `tests/unit/agent/ProcedureStore.test.ts` | tests | test | 488 |
 | `tests/unit/agent/profile-manager-basics.test.ts` | tests | test | 79 |
 | `tests/unit/agent/profile-manager-extraction.test.ts` | tests | test | 92 |
 | `tests/unit/agent/ProjectContextManager.dedupByKey.test.ts` | tests | test | 67 |

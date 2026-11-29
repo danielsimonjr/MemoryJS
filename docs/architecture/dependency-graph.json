@@ -11993,6 +11993,19 @@
               "decodeKeyValueBody",
               "encodeKeyValueBody"
             ]
+          },
+          {
+            "file": "../../utils/schemas.js",
+            "imports": [
+              "BatchCreateEntitiesSchema",
+              "BatchCreateRelationsSchema"
+            ]
+          },
+          {
+            "file": "../../utils/errors.js",
+            "imports": [
+              "ValidationError"
+            ]
           }
         ],
         "exports": [
@@ -31839,7 +31852,7 @@
   "statistics": {
     "totalTypeScriptFiles": 427,
     "totalModules": 12,
-    "totalLinesOfCode": 140375,
+    "totalLinesOfCode": 140565,
     "totalExports": 3108,
     "totalClasses": 310,
     "totalInterfaces": 881,

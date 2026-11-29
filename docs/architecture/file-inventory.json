@@ -1152,14 +1152,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 236
+      "loc": 237
     },
     {
       "file": "src/agent/procedural/ProcedureStore.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 459
+      "loc": 639
     },
     {
       "file": "src/agent/procedural/StepSequencer.ts",
@@ -4624,14 +4624,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 413
+      "loc": 565
     },
     {
       "file": "tests/unit/agent/ProcedureStore.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 523
+      "loc": 488
     },
     {
       "file": "tests/unit/agent/profile-manager-basics.test.ts",
