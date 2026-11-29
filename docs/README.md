@@ -53,6 +53,7 @@ Using the library: configuration, API reference, recipes, migration and security
 - [`QUICK_REFERENCE.md`](guides/QUICK_REFERENCE.md): One-page reference of the most used calls.
 - [`RECIPES.md`](guides/RECIPES.md): Short recipes for common tasks.
 - [`SECURITY_GUIDE.md`](guides/SECURITY_GUIDE.md): Security model, input handling and access controls.
+- [`TASKSCHEDULER_INTEGRATION.md`](guides/TASKSCHEDULER_INTEGRATION.md): Progress reporting and cancellation for long-running operations.
 - [`USE_CASES.md`](guides/USE_CASES.md): Worked use cases with example code.
 
 ## `docs/planning/`
