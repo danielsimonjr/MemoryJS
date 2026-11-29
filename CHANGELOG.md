@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### CI
+
+- **Behaviour change:** `.github/workflows/claude.yml` authenticates `claude-code-action` with `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}` (the Claude subscription) in place of `anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}`. The workflow no longer bills the Anthropic API. The repository needs the `CLAUDE_CODE_OAUTH_TOKEN` secret (`claude setup-token`, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN`).
+
 ### Added
 
 - `ProcedureManager.deleteProcedure(id)` and `ProcedureStore.delete(id)`: they delete the
