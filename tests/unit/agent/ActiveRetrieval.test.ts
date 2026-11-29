@@ -117,6 +117,34 @@ describe('3B.5 ActiveRetrievalController', () => {
       expect(ctrl.shouldRetrieve({ query: 'q' }).retrieve).toBe(false);
     });
 
+    it('default config grants the cheapest retrieval (one-token query)', () => {
+      const ctrl = new ActiveRetrievalController(makeMockRankedSearch(new Map()));
+      const decision = ctrl.shouldRetrieve({ query: 'q' });
+      expect(decision.estimatedCost).toBe(1505);
+      expect(decision.retrieve).toBe(true);
+    });
+
+    it('default config grants a multi-word query', () => {
+      const ctrl = new ActiveRetrievalController(makeMockRankedSearch(new Map()));
+      expect(ctrl.shouldRetrieve({ query: 'how do I deploy the service' }).retrieve).toBe(true);
+    });
+
+    it('default threshold scales with maxRounds and resultsPerRound', () => {
+      const ctrl = new ActiveRetrievalController(makeMockRankedSearch(new Map()), {
+        maxRounds: 10, resultsPerRound: 50,
+      });
+      expect(ctrl.shouldRetrieve({ query: 'q' }).retrieve).toBe(true);
+    });
+
+    it('an explicit costThreshold of 1000 keeps its meaning and denies', () => {
+      const ctrl = new ActiveRetrievalController(makeMockRankedSearch(new Map()), {
+        costThreshold: 1000,
+      });
+      const decision = ctrl.shouldRetrieve({ query: 'q' });
+      expect(decision.retrieve).toBe(false);
+      expect(decision.reason).toBe('Estimated cost 1505 exceeds budget 1000');
+    });
+
     it('per-call budgetTokens overrides config costThreshold', () => {
       const search = makeMockRankedSearch(new Map());
       const ctrl = new ActiveRetrievalController(search, { costThreshold: 50 });
