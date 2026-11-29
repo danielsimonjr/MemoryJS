@@ -13,7 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   replaces the stored procedure with the new one. Before, the procedure entity kept its old
   description and triggers, and the new steps were grafted onto the old step graph, so the stored
   procedure did not equal the returned one. The call does not throw. The doc comments of both
-  methods now state the upsert contract. No exported type changes.
+  methods now state the upsert contract. The replacement is safe:
+  - The new procedure entity, steps and relations are validated before any write. A rejected
+    procedure (for example a step parameter over the observation length limit) leaves the stored
+    procedure unchanged.
+  - A write failure after the old steps are deleted writes the old procedure back and rethrows.
+  - Saves and updates of one id run one at a time per `EntityManager`, so parallel adds on one id
+    store exactly one of the procedures, with no mix of steps.
+  - `save` and `update` throw a `ValidationError` when an entity with the id exists and is not a
+    procedure. Before, `addProcedure` returned a procedure, `getProcedure` returned undefined and
+    the steps attached to the other entity.
+
+  No exported type changes.
 - `ActiveRetrievalController.shouldRetrieve` can now grant a retrieval with the default config. The
   old default `costThreshold` (1000) was below the smallest cost the estimate can produce (1505 with
   the default `maxRounds` 3 and `resultsPerRound` 10), so the default always said no. The default

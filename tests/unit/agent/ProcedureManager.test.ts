@@ -111,6 +111,114 @@ describe('3B.4 Procedural Memory', () => {
       expect(await entityManager.getEntity('proc-shrink::step-2')).toBeNull();
     });
 
+    it('a replacement that fails validation leaves the old procedure intact', async () => {
+      await manager.addProcedure({
+        id: 'proc-keep',
+        description: 'old body',
+        steps: [
+          { order: 1, action: 'a', parameters: {} },
+          { order: 2, action: 'b', parameters: {} },
+        ],
+        triggers: ['old'],
+      });
+      await expect(
+        manager.addProcedure({
+          id: 'proc-keep',
+          description: 'new body',
+          steps: [{ order: 1, action: 'x', parameters: { big: 'p'.repeat(6000) } }],
+          triggers: ['new'],
+        }),
+      ).rejects.toThrow();
+
+      const loaded = await manager.getProcedure('proc-keep');
+      expect(loaded?.description).toBe('old body');
+      expect(loaded?.triggers).toEqual(['old']);
+      expect(loaded?.steps.map(s => s.action)).toEqual(['a', 'b']);
+    });
+
+    it('a write failure after the old steps are deleted restores the old procedure', async () => {
+      await manager.addProcedure({
+        id: 'proc-restore',
+        description: 'old body',
+        steps: [
+          { order: 1, action: 'a', parameters: {}, fallback: { order: 1, action: 'a-fb', parameters: {} } },
+          { order: 2, action: 'b', parameters: {} },
+        ],
+      });
+      const original = relationManager.createRelations.bind(relationManager);
+      let calls = 0;
+      relationManager.createRelations = (async (...args: Parameters<typeof original>) => {
+        calls += 1;
+        if (calls === 1) throw new Error('injected relation failure');
+        return original(...args);
+      }) as typeof relationManager.createRelations;
+      await expect(
+        manager.addProcedure({
+          id: 'proc-restore',
+          description: 'new body',
+          steps: [{ order: 7, action: 'x', parameters: {} }],
+        }),
+      ).rejects.toThrow('injected relation failure');
+      relationManager.createRelations = original;
+
+      const loaded = await manager.getProcedure('proc-restore');
+      expect(loaded?.description).toBe('old body');
+      expect(loaded?.steps.map(s => s.action)).toEqual(['a', 'b']);
+      expect(loaded?.steps[0].fallback?.action).toBe('a-fb');
+      expect(await entityManager.getEntity('proc-restore::step-7')).toBeNull();
+    });
+
+    it('parallel adds on one id store exactly one of the procedures', async () => {
+      const first = {
+        description: 'first',
+        steps: [
+          { order: 1, action: 'a1', parameters: {} },
+          { order: 2, action: 'a2', parameters: {} },
+          { order: 3, action: 'a3', parameters: {} },
+        ],
+      };
+      const second = {
+        description: 'second',
+        steps: [
+          { order: 11, action: 'b1', parameters: {} },
+          { order: 12, action: 'b2', parameters: {} },
+        ],
+      };
+      for (const id of ['proc-race-new', 'proc-race-old']) {
+        if (id === 'proc-race-old') {
+          await manager.addProcedure({ id, steps: [{ order: 9, action: 'z', parameters: {} }] });
+        }
+        await Promise.all([
+          manager.addProcedure({ id, ...first }),
+          manager.addProcedure({ id, ...second }),
+          manager.addProcedure({ id, ...first }),
+        ]);
+        const loaded = await manager.getProcedure(id);
+        const winner = loaded?.description === 'first' ? first : second;
+        expect(loaded?.steps.map(s => s.action)).toEqual(winner.steps.map(s => s.action));
+        const stepEntities = (await entityManager.listEntities({ entityType: 'procedure-step' }))
+          .filter(e => e.name.startsWith(`${id}::`));
+        expect(stepEntities).toHaveLength(winner.steps.length);
+      }
+    });
+
+    it('throws when a non-procedure entity has the id, and changes nothing', async () => {
+      await entityManager.createEntities([
+        { name: 'deploy', entityType: 'project', observations: ['a project'] },
+      ]);
+      await expect(
+        manager.addProcedure({
+          id: 'deploy',
+          steps: [{ order: 1, action: 'ship', parameters: {} }],
+        }),
+      ).rejects.toThrow(/not a procedure/);
+      expect(await entityManager.getEntity('deploy::step-1')).toBeNull();
+      const project = await entityManager.getEntity('deploy');
+      expect(project?.entityType).toBe('project');
+      expect(project?.observations).toEqual(['a project']);
+      expect(await relationManager.getRelations('deploy')).toEqual([]);
+    });
+
     it('throws when steps is omitted', async () => {
       await expect(manager.addProcedure({ name: 'bad' })).rejects.toThrow();
     });
