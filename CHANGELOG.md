@@ -71,6 +71,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `GraphStorage`: a load that finds a malformed JSONL line logs one debug line with the physical line number and the cause of the first such line. Both load paths log it. The debug line appears only with `LOG_LEVEL=debug`; the warning text is unchanged.
 
+### Documentation
+
+- `docs/guides/TASKSCHEDULER_INTEGRATION.md`: the progress and cancellation guide moves here from
+  memory-mcp, because this library owns the API. Examples import from `@danielsimonjr/memoryjs`.
+  The overview names the two operations with their own options types (`indexAll`, `findAllPaths`).
+  The error example no longer prints the cancellation sentence twice. Links are relative to this
+  repository. `docs/README.md` lists the guide.
+
 ## [5.1.0] - 2026-11-12
 
 ### Fixed
