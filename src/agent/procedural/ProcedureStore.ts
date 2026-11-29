@@ -7,7 +7,8 @@
  * - The procedure itself is an `entityType: 'procedure'` entity (name =
  *   `procedure.id`). Its observations carry the description plus
  *   human-readable scalar lines (`[success-rate]: 0.85`,
- *   `[execution-count]: 12`). Tags = `['procedure', ...triggers]`.
+ *   `[execution-count]: 12`), plus `[name]: <name>` when the name differs
+ *   from the id (no line means name = id). Tags = `['procedure', ...triggers]`.
  * - Every step is its own `entityType: 'procedure-step'` entity named
  *   `${procedureId}::step-${order}` (fallbacks: `${parentStepName}::fallback`,
  *   recursively). Step observations encode one field per line:
@@ -41,6 +42,8 @@ const META_PREFIX = '[procedure-meta]:';
 /** Scalar observation prefixes on the procedure entity. */
 const SUCCESS_RATE_PREFIX = '[success-rate]: ';
 const EXECUTION_COUNT_PREFIX = '[execution-count]: ';
+/** Written only when the name differs from the id; absent means name = id. */
+const NAME_PREFIX = '[name]: ';
 
 /** Field observation prefixes on step entities. */
 const ORDER_PREFIX = '[order]: ';
@@ -119,9 +122,12 @@ export class ProcedureStore {
 
     let successRate = 0;
     let executionCount = 0;
+    let name = id;
     const descriptionLines: string[] = [];
     for (const obs of entity.observations) {
-      if (obs.startsWith(SUCCESS_RATE_PREFIX)) {
+      if (obs.startsWith(NAME_PREFIX)) {
+        name = obs.slice(NAME_PREFIX.length);
+      } else if (obs.startsWith(SUCCESS_RATE_PREFIX)) {
         const n = Number(obs.slice(SUCCESS_RATE_PREFIX.length));
         if (Number.isFinite(n)) successRate = n;
       } else if (obs.startsWith(EXECUTION_COUNT_PREFIX)) {
@@ -134,7 +140,7 @@ export class ProcedureStore {
 
     return {
       id,
-      name: id,
+      name,
       description: descriptionLines.join('\n'),
       steps: await this.loadSteps(id),
       triggers: (entity.tags ?? []).filter(t => t !== 'procedure'),
@@ -310,6 +316,9 @@ function encodeProcedureObservations(procedure: Procedure): string[] {
   const observations: string[] = [];
   if (procedure.description && procedure.description.trim() !== '') {
     observations.push(procedure.description);
+  }
+  if (procedure.name && procedure.name !== procedure.id) {
+    observations.push(`${NAME_PREFIX}${procedure.name}`);
   }
   observations.push(`${SUCCESS_RATE_PREFIX}${procedure.successRate ?? 0}`);
   observations.push(`${EXECUTION_COUNT_PREFIX}${procedure.executionCount ?? 0}`);

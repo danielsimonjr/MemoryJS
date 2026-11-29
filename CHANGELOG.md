@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ProcedureStore` now stores `Procedure.name`. Before, `load` always returned `name = id`, so a
+  name given to `addProcedure` was lost. The name is an additive `[name]: <name>` observation on
+  the procedure entity, written only when the name differs from the id. A record written before
+  this change has no such line and reads back `name = id`, as before. No migration and no format
+  version change. No exported type changes.
+- Compatibility with older readers (measured with the published 5.1.0): an older memoryjs does not
+  reject the new line. It shows it inside `description` (`"Send a link.\n[name]: Reset password"`)
+  and returns `name = id`. If an older memoryjs then rewrites the procedure (for example through
+  `refineProcedure`), it folds the line into the description observation, and a newer reader then
+  also returns `name = id` with the line inside `description`.
+
+### Fixed
+
 - The publish gate (`test:ci`) no longer fails on a busy host because of its limits. All changes are in `tests/`, with no `src/` change. (1) `tests/helpers/slowTest.ts` holds one limit, `SLOW_TEST_TIMEOUT_MS` (450 s), for the tests that start git, touch hundreds of files or run a learning loop; the measured basis is in that file. The default limit of 30 s does not change. (2) Three absolute wall-time bounds no longer measure the host: the `LLMRubricJudge` abort test runs on fake timers, the `threadPool` timeout test starts its clock after the worker warm-up, and the `InteractionLog` select-regex bound is 5 s with the cap value asserted without a clock. (3) `SkillHardening` item 4 injects the swap failures by destination, not by rename count; a transient Windows `EPERM` repeat of the first rename was counted as the swap. (4) 16 bare recursive `rmSync` calls in 12 agent test files use `removeTempDir`, which retries.
 - Test helper `removeTempDir` (`tests/helpers/tempStorage.ts`) removes with `maxRetries` and `retryDelay`, so a late write on Windows does not fail a cleanup with ENOTEMPTY. No `src/` change.
 - `GraphStorage`: the readFile load path dropped a JSONL line that starts with a BOM (U+FEFF) or a no-break space (U+00A0), and the mmap load path loaded it. The line parser now trims each line, so both paths load the same lines. `BackupManager` restore and `RefIndex` load follow the same rule.

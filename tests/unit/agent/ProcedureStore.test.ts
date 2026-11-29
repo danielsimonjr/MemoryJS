@@ -65,6 +65,41 @@ describe('3B.4 ProcedureStore (decomposed graph shape)', () => {
     };
   }
 
+  // -------- name persistence --------
+  describe('name', () => {
+    it('roundtrips a name that differs from the id', async () => {
+      await store.save(makeProcedure({ name: 'Reset password' }));
+      const loaded = await store.load('proc-test');
+      expect(loaded?.name).toBe('Reset password');
+      expect(loaded?.description).toBe('A test procedure.');
+    });
+
+    it('roundtrips a name through update', async () => {
+      await store.save(makeProcedure());
+      await store.update(makeProcedure({ name: 'Renamed' }));
+      expect((await store.load('proc-test'))?.name).toBe('Renamed');
+    });
+
+    it('writes no name line when the name equals the id', async () => {
+      await store.save(makeProcedure());
+      const entity = await entityManager.getEntity('proc-test');
+      expect(entity?.observations.some(o => o.startsWith('[name]: '))).toBe(false);
+      expect((await store.load('proc-test'))?.name).toBe('proc-test');
+    });
+
+    it('a record written before names were stored reads back name = id', async () => {
+      await entityManager.createEntities([{
+        name: 'proc-old',
+        entityType: PROCEDURE_ENTITY_TYPE,
+        observations: ['Old description.', '[success-rate]: 0.5', '[execution-count]: 2'],
+        tags: ['procedure'],
+      }]);
+      const loaded = await store.load('proc-old');
+      expect(loaded?.name).toBe('proc-old');
+      expect(loaded?.description).toBe('Old description.');
+    });
+  });
+
   // -------- (1) save creates graph structure --------
   describe('save — graph decomposition', () => {
     it('creates one procedure-step entity per step, parented to the procedure', async () => {
