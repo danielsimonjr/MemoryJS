@@ -7,7 +7,9 @@
  * whose steps are decomposed into `entityType: 'procedure-step'` child
  * entities linked via `has_step` / `precedes` / `has_fallback` relations
  * (see `agent/procedural/ProcedureStore`); step fields are stored as
- * one human-readable observation line each, not JSON blobs.
+ * one human-readable observation line each, not JSON blobs. A name that
+ * differs from the id is a `procedure-name` companion entity linked by
+ * `has_name`.
  *
  * @module types/procedure
  */

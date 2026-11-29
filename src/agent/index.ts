@@ -396,6 +396,7 @@ export {
   decodeProcedure,
   migrateLegacyProcedures,
   PROCEDURE_ENTITY_TYPE,
+  PROCEDURE_NAME_ENTITY_TYPE,
   type ProcedureManagerConfig,
 } from './procedural/index.js';
 export {

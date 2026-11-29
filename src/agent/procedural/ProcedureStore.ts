@@ -8,6 +8,17 @@
  *   `procedure.id`). Its observations carry the description plus
  *   human-readable scalar lines (`[success-rate]: 0.85`,
  *   `[execution-count]: 12`). Tags = `['procedure', ...triggers]`.
+ * - The name, when it is not blank and differs from the id, is a companion
+ *   `entityType: 'procedure-name'` entity named `${procedureId}::name`
+ *   (one observation: the name; `parentId` = the procedure id), linked by
+ *   procedure —`has_name`→ companion. `load` reads the name only through
+ *   that relation and returns the id when there is none. A save replaces
+ *   the companion with the steps, so there is never a second one, and a
+ *   save whose name equals the id removes it. Older readers (4.2.0 to
+ *   5.1.0) ignore the companion and return name = id; their writes keep
+ *   it. Residual: a delete by an older version (`deleteEntities([id])`)
+ *   leaves the companion as an orphan entity with no relation. No reader
+ *   uses an orphan, and the next save of that id replaces it.
  * - Every step is its own `entityType: 'procedure-step'` entity named
  *   `${procedureId}::step-${order}` (fallbacks: `${parentStepName}::fallback`,
  *   recursively). Step observations encode one field per line:
@@ -89,6 +100,43 @@ export const HAS_STEP_RELATION = 'has_step';
 export const PRECEDES_RELATION = 'precedes';
 export const HAS_FALLBACK_RELATION = 'has_fallback';
 
+/** Entity type of the companion entity that holds a procedure's name. */
+export const PROCEDURE_NAME_ENTITY_TYPE = 'procedure-name';
+/** Relation from a procedure to its name companion. */
+export const HAS_NAME_RELATION = 'has_name';
+
+/**
+ * Observation prefixes that the procedure codec reserves on procedure and
+ * step entities. `GuardedComponentEdit` refuses edits that use them.
+ */
+export const PROCEDURE_OBSERVATION_PREFIXES = [
+  SUCCESS_RATE_PREFIX,
+  EXECUTION_COUNT_PREFIX,
+  ORDER_PREFIX,
+  ACTION_PREFIX,
+  TIMEOUT_PREFIX,
+  PARAM_PREFIX,
+  STEPS_PREFIX,
+  META_PREFIX,
+] as const;
+
+/** Entity name of the name companion of a procedure. */
+export function nameEntityName(procedureId: string): string {
+  return `${procedureId}::name`;
+}
+
+/**
+ * True when the procedure name is stored: a non-blank name that differs
+ * from the id. Any other name reads back as the id.
+ */
+function storesName(procedure: Procedure): boolean {
+  return (
+    typeof procedure.name === 'string' &&
+    procedure.name.trim() !== '' &&
+    procedure.name !== procedure.id
+  );
+}
+
 /** Entity name for a top-level step of a procedure. */
 export function stepEntityName(procedureId: string, order: number): string {
   return `${procedureId}::step-${order}`;
@@ -134,9 +182,16 @@ export class ProcedureStore {
       const existing = await this.entityManager.getEntity(procedure.id);
       assertProcedureOrAbsent(procedure.id, existing);
       validateProcedureGraph(procedure);
+      await this.assertCompanionSlotFree(procedure);
       if (existing) {
         await this.replace(procedure);
         return;
+      }
+      // A name companion left by a delete in an older version would make
+      // createEntities skip the new one, so the stale name would stay.
+      const orphan = await this.entityManager.getEntity(nameEntityName(procedure.id));
+      if (orphan?.entityType === PROCEDURE_NAME_ENTITY_TYPE) {
+        await this.entityManager.deleteEntities([orphan.name]);
       }
       await this.entityManager.createEntities([procedureEntity(procedure)]);
       await this.createStepGraph(procedure);
@@ -179,7 +234,7 @@ export class ProcedureStore {
 
     return {
       id,
-      name: id,
+      name: (await this.loadName(id)) ?? id,
       description: descriptionLines.join('\n'),
       steps: await this.loadSteps(id),
       triggers: (entity.tags ?? []).filter(t => t !== 'procedure'),
@@ -203,8 +258,58 @@ export class ProcedureStore {
       const existing = await this.entityManager.getEntity(procedure.id);
       assertProcedureOrAbsent(procedure.id, existing);
       validateProcedureGraph(procedure);
+      await this.assertCompanionSlotFree(procedure);
       await this.replace(procedure);
     });
+  }
+
+  /**
+   * Delete a procedure with its steps, fallbacks, name companion and all
+   * their relations. Returns false when no procedure has this id.
+   *
+   * @throws ValidationError when the entity exists and is not a procedure.
+   */
+  async delete(id: string): Promise<boolean> {
+    let deleted = false;
+    await serializeById(this.entityManager, id, async () => {
+      const existing = await this.entityManager.getEntity(id);
+      assertProcedureOrAbsent(id, existing);
+      if (!existing) return;
+      const owned = await this.collectStepEntityNames(id);
+      // deleteEntities drops every relation that touches a deleted entity.
+      await this.entityManager.deleteEntities([id, ...owned]);
+      deleted = true;
+    });
+    return deleted;
+  }
+
+  /**
+   * The stored name: the observation of the companion that the procedure
+   * reaches through `has_name`. A companion with no relation is not read.
+   */
+  private async loadName(id: string): Promise<string | undefined> {
+    const relations = await this.relationManager.getRelations(id);
+    for (const r of relations) {
+      if (r.from !== id || r.relationType !== HAS_NAME_RELATION) continue;
+      const companion = await this.entityManager.getEntity(r.to);
+      if (companion?.entityType === PROCEDURE_NAME_ENTITY_TYPE && companion.observations.length > 0) {
+        return companion.observations[0];
+      }
+    }
+    return undefined;
+  }
+
+  /** Throw when the companion name is taken by an entity of another type. */
+  private async assertCompanionSlotFree(procedure: Procedure): Promise<void> {
+    if (!storesName(procedure)) return;
+    const name = nameEntityName(procedure.id);
+    const entity = await this.entityManager.getEntity(name);
+    if (entity && entity.entityType !== PROCEDURE_NAME_ENTITY_TYPE) {
+      throw new ValidationError(
+        `Entity '${name}' exists and is not a procedure name (entityType '${entity.entityType}')`,
+        [`name: '${name}' is taken by a '${entity.entityType}' entity`],
+      );
+    }
   }
 
   // -------- internals --------
@@ -292,7 +397,7 @@ export class ProcedureStore {
     procedureId: string,
     stepNames: string[],
   ): Promise<Relation[]> {
-    const types = new Set([HAS_STEP_RELATION, PRECEDES_RELATION, HAS_FALLBACK_RELATION]);
+    const types = new Set([HAS_STEP_RELATION, PRECEDES_RELATION, HAS_FALLBACK_RELATION, HAS_NAME_RELATION]);
     const seen = new Set<string>();
     const out: Relation[] = [];
     for (const name of [procedureId, ...stepNames]) {
@@ -320,7 +425,7 @@ export class ProcedureStore {
 
   /**
    * All step entity names reachable from the procedure via `has_step`
-   * then recursive `has_fallback` edges.
+   * then recursive `has_fallback` edges, plus the name companion.
    */
   private async collectStepEntityNames(procedureId: string): Promise<string[]> {
     const procRelations = await this.relationManager.getRelations(procedureId);
@@ -328,6 +433,15 @@ export class ProcedureStore {
       .filter(r => r.from === procedureId && r.relationType === HAS_STEP_RELATION)
       .map(r => r.to);
     const seen = new Set<string>();
+    // The name companion belongs to the step graph: it is replaced and
+    // restored with the steps. A companion with no has_name relation (left
+    // by a delete in an older version) is included, so it is replaced and
+    // never read.
+    for (const r of procRelations) {
+      if (r.from === procedureId && r.relationType === HAS_NAME_RELATION) seen.add(r.to);
+    }
+    const companion = await this.entityManager.getEntity(nameEntityName(procedureId));
+    if (companion?.entityType === PROCEDURE_NAME_ENTITY_TYPE) seen.add(companion.name);
     while (queue.length > 0) {
       const name = queue.pop() as string;
       if (seen.has(name)) continue;
@@ -561,6 +675,16 @@ function buildStepGraph(procedure: Procedure): {
       to: topNames[i + 1],
       relationType: PRECEDES_RELATION,
     });
+  }
+  if (storesName(procedure)) {
+    const companion = nameEntityName(procedure.id);
+    entities.push({
+      name: companion,
+      entityType: PROCEDURE_NAME_ENTITY_TYPE,
+      observations: [procedure.name],
+      parentId: procedure.id,
+    });
+    relations.push({ from: procedure.id, to: companion, relationType: HAS_NAME_RELATION });
   }
   return { entities, relations };
 }

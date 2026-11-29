@@ -102,6 +102,16 @@ export class ProcedureManager {
     return procedure;
   }
 
+  /**
+   * Delete a procedure with its steps, name companion and their relations.
+   * Use it instead of `EntityManager.deleteEntities([id])`, which leaves
+   * the step and name entities behind. Returns false when no procedure has
+   * this id.
+   */
+  async deleteProcedure(id: string): Promise<boolean> {
+    return this.store.delete(id);
+  }
+
   /** Load by id, or undefined. */
   async getProcedure(id: string): Promise<Procedure | undefined> {
     return this.store.load(id);

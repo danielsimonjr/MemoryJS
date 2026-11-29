@@ -550,7 +550,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 711
+      "loc": 701
     },
     {
       "file": "src/agent/harness/ConcurrencyLimiter.ts",
@@ -620,7 +620,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 640
+      "loc": 641
     },
     {
       "file": "src/agent/InMemoryBackend.ts",
@@ -1145,21 +1145,21 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 26
+      "loc": 30
     },
     {
       "file": "src/agent/procedural/ProcedureManager.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 237
+      "loc": 247
     },
     {
       "file": "src/agent/procedural/ProcedureStore.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 639
+      "loc": 763
     },
     {
       "file": "src/agent/procedural/StepSequencer.ts",
@@ -2706,7 +2706,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 72
+      "loc": 74
     },
     {
       "file": "src/types/progress.ts",
@@ -4631,7 +4631,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 488
+      "loc": 666
     },
     {
       "file": "tests/unit/agent/profile-manager-basics.test.ts",

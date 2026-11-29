@@ -364,7 +364,7 @@ etc.):
 
 | Manager | Old shape | New shape |
 |---|---|---|
-| `ProcedureStore` / `ProcedureManager` | `[procedure-steps]:` / `[procedure-meta]:` JSON observations | `procedure-step` entities (`${procId}::step-${order}`) linked via `has_step` / `precedes` / `has_fallback` |
+| `ProcedureStore` / `ProcedureManager` | `[procedure-steps]:` / `[procedure-meta]:` JSON observations | `procedure-step` entities (`${procId}::step-${order}`) linked via `has_step` / `precedes` / `has_fallback`; a name that differs from the id is a `procedure-name` companion (`${procId}::name`) linked by `has_name` |
 | `WorkThreadManager` | Entire thread as one `JSON.stringify` observation | Scalar `[title]` / `[status]` / `[owner]` / `[priority]` / `[created-at]` / `[updated-at]` lines + `[meta]:` key=value lines; `parentId`/`blockedBy` rehydrated from `child_of` / `blocked_by` relations |
 | `SessionCheckpointManager` | `[CHECKPOINT] {json}` observations | `session-checkpoint` entities (`parentId` = session) with `[session-id]` / `[label]` / `[created-at]` scalar lines + per-item `[working-memory]` / `[decay]` / `[meta]` lines, linked via `has_checkpoint` + `snapshots` |
 

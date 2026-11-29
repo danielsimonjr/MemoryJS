@@ -36,6 +36,7 @@ import { validateNonEmpty } from '../utils/schemas.js';
 import {
   PROCEDURE_ENTITY_TYPE,
   PROCEDURE_STEP_ENTITY_TYPE,
+  PROCEDURE_OBSERVATION_PREFIXES,
 } from './procedural/ProcedureStore.js';
 
 /** Error codes returned by {@link applyGuardedEdit}. */
@@ -126,17 +127,6 @@ const DELETE_SHAPED_KEYS = [
   'add_nodes',
   'add_edges',
   'deleteEntity',
-] as const;
-
-const PROCEDURE_OBSERVATION_PREFIXES = [
-  '[success-rate]: ',
-  '[execution-count]: ',
-  '[order]: ',
-  '[action]: ',
-  '[timeout]: ',
-  '[param]: ',
-  '[procedure-steps]:',
-  '[procedure-meta]:',
 ] as const;
 
 const CHANGE_KEYS = [
