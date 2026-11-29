@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ProcedureManager.addProcedure` (and `ProcedureStore.save`) on an existing procedure id now
+  replaces the stored procedure with the new one. Before, the procedure entity kept its old
+  description and triggers, and the new steps were grafted onto the old step graph, so the stored
+  procedure did not equal the returned one. The call does not throw. The doc comments of both
+  methods now state the upsert contract. No exported type changes.
+
+### Fixed
+
 - The publish gate (`test:ci`) no longer fails on a busy host because of its limits. All changes are in `tests/`, with no `src/` change. (1) `tests/helpers/slowTest.ts` holds one limit, `SLOW_TEST_TIMEOUT_MS` (450 s), for the tests that start git, touch hundreds of files or run a learning loop; the measured basis is in that file. The default limit of 30 s does not change. (2) Three absolute wall-time bounds no longer measure the host: the `LLMRubricJudge` abort test runs on fake timers, the `threadPool` timeout test starts its clock after the worker warm-up, and the `InteractionLog` select-regex bound is 5 s with the cap value asserted without a clock. (3) `SkillHardening` item 4 injects the swap failures by destination, not by rename count; a transient Windows `EPERM` repeat of the first rename was counted as the swap. (4) 16 bare recursive `rmSync` calls in 12 agent test files use `removeTempDir`, which retries.
 - Test helper `removeTempDir` (`tests/helpers/tempStorage.ts`) removes with `maxRetries` and `retryDelay`, so a late write on Windows does not fail a cleanup with ENOTEMPTY. No `src/` change.
 - `GraphStorage`: the readFile load path dropped a JSONL line that starts with a BOM (U+FEFF) or a no-break space (U+00A0), and the mmap load path loaded it. The line parser now trims each line, so both paths load the same lines. `BackupManager` restore and `RefIndex` load follow the same rule.

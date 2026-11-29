@@ -67,6 +67,50 @@ describe('3B.4 Procedural Memory', () => {
       expect(await manager.getProcedure('does-not-exist')).toBeUndefined();
     });
 
+    it('adding an existing id replaces the stored procedure (upsert)', async () => {
+      await manager.addProcedure({
+        id: 'proc-upsert',
+        description: 'first body',
+        steps: [{ order: 1, action: 'a', parameters: {} }],
+        triggers: ['first'],
+      });
+      const second = await manager.addProcedure({
+        id: 'proc-upsert',
+        description: 'second body',
+        steps: [
+          { order: 1, action: 'x', parameters: {} },
+          { order: 2, action: 'y', parameters: {} },
+          { order: 3, action: 'z', parameters: {} },
+        ],
+        triggers: ['second'],
+      });
+
+      const loaded = await manager.getProcedure('proc-upsert');
+      expect(loaded?.description).toBe('second body');
+      expect(loaded?.triggers).toEqual(['second']);
+      expect(loaded?.steps.map(s => s.action)).toEqual(['x', 'y', 'z']);
+      expect(loaded?.steps).toHaveLength(second.steps.length);
+    });
+
+    it('a shorter replacement leaves no step of the first procedure', async () => {
+      await manager.addProcedure({
+        id: 'proc-shrink',
+        steps: [
+          { order: 1, action: 'a', parameters: {} },
+          { order: 2, action: 'b', parameters: {} },
+          { order: 3, action: 'c', parameters: {} },
+        ],
+      });
+      await manager.addProcedure({
+        id: 'proc-shrink',
+        steps: [{ order: 1, action: 'only', parameters: {} }],
+      });
+
+      const loaded = await manager.getProcedure('proc-shrink');
+      expect(loaded?.steps.map(s => s.action)).toEqual(['only']);
+      expect(await entityManager.getEntity('proc-shrink::step-2')).toBeNull();
+    });
+
     it('throws when steps is omitted', async () => {
       await expect(manager.addProcedure({ name: 'bad' })).rejects.toThrow();
     });

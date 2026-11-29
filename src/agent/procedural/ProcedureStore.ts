@@ -79,14 +79,20 @@ export class ProcedureStore {
   ) {}
 
   /**
-   * Persist a new procedure. The entity name = `procedure.id`; each step
+   * Persist a procedure (upsert). The entity name = `procedure.id`; each step
    * (and recursive fallback) becomes its own `procedure-step` entity
    * linked via `has_step` / `precedes` / `has_fallback` relations.
-   * Idempotent on duplicate id (relies on `EntityManager.createEntities`
-   * skip-duplicate semantics). Step `order` values are assumed unique
-   * within a procedure (they name the step entities).
+   * When a procedure with the same id exists, `procedure` replaces it
+   * through `update`: description, triggers, scalars and the whole step
+   * graph are the new ones, and no old step remains. Step `order` values
+   * are assumed unique within a procedure (they name the step entities).
    */
   async save(procedure: Procedure): Promise<void> {
+    const existing = await this.entityManager.getEntity(procedure.id);
+    if (existing?.entityType === PROCEDURE_ENTITY_TYPE) {
+      await this.update(procedure);
+      return;
+    }
     await this.entityManager.createEntities([
       {
         name: procedure.id,
