@@ -1159,7 +1159,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 450
+      "loc": 459
     },
     {
       "file": "src/agent/procedural/StepSequencer.ts",
@@ -4631,7 +4631,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 488
+      "loc": 523
     },
     {
       "file": "tests/unit/agent/profile-manager-basics.test.ts",
