@@ -10,15 +10,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `ProcedureStore` now stores `Procedure.name`. Before, `load` always returned `name = id`, so a
-  name given to `addProcedure` was lost. The name is an additive `[name]: <name>` observation on
-  the procedure entity, written only when the name differs from the id. A record written before
-  this change has no such line and reads back `name = id`, as before. No migration and no format
-  version change. No exported type changes.
-- Compatibility with older readers (measured with the published 5.1.0): an older memoryjs does not
-  reject the new line. It shows it inside `description` (`"Send a link.\n[name]: Reset password"`)
-  and returns `name = id`. If an older memoryjs then rewrites the procedure (for example through
-  `refineProcedure`), it folds the line into the description observation, and a newer reader then
-  also returns `name = id` with the line inside `description`.
+  name given to `addProcedure` was lost. The name is a companion entity `<id>::name` (type
+  `procedure-name`, one observation: the name, parent: the procedure) linked by a `has_name`
+  relation. The procedure entity itself does not change, so older readers are not affected.
+  - `load` reads the name only through the `has_name` relation. With no relation, the name is the id.
+  - A save replaces the companion with the steps, so a procedure never has two companions.
+  - The companion is written only when the name is not blank and differs from the id. A later save
+    whose name equals the id removes it. An empty or blank name reads back as the id. A name over
+    the observation length limit throws before any write.
+  - The companion has its own entity type, so it never appears in a list of `procedure` entities.
+  - A record written before this change has no companion and reads back `name = id`, as before. No
+    migration and no format version change.
+- New `ProcedureManager.deleteProcedure(id)` and `ProcedureStore.delete(id)`: they delete the
+  procedure, its steps and fallbacks, its name companion and all their relations.
+  `EntityManager.deleteEntities([id])` leaves the step and name entities behind.
+- Compatibility with older readers, measured with the published 4.2.0 and 5.1.0 on JSONL and SQLite
+  (`node scripts/procedure-name-compat.mjs <package-dir> [--sqlite]`): an older reader returns
+  `name = id` with an unchanged description, and an older write (`refineProcedure`) keeps the
+  companion and its relation. **Residual:** a delete by an older version (`deleteEntities([id])`)
+  removes the relation and leaves the companion as an orphan entity. No reader uses an orphan, and
+  the next save of that id replaces it. It stays visible to generic entity search until then.
+- `GuardedComponentEdit` uses the reserved procedure observation prefixes from `ProcedureStore`
+  (`PROCEDURE_OBSERVATION_PREFIXES`) instead of its own copy of the list.
+
+  No exported type changes.
 - `ProcedureManager.addProcedure` (and `ProcedureStore.save`) on an existing procedure id now
   replaces the stored procedure with the new one. Before, the procedure entity kept its old
   description and triggers, and the new steps were grafted onto the old step graph, so the stored

@@ -25,7 +25,13 @@ import {
   HAS_STEP_RELATION,
   PRECEDES_RELATION,
   HAS_FALLBACK_RELATION,
+  ProcedureManager,
 } from '../../../src/agent/procedural/index.js';
+import {
+  nameEntityName,
+  PROCEDURE_NAME_ENTITY_TYPE,
+  HAS_NAME_RELATION,
+} from '../../../src/agent/procedural/ProcedureStore.js';
 import type { Procedure, ProcedureStep } from '../../../src/types/procedure.js';
 
 describe('3B.4 ProcedureStore (decomposed graph shape)', () => {
@@ -80,11 +86,136 @@ describe('3B.4 ProcedureStore (decomposed graph shape)', () => {
       expect((await store.load('proc-test'))?.name).toBe('Renamed');
     });
 
-    it('writes no name line when the name equals the id', async () => {
-      await store.save(makeProcedure());
+    const companionsOf = async (id: string) =>
+      (await entityManager.listEntities({ entityType: PROCEDURE_NAME_ENTITY_TYPE }))
+        .filter(e => e.name.startsWith(`${id}::`));
+
+    it('stores the name in a companion entity, not on the procedure entity', async () => {
+      await store.save(makeProcedure({ name: 'Reset password' }));
       const entity = await entityManager.getEntity('proc-test');
-      expect(entity?.observations.some(o => o.startsWith('[name]: '))).toBe(false);
+      expect(entity?.observations).not.toContain('Reset password');
+      const companion = await entityManager.getEntity(nameEntityName('proc-test'));
+      expect(companion?.entityType).toBe(PROCEDURE_NAME_ENTITY_TYPE);
+      expect(companion?.observations).toEqual(['Reset password']);
+      expect(companion?.parentId).toBe('proc-test');
+      const rels = await relationManager.getRelations('proc-test');
+      expect(rels.filter(r => r.relationType === HAS_NAME_RELATION)).toEqual([
+        expect.objectContaining({ from: 'proc-test', to: nameEntityName('proc-test') }),
+      ]);
+    });
+
+    it('(1) a second save updates the one companion, never adds a second', async () => {
+      await store.save(makeProcedure({ name: 'First' }));
+      await store.save(makeProcedure({ name: 'Second' }));
+      await store.update(makeProcedure({ name: 'Third' }));
+      expect(await companionsOf('proc-test')).toHaveLength(1);
+      const rels = (await relationManager.getRelations('proc-test'))
+        .filter(r => r.from === 'proc-test' && r.relationType === HAS_NAME_RELATION);
+      expect(rels).toHaveLength(1);
+      expect((await store.load('proc-test'))?.name).toBe('Third');
+    });
+
+    it('(2) the reader takes the name only through has_name, else the id', async () => {
+      await store.save(makeProcedure());
+      await entityManager.createEntities([{
+        name: nameEntityName('proc-test'),
+        entityType: PROCEDURE_NAME_ENTITY_TYPE,
+        observations: ['Unlinked'],
+        parentId: 'proc-test',
+      }]);
       expect((await store.load('proc-test'))?.name).toBe('proc-test');
+    });
+
+    it('(2) a "[name]:" line in the description is description text', async () => {
+      await store.save(makeProcedure({ description: '[name]: not a name' }));
+      const loaded = await store.load('proc-test');
+      expect(loaded?.name).toBe('proc-test');
+      expect(loaded?.description).toBe('[name]: not a name');
+    });
+
+    it('(3) delete removes the procedure, steps, companion and relations', async () => {
+      await store.save(makeProcedure({
+        name: 'Named',
+        steps: [{ order: 1, action: 'a', parameters: {}, fallback: { order: 1, action: 'b', parameters: {} } }],
+      }));
+      expect(await store.delete('proc-test')).toBe(true);
+      const left = (await entityManager.listEntities({}))
+        .filter(e => e.name === 'proc-test' || e.name.startsWith('proc-test::'));
+      expect(left).toEqual([]);
+      const graph = await storage.loadGraph();
+      expect(graph.relations.filter(r => r.from.startsWith('proc-test') || r.to.startsWith('proc-test')))
+        .toEqual([]);
+      expect(await store.delete('proc-test')).toBe(false);
+    });
+
+    it('(3) delete throws for an entity that is not a procedure', async () => {
+      await entityManager.createEntities([{ name: 'deploy', entityType: 'project', observations: ['p'] }]);
+      await expect(store.delete('deploy')).rejects.toThrow(/not a procedure/);
+      expect(await entityManager.getEntity('deploy')).not.toBeNull();
+    });
+
+    it('(4) a companion never appears as a procedure', async () => {
+      await store.save(makeProcedure({ name: 'Reset password' }));
+      const procedures = await entityManager.listEntities({ entityType: PROCEDURE_ENTITY_TYPE });
+      expect(procedures.map(e => e.name)).toEqual(['proc-test']);
+      expect(await store.load(nameEntityName('proc-test'))).toBeUndefined();
+      expect(await migrateLegacyProcedures(entityManager, relationManager)).toBe(0);
+      const manager = new ProcedureManager(entityManager, relationManager);
+      expect(await manager.getProcedure(nameEntityName('proc-test'))).toBeUndefined();
+    });
+
+    it('(5) no companion when the name equals the id', async () => {
+      await store.save(makeProcedure());
+      expect(await companionsOf('proc-test')).toEqual([]);
+      expect((await store.load('proc-test'))?.name).toBe('proc-test');
+    });
+
+    it('(5) a later save with name = id removes the companion', async () => {
+      await store.save(makeProcedure({ name: 'Named' }));
+      await store.save(makeProcedure({ name: 'proc-test' }));
+      expect(await companionsOf('proc-test')).toEqual([]);
+      const rels = await relationManager.getRelations('proc-test');
+      expect(rels.some(r => r.relationType === HAS_NAME_RELATION)).toBe(false);
+      expect((await store.load('proc-test'))?.name).toBe('proc-test');
+    });
+
+    it('an empty or blank name stores no companion and reads back as the id', async () => {
+      await store.save(makeProcedure({ name: '' }));
+      expect((await store.load('proc-test'))?.name).toBe('proc-test');
+      await store.save(makeProcedure({ name: '   ' }));
+      expect(await companionsOf('proc-test')).toEqual([]);
+      expect((await store.load('proc-test'))?.name).toBe('proc-test');
+    });
+
+    it('a name over the observation limit throws before any write', async () => {
+      await store.save(makeProcedure({ name: 'Old name' }));
+      await expect(store.save(makeProcedure({ name: 'n'.repeat(6000), description: 'new' })))
+        .rejects.toThrow();
+      const loaded = await store.load('proc-test');
+      expect(loaded?.name).toBe('Old name');
+      expect(loaded?.description).toBe('A test procedure.');
+    });
+
+    it('residual: after a delete by an older version, the next save replaces the orphan', async () => {
+      await store.save(makeProcedure({ name: 'Old name' }));
+      // An older version deletes with deleteEntities([id]); the companion stays.
+      await entityManager.deleteEntities(['proc-test']);
+      expect(await entityManager.getEntity(nameEntityName('proc-test'))).not.toBeNull();
+      await store.save(makeProcedure({ name: 'New name' }));
+      expect(await companionsOf('proc-test')).toHaveLength(1);
+      expect((await store.load('proc-test'))?.name).toBe('New name');
+      await entityManager.deleteEntities(['proc-test']);
+      await store.save(makeProcedure());
+      expect(await companionsOf('proc-test')).toEqual([]);
+      expect((await store.load('proc-test'))?.name).toBe('proc-test');
+    });
+
+    it('throws when the companion name is taken by another entity type', async () => {
+      await entityManager.createEntities([{
+        name: nameEntityName('proc-test'), entityType: 'note', observations: ['x'],
+      }]);
+      await expect(store.save(makeProcedure({ name: 'Named' }))).rejects.toThrow(/not a procedure name/);
+      expect(await entityManager.getEntity('proc-test')).toBeNull();
     });
 
     it('a record written before names were stored reads back name = id', async () => {

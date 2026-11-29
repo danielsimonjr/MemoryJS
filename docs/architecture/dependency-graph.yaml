@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 427
   totalModules: 12
-  totalExports: 3108
+  totalExports: 3112
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -1888,6 +1888,7 @@ modules:
           imports:
             - PROCEDURE_ENTITY_TYPE
             - PROCEDURE_STEP_ENTITY_TYPE
+            - PROCEDURE_OBSERVATION_PREFIXES
       exports:
         - applyGuardedEdit
         - noteHelped
@@ -8317,6 +8318,10 @@ modules:
         - HAS_STEP_RELATION
         - PRECEDES_RELATION
         - HAS_FALLBACK_RELATION
+        - PROCEDURE_NAME_ENTITY_TYPE
+        - HAS_NAME_RELATION
+        - PROCEDURE_OBSERVATION_PREFIXES
+        - nameEntityName
         - stepEntityName
         - fallbackEntityName
         - migrateLegacyProcedures
@@ -8325,6 +8330,7 @@ modules:
       classes:
         - ProcedureStore
       functions:
+        - nameEntityName
         - stepEntityName
         - fallbackEntityName
         - migrateLegacyProcedures
@@ -8335,6 +8341,9 @@ modules:
         - HAS_STEP_RELATION
         - PRECEDES_RELATION
         - HAS_FALLBACK_RELATION
+        - PROCEDURE_NAME_ENTITY_TYPE
+        - HAS_NAME_RELATION
+        - PROCEDURE_OBSERVATION_PREFIXES
     src/agent/procedural/StepSequencer.ts:
       description: Step Sequencer (3B.4)
       externalDependencies: []
@@ -22503,14 +22512,14 @@ reachability:
 statistics:
   totalTypeScriptFiles: 427
   totalModules: 12
-  totalLinesOfCode: 140565
-  totalExports: 3108
+  totalLinesOfCode: 140687
+  totalExports: 3112
   totalClasses: 310
   totalInterfaces: 881
-  totalFunctions: 733
+  totalFunctions: 734
   totalTypeGuards: 52
   totalEnums: 4
-  totalConstants: 204
+  totalConstants: 207
   totalReExports: 1858
   totalTypeOnlyImports: 886
   runtimeCircularDeps: 0

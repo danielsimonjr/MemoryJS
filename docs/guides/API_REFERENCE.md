@@ -2181,6 +2181,7 @@ declare class ProcedureManager {
     threshold?: number,
   ): Promise<ProcedureMatch[]>;
   refineProcedure(id: string, feedback: ProcedureFeedback): Promise<Procedure>;
+  deleteProcedure(id: string): Promise<boolean>; // removes steps, name companion and relations
 }
 
 declare class StepSequencer {

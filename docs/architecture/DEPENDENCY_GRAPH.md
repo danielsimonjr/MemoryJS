@@ -885,7 +885,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/proceduralGraph.js` | `PGEdge, PGEvaluationReport, PGSnapshot, PGRoundRecord` | Import (type-only) |
 | `./procedural/graph/canonical.js` | `graphDigest` | Import |
 | `../utils/schemas.js` | `validateNonEmpty` | Import |
-| `./procedural/ProcedureStore.js` | `PROCEDURE_ENTITY_TYPE, PROCEDURE_STEP_ENTITY_TYPE` | Import |
+| `./procedural/ProcedureStore.js` | `PROCEDURE_ENTITY_TYPE, PROCEDURE_STEP_ENTITY_TYPE, PROCEDURE_OBSERVATION_PREFIXES` | Import |
 
 **Exports:**
 - Classes: `GuardedEditError`
@@ -2899,8 +2899,8 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Classes: `ProcedureStore`
-- Functions: `stepEntityName`, `fallbackEntityName`, `migrateLegacyProcedures`, `decodeProcedure`
-- Constants: `PROCEDURE_ENTITY_TYPE`, `PROCEDURE_STEP_ENTITY_TYPE`, `HAS_STEP_RELATION`, `PRECEDES_RELATION`, `HAS_FALLBACK_RELATION`
+- Functions: `nameEntityName`, `stepEntityName`, `fallbackEntityName`, `migrateLegacyProcedures`, `decodeProcedure`
+- Constants: `PROCEDURE_ENTITY_TYPE`, `PROCEDURE_STEP_ENTITY_TYPE`, `HAS_STEP_RELATION`, `PRECEDES_RELATION`, `HAS_FALLBACK_RELATION`, `PROCEDURE_NAME_ENTITY_TYPE`, `HAS_NAME_RELATION`, `PROCEDURE_OBSERVATION_PREFIXES`
 
 ---
 
@@ -8129,12 +8129,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 427 |
 | Total Modules | 12 |
-| Total Lines of Code | 140565 |
-| Total Exports | 3108 |
+| Total Lines of Code | 140687 |
+| Total Exports | 3112 |
 | Total Re-exports | 1858 |
 | Total Classes | 310 |
 | Total Interfaces | 881 |
-| Total Functions | 733 |
+| Total Functions | 734 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 886 |
