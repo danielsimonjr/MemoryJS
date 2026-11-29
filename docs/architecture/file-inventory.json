@@ -4260,7 +4260,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 97
+      "loc": 99
     },
     {
       "file": "tests/unit/agent/learning/LearningAccountant.test.ts",
