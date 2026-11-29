@@ -18,6 +18,13 @@ import type { RankedSearch } from '../../search/RankedSearch.js';
 import type { SearchResult } from '../../types/index.js';
 import { QueryRewriter } from './QueryRewriter.js';
 
+/** Estimated tokens per search result in the cost estimate. */
+const TOKENS_PER_RESULT = 50;
+/** Estimated tokens per query token in the cost estimate. */
+const TOKENS_PER_QUERY_TOKEN = 5;
+/** Query headroom above the fixed retrieval cost in the default `costThreshold`. */
+const DEFAULT_QUERY_HEADROOM_TOKENS = 1000;
+
 /** Caller-supplied context for a retrieval decision. */
 export interface RetrievalContext {
   /** Free-text query. */
@@ -65,7 +72,12 @@ export interface ActiveRetrievalConfig {
   minCoverage?: number;
   /** Per-round result limit. Default 10. */
   resultsPerRound?: number;
-  /** Cost-budget cutoff for `shouldRetrieve`. Default 1000 tokens. */
+  /**
+   * Cost-budget cutoff for `shouldRetrieve`, in tokens. The default is the
+   * fixed retrieval cost (`resultsPerRound` x `maxRounds` x 50) plus 1000
+   * tokens of query headroom, so the default grants a query of up to 200
+   * tokens. An explicit value is used as given.
+   */
   costThreshold?: number;
   /** How many tokens to add per round via `QueryRewriter`. Default 3. */
   expansionLimit?: number;
@@ -92,7 +104,8 @@ export class ActiveRetrievalController {
     this.maxRounds = config.maxRounds ?? 3;
     this.minCoverage = config.minCoverage ?? 0.6;
     this.resultsPerRound = config.resultsPerRound ?? 10;
-    this.costThreshold = config.costThreshold ?? 1000;
+    this.costThreshold = config.costThreshold
+      ?? this.retrievalOverhead() + DEFAULT_QUERY_HEADROOM_TOKENS;
     this.expansionLimit = config.expansionLimit ?? 3;
   }
 
@@ -107,9 +120,7 @@ export class ActiveRetrievalController {
     if (tokens.length === 0) {
       return { retrieve: false, estimatedCost: 0, reason: 'Empty query' };
     }
-    // Rough cost = ~50 tokens per result + query overhead.
-    const estimatedCost = tokens.length * 5
-      + this.resultsPerRound * this.maxRounds * 50;
+    const estimatedCost = tokens.length * TOKENS_PER_QUERY_TOKEN + this.retrievalOverhead();
     const budget = context.budgetTokens ?? this.costThreshold;
     if (estimatedCost > budget) {
       return {
@@ -171,6 +182,11 @@ export class ActiveRetrievalController {
       bestCoverage: bestRound?.coverage ?? 0,
       rounds,
     };
+  }
+
+  /** Fixed part of the cost estimate: about 50 tokens per result, every round. */
+  private retrievalOverhead(): number {
+    return this.resultsPerRound * this.maxRounds * TOKENS_PER_RESULT;
   }
 
   /**

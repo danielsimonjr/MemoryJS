@@ -222,7 +222,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/reconstruction/ReconstructiveMemory.ts` | src | reachable | 151 |
 | `src/agent/recordQuery.ts` | src | reachable | 30 |
 | `src/agent/RelationConsolidator.ts` | src | reachable | 962 |
-| `src/agent/retrieval/ActiveRetrievalController.ts` | src | reachable | 189 |
+| `src/agent/retrieval/ActiveRetrievalController.ts` | src | reachable | 205 |
 | `src/agent/retrieval/index.ts` | src | reachable | 20 |
 | `src/agent/retrieval/QueryRewriter.ts` | src | reachable | 83 |
 | `src/agent/RoleProfiles.ts` | src | reachable | 237 |
@@ -559,7 +559,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/adapters/RestRouter.test.ts` | tests | test | 203 |
 | `tests/unit/agent/AccessTracker.recordBatch.test.ts` | tests | test | 101 |
 | `tests/unit/agent/AccessTracker.test.ts` | tests | test | 744 |
-| `tests/unit/agent/ActiveRetrieval.test.ts` | tests | test | 194 |
+| `tests/unit/agent/ActiveRetrieval.test.ts` | tests | test | 222 |
 | `tests/unit/agent/agent-memory-manager-diary.test.ts` | tests | test | 71 |
 | `tests/unit/agent/AgentEnvDefaults.test.ts` | tests | test | 144 |
 | `tests/unit/agent/AgentMemoryManager.collaborativeSynthesis.test.ts` | tests | test | 25 |

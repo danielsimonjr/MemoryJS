@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   description and triggers, and the new steps were grafted onto the old step graph, so the stored
   procedure did not equal the returned one. The call does not throw. The doc comments of both
   methods now state the upsert contract. No exported type changes.
+- `ActiveRetrievalController.shouldRetrieve` can now grant a retrieval with the default config. The
+  old default `costThreshold` (1000) was below the smallest cost the estimate can produce (1505 with
+  the default `maxRounds` 3 and `resultsPerRound` 10), so the default always said no. The default
+  is now derived from the config: `resultsPerRound` x `maxRounds` x 50 plus 1000 tokens of query
+  headroom (2500 with the defaults). An explicit `costThreshold` keeps its meaning. No exported
+  type changes.
 
 ### Fixed
 
