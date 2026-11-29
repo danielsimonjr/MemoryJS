@@ -210,6 +210,18 @@ describe('3B.4 ProcedureStore (decomposed graph shape)', () => {
       expect((await store.load('proc-test'))?.name).toBe('proc-test');
     });
 
+    it('a save with name = id never deletes another entity named <id>::name', async () => {
+      await entityManager.createEntities([{
+        name: nameEntityName('proc-test'), entityType: 'note', observations: ['keep me'],
+      }]);
+      await store.save(makeProcedure());
+      const note = await entityManager.getEntity(nameEntityName('proc-test'));
+      expect(note?.entityType).toBe('note');
+      expect(note?.observations).toEqual(['keep me']);
+      await store.save(makeProcedure({ description: 'again' }));
+      expect((await entityManager.getEntity(nameEntityName('proc-test')))?.entityType).toBe('note');
+    });
+
     it('throws when the companion name is taken by another entity type', async () => {
       await entityManager.createEntities([{
         name: nameEntityName('proc-test'), entityType: 'note', observations: ['x'],

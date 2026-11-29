@@ -190,7 +190,9 @@ export class ProcedureStore {
       // A name companion left by a delete in an older version would make
       // createEntities skip the new one, so the stale name would stay.
       const orphan = await this.entityManager.getEntity(nameEntityName(procedure.id));
-      if (orphan) await this.entityManager.deleteEntities([orphan.name]);
+      if (orphan?.entityType === PROCEDURE_NAME_ENTITY_TYPE) {
+        await this.entityManager.deleteEntities([orphan.name]);
+      }
       await this.entityManager.createEntities([procedureEntity(procedure)]);
       await this.createStepGraph(procedure);
     });
