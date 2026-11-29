@@ -17,6 +17,7 @@ import {
   FsReadMmapBackend,
 } from '../../../../src/core/mmap/FsReadMmapBackend.js';
 import { streamLines } from '../../../../src/core/mmap/IMmapBackend.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../../helpers/slowTest.js';
 
 describe('FsReadMmapBackend', () => {
   let tempDir: string;
@@ -209,7 +210,7 @@ describe('FsReadMmapBackend', () => {
       }
       expect(collected).toEqual(lines);
       await backend.close(handle);
-    });
+    }, SLOW_TEST_TIMEOUT_MS);
   });
 
   describe('resource leak protection', () => {

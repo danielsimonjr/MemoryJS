@@ -149,6 +149,10 @@ import { GitRunner } from '../../../../src/features/amr/GitRunner.js';
 import { ManagerContext } from '../../../../src/core/ManagerContext.js';
 import { ValidationError } from '../../../../src/utils/errors.js';
 import type { Entity, Relation } from '../../../../src/types/types.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../../helpers/slowTest.js';
+
+// Every test of this file starts git or touches hundreds of files. See the constant for the basis.
+vi.setConfig({ testTimeout: SLOW_TEST_TIMEOUT_MS });
 
 let dirs: string[] = [];
 let ctxs: ManagerContext[] = [];
@@ -752,7 +756,7 @@ describe('phase 4 review regressions', () => {
     const rep = await importAmr(ctx, root, { dryRun: false });
     expect(rep.relations.created).toBe(n);
     expect((await ctx.relationManager.getRelations('a')).filter((r) => r.from === 'a').length).toBe(n);
-  }, 60_000);
+  });
 
   it('creates new entities in batches, one save per batch', async () => {
     const root = tmp('amr-batch-');
@@ -762,7 +766,7 @@ describe('phase 4 review regressions', () => {
     const rep = await importAmr(ctx, root, { dryRun: false });
     expect(rep.entities.filter((e) => e.action === 'create')).toHaveLength(1001);
     expect(spy).toHaveBeenCalledTimes(2);
-  }, 60_000);
+  });
 
   it('F12: reconcile keeps a relation whose target file has an error', async () => {
     const ctx = newCtx();

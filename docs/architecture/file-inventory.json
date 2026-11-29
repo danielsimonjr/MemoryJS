@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1077,
+  "totalFiles": 1078,
   "byDisposition": {
     "reachable": 423,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 618,
+    "test": 619,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 427,
-    "tests": 618,
+    "tests": 619,
     "tools": 10,
     "config": 2
   },
@@ -3185,11 +3185,18 @@
       "loc": 127
     },
     {
+      "file": "tests/helpers/slowTest.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 25
+    },
+    {
       "file": "tests/helpers/tempStorage.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 93
+      "loc": 96
     },
     {
       "file": "tests/integration/agent/access-tracking.test.ts",
@@ -3210,7 +3217,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 110
+      "loc": 111
     },
     {
       "file": "tests/integration/agent/recursa-leaf-learner.test.ts",
@@ -3224,7 +3231,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 171
+      "loc": 172
     },
     {
       "file": "tests/integration/backup-compression.test.ts",
@@ -3532,7 +3539,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 196
+      "loc": 200
     },
     {
       "file": "tests/unit/adapters/ApiKeyAuthMiddleware.test.ts",
@@ -3651,7 +3658,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 70
+      "loc": 71
     },
     {
       "file": "tests/unit/agent/AgentEnvDefaults.test.ts",
@@ -3791,7 +3798,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 478
+      "loc": 479
     },
     {
       "file": "tests/unit/agent/ConsolidationPipeline.mergeDelta.test.ts",
@@ -3833,14 +3840,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 166
+      "loc": 167
     },
     {
       "file": "tests/unit/agent/context-window-manager-wakeup.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 226
+      "loc": 227
     },
     {
       "file": "tests/unit/agent/ContextProfileManager.test.ts",
@@ -3973,7 +3980,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 71
+      "loc": 78
     },
     {
       "file": "tests/unit/agent/evaluation/LLMRubricJudge.test.ts",
@@ -4043,7 +4050,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 598
+      "loc": 599
     },
     {
       "file": "tests/unit/agent/harness/ConcurrencyLimiter.test.ts",
@@ -4064,7 +4071,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 146
+      "loc": 155
     },
     {
       "file": "tests/unit/agent/harness/InteractionLog.test.ts",
@@ -4309,14 +4316,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 208
+      "loc": 209
     },
     {
       "file": "tests/unit/agent/learning/RecursiveLiveK.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 121
+      "loc": 122
     },
     {
       "file": "tests/unit/agent/learning/RecursivePlanBudget.test.ts",
@@ -4470,21 +4477,21 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 118
+      "loc": 119
     },
     {
       "file": "tests/unit/agent/procedural/graph/backing/memory.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 55
+      "loc": 56
     },
     {
       "file": "tests/unit/agent/procedural/graph/backing/sqlite.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 121
+      "loc": 122
     },
     {
       "file": "tests/unit/agent/procedural/graph/canonical-compare.test.ts",
@@ -4533,7 +4540,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 429
+      "loc": 430
     },
     {
       "file": "tests/unit/agent/procedural/graph/ProceduralGraph.test.ts",
@@ -4631,14 +4638,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 78
+      "loc": 79
     },
     {
       "file": "tests/unit/agent/profile-manager-extraction.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 91
+      "loc": 92
     },
     {
       "file": "tests/unit/agent/ProjectContextManager.dedupByKey.test.ts",
@@ -4694,7 +4701,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 120
+      "loc": 121
     },
     {
       "file": "tests/unit/agent/reconstruction/MemoryToolkit.test.ts",
@@ -4806,7 +4813,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 179
+      "loc": 187
     },
     {
       "file": "tests/unit/agent/skills/SkillIOConfinement.test.ts",
@@ -4932,7 +4939,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 315
+      "loc": 319
     },
     {
       "file": "tests/unit/cli/ansi.test.ts",
@@ -5520,7 +5527,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 192
+      "loc": 193
     },
     {
       "file": "tests/unit/core/ManagerContext.learningLoop.test.ts",
@@ -5548,7 +5555,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 275
+      "loc": 276
     },
     {
       "file": "tests/unit/core/mmap/GraphStorage-mmap-wiring.test.ts",
@@ -5905,7 +5912,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 560
+      "loc": 561
     },
     {
       "file": "tests/unit/features/amr/AmrReader.test.ts",
@@ -5919,14 +5926,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 1058
+      "loc": 1062
     },
     {
       "file": "tests/unit/features/amr/AmrWriter.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 1344
+      "loc": 1348
     },
     {
       "file": "tests/unit/features/amr/observationMetaMeta.test.ts",
@@ -6080,7 +6087,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 1777
+      "loc": 1778
     },
     {
       "file": "tests/unit/features/IOManager.xmlGoldens.test.ts",
@@ -6780,7 +6787,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 558
+      "loc": 559
     },
     {
       "file": "tests/unit/search/tiered/ITieredIndex.test.ts",
@@ -6885,7 +6892,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 374
+      "loc": 378
     },
     {
       "file": "tests/unit/tools/segment-jsonl.test.ts",
@@ -7410,7 +7417,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 513
+      "loc": 520
     },
     {
       "file": "tests/unit/utils/timing.test.ts",

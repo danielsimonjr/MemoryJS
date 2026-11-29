@@ -2,12 +2,13 @@
  * In-memory procedural-graph backing contract runner.
  */
 
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { InMemoryProceduralGraphBacking } from '../../../../../../src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.js';
 import { createProceduralGraphBacking } from '../../../../../../src/agent/procedural/graph/backing/IProceduralGraphBacking.js';
 import { runBackingContract } from './backingContract.js';
+import { removeTempDir } from '../../../../../helpers/tempStorage.js';
 
 runBackingContract('memory', async () => new InMemoryProceduralGraphBacking());
 
@@ -40,7 +41,7 @@ describe('createProceduralGraphBacking memory factory', () => {
       expect(backing.kind).toBe('sqlite');
       await backing.close();
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDir(dir);
     }
   });
 

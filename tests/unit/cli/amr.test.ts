@@ -8,7 +8,7 @@
  */
 
 import { createCliHarness, cleanupCliHarness, type CliHarness } from './helpers/cliTestHarness.js';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { Command } from '../../../src/cli/parseArgs.js';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync, readdirSync, existsSync, realpathSync, rmSync } from 'node:fs';
@@ -20,6 +20,10 @@ import { exportAmr } from '../../../src/features/amr/AmrSync.js';
 import { AMR_COMMIT_MESSAGE_MAX_CHARS } from '../../../src/features/amr/AmrWriter.js';
 import { AMR_READER_DEFAULTS } from '../../../src/features/amr/AmrReader.js';
 import { GitRunner } from '../../../src/features/amr/GitRunner.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../helpers/slowTest.js';
+
+// Every test of this file starts git or touches hundreds of files. See the constant for the basis.
+vi.setConfig({ testTimeout: SLOW_TEST_TIMEOUT_MS });
 
 /** Host env without any GIT_* variable (a git hook exports GIT_DIR and GIT_INDEX_FILE). */
 function cleanEnv(): Record<string, string> {

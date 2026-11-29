@@ -18,6 +18,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { decompressFromBase64 } from '../../../src/utils/compressionUtil.js';
 import { COMPRESSION_CONFIG } from '../../../src/utils/constants.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../helpers/slowTest.js';
 
 describe('IOManager', () => {
   let storage: GraphStorage;
@@ -1697,7 +1698,7 @@ from,to,relationType,createdAt,lastModified`;
         expect(deleted).toBe(2);
         const remaining = await manager.listBackups();
         expect(remaining).toHaveLength(10);
-      }, 15000); // Extended timeout for creating multiple backups
+      }, SLOW_TEST_TIMEOUT_MS);
 
       it('should handle no backups', async () => {
         const deleted = await manager.cleanOldBackups(5);

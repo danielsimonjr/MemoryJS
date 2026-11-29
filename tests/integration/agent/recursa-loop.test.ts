@@ -18,6 +18,7 @@ import type { LoadedKnowledge } from '../../../src/agent/knowledge/KnowledgeRepo
 import type { EvalMetrics, SolveResult, TaskRecord } from '../../../src/types/learning.js';
 import { syntheticCorpus } from '../../unit/agent/bootstrap/bootstrapFixtures.js';
 import { makeTempDir, cleanupTempDirs } from '../../helpers/tempStorage.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../helpers/slowTest.js';
 
 /** Backends the loop runs on: the storage file name for each. */
 const BACKENDS = [
@@ -166,5 +167,5 @@ describe.each(BACKENDS)('Recursa 6C: bootstrap, split, recursive learn on $name'
     rmSync(root, { recursive: true, force: true });
     expect(existsSync(root)).toBe(false);
     root = undefined;
-  });
+  }, SLOW_TEST_TIMEOUT_MS);
 });

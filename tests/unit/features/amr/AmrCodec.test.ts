@@ -64,6 +64,7 @@ import {
   setEntry,
 } from '../../../../src/features/amr/AmrCodec.js';
 import { ValidationError } from '../../../../src/utils/errors.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../../helpers/slowTest.js';
 
 const NBSP = '\u00a0';
 const LS = '\u2028';
@@ -265,7 +266,7 @@ describe('formatEntryText (escape)', () => {
       expect(doc.lines[0].entry!.text, label).toBe(text);
       expect(Object.entries(doc.lines[0].entry!.meta), label).toEqual(Object.entries(meta));
     }
-  });
+  }, SLOW_TEST_TIMEOUT_MS);
 
   it('can write back every metadata it reads (reverse property, mulberry32)', () => {
     // A parsed text with edge whitespace or a line separator is readable but not writable by

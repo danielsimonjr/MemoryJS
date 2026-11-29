@@ -8,6 +8,7 @@ import path from 'node:path';
 import { JsonlProceduralGraphBacking } from '../../../../../../src/agent/procedural/graph/backing/JsonlProceduralGraphBacking.js';
 import { logger } from '../../../../../../src/utils/logger.js';
 import { makeSnapshot, runBackingContract } from './backingContract.js';
+import { removeTempDir } from '../../../../../helpers/tempStorage.js';
 
 const previousSegment = process.env.MEMORY_STORAGE_SEGMENT_COUNT;
 let dir: string;
@@ -24,7 +25,7 @@ afterEach(() => {
   } else {
     process.env.MEMORY_STORAGE_SEGMENT_COUNT = previousSegment;
   }
-  fs.rmSync(dir, { recursive: true, force: true });
+  removeTempDir(dir);
 });
 
 runBackingContract('jsonl', () => JsonlProceduralGraphBacking.open(filePath));

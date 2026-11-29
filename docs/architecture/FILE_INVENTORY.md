@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1077
+**Total files**: 1078
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 618 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 619 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1077** | |
+| **Total** | **1078** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 2 |
 | `examples` | 15 |
 | `src` | 427 |
-| `tests` | 618 |
+| `tests` | 619 |
 | `tools` | 10 |
 
 ## All files
@@ -493,12 +493,13 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/file-path.test.ts` | tests | test | 235 |
 | `tests/helpers/__tests__/mockStorage.test.ts` | tests | test | 101 |
 | `tests/helpers/mockStorage.ts` | tests | test | 127 |
-| `tests/helpers/tempStorage.ts` | tests | test | 93 |
+| `tests/helpers/slowTest.ts` | tests | test | 25 |
+| `tests/helpers/tempStorage.ts` | tests | test | 96 |
 | `tests/integration/agent/access-tracking.test.ts` | tests | test | 326 |
 | `tests/integration/agent/agent-memory-manager-profile.test.ts` | tests | test | 33 |
-| `tests/integration/agent/recursa-end-to-end.test.ts` | tests | test | 110 |
+| `tests/integration/agent/recursa-end-to-end.test.ts` | tests | test | 111 |
 | `tests/integration/agent/recursa-leaf-learner.test.ts` | tests | test | 216 |
-| `tests/integration/agent/recursa-loop.test.ts` | tests | test | 171 |
+| `tests/integration/agent/recursa-loop.test.ts` | tests | test | 172 |
 | `tests/integration/backup-compression.test.ts` | tests | test | 432 |
 | `tests/integration/compression-optimization.test.ts` | tests | test | 134 |
 | `tests/integration/core/manager-context-semantic-forget.test.ts` | tests | test | 38 |
@@ -542,7 +543,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/test-utils/inject-flush-failure.ts` | tests | test | 68 |
 | `tests/test-utils/microtask-ticks.ts` | tests | test | 47 |
 | `tests/test-utils/sqlite-files.ts` | tests | test | 34 |
-| `tests/unit/adapters/AmrToolAdapter.test.ts` | tests | test | 196 |
+| `tests/unit/adapters/AmrToolAdapter.test.ts` | tests | test | 200 |
 | `tests/unit/adapters/ApiKeyAuthMiddleware.test.ts` | tests | test | 266 |
 | `tests/unit/adapters/LangChainMemoryAdapter.test.ts` | tests | test | 98 |
 | `tests/unit/adapters/MCPToolObserverAdapter.test.ts` | tests | test | 164 |
@@ -559,7 +560,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/AccessTracker.recordBatch.test.ts` | tests | test | 101 |
 | `tests/unit/agent/AccessTracker.test.ts` | tests | test | 744 |
 | `tests/unit/agent/ActiveRetrieval.test.ts` | tests | test | 194 |
-| `tests/unit/agent/agent-memory-manager-diary.test.ts` | tests | test | 70 |
+| `tests/unit/agent/agent-memory-manager-diary.test.ts` | tests | test | 71 |
 | `tests/unit/agent/AgentEnvDefaults.test.ts` | tests | test | 144 |
 | `tests/unit/agent/AgentMemoryManager.collaborativeSynthesis.test.ts` | tests | test | 25 |
 | `tests/unit/agent/AgentMemoryManager.knowledge.test.ts` | tests | test | 67 |
@@ -579,14 +580,14 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/CollaborativeSynthesis.test.ts` | tests | test | 710 |
 | `tests/unit/agent/ConflictResolver.strategies.test.ts` | tests | test | 154 |
 | `tests/unit/agent/ConflictResolver.test.ts` | tests | test | 466 |
-| `tests/unit/agent/ConnectivitySignals.test.ts` | tests | test | 478 |
+| `tests/unit/agent/ConnectivitySignals.test.ts` | tests | test | 479 |
 | `tests/unit/agent/ConsolidationPipeline.mergeDelta.test.ts` | tests | test | 339 |
 | `tests/unit/agent/ConsolidationPipeline.mergeRace.test.ts` | tests | test | 134 |
 | `tests/unit/agent/ConsolidationPipeline.promoteBatch.test.ts` | tests | test | 278 |
 | `tests/unit/agent/ConsolidationPipeline.test.ts` | tests | test | 2334 |
 | `tests/unit/agent/ConsolidationScheduler.test.ts` | tests | test | 396 |
-| `tests/unit/agent/context-window-manager-compress.test.ts` | tests | test | 166 |
-| `tests/unit/agent/context-window-manager-wakeup.test.ts` | tests | test | 226 |
+| `tests/unit/agent/context-window-manager-compress.test.ts` | tests | test | 167 |
+| `tests/unit/agent/context-window-manager-wakeup.test.ts` | tests | test | 227 |
 | `tests/unit/agent/ContextProfileManager.test.ts` | tests | test | 526 |
 | `tests/unit/agent/ContextWindowManager.eviction.test.ts` | tests | test | 233 |
 | `tests/unit/agent/ContextWindowManager.knowledge.test.ts` | tests | test | 106 |
@@ -605,7 +606,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/evaluation/DeterministicJudge.test.ts` | tests | test | 131 |
 | `tests/unit/agent/evaluation/Evaluator.hardening.test.ts` | tests | test | 94 |
 | `tests/unit/agent/evaluation/Evaluator.test.ts` | tests | test | 197 |
-| `tests/unit/agent/evaluation/LLMRubricJudge.hardening.test.ts` | tests | test | 71 |
+| `tests/unit/agent/evaluation/LLMRubricJudge.hardening.test.ts` | tests | test | 78 |
 | `tests/unit/agent/evaluation/LLMRubricJudge.test.ts` | tests | test | 129 |
 | `tests/unit/agent/evaluation/RubricAudit.hardening.test.ts` | tests | test | 53 |
 | `tests/unit/agent/evaluation/RubricAudit.test.ts` | tests | test | 160 |
@@ -615,10 +616,10 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/ExperienceExtractor.test.ts` | tests | test | 178 |
 | `tests/unit/agent/FailureDistillation.test.ts` | tests | test | 617 |
 | `tests/unit/agent/FailureManager.test.ts` | tests | test | 762 |
-| `tests/unit/agent/GuardedComponentEdit.test.ts` | tests | test | 598 |
+| `tests/unit/agent/GuardedComponentEdit.test.ts` | tests | test | 599 |
 | `tests/unit/agent/harness/ConcurrencyLimiter.test.ts` | tests | test | 247 |
 | `tests/unit/agent/harness/EvictionIndex.test.ts` | tests | test | 130 |
-| `tests/unit/agent/harness/InteractionLog.hardening.test.ts` | tests | test | 146 |
+| `tests/unit/agent/harness/InteractionLog.hardening.test.ts` | tests | test | 155 |
 | `tests/unit/agent/harness/InteractionLog.test.ts` | tests | test | 271 |
 | `tests/unit/agent/HeuristicExtractionStage.test.ts` | tests | test | 326 |
 | `tests/unit/agent/HeuristicManager.test.ts` | tests | test | 206 |
@@ -653,8 +654,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/loadTasksByIds.test.ts` | tests | test | 141 |
 | `tests/unit/agent/learning/RecursiveCriteria.test.ts` | tests | test | 46 |
 | `tests/unit/agent/learning/recursiveFixtures.ts` | tests | test | 162 |
-| `tests/unit/agent/learning/RecursiveLearner.test.ts` | tests | test | 208 |
-| `tests/unit/agent/learning/RecursiveLiveK.test.ts` | tests | test | 121 |
+| `tests/unit/agent/learning/RecursiveLearner.test.ts` | tests | test | 209 |
+| `tests/unit/agent/learning/RecursiveLiveK.test.ts` | tests | test | 122 |
 | `tests/unit/agent/learning/RecursivePlanBudget.test.ts` | tests | test | 66 |
 | `tests/unit/agent/learning/RecursiveWriteBudget.test.ts` | tests | test | 154 |
 | `tests/unit/agent/learning/RevisionMerger.test.ts` | tests | test | 298 |
@@ -676,16 +677,16 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/privateRecordEntity.test.ts` | tests | test | 120 |
 | `tests/unit/agent/procedural/graph/appendixF.test.ts` | tests | test | 97 |
 | `tests/unit/agent/procedural/graph/backing/backingContract.ts` | tests | test | 383 |
-| `tests/unit/agent/procedural/graph/backing/jsonl.test.ts` | tests | test | 118 |
-| `tests/unit/agent/procedural/graph/backing/memory.test.ts` | tests | test | 55 |
-| `tests/unit/agent/procedural/graph/backing/sqlite.test.ts` | tests | test | 121 |
+| `tests/unit/agent/procedural/graph/backing/jsonl.test.ts` | tests | test | 119 |
+| `tests/unit/agent/procedural/graph/backing/memory.test.ts` | tests | test | 56 |
+| `tests/unit/agent/procedural/graph/backing/sqlite.test.ts` | tests | test | 122 |
 | `tests/unit/agent/procedural/graph/canonical-compare.test.ts` | tests | test | 92 |
 | `tests/unit/agent/procedural/graph/canonical.test.ts` | tests | test | 214 |
 | `tests/unit/agent/procedural/graph/CompletionProvider.test.ts` | tests | test | 114 |
 | `tests/unit/agent/procedural/graph/fixtures/appendixF.ts` | tests | test | 167 |
 | `tests/unit/agent/procedural/graph/fixtures/cfo-generation-d.ts` | tests | test | 77 |
 | `tests/unit/agent/procedural/graph/fixtures/hotpotqa-mode2.ts` | tests | test | 103 |
-| `tests/unit/agent/procedural/graph/hardening.test.ts` | tests | test | 429 |
+| `tests/unit/agent/procedural/graph/hardening.test.ts` | tests | test | 430 |
 | `tests/unit/agent/procedural/graph/ProceduralGraph.test.ts` | tests | test | 306 |
 | `tests/unit/agent/procedural/graph/ProceduralGraphEvolution.test.ts` | tests | test | 1012 |
 | `tests/unit/agent/procedural/graph/ProceduralGraphManager.test.ts` | tests | test | 469 |
@@ -699,8 +700,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/procedural/graph/tokenTail.test.ts` | tests | test | 93 |
 | `tests/unit/agent/ProcedureManager.test.ts` | tests | test | 413 |
 | `tests/unit/agent/ProcedureStore.test.ts` | tests | test | 488 |
-| `tests/unit/agent/profile-manager-basics.test.ts` | tests | test | 78 |
-| `tests/unit/agent/profile-manager-extraction.test.ts` | tests | test | 91 |
+| `tests/unit/agent/profile-manager-basics.test.ts` | tests | test | 79 |
+| `tests/unit/agent/profile-manager-extraction.test.ts` | tests | test | 92 |
 | `tests/unit/agent/ProjectContextManager.dedupByKey.test.ts` | tests | test | 67 |
 | `tests/unit/agent/ProjectContextManager.test.ts` | tests | test | 255 |
 | `tests/unit/agent/ProspectiveMemoryManager.conditional.test.ts` | tests | test | 314 |
@@ -708,7 +709,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/rbac.test.ts` | tests | test | 315 |
 | `tests/unit/agent/reconstruction/CueTagContentGraph.test.ts` | tests | test | 88 |
 | `tests/unit/agent/reconstruction/MemoryDistiller.test.ts` | tests | test | 121 |
-| `tests/unit/agent/reconstruction/MemoryGraphBridge.test.ts` | tests | test | 120 |
+| `tests/unit/agent/reconstruction/MemoryGraphBridge.test.ts` | tests | test | 121 |
 | `tests/unit/agent/reconstruction/MemoryToolkit.test.ts` | tests | test | 61 |
 | `tests/unit/agent/reconstruction/ReconstructiveMemory.test.ts` | tests | test | 135 |
 | `tests/unit/agent/recordQuery.test.ts` | tests | test | 23 |
@@ -724,7 +725,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/SessionQueryBuilder.createdWithin.test.ts` | tests | test | 72 |
 | `tests/unit/agent/SessionQueryBuilder.test.ts` | tests | test | 610 |
 | `tests/unit/agent/skills/SkillFormat.test.ts` | tests | test | 240 |
-| `tests/unit/agent/skills/SkillHardening.test.ts` | tests | test | 179 |
+| `tests/unit/agent/skills/SkillHardening.test.ts` | tests | test | 187 |
 | `tests/unit/agent/skills/SkillIOConfinement.test.ts` | tests | test | 64 |
 | `tests/unit/agent/skills/SkillManager.test.ts` | tests | test | 259 |
 | `tests/unit/agent/skills/SkillPublisher.test.ts` | tests | test | 216 |
@@ -742,7 +743,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/WorkThreadManager.test.ts` | tests | test | 1209 |
 | `tests/unit/agent/WorldModel.test.ts` | tests | test | 176 |
 | `tests/unit/cli/actionFrame.test.ts` | tests | test | 446 |
-| `tests/unit/cli/amr.test.ts` | tests | test | 315 |
+| `tests/unit/cli/amr.test.ts` | tests | test | 319 |
 | `tests/unit/cli/ansi.test.ts` | tests | test | 168 |
 | `tests/unit/cli/audit.test.ts` | tests | test | 420 |
 | `tests/unit/cli/cache-reindex.test.ts` | tests | test | 157 |
@@ -826,11 +827,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/ManagerContext.agentEnvDefaults.test.ts` | tests | test | 60 |
 | `tests/unit/core/ManagerContext.bootstrapper.test.ts` | tests | test | 114 |
 | `tests/unit/core/ManagerContext.learningLoop.facade.test.ts` | tests | test | 73 |
-| `tests/unit/core/ManagerContext.learningLoop.recursive.test.ts` | tests | test | 192 |
+| `tests/unit/core/ManagerContext.learningLoop.recursive.test.ts` | tests | test | 193 |
 | `tests/unit/core/ManagerContext.learningLoop.test.ts` | tests | test | 209 |
 | `tests/unit/core/ManagerContext.recursa-wiring.test.ts` | tests | test | 199 |
 | `tests/unit/core/ManagerContext.test.ts` | tests | test | 1359 |
-| `tests/unit/core/mmap/FsReadMmapBackend.test.ts` | tests | test | 275 |
+| `tests/unit/core/mmap/FsReadMmapBackend.test.ts` | tests | test | 276 |
 | `tests/unit/core/mmap/GraphStorage-mmap-wiring.test.ts` | tests | test | 749 |
 | `tests/unit/core/mmap/IMmapBackend.test.ts` | tests | test | 198 |
 | `tests/unit/core/mmap/mmap-review-fixes.test.ts` | tests | test | 272 |
@@ -881,10 +882,10 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/write-path-delta.test.ts` | tests | test | 745 |
 | `tests/unit/exports-barrels.recursa.test.ts` | tests | test | 233 |
 | `tests/unit/exports-barrels.test.ts` | tests | test | 198 |
-| `tests/unit/features/amr/AmrCodec.test.ts` | tests | test | 560 |
+| `tests/unit/features/amr/AmrCodec.test.ts` | tests | test | 561 |
 | `tests/unit/features/amr/AmrReader.test.ts` | tests | test | 718 |
-| `tests/unit/features/amr/AmrSync.test.ts` | tests | test | 1058 |
-| `tests/unit/features/amr/AmrWriter.test.ts` | tests | test | 1344 |
+| `tests/unit/features/amr/AmrSync.test.ts` | tests | test | 1062 |
+| `tests/unit/features/amr/AmrWriter.test.ts` | tests | test | 1348 |
 | `tests/unit/features/amr/observationMetaMeta.test.ts` | tests | test | 80 |
 | `tests/unit/features/AnalyticsManager.test.ts` | tests | test | 400 |
 | `tests/unit/features/ArchiveManager.test.ts` | tests | test | 774 |
@@ -906,7 +907,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/io-manager-visualize.test.ts` | tests | test | 83 |
 | `tests/unit/features/IOManager.graphmlDataValue.test.ts` | tests | test | 50 |
 | `tests/unit/features/IOManager.rdf-export.test.ts` | tests | test | 290 |
-| `tests/unit/features/IOManager.test.ts` | tests | test | 1777 |
+| `tests/unit/features/IOManager.test.ts` | tests | test | 1778 |
 | `tests/unit/features/IOManager.xmlGoldens.test.ts` | tests | test | 236 |
 | `tests/unit/features/ObservableDataModelAdapter.test.ts` | tests | test | 446 |
 | `tests/unit/features/ObservationNormalizer.test.ts` | tests | test | 339 |
@@ -1006,7 +1007,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/search/tiered/BrotliColdTier.test.ts` | tests | test | 599 |
 | `tests/unit/search/tiered/disk-tier-concurrency.test.ts` | tests | test | 69 |
 | `tests/unit/search/tiered/DiskWarmTier.compaction.test.ts` | tests | test | 159 |
-| `tests/unit/search/tiered/DiskWarmTier.test.ts` | tests | test | 558 |
+| `tests/unit/search/tiered/DiskWarmTier.test.ts` | tests | test | 559 |
 | `tests/unit/search/tiered/ITieredIndex.test.ts` | tests | test | 175 |
 | `tests/unit/search/tiered/LRUHotTier.test.ts` | tests | test | 252 |
 | `tests/unit/search/tiered/snapshotTierStats.test.ts` | tests | test | 82 |
@@ -1021,7 +1022,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/security/RowLevelFilter.test.ts` | tests | test | 157 |
 | `tests/unit/tools-migrate-rebuild-native.test.ts` | tests | test | 52 |
 | `tests/unit/tools/observations-to-columns.test.ts` | tools | tool | 780 |
-| `tests/unit/tools/plan-doc-audit.test.ts` | tools | tool | 374 |
+| `tests/unit/tools/plan-doc-audit.test.ts` | tools | tool | 378 |
 | `tests/unit/tools/segment-jsonl.test.ts` | tools | tool | 411 |
 | `tests/unit/types/agent-memory.test.ts` | tests | test | 893 |
 | `tests/unit/types/entity-content-hash.test.ts` | tests | test | 53 |
@@ -1096,7 +1097,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/textSimilarity.tokenSets.test.ts` | tests | test | 95 |
 | `tests/unit/utils/threadPool.challenger.test.ts` | tests | test | 33 |
 | `tests/unit/utils/threadPool.parity.test.ts` | tests | test | 279 |
-| `tests/unit/utils/threadPool.test.ts` | tests | test | 513 |
+| `tests/unit/utils/threadPool.test.ts` | tests | test | 520 |
 | `tests/unit/utils/timing.test.ts` | tests | test | 192 |
 | `tests/unit/utils/tokenEstimate.test.ts` | tests | test | 40 |
 | `tests/unit/utils/unrefInterval.test.ts` | tests | test | 92 |

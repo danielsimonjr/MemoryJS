@@ -326,16 +326,23 @@ describe('threadPool', () => {
 
     it('times out with a TimeoutError after the requested delay', async () => {
       const poolUnderTest = pool({ maxWorkers: 1 });
-      const started = Date.now();
       try {
         // Warm the worker so the measurement is the task's own duration rather
         // than the worker's start-up (workerpool has the same cold-start cost).
         await poolUnderTest.exec((n: number) => n, [0]);
-        const error = await poolUnderTest.exec(sleep, [1000]).timeout(80)
+        const started = Date.now();
+        // The task sleeps 10 s. A timeout that never fires would wait the whole sleep
+        // (and the task would resolve, so the TimeoutError check below fails first).
+        // The call settles 83 to 93 ms after it starts, alone and beside six busy processes.
+        // An earlier bound of 900 ms also counted the worker start-up and failed at 1.07 s in
+        // a full run beside twelve busy processes. The 5 s bound sits half way to the sleep,
+        // so only a timeout that fires late by seconds trips it.
+        // `terminate(true)` in `finally` ends the sleeping worker, so the sleep costs nothing.
+        const error = await poolUnderTest.exec(sleep, [10_000]).timeout(80)
           .then(() => null, (reason: unknown) => reason as Error);
         expect(error).toBeInstanceOf(TimeoutError);
         expect(error!.name).toBe('TimeoutError');
-        expect(Date.now() - started).toBeLessThan(900);
+        expect(Date.now() - started).toBeLessThan(5000);
       } finally {
         await poolUnderTest.terminate(true);
       }

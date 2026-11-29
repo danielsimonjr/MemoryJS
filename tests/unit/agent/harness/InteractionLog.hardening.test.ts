@@ -26,8 +26,16 @@ afterEach(async () => {
 });
 
 describe('B1: bounded select regex', () => {
+  // Basis of the bound: `a*a*b` is accepted (two unbounded quantifiers) and matched on a
+  // 256-byte prefix. The match is cubic in the prefix length. Measured here: a 256-byte prefix
+  // takes 0.1 to 0.55 s on its first call (the regex runs interpreted until it tiers up) and
+  // 0.84 s in a full run beside twelve busy processes. A 1 KiB prefix takes 0.6 s, 2 KiB takes
+  // 5 to 6 s, and 4 KiB (the cap of a one-quantifier pattern) takes 53 s. A lost cap shows as
+  // seconds to minutes, never as milliseconds. The 5 s bound is six times the loaded time.
+  // The next test asserts the cap value itself without a clock.
+  const SELECT_BOUND_MS = 5000;
   it.each(['(a|aa)+$', '(a|a)*b', 'a*a*a*a*a*a*b', 'a*a*b', '(a+)+$', 'a+.*b+.*c'])(
-    'rejects or returns under 300 ms for %s on a 16 KB line',
+    'rejects or returns within the bound for %s on a 16 KB line',
     async (src) => {
       const log = track(new InteractionLog(makeTempJsonlPath(), { maxInlineBytes: 32 * 1024 }));
       const addr = await log.append({ sessionId: 's', kind: 'note', content: `${'a'.repeat(16 * 1024)}!` });
@@ -35,12 +43,13 @@ describe('B1: bounded select regex', () => {
       await log.select(addr, { regex: src }).catch((err: unknown) => {
         expect(err).toBeInstanceOf(InteractionLogError);
       });
-      expect(Date.now() - t0).toBeLessThan(300);
+      expect(Date.now() - t0).toBeLessThan(SELECT_BOUND_MS);
     },
   );
 
   it('rejects alternation in a quantified group and more than 2 unbounded quantifiers', () => {
     expect(() => compileSelectRegex('(foo|bar)+')).toThrow(/alternation/);
+    expect(compileSelectRegex('a*a*b').lineCap).toBe(256);
     expect(() => compileSelectRegex('a*a*a*b')).toThrow(/more than 2/);
     expect(() => compileSelectRegex('a+x{2,}yb*')).toThrow(/more than 2/);
     expect(compileSelectRegex('\\w*\\s+x').lineCap).toBe(256);

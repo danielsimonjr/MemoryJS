@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ManagerContext } from '../../../../src/core/ManagerContext.js';
@@ -7,6 +7,7 @@ import { ReconstructiveMemory } from '../../../../src/agent/reconstruction/Recon
 import { MemoryGraphBridge } from '../../../../src/agent/reconstruction/MemoryGraphBridge.js';
 import type { Entity, Relation } from '../../../../src/types/types.js';
 import type { DialogueTurn } from '../../../../src/types/reconstruction.js';
+import { removeTempDir } from '../../../helpers/tempStorage.js';
 
 const TURNS: DialogueTurn[] = [
   { id: 'D1:1', speaker: 'Joanna', text: 'I submitted my first screenplay to a studio on 2023-01-05.', timestamp: '2023-01-05' },
@@ -89,7 +90,7 @@ describe('ManagerContext.reconstructiveMemory — end-to-end live bridge', () =>
   });
 
   afterEach(() => {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDir(dir);
   });
 
   it('persists reconstructed memory into the real entity/relation store', async () => {

@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { SalienceEngine, type SalienceEngineConfig } from '../../../src/agent/SalienceEngine.js';
@@ -24,6 +24,7 @@ import {
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import type { IGraphStorage, Entity, Relation } from '../../../src/types/types.js';
 import type { AgentEntity, SalienceContext } from '../../../src/types/agent-memory.js';
+import { removeTempDir } from '../../helpers/tempStorage.js';
 
 /**
  * Create a mock storage with entities and relations.
@@ -419,7 +420,7 @@ describe('connectivity env var parsing', () => {
 
   afterEach(() => {
     process.env = { ...originalEnv };
-    rmSync(testDir, { recursive: true, force: true });
+    removeTempDir(testDir);
   });
 
   it('parses MEMORY_SALIENCE_CONNECTIVITY_WEIGHT into SalienceEngine config', () => {

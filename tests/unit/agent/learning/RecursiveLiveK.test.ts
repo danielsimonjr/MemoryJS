@@ -8,6 +8,7 @@ import { RevisionMerger, type ChildOutcome } from '../../../../src/agent/learnin
 import { judge, makeRepo, scriptedSolver } from './leafFixtures.js';
 import { TASKS, buildRecursive } from './recursiveFixtures.js';
 import { skillInput } from '../knowledge/knowledgeFixtures.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../../helpers/slowTest.js';
 
 const ALL_IDS = TASKS.map((t) => t.id);
 const opts = (budget: Record<string, unknown> = { maxRounds: 4 }) => ({ taskIds: ALL_IDS, tasks: TASKS, budget, validationSampleSize: 5 });
@@ -99,7 +100,7 @@ describe('RecursiveLearner live-K results', () => {
       expect(actions.filter((a) => a.kind === 'split').length).toBeGreaterThanOrEqual(2);
       expect(result.stoppedBecause).toBe('all-pass');
       expect(result.after.allPass).toBe(1);
-    });
+    }, SLOW_TEST_TIMEOUT_MS);
 
     it('S6: a persistent conflict stops on the round budget', async () => {
       const storage = backend.create();
@@ -115,6 +116,6 @@ describe('RecursiveLearner live-K results', () => {
       const result = await built.learner.learn(opts({ maxRounds: 2 }), { solver: scriptedSolver({}), judge });
       expect(result.stoppedBecause).toBe('budget-rounds');
       expect(result.after.allPass).toBe(0);
-    });
+    }, SLOW_TEST_TIMEOUT_MS);
   });
 });

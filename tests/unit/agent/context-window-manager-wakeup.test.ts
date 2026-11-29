@@ -3,6 +3,7 @@ import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
+import { removeTempDir } from '../../helpers/tempStorage.js';
 
 describe('ContextWindowManager.wakeUp', () => {
   let tmpDir: string;
@@ -22,7 +23,7 @@ describe('ContextWindowManager.wakeUp', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDir(tmpDir);
   });
 
   it('returns L0 with profile static facts', async () => {
@@ -48,7 +49,7 @@ describe('ContextWindowManager.wakeUp', () => {
     const amm2 = ctx2.agentMemory();
     const result = await amm2.contextWindowManager.wakeUp();
     expect(result.l0).toBe('');
-    fs.rmSync(tmpDir2, { recursive: true, force: true });
+    removeTempDir(tmpDir2);
   });
 
   // ==================== L1.5: pending prospective intentions ====================

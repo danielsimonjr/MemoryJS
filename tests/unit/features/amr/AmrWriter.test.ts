@@ -114,6 +114,10 @@ import { DEFAULT_SECRET_PATTERNS, loadSecretPatterns, scanForSecrets } from '../
 import { writeAmrFile, writeAmrFiles, commitAmrEdits } from '../../../../src/features/amr/AmrWriter.js';
 import { checkAmr, AMR_READER_DEFAULTS } from '../../../../src/features/amr/AmrReader.js';
 import { ValidationError } from '../../../../src/utils/errors.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../../helpers/slowTest.js';
+
+// Every test of this file starts git or touches hundreds of files. See the constant for the basis.
+vi.setConfig({ testTimeout: SLOW_TEST_TIMEOUT_MS });
 
 // Secret-shaped fixtures are built at runtime so no key-shaped literal is committed.
 const fakeAws = () => 'AKIA' + 'Q'.repeat(16);
@@ -552,7 +556,7 @@ describe('writeAmrFile', () => {
     expect(rawGit(root, env, 'rev-parse', 'HEAD')).toBe(head);
     expect(rawGit(root, env, 'status', '--porcelain')).toBe('');
     expect(existsSync(join(root, 'notes'))).toBe(false);
-  }, 20_000);
+  });
 
   it('serializes concurrent writes to one root', async () => {
     const { root, env } = makeRepo();

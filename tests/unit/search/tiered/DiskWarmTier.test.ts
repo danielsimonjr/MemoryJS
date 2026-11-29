@@ -13,6 +13,7 @@ import { join } from 'path';
 import { randomBytes } from 'crypto';
 import { DiskWarmTier } from '../../../../src/search/tiered/DiskWarmTier.js';
 import { injectFlushFailure } from '../../../test-utils/inject-flush-failure.js';
+import { SLOW_TEST_TIMEOUT_MS } from '../../../helpers/slowTest.js';
 
 describe('DiskWarmTier', () => {
   let dir: string;
@@ -173,7 +174,7 @@ describe('DiskWarmTier', () => {
       expect(evicted).toHaveLength(0);
       expect(tier.getEvictionCount()).toBe(0);
       expect(await tier.size()).toBe(50);
-    });
+    }, SLOW_TEST_TIMEOUT_MS);
 
     it('eviction persists — evicted keys are gone from the sidecar', async () => {
       const tier = new DiskWarmTier<number>({
