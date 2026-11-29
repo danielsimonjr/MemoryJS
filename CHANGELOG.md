@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `LearnedSkillLoadability.test.ts` removes the temp folder of its `maxSkills` test. The test made
+  a JSONL storage outside `withBothBackends`, so each run left one `memoryjs-jsonl-*` folder in the
+  temp folder. The file now calls `cleanupTempDirs()` after each test.
+
 ### Added
 
 - `ProcedureManager.deleteProcedure(id)` and `ProcedureStore.delete(id)`: they delete the
