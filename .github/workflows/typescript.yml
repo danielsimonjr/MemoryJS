@@ -155,7 +155,7 @@ jobs:
           node-version: 24
 
       - name: Install repo-tools (pinned)
-        run: npm install --global --ignore-scripts --no-audit --no-fund @danielsimonjr/repo-tools@2.3.0
+        run: npm install --global --ignore-scripts --no-audit --no-fund @danielsimonjr/repo-tools@2.8.0
 
       - name: Architecture documents match the source graph
         run: repo-tools check . --docs=docs/architecture
