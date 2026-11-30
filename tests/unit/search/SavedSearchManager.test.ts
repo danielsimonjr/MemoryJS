@@ -48,6 +48,23 @@ describe('SavedSearchManager', () => {
     }
   });
 
+  describe('executeSavedSearch entityType', () => {
+    it('returns only entities of the stored entityType', async () => {
+      await manager.saveSearch({ name: 'Typed', query: 'a', entityType: 'project' });
+      const result = await manager.executeSavedSearch('Typed');
+      expect(result.entities.length).toBeGreaterThan(0);
+      expect(result.entities.every(e => e.entityType === 'project')).toBe(true);
+    });
+
+    it('returns every matching type when no entityType is stored', async () => {
+      await manager.saveSearch({ name: 'Untyped', query: 'a' });
+      const result = await manager.executeSavedSearch('Untyped');
+      const types = new Set(result.entities.map(e => e.entityType));
+      expect(types.has('person')).toBe(true);
+      expect(types.has('project')).toBe(true);
+    });
+  });
+
   describe('saveSearch', () => {
     it('should save a new search', async () => {
       const saved = await manager.saveSearch({
