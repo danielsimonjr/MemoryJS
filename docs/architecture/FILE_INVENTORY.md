@@ -385,7 +385,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/search/PartialIndexAdvisor.ts` | src | reachable | 223 |
 | `src/search/ProximitySearch.ts` | src | reachable | 234 |
 | `src/search/QuantizedVectorStore.ts` | src | reachable | 408 |
-| `src/search/QueryAnalyzer.ts` | src | reachable | 258 |
+| `src/search/QueryAnalyzer.ts` | src | reachable | 270 |
 | `src/search/QueryCostEstimator.ts` | src | reachable | 826 |
 | `src/search/QueryLogger.ts` | src | reachable | 213 |
 | `src/search/QueryParser.ts` | src | reachable | 381 |
@@ -970,7 +970,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/search/pruneExpiredEntries.test.ts` | tests | test | 63 |
 | `tests/unit/search/QuantizedVectorStore-topk-pins.test.ts` | tests | test | 93 |
 | `tests/unit/search/QuantizedVectorStore.test.ts` | tests | test | 358 |
-| `tests/unit/search/QueryAnalyzer.test.ts` | tests | test | 252 |
+| `tests/unit/search/QueryAnalyzer.test.ts` | tests | test | 259 |
 | `tests/unit/search/QueryCostEstimator.test.ts` | tests | test | 759 |
 | `tests/unit/search/QueryLogger.test.ts` | tests | test | 593 |
 | `tests/unit/search/QueryParser.test.ts` | tests | test | 412 |

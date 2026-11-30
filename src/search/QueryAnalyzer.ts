@@ -9,6 +9,13 @@
 
 import type { QueryAnalysis, ExtractedEntity, TemporalRange } from '../types/index.js';
 
+/** Month and day names: capitalised words that are dates, never persons. */
+const CALENDAR_WORDS: ReadonlySet<string> = new Set([
+  'january', 'february', 'march', 'april', 'may', 'june', 'july',
+  'august', 'september', 'october', 'november', 'december',
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+]);
+
 /**
  * Query Analyzer extracts structured information from queries.
  *
@@ -122,7 +129,12 @@ export class QueryAnalyzer {
         }
       }
       // Check for capitalized words that might be names
-      if (/^[A-Z][a-z]+$/.test(word) && i > 0 && !/^[A-Z]/.test(words[i - 1])) {
+      if (
+        /^[A-Z][a-z]+$/.test(word) &&
+        !CALENDAR_WORDS.has(word.toLowerCase()) &&
+        i > 0 &&
+        !/^[A-Z]/.test(words[i - 1])
+      ) {
         persons.push(word);
       }
     }

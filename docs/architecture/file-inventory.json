@@ -2433,7 +2433,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 258
+      "loc": 270
     },
     {
       "file": "src/search/QueryCostEstimator.ts",
@@ -6528,7 +6528,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 252
+      "loc": 259
     },
     {
       "file": "tests/unit/search/QueryCostEstimator.test.ts",
