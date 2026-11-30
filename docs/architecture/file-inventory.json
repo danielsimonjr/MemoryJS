@@ -2181,7 +2181,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 168
+      "loc": 169
     },
     {
       "file": "src/search/BloomFilter.ts",
@@ -2496,7 +2496,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 220
+      "loc": 224
     },
     {
       "file": "src/search/SearchFilterChain.ts",
@@ -6612,7 +6612,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 347
+      "loc": 364
     },
     {
       "file": "tests/unit/search/search-filter-chain-project.test.ts",

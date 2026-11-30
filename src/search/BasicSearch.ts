@@ -37,9 +37,10 @@ export class BasicSearch {
     maxImportance?: number,
     offset: number = 0,
     limit: number = SEARCH_LIMITS.DEFAULT,
-    projectId?: string
+    projectId?: string,
+    entityType?: string
   ): Promise<KnowledgeGraph> {
-    const cacheKey = { storageId: getCacheOwnerId(this.storage), query, tags, minImportance, maxImportance, offset, limit, projectId };
+    const cacheKey = { storageId: getCacheOwnerId(this.storage), query, tags, minImportance, maxImportance, offset, limit, projectId, entityType };
     // Check cache first
     if (this.enableCache) {
       const cached = searchCaches.basic.get(cacheKey);
@@ -71,7 +72,7 @@ export class BasicSearch {
     });
 
     // Apply tag and importance filters using SearchFilterChain
-    const filters: SearchFilters = { tags, minImportance, maxImportance, projectId };
+    const filters: SearchFilters = { tags, minImportance, maxImportance, projectId, entityType };
     const versionContext = {
       visibleSupersededNames: SearchFilterChain.publishedAncestorsOfDraftHeads(graph.entities),
     };
