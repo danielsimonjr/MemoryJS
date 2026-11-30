@@ -2308,6 +2308,11 @@ export class SQLiteStorage implements IGraphStorage {
 
   // ==================== Relation Index Operations ====================
 
+  /** Exact membership against the loaded relation index. */
+  hasCachedRelation(relation: Relation): boolean {
+    return this.relationKeyMap.has(relationKeyOf(relation));
+  }
+
   /**
    * Get all relations where the entity is the source (outgoing relations).
    *
@@ -2344,6 +2349,10 @@ export class SQLiteStorage implements IGraphStorage {
     return this.relationsFor(entityName, 'either');
   }
 
+  getRelationsInGraphOrder(entityName: string): Relation[] {
+    return this.relationsFor(entityName, 'either', true);
+  }
+
   /** Select statements for relation lookups by direction, one constant per direction. */
   private static readonly RELATION_SELECT_SQL = {
     from: 'SELECT * FROM relations WHERE fromEntity = ?',
@@ -2355,11 +2364,11 @@ export class SQLiteStorage implements IGraphStorage {
    * Relations that touch `entityName` in one direction. Reads the relation
    * index when the cache is loaded, otherwise runs one indexed query.
    */
-  private relationsFor(entityName: string, which: 'from' | 'to' | 'either'): Relation[] {
+  private relationsFor(entityName: string, which: 'from' | 'to' | 'either', graphOrder = false): Relation[] {
     if (this.cache) {
       if (which === 'from') return this.relationIndex.getRelationsFrom(entityName);
       if (which === 'to') return this.relationIndex.getRelationsTo(entityName);
-      return this.relationIndex.getRelationsFor(entityName);
+      return this.relationIndex.getRelationsFor(entityName, graphOrder);
     }
 
     // Fall back to database query (Phase 1 Sprint 5: SELECT * for metadata)

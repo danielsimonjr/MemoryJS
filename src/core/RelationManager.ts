@@ -6,7 +6,9 @@
  * @module core/RelationManager
  */
 
-import type { Entity, Relation, ReadonlyKnowledgeGraph } from '../types/index.js';
+import type { Entity, Relation } from '../types/index.js';
+import { relationKeyOf } from './storageCache.js';
+import { borrowGraphView } from '../utils/graphCopy.js';
 import type { GraphStorage } from './GraphStorage.js';
 import { ValidationError, RelationNotFoundError } from '../utils/errors.js';
 import { BatchCreateRelationsSchema, DeleteRelationsSchema } from '../utils/index.js';
@@ -32,7 +34,6 @@ export class RelationManager {
    * entities. Apply entity update policy to those endpoints before writing.
    */
   private preflightEndpoints(
-    graph: ReadonlyKnowledgeGraph,
     names: Iterable<string>,
     updates: Partial<Entity>,
   ): GovernanceAuditEvent[] {
@@ -40,8 +41,9 @@ export class RelationManager {
     const events: GovernanceAuditEvent[] = [];
     const uniqueNames = new Set(names);
     for (const name of uniqueNames) {
-      const before = graph.entities.find(entity => entity.name === name);
-      if (!before) continue;
+      const entity = this.storage.getEntityByName(name);
+      if (!entity) continue;
+      const before = borrowGraphView(entity);
       const after = { ...before, ...updates };
       const event = preflightGovernanceUpdate(
         this.governanceHooks,
@@ -82,9 +84,9 @@ export class RelationManager {
     // Legacy fallback: full-graph rewrite.
     const graph = await this.storage.getGraphForMutation();
     const affected = new Set(options.touchEntities);
-    const keySet = new Set(relations.map(r => `${r.from}\u0000${r.to}\u0000${r.relationType}`));
+    const keySet = new Set(relations.map(relationKeyOf));
     graph.relations = graph.relations.filter(
-      r => !keySet.has(`${r.from}\u0000${r.to}\u0000${r.relationType}`)
+      r => !keySet.has(relationKeyOf(r))
     );
     graph.entities.forEach(entity => {
       if (affected.has(entity.name)) {
@@ -148,7 +150,7 @@ export class RelationManager {
     try {
       // Read-only snapshot for validation; persistence happens via the
       // delta primitive `appendRelations` (S2) — O(changed), not O(graph).
-      const graph = await this.storage.loadGraph();
+      const graph = this.storage.cachedGraph ?? await this.storage.loadGraph();
       const timestamp = new Date().toISOString();
 
       // Validate that all referenced entities exist
@@ -174,11 +176,17 @@ export class RelationManager {
       }
 
       // Check graph size limits
-      const relationsToAdd = relations.filter(r => !graph.relations.some(existing =>
-        existing.from === r.from &&
-        existing.to === r.to &&
-        existing.relationType === r.relationType
-      ));
+      const seen = new Set<string>();
+      // Legacy storages can populate membership from the snapshot once.
+      if (!this.storage.hasCachedRelation) {
+        for (const stored of graph.relations) seen.add(relationKeyOf(stored));
+      }
+      const relationsToAdd = relations.filter(relation => {
+        const key = relationKeyOf(relation);
+        if (seen.has(key) || this.storage.hasCachedRelation?.(relation)) return false;
+        seen.add(key);
+        return true;
+      });
 
       if (graph.relations.length + relationsToAdd.length > GRAPH_LIMITS.MAX_RELATIONS) {
         throw new ValidationError(
@@ -196,7 +204,6 @@ export class RelationManager {
 
       if (newRelations.length > 0) {
         const auditEvents = this.preflightEndpoints(
-          graph,
           newRelations.flatMap(relation => [relation.from, relation.to]),
           {},
         );
@@ -261,7 +268,7 @@ export class RelationManager {
     const release = await this.storage.graphMutex.acquire();
     try {
       const timestamp = new Date().toISOString();
-      const graph = await this.storage.loadGraph();
+      if (!this.storage.cachedGraph) await this.storage.loadGraph();
 
       // Track affected entities (every entity named in the request gets a
       // lastModified bump, whether or not a matching relation existed —
@@ -272,7 +279,6 @@ export class RelationManager {
         affectedEntityNames.add(rel.to);
       });
       const auditEvents = this.preflightEndpoints(
-        graph,
         affectedEntityNames,
         { lastModified: timestamp },
       );
@@ -384,7 +390,7 @@ export class RelationManager {
         },
         lastModified: new Date().toISOString(),
       };
-      const auditEvents = this.preflightEndpoints(graph, [from, to], {});
+      const auditEvents = this.preflightEndpoints([from, to], {});
       await this.storage.appendRelation(updated);
       fireGovernanceAudits(this.governanceHooks, auditEvents, 'RelationManager');
     } finally {
@@ -469,13 +475,12 @@ export class RelationManager {
     options?: { direction?: 'outgoing' | 'incoming' | 'both' }
   ): Promise<Relation[]> {
     const direction = options?.direction ?? 'both';
-    const graph = await this.storage.loadGraph();
-    const rels = graph.relations.filter(r => {
-      if (direction === 'both') return r.from === entityName || r.to === entityName;
-      if (direction === 'outgoing') return r.from === entityName;
-      return r.to === entityName;
-    });
-    rels.sort((a, b) => {
+    const graph = this.storage.cachedGraph ?? await this.storage.loadGraph();
+    const candidates = direction === 'outgoing' ? this.storage.getRelationsFrom(entityName)
+      : direction === 'incoming' ? this.storage.getRelationsTo(entityName)
+      : this.storage.getRelationsInGraphOrder?.(entityName)
+        ?? graph.relations.filter(r => r.from === entityName || r.to === entityName);
+    return candidates.map(relation => borrowGraphView(relation)).sort((a, b) => {
       const aFrom = a.properties?.validFrom ?? '';
       const bFrom = b.properties?.validFrom ?? '';
       if (!aFrom && !bFrom) return 0;
@@ -483,6 +488,5 @@ export class RelationManager {
       if (!bFrom) return -1;
       return aFrom.localeCompare(bFrom);
     });
-    return rels;
   }
 }

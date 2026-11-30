@@ -304,49 +304,30 @@ export class RankedSearch {
     const index = await this.ensureIndexLoaded();
     const queryTerms = tokenize(query);
 
-    // Score the eligible entities against corpus-wide IDF. A graph boost can
-    // reorder results, so widen the scoring window when one is active to keep
-    // the boost applied before final truncation.
-    const boostActive = this.graphPrior !== null && this.graphBoost > 0;
-    const scoringLimit = boostActive
-      ? Number.POSITIVE_INFINITY
-      : effectiveLimit;
-    let scored: SearchResult[];
+    const prior = this.graphPrior;
+    const boost = this.graphBoost;
+    const matches: SearchResult[] = [];
+    const lexical = new BoundedTopK<SearchResult>(effectiveLimit, (a, b) => b.score - a.score);
+    const collect = prior && boost > 0
+      ? (result: SearchResult) => matches.push(result)
+      : (result: SearchResult) => lexical.add(result);
     if (index) {
-      scored = this.searchWithIndex(scoringEntities, queryTerms, index, scoringLimit);
+      this.searchWithIndex(scoringEntities, queryTerms, index, collect);
     } else {
-      scored = this.searchWithoutIndex(
-        scoringEntities,
-        queryTerms,
-        scoringLimit,
-        candidateEntities,
-      );
+      this.searchWithoutIndex(scoringEntities, queryTerms, collect, candidateEntities);
     }
+    if (!prior || boost <= 0 || matches.length === 0) return lexical.sorted();
 
-    // Optional graph-connectivity boost (off unless setGraphPrior enabled it)
-    scored = await this.applyGraphBoost(scored);
-
-    const top = new BoundedTopK<SearchResult>(effectiveLimit, (a, b) => b.score - a.score);
-    for (const result of scored) top.add(result);
-    return top.sorted();
-  }
-
-  /**
-   * Multiply each result's score by `(1 + boost * normalizedPageRank)` and
-   * re-sort. No-op when no prior/boost is configured (the default).
-   */
-  private async applyGraphBoost(results: SearchResult[]): Promise<SearchResult[]> {
-    if (!this.graphPrior || this.graphBoost <= 0 || results.length === 0) {
-      return results;
+    const priors = await prior.getScores(matches.map(result => result.entity.name));
+    // Equal boosted scores previously retained lexical rank, then corpus order.
+    const top = new BoundedTopK<{ result: SearchResult; score: number }>(
+      effectiveLimit, (a, b) => b.score - a.score || b.result.score - a.result.score,
+    );
+    for (const result of matches) {
+      const score = result.score * (1 + boost * (priors.get(result.entity.name) ?? 0));
+      top.add({ result, score });
     }
-
-    const priorScores = await this.graphPrior.getScores(results.map(r => r.entity.name));
-    return results
-      .map(r => ({
-        ...r,
-        score: r.score * (1 + this.graphBoost * (priorScores.get(r.entity.name) ?? 0)),
-      }))
-      .sort((a, b) => b.score - a.score);
+    return top.sorted().map(({ result, score }) => ({ ...result, score }));
   }
 
   /**
@@ -356,9 +337,8 @@ export class RankedSearch {
     entities: Entity[],
     queryTerms: string[],
     index: TFIDFIndex,
-    limit: number
-  ): SearchResult[] {
-    const results = new BoundedTopK<SearchResult>(limit, (a, b) => b.score - a.score);
+    collect: (result: SearchResult) => void
+  ): void {
 
     for (const entity of entities) {
       const docVector = index.documents.get(entity.name);
@@ -411,7 +391,7 @@ export class RankedSearch {
 
       // Only include entities with non-zero scores
       if (totalScore > 0) {
-        results.add({
+        collect({
           entity,
           score: totalScore,
           matchedFields,
@@ -419,8 +399,6 @@ export class RankedSearch {
       }
     }
 
-    // Sort by score descending and apply limit
-    return results.sorted();
   }
 
   /**
@@ -433,10 +411,9 @@ export class RankedSearch {
   private searchWithoutIndex(
     entities: Entity[],
     queryTerms: string[],
-    limit: number,
+    collect: (result: SearchResult) => void,
     corpusEntities: Entity[] = entities,
-  ): SearchResult[] {
-    const results = new BoundedTopK<SearchResult>(limit, (a, b) => b.score - a.score);
+  ): void {
 
     // Check if cache needs invalidation.
     if (this.eventDriven) {
@@ -542,7 +519,7 @@ export class RankedSearch {
 
       // Only include entities with non-zero scores
       if (totalScore > 0) {
-        results.add({
+        collect({
           entity,
           score: totalScore,
           matchedFields,
@@ -550,7 +527,5 @@ export class RankedSearch {
       }
     }
 
-    // Sort by score descending and apply limit
-    return results.sorted();
   }
 }

@@ -48,6 +48,20 @@ describe('RelationManager', () => {
   });
 
   describe('createRelations', () => {
+    it('keeps the first incoming duplicate and preserves graph order across timeline directions', async () => {
+      const incoming = { from: 'Bob', to: 'Alice', relationType: 'incoming' };
+      const outgoing = { from: 'Alice', to: 'Bob', relationType: 'outgoing' };
+      const loop = { from: 'Alice', to: 'Alice', relationType: 'loop' };
+      const created = await relationManager.createRelations([
+        incoming, outgoing, loop, { ...incoming, properties: { source: 'duplicate' } },
+      ]);
+      expect(created).toHaveLength(3);
+      expect(created[0].properties).toBeUndefined();
+      expect(await relationManager.timeline('Alice')).toEqual(created);
+      expect(await relationManager.timeline('Alice', { direction: 'incoming' })).toEqual([created[0], created[2]]);
+      expect(await relationManager.timeline('Alice', { direction: 'outgoing' })).toEqual(created.slice(1));
+    });
+
     it('should create a single relation with timestamps', async () => {
       const relations = await relationManager.createRelations([
         {

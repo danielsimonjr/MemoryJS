@@ -27,6 +27,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { GraphStorage } from '../../src/core/GraphStorage.js';
 import { SQLiteStorage } from '../../src/core/SQLiteStorage.js';
+import { RelationManager } from '../../src/core/RelationManager.js';
 import { EntityManager } from '../../src/core/EntityManager.js';
 import type { Entity } from '../../src/types/index.js';
 
@@ -154,4 +155,29 @@ describe.skipIf(process.env.SKIP_BENCHMARKS === 'true')('Write-path benchmarks (
     },
     TEST_TIMEOUT_MS,
   );
+});
+
+describe.skipIf(process.env.SKIP_BENCHMARKS === 'true')('populated relation writes', () => {
+  it.each([1, 1000])('times a batch of %i and the next writer’s mutex wait', async size => {
+    const storage = new GraphStorage(join(testDir, 'relations.jsonl'));
+    const edge = (i: number) => ({ from: 'source', to: 'target', relationType: String(i) });
+    await storage.saveGraph({
+      entities: ['source', 'target'].map(name => ({ name, entityType: 'node', observations: [] })),
+      relations: Array.from({ length: 100000 }, (_, i) => edge(i)),
+    });
+    const manager = new RelationManager(storage);
+    const batch = Array.from({ length: size }, (_, i) => edge(100000 + i));
+    const start = performance.now();
+    const writing = manager.createRelations(batch);
+    const queued = performance.now();
+    const waiting = storage.graphMutex.acquire().then(release => {
+      const waitMs = performance.now() - queued;
+      release();
+      return waitMs;
+    });
+    const created = await writing;
+    const elapsed = performance.now() - start;
+    expect(created).toHaveLength(size);
+    console.log(`[relation-write] batch=${size} elapsed=${elapsed.toFixed(2)}ms wait=${(await waiting).toFixed(2)}ms`);
+  }, TEST_TIMEOUT_MS);
 });
