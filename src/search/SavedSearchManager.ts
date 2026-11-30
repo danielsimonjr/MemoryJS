@@ -170,7 +170,11 @@ export class SavedSearchManager {
       search.query,
       search.tags,
       search.minImportance,
-      search.maxImportance
+      search.maxImportance,
+      undefined,
+      undefined,
+      undefined,
+      search.entityType
     );
   }
 

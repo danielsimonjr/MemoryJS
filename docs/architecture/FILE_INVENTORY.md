@@ -349,7 +349,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/features/StreamingExporter.ts` | src | reachable | 311 |
 | `src/features/TagManager.ts` | src | reachable | 255 |
 | `src/index.ts` | src | build-entry | 36 |
-| `src/search/BasicSearch.ts` | src | reachable | 168 |
+| `src/search/BasicSearch.ts` | src | reachable | 169 |
 | `src/search/BloomFilter.ts` | src | reachable | 143 |
 | `src/search/BloomPreScreener.ts` | src | reachable | 156 |
 | `src/search/BM25Search.ts` | src | reachable | 542 |
@@ -394,7 +394,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/search/QueryPlanner.ts` | src | reachable | 124 |
 | `src/search/RankedSearch.ts` | src | reachable | 557 |
 | `src/search/ReflectionManager.ts` | src | reachable | 374 |
-| `src/search/SavedSearchManager.ts` | src | reachable | 220 |
+| `src/search/SavedSearchManager.ts` | src | reachable | 224 |
 | `src/search/SearchFilterChain.ts` | src | reachable | 410 |
 | `src/search/SearchManager.ts` | src | reachable | 561 |
 | `src/search/SearchSuggestions.ts` | src | reachable | 240 |
@@ -982,7 +982,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/search/RankedSearchProjectStarvation.test.ts` | tests | test | 70 |
 | `tests/unit/search/ReflectionManager.test.ts` | tests | test | 476 |
 | `tests/unit/search/SavedSearchManager-loader-pins.test.ts` | tests | test | 271 |
-| `tests/unit/search/SavedSearchManager.test.ts` | tests | test | 347 |
+| `tests/unit/search/SavedSearchManager.test.ts` | tests | test | 364 |
 | `tests/unit/search/search-filter-chain-project.test.ts` | tests | test | 52 |
 | `tests/unit/search/search-filter-chain-versioning.test.ts` | tests | test | 149 |
 | `tests/unit/search/SearchFilterChain.test.ts` | tests | test | 581 |
