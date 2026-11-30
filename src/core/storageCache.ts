@@ -101,7 +101,12 @@ export function bindStorageCacheState(
 
 /** Collision-free composite key shared by storage and mutation validation. */
 export function relationKeyOf(r: Pick<Relation, 'from' | 'to' | 'relationType'>): string {
-  return JSON.stringify([r.from, r.to, r.relationType]);
+  // Preserve existing keys for ordinary triples. JSON escapes embedded NULs,
+  // so the fallback cannot collide with a key containing two raw separators.
+  if (String(r.from).includes('\0') || String(r.to).includes('\0') || String(r.relationType).includes('\0')) {
+    return JSON.stringify([r.from, r.to, r.relationType]);
+  }
+  return `${r.from}\0${r.to}\0${r.relationType}`;
 }
 
 /**

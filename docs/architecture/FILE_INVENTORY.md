@@ -317,7 +317,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/segments/ISegmentStorage.ts` | src | reachable | 288 |
 | `src/core/sqlite-register.ts` | src | reachable | 30 |
 | `src/core/SQLiteStorage.ts` | src | reachable | 2638 |
-| `src/core/storageCache.ts` | src | reachable | 318 |
+| `src/core/storageCache.ts` | src | reachable | 323 |
 | `src/core/storageCapabilities.ts` | src | reachable | 68 |
 | `src/core/StorageFactory.ts` | src | reachable | 158 |
 | `src/core/TransactionManager.ts` | src | reachable | 763 |

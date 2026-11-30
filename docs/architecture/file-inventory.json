@@ -1957,7 +1957,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 318
+      "loc": 323
     },
     {
       "file": "src/core/storageCapabilities.ts",
