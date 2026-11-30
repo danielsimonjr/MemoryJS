@@ -7,11 +7,13 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { mkdtemp, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
+import { cleanupTempDirs, makeTempDir } from '../../helpers/tempStorage.js';
+
+afterEach(() => cleanupTempDirs());
 import {
   versionFromTag,
   assertTagMatchesPackageVersion,
@@ -69,7 +71,7 @@ describe('publish version guard', () => {
   });
 
   it('the CLI uses an explicit package.json path (release checkout vs guard checkout)', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'memoryjs-pub-guard-'));
+    const dir = makeTempDir('memoryjs-pub-guard-');
     const pkgPath = join(dir, 'package.json');
     await writeFile(pkgPath, JSON.stringify({ version: '5.0.0' }));
     const accepted = run('v5.0.0', pkgPath);

@@ -1,10 +1,11 @@
-import { mkdir, writeFile, access, symlink, mkdtemp, chmod } from 'node:fs/promises';
+import { mkdir, writeFile, access, symlink, chmod } from 'node:fs/promises';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { describe, expect, it, beforeAll } from 'vitest';
+import { afterEach, describe, expect, it, beforeAll } from 'vitest';
+import { cleanupTempDirs, makeTempDir } from '../../helpers/tempStorage.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -30,10 +31,12 @@ function probeDirSymlinkSupport(): { ok: true } | { ok: false; reason: string } 
 
 const dirSymlinkSupport = probeDirSymlinkSupport();
 
-const root = async () => mkdtemp(join(tmpdir(), 'memoryjs-clean-edges-'));
+const root = async () => makeTempDir('memoryjs-clean-edges-');
 const dist = (r: string) => join(r, 'dist');
 
 describe('scripts/clean-dist.mjs edge cases', () => {
+  afterEach(() => cleanupTempDirs());
+
   let script: string;
 
   beforeAll(() => {
@@ -53,7 +56,7 @@ describe('scripts/clean-dist.mjs edge cases', () => {
     `unlinks a dist symlink and preserves its target${dirSymlinkSupport.ok ? '' : ` [skipped: ${dirSymlinkSupport.reason}]`}`,
     async () => {
       const r = await root();
-      const target = await mkdtemp(join(tmpdir(), 'memoryjs-clean-target-'));
+      const target = makeTempDir('memoryjs-clean-target-');
       await writeFile(join(target, 'keep.txt'), 'x');
       await symlink(target, dist(r), 'dir');
       await run(r);

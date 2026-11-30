@@ -94,6 +94,8 @@ export interface RetrieveContextOptions {
 export class AgentMemoryManager extends EventEmitter {
   private readonly storage: IGraphStorage;
   private readonly config: AgentMemoryConfig;
+  /** Fire-and-forget writes still in flight; `whenIdle()` waits for them. */
+  private readonly pendingWrites = new Set<Promise<unknown>>();
 
   // Lazy-initialized components
   private _accessTracker?: AccessTracker;
@@ -312,7 +314,7 @@ export class AgentMemoryManager extends EventEmitter {
     // fire a maintenance cycle asynchronously.  The cycle runs fire-and-forget
     // so it does not block session teardown.
     if (this._dreamEngine) {
-      void this._dreamEngine.runDreamCycle().catch((err) => { logger.error('[AgentMemoryManager] Dream cycle failed:', err); });
+      this.track(this._dreamEngine.runDreamCycle().catch((err) => { logger.error('[AgentMemoryManager] Dream cycle failed:', err); }));
     }
 
     return result;
@@ -420,9 +422,9 @@ export class AgentMemoryManager extends EventEmitter {
    * @throws Never (errors are logged, not thrown).
    */
   recordAccess(memoryName: string, context: AccessContext): void {
-    this.accessTracker.recordAccess(memoryName, context).catch((err) => {
+    this.track(this.accessTracker.recordAccess(memoryName, context).catch((err) => {
       logger.error('[AgentMemoryManager.recordAccess] failed:', err);
-    });
+    }));
   }
 
   // ==================== Decay ====================
@@ -463,9 +465,9 @@ export class AgentMemoryManager extends EventEmitter {
    * to the API-tiering work in Phase 2.
    */
   registerAgent(agentId: string, metadata: Omit<AgentMetadata, 'createdAt' | 'lastActiveAt'>): void {
-    this.multiAgentManager.registerAgent(agentId, metadata).catch((err) => {
+    this.track(this.multiAgentManager.registerAgent(agentId, metadata).catch((err) => {
       logger.error('[AgentMemoryManager.registerAgent] failed:', err);
-    });
+    }));
     this.emit('agent:registered', { agentId });
   }
 
@@ -715,6 +717,23 @@ export class AgentMemoryManager extends EventEmitter {
   /**
    * Stop all background operations (decay scheduler, dream engine).
    */
+  /**
+   * Wait until every fire-and-forget write this manager started has settled
+   * (`recordAccess`, `registerAgent` and the session-end dream cycle).
+   * Call it after `stop()` before the storage file or its folder is removed.
+   */
+  async whenIdle(): Promise<void> {
+    while (this.pendingWrites.size > 0) {
+      await Promise.allSettled([...this.pendingWrites]);
+    }
+  }
+
+  /** Remember a fire-and-forget write until it settles, for `whenIdle()`. */
+  private track(write: Promise<unknown>): void {
+    this.pendingWrites.add(write);
+    void write.finally(() => this.pendingWrites.delete(write));
+  }
+
   stop(): void {
     if (this._decayScheduler) {
       this._decayScheduler.stop();

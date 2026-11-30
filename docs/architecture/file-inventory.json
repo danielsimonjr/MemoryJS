@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1078,
+  "totalFiles": 1079,
   "byDisposition": {
     "reachable": 423,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 619,
+    "test": 620,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 427,
-    "tests": 619,
+    "tests": 620,
     "tools": 10,
     "config": 2
   },
@@ -270,7 +270,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 728
+      "loc": 747
     },
     {
       "file": "src/agent/AgentReflectionManager.ts",
@@ -3514,6 +3514,13 @@
       "loc": 464
     },
     {
+      "file": "tests/setup/tempLeakGate.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 35
+    },
+    {
       "file": "tests/test-utils/inject-flush-failure.ts",
       "package": "(root)",
       "area": "tests",
@@ -3686,7 +3693,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 720
+      "loc": 726
     },
     {
       "file": "tests/unit/agent/AgentReflectionManager.test.ts",
@@ -6178,21 +6185,21 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 114
+      "loc": 117
     },
     {
       "file": "tests/unit/scripts/clean-dist.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 22
+      "loc": 24
     },
     {
       "file": "tests/unit/scripts/publish-version-guard.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 98
+      "loc": 100
     },
     {
       "file": "tests/unit/search/BasicSearch.test.ts",
@@ -7417,7 +7424,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 520
+      "loc": 522
     },
     {
       "file": "tests/unit/utils/timing.test.ts",
@@ -7564,7 +7571,7 @@
       "package": "(root)",
       "area": "config",
       "disposition": "config",
-      "loc": 70
+      "loc": 72
     }
   ]
 }
