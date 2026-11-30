@@ -28,6 +28,7 @@
  * @module core/PostgreSQLStorage
  */
 
+import { relationKeyOf } from './storageCache.js';
 import { borrowGraphView, deepCopyPlain } from '../utils/graphCopy.js';
 import { computeLowercase } from '../utils/indexes.js';
 import { logger } from '../utils/logger.js';
@@ -188,6 +189,7 @@ export class PostgreSQLStorage implements IGraphStorage {
   private typeIndex = new Map<string, Set<string>>();
   private lowercaseCache = new Map<string, LowercaseData>();
   private relationKeys = new Set<string>();
+  private readonly relationPositions = new WeakMap<Relation, number>();
   private outgoingRelations = new Map<string, Relation[]>();
   private incomingRelations = new Map<string, Relation[]>();
   private pendingAppends = 0;
@@ -306,8 +308,9 @@ export class PostgreSQLStorage implements IGraphStorage {
       this.entityPositions.set(entity.name, position);
       this.indexEntity(entity);
     });
-    for (const r of graph.relations) {
-      this.relationKeys.add(relationCacheKey(r));
+    for (const [position, r] of graph.relations.entries()) {
+      this.relationPositions.set(r, position);
+      this.relationKeys.add(relationKeyOf(r));
       const outArr = this.outgoingRelations.get(r.from) ?? [];
       outArr.push(r);
       this.outgoingRelations.set(r.from, outArr);
@@ -411,7 +414,7 @@ export class PostgreSQLStorage implements IGraphStorage {
     graph.entities = [...new Map(graph.entities.map(entity => [entity.name, entity])).values()];
     const uniqueRelations = new Map<string, Relation>();
     for (const relation of graph.relations) {
-      const key = relationCacheKey(relation);
+      const key = relationKeyOf(relation);
       if (!uniqueRelations.has(key)) uniqueRelations.set(key, relation);
     }
     graph.relations = [...uniqueRelations.values()];
@@ -523,9 +526,10 @@ export class PostgreSQLStorage implements IGraphStorage {
     const pool = await this.getPool();
     await this.insertRelationRow(pool, relation);
     if (!this.cache) return;
-    const key = relationCacheKey(relation);
+    const key = relationKeyOf(relation);
     if (!this.relationKeys.has(key)) {
       this.relationKeys.add(key);
+      this.relationPositions.set(relation, this.cache.relations.length);
       this.cache.relations.push(relation);
       const outArr = this.outgoingRelations.get(relation.from) ?? [];
       outArr.push(relation);
@@ -599,6 +603,11 @@ export class PostgreSQLStorage implements IGraphStorage {
     return this.lowercaseCache.get(entityName);
   }
 
+  /** Exact membership against the loaded relation index. */
+  hasCachedRelation(relation: Relation): boolean {
+    return this.relationKeys.has(relationKeyOf(relation));
+  }
+
   getRelationsFrom(entityName: string): Relation[] {
     return this.outgoingRelations.get(entityName) ?? [];
   }
@@ -612,6 +621,11 @@ export class PostgreSQLStorage implements IGraphStorage {
       ...(this.outgoingRelations.get(entityName) ?? []),
       ...(this.incomingRelations.get(entityName) ?? []),
     ];
+  }
+
+  getRelationsInGraphOrder(entityName: string): Relation[] {
+    const relations = this.getRelationsFor(entityName);
+    return [...new Set(relations)].sort((a, b) => this.relationPositions.get(a)! - this.relationPositions.get(b)!);
   }
 
   hasRelations(entityName: string): boolean {
@@ -783,11 +797,6 @@ function applyOptionalColumns<T extends object>(
     assignOptional(target, field, readOptional(row, column, map) as T[typeof field]);
   }
   mergeExtensionFields(target, row.extra, reserved);
-}
-
-/** Collision-free composite key, including names containing delimiters. */
-function relationCacheKey(relation: Relation): string {
-  return JSON.stringify([relation.from, relation.to, relation.relationType]);
 }
 
 /** Merge only extension data: canonical columns and object internals win. */

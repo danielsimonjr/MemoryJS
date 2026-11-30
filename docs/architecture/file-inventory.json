@@ -1817,7 +1817,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1629
+      "loc": 1628
     },
     {
       "file": "src/core/EntityStateMachine.ts",
@@ -1838,7 +1838,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1905
+      "loc": 1914
     },
     {
       "file": "src/core/GraphTraversal.ts",
@@ -1908,7 +1908,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 801
+      "loc": 810
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -1922,7 +1922,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 489
+      "loc": 493
     },
     {
       "file": "src/core/segments/FileSegmentStorage.ts",
@@ -1950,7 +1950,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2629
+      "loc": 2638
     },
     {
       "file": "src/core/storageCache.ts",
@@ -2482,7 +2482,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 557
+      "loc": 532
     },
     {
       "file": "src/search/ReflectionManager.ts",
@@ -2755,7 +2755,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2588
+      "loc": 2594
     },
     {
       "file": "src/utils/AsyncMutex.ts",
@@ -2937,7 +2937,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 453
+      "loc": 457
     },
     {
       "file": "src/utils/IndexHealthMonitor.ts",
@@ -3504,7 +3504,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 158
+      "loc": 184
     },
     {
       "file": "tests/performance/write-performance.test.ts",
@@ -5702,7 +5702,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 357
+      "loc": 371
     },
     {
       "file": "tests/unit/core/rename-entity.test.ts",
@@ -5849,7 +5849,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 448
+      "loc": 449
     },
     {
       "file": "tests/unit/core/storageCapabilities.test.ts",

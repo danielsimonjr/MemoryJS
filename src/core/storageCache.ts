@@ -99,14 +99,14 @@ export function bindStorageCacheState(
   return state;
 }
 
-/**
- * Composite key uniquely identifying a relation (`from`/`to`/`relationType`
- * triple). The `\u0000` separator matches the keys that `RelationManager`
- * and `EntityManager` build. It cannot collide with entity-name content in
- * practice.
- */
+/** Collision-free composite key shared by storage and mutation validation. */
 export function relationKeyOf(r: Pick<Relation, 'from' | 'to' | 'relationType'>): string {
-  return `${r.from}\u0000${r.to}\u0000${r.relationType}`;
+  // Preserve existing keys for ordinary triples. JSON escapes embedded NULs,
+  // so the fallback cannot collide with a key containing two raw separators.
+  if (String(r.from).includes('\0') || String(r.to).includes('\0') || String(r.relationType).includes('\0')) {
+    return JSON.stringify([r.from, r.to, r.relationType]);
+  }
+  return `${r.from}\0${r.to}\0${r.relationType}`;
 }
 
 /**

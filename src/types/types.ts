@@ -1468,6 +1468,9 @@ export interface IGraphStorage {
    */
   getRelationsFrom(entityName: string): Relation[];
 
+  /** Check exact membership after loading the graph. */
+  hasCachedRelation?(relation: Relation): boolean;
+
   /**
    * Get all relations where the entity is the target (incoming relations) in O(1) time.
    *
@@ -1483,6 +1486,9 @@ export interface IGraphStorage {
    * @returns Array of all relations involving the entity
    */
   getRelationsFor(entityName: string): Relation[];
+
+  /** Incident relations in loaded graph order, with each self-loop included once. */
+  getRelationsInGraphOrder?(entityName: string): Relation[];
 
   /**
    * Check if an entity has any relations.

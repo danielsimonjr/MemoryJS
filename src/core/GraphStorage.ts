@@ -315,7 +315,7 @@ export class GraphStorage implements IGraphStorage {
   private observationIndex: ObservationIndex = new ObservationIndex();
 
   /**
-   * O(1) relation lookup by composite key (`from\u0000to\u0000relationType`).
+   * O(1) relation lookup by composite key (from, to, relationType).
    * Maps to the live relation object held in `cache.relations`, enabling
    * O(1) upsert-in-place on duplicate appends (S3-style cache maintenance)
    * and O(1) targeted deletes.
@@ -1777,6 +1777,11 @@ export class GraphStorage implements IGraphStorage {
 
   // ==================== Relation Index Accessors ====================
 
+  /** Exact membership against the loaded relation index. */
+  hasCachedRelation(relation: Relation): boolean {
+    return this.relationKeyMap.has(relationKeyOf(relation));
+  }
+
   /**
    * Get all relations where the entity is the source (outgoing relations) in O(1) time.
    *
@@ -1811,6 +1816,10 @@ export class GraphStorage implements IGraphStorage {
    */
   getRelationsFor(entityName: string): Relation[] {
     return this.relationIndex.getRelationsFor(entityName);
+  }
+
+  getRelationsInGraphOrder(entityName: string): Relation[] {
+    return this.relationIndex.getRelationsFor(entityName, true);
   }
 
   /**

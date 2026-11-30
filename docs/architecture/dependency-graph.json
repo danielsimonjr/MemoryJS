@@ -16898,6 +16898,12 @@
         ],
         "internalDependencies": [
           {
+            "file": "./storageCache.js",
+            "imports": [
+              "relationKeyOf"
+            ]
+          },
+          {
             "file": "../types/index.js",
             "imports": [
               "Entity",
@@ -18189,6 +18195,12 @@
         "nodeDependencies": [],
         "internalDependencies": [
           {
+            "file": "./storageCache.js",
+            "imports": [
+              "relationKeyOf"
+            ]
+          },
+          {
             "file": "../utils/graphCopy.js",
             "imports": [
               "borrowGraphView",
@@ -18285,10 +18297,21 @@
             "file": "../types/index.js",
             "imports": [
               "Entity",
-              "Relation",
-              "ReadonlyKnowledgeGraph"
+              "Relation"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./storageCache.js",
+            "imports": [
+              "relationKeyOf"
+            ]
+          },
+          {
+            "file": "../utils/graphCopy.js",
+            "imports": [
+              "borrowGraphView"
+            ]
           },
           {
             "file": "./GraphStorage.js",
@@ -31876,7 +31899,7 @@
   "statistics": {
     "totalTypeScriptFiles": 427,
     "totalModules": 12,
-    "totalLinesOfCode": 140732,
+    "totalLinesOfCode": 140747,
     "totalExports": 3117,
     "totalClasses": 310,
     "totalInterfaces": 881,

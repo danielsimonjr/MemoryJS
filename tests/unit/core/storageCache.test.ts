@@ -67,8 +67,9 @@ function recordSteps(state: StorageCacheState): string[] {
 }
 
 describe('relationKeyOf', () => {
-  it('joins from, to and type with NUL separators', () => {
-    expect(relationKeyOf({ from: 'a', to: 'b', relationType: 't' })).toBe('a\u0000b\u0000t');
+  it('distinguishes relation triples containing delimiters', () => {
+    expect(relationKeyOf({ from: 'a\0b', to: 'c', relationType: 't' }))
+      .not.toBe(relationKeyOf({ from: 'a', to: 'b\0c', relationType: 't' }));
   });
 });
 

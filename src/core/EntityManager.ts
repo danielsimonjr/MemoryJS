@@ -7,6 +7,7 @@
  * @module core/EntityManager
  */
 
+import { relationKeyOf } from './storageCache.js';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type {
@@ -162,25 +163,23 @@ export function preflightGovernedGraphMutation(
   // A full-graph replacement can change only edges while leaving endpoint
   // entity records byte-identical. Treat changed neighbourhoods as endpoint
   // updates so relation-only import/restore paths cannot bypass canUpdate.
-  const relationKey = (relation: ReadonlyKnowledgeGraph['relations'][number]): string =>
-    `${relation.from}\u0000${relation.to}\u0000${relation.relationType}`;
   const beforeRelations = new Map(
-    beforeGraph.relations.map(relation => [relationKey(relation), relation]),
+    beforeGraph.relations.map(relation => [relationKeyOf(relation), relation]),
   );
   const afterRelations = new Map(
-    afterGraph.relations.map(relation => [relationKey(relation), relation]),
+    afterGraph.relations.map(relation => [relationKeyOf(relation), relation]),
   );
   const touchedEndpoints = new Set<string>();
 
   for (const relation of afterGraph.relations) {
-    const before = beforeRelations.get(relationKey(relation));
+    const before = beforeRelations.get(relationKeyOf(relation));
     if (!before || !isDeepStrictEqual(before, relation)) {
       touchedEndpoints.add(relation.from);
       touchedEndpoints.add(relation.to);
     }
   }
   for (const relation of beforeGraph.relations) {
-    if (!afterRelations.has(relationKey(relation))) {
+    if (!afterRelations.has(relationKeyOf(relation))) {
       touchedEndpoints.add(relation.from);
       touchedEndpoints.add(relation.to);
     }

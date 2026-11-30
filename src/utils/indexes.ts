@@ -205,6 +205,8 @@ export class LowercaseCache {
 
 /** O(1) lookup of relations by entity name (fromIndex + toIndex). */
 export class RelationIndex {
+  private readonly positions = new WeakMap<Relation, number>();
+  private nextPosition = 0;
   private fromIndex: Map<string, Set<Relation>> = new Map();
   private toIndex: Map<string, Set<Relation>> = new Map();
 
@@ -226,7 +228,7 @@ export class RelationIndex {
     return relations ? Array.from(relations) : [];
   }
 
-  getRelationsFor(entityName: string): Relation[] {
+  getRelationsFor(entityName: string, graphOrder = false): Relation[] {
     const fromRelations = this.fromIndex.get(entityName);
     const toRelations = this.toIndex.get(entityName);
 
@@ -241,7 +243,8 @@ export class RelationIndex {
         combined.add(r);
       }
     }
-    return Array.from(combined);
+    const result = Array.from(combined);
+    return graphOrder ? result.sort((a, b) => this.positions.get(a)! - this.positions.get(b)!) : result;
   }
 
   add(relation: Relation): void {
@@ -345,6 +348,7 @@ export class RelationIndex {
   }
 
   private addToIndexes(relation: Relation): void {
+    this.positions.set(relation, this.nextPosition++);
     let fromSet = this.fromIndex.get(relation.from);
     if (!fromSet) {
       fromSet = new Set();
