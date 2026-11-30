@@ -9,6 +9,13 @@ describe('QueryAnalyzer', () => {
   });
 
   describe('person extraction', () => {
+    it('does not treat month or day names as persons', () => {
+      const result = analyzer.analyze('Who are the senior engineers who joined after January 2025?');
+      expect(result.persons).not.toContain('January');
+      expect(result.persons).toEqual([]);
+      expect(analyzer.analyze('Find notes by Alice on Monday in March').persons).toEqual(['Alice']);
+    });
+
     it('should extract names after titles', () => {
       const result = analyzer.analyze('Talk to Dr. Smith about the project');
       expect(result.persons).toContain('Smith');
