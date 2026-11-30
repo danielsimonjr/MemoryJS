@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1078
+**Total files**: 1079
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 619 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 620 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1078** | |
+| **Total** | **1079** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 2 |
 | `examples` | 15 |
 | `src` | 427 |
-| `tests` | 619 |
+| `tests` | 620 |
 | `tools` | 10 |
 
 ## All files
@@ -76,7 +76,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/AccessTracker.ts` | src | reachable | 479 |
 | `src/agent/AgentEnvDefaults.ts` | src | reachable | 112 |
 | `src/agent/AgentMemoryConfig.ts` | src | reachable | 265 |
-| `src/agent/AgentMemoryManager.ts` | src | reachable | 728 |
+| `src/agent/AgentMemoryManager.ts` | src | reachable | 747 |
 | `src/agent/AgentReflectionManager.ts` | src | reachable | 297 |
 | `src/agent/ArtifactManager.ts` | src | reachable | 241 |
 | `src/agent/bootstrap/Bootstrapper.ts` | src | reachable | 246 |
@@ -540,6 +540,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/performance/v10-benchmarks.test.ts` | tests | test | 335 |
 | `tests/performance/write-path-benchmarks.test.ts` | tests | test | 158 |
 | `tests/performance/write-performance.test.ts` | tests | test | 464 |
+| `tests/setup/tempLeakGate.ts` | tests | test | 35 |
 | `tests/test-utils/inject-flush-failure.ts` | tests | test | 68 |
 | `tests/test-utils/microtask-ticks.ts` | tests | test | 47 |
 | `tests/test-utils/sqlite-files.ts` | tests | test | 34 |
@@ -564,7 +565,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/AgentEnvDefaults.test.ts` | tests | test | 144 |
 | `tests/unit/agent/AgentMemoryManager.collaborativeSynthesis.test.ts` | tests | test | 25 |
 | `tests/unit/agent/AgentMemoryManager.knowledge.test.ts` | tests | test | 67 |
-| `tests/unit/agent/AgentMemoryManager.test.ts` | tests | test | 720 |
+| `tests/unit/agent/AgentMemoryManager.test.ts` | tests | test | 726 |
 | `tests/unit/agent/AgentReflectionManager.test.ts` | tests | test | 578 |
 | `tests/unit/agent/ArtifactManager.test.ts` | tests | test | 659 |
 | `tests/unit/agent/bootstrap/bootstrapFixtures.ts` | tests | test | 90 |
@@ -920,9 +921,9 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/TagManager.test.ts` | tests | test | 330 |
 | `tests/unit/lint-rules/lint-rules.test.ts` | tests | test | 99 |
 | `tests/unit/performance/baselineHelper.test.ts` | tests | test | 21 |
-| `tests/unit/scripts/clean-dist.edges.test.ts` | tests | test | 114 |
-| `tests/unit/scripts/clean-dist.test.ts` | tests | test | 22 |
-| `tests/unit/scripts/publish-version-guard.test.ts` | tests | test | 98 |
+| `tests/unit/scripts/clean-dist.edges.test.ts` | tests | test | 117 |
+| `tests/unit/scripts/clean-dist.test.ts` | tests | test | 24 |
+| `tests/unit/scripts/publish-version-guard.test.ts` | tests | test | 100 |
 | `tests/unit/search/BasicSearch.test.ts` | tests | test | 458 |
 | `tests/unit/search/BloomFilter.test.ts` | tests | test | 175 |
 | `tests/unit/search/BM25Search.test.ts` | tests | test | 338 |
@@ -1097,7 +1098,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/textSimilarity.tokenSets.test.ts` | tests | test | 95 |
 | `tests/unit/utils/threadPool.challenger.test.ts` | tests | test | 33 |
 | `tests/unit/utils/threadPool.parity.test.ts` | tests | test | 279 |
-| `tests/unit/utils/threadPool.test.ts` | tests | test | 520 |
+| `tests/unit/utils/threadPool.test.ts` | tests | test | 522 |
 | `tests/unit/utils/timing.test.ts` | tests | test | 192 |
 | `tests/unit/utils/tokenEstimate.test.ts` | tests | test | 40 |
 | `tests/unit/utils/unrefInterval.test.ts` | tests | test | 92 |
@@ -1118,4 +1119,4 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tools/plan-doc-audit/audit.ts` | tools | tool | 419 |
 | `tools/segment-jsonl/segment-jsonl.ts` | tools | tool | 423 |
 | `tsup.config.ts` | config | config | 85 |
-| `vitest.config.ts` | config | config | 70 |
+| `vitest.config.ts` | config | config | 72 |

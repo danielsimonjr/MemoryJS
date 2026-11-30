@@ -1,15 +1,17 @@
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanupTempDirs, makeTempDir } from '../../helpers/tempStorage.js';
 
 const execFileAsync = promisify(execFile);
 
 describe('scripts/clean-dist.mjs', () => {
+  afterEach(() => cleanupTempDirs());
+
   it('removes dist and succeeds when dist is already gone', async () => {
-    const root = join(tmpdir(), `memoryjs-clean-${Date.now()}`);
+    const root = makeTempDir('memoryjs-clean-');
     const dist = join(root, 'dist');
     await mkdir(join(dist, 'nested'), { recursive: true });
     await writeFile(join(dist, 'nested', 'index.js'), 'x');

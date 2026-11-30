@@ -26,9 +26,8 @@ describe('AgentMemoryManager', () => {
 
   afterEach(async () => {
     manager.stop();
-    // Allow any pending async operations to complete before cleanup
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    // A late async write can recreate a file during removal (ENOTEMPTY on Windows); retry.
+    // A fire-and-forget write that lands after rmSync recreates the folder, so wait for it.
+    await manager.whenIdle();
     fs.rmSync(tempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
 
@@ -231,6 +230,13 @@ describe('AgentMemoryManager', () => {
   });
 
   describe('multi-agent operations', () => {
+    it('whenIdle waits for the fire-and-forget registerAgent write', async () => {
+      manager.registerAgent('agent_idle', { name: 'Idle', type: 'llm', trustLevel: 0.5, capabilities: ['read'] });
+      await manager.whenIdle();
+      expect(fs.existsSync(testFile)).toBe(true);
+      expect(fs.readFileSync(testFile, 'utf8')).toContain('agent_idle');
+    });
+
     it('should register an agent', () => {
       manager.registerAgent('agent_1', {
         name: 'Agent One',

@@ -11,11 +11,13 @@
  * @module tests/unit/utils/threadPool
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanupTempDirs, makeTempDir } from '../../helpers/tempStorage.js';
+
+afterEach(() => cleanupTempDirs());
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import {
   pool,
@@ -164,7 +166,7 @@ describe('threadPool', () => {
     });
 
     it('reports worker errors from a scripted worker with a custom method', async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'thread-pool-worker-'));
+      const dir = makeTempDir('thread-pool-worker-');
       const script = join(dir, 'customWorker.mjs');
       writeFileSync(
         script,
@@ -488,7 +490,7 @@ describe('threadPool', () => {
       // Run in a child process so the assertion is about the real event loop, not
       // about vitest's own handles. A leftover worker keeps the loop alive and the
       // script never prints DONE; the timeout below turns that into a failure.
-      const dir = mkdtempSync(join(tmpdir(), 'thread-pool-exit-'));
+      const dir = makeTempDir('thread-pool-exit-');
       const script = join(dir, 'exit.mjs');
       const moduleUrl = pathToFileURL(join(__dirname, '..', '..', '..', 'src', 'utils', 'threadPool.ts')).href;
       writeFileSync(

@@ -11,6 +11,8 @@ export default defineConfig({
     // Node and Bun lanes.
     env: { TZ: 'UTC' },
     include: ['tests/**/*.test.ts'],
+    // Fails the run when a test leaves a temp folder in the OS temp dir.
+    globalSetup: ['tests/setup/tempLeakGate.ts'],
     // `tests/performance/**` is excluded from the default PARALLEL run; it has its
     // own single-threaded script, `npm run test:perf`.
     //

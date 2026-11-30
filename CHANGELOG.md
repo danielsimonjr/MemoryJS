@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `AgentMemoryManager.whenIdle()`: it waits until every fire-and-forget write that the manager
+  started (`recordAccess`, `registerAgent`, the session-end dream cycle) has settled. Call it after
+  `stop()` and before you remove the storage file or its folder.
+- Test gate `tests/setup/tempLeakGate.ts` (vitest `globalSetup`): the run fails when a test leaves a
+  folder with a test prefix (`memoryjs-`, `agentmem-`, `thread-pool-`) in the OS temp dir.
+  `MEMORYJS_TEMP_LEAK_PREFIXES` changes the prefixes. The clean-dist, publish-version-guard and
+  threadPool tests now remove their temp folders, and the AgentMemoryManager tests await `whenIdle()`.
+
 - `ProcedureManager.deleteProcedure(id)` and `ProcedureStore.delete(id)`: they delete the
   procedure, its steps and fallbacks, its name companion and all their relations, and return
   false when no procedure has the id. `EntityManager.deleteEntities([id])` leaves the step and
