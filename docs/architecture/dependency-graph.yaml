@@ -11581,6 +11581,9 @@ modules:
           imports:
             - isDeepStrictEqual
       internalDependencies:
+        - file: ./storageCache.js
+          imports:
+            - relationKeyOf
         - file: ../types/index.js
           imports:
             - Entity
@@ -12356,6 +12359,9 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: ./storageCache.js
+          imports:
+            - relationKeyOf
         - file: ../utils/graphCopy.js
           imports:
             - borrowGraphView
@@ -12416,8 +12422,13 @@ modules:
           imports:
             - Entity
             - Relation
-            - ReadonlyKnowledgeGraph
           typeOnly: true
+        - file: ./storageCache.js
+          imports:
+            - relationKeyOf
+        - file: ../utils/graphCopy.js
+          imports:
+            - borrowGraphView
         - file: ./GraphStorage.js
           imports:
             - GraphStorage
@@ -22527,7 +22538,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 427
   totalModules: 12
-  totalLinesOfCode: 140732
+  totalLinesOfCode: 140742
   totalExports: 3117
   totalClasses: 310
   totalInterfaces: 881

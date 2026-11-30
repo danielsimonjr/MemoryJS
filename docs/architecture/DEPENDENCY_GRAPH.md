@@ -4401,6 +4401,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `./storageCache.js` | `relationKeyOf` | Import |
 | `../types/index.js` | `Entity, LongRunningOperationOptions, AccessContext, ReadonlyKnowledgeGraph` | Import (type-only) |
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../agent/AccessTracker.js` | `AccessTracker` | Import (type-only) |
@@ -4670,6 +4671,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `./storageCache.js` | `relationKeyOf` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView, deepCopyPlain` | Import |
 | `../utils/indexes.js` | `computeLowercase` | Import |
 | `../utils/logger.js` | `logger` | Import |
@@ -4706,7 +4708,9 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../types/index.js` | `Entity, Relation, ReadonlyKnowledgeGraph` | Import (type-only) |
+| `../types/index.js` | `Entity, Relation` | Import (type-only) |
+| `./storageCache.js` | `relationKeyOf` | Import |
+| `../utils/graphCopy.js` | `borrowGraphView` | Import |
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../utils/errors.js` | `ValidationError, RelationNotFoundError` | Import |
 | `../utils/index.js` | `BatchCreateRelationsSchema, DeleteRelationsSchema` | Import |
@@ -7861,11 +7865,11 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/cli/commands/index` | 26 files | 1 file |
 | `src/agent/ConsolidationPipeline` | 19 files | 7 files |
 | `src/agent/learning/types` | 5 files | 21 files |
+| `src/core/RelationManager` | 8 files | 18 files |
 | `src/core/context/SearchFacade` | 25 files | 1 file |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
 | `src/agent/ContextWindowManager` | 18 files | 6 files |
 | `src/cli/formatters` | 4 files | 20 files |
-| `src/core/RelationManager` | 6 files | 18 files |
 | `src/utils/envConfig` | 1 file | 22 files |
 | `src/agent/learning/LearningTrace` | 11 files | 11 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
@@ -8129,7 +8133,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 427 |
 | Total Modules | 12 |
-| Total Lines of Code | 140732 |
+| Total Lines of Code | 140742 |
 | Total Exports | 3117 |
 | Total Re-exports | 1863 |
 | Total Classes | 310 |

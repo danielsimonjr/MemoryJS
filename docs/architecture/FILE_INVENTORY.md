@@ -297,10 +297,10 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/context/LearningFacade.ts` | src | reachable | 252 |
 | `src/core/context/SearchFacade.ts` | src | reachable | 323 |
 | `src/core/context/StorageInfraFacade.ts` | src | reachable | 277 |
-| `src/core/EntityManager.ts` | src | reachable | 1629 |
+| `src/core/EntityManager.ts` | src | reachable | 1628 |
 | `src/core/EntityStateMachine.ts` | src | reachable | 104 |
 | `src/core/GraphEventEmitter.ts` | src | reachable | 471 |
-| `src/core/GraphStorage.ts` | src | reachable | 1905 |
+| `src/core/GraphStorage.ts` | src | reachable | 1914 |
 | `src/core/GraphTraversal.ts` | src | reachable | 1463 |
 | `src/core/HierarchyManager.ts` | src | reachable | 314 |
 | `src/core/index.ts` | src | reachable | 60 |
@@ -310,14 +310,14 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/nodeSqliteAdapter.ts` | src | reachable | 634 |
 | `src/core/ObservationManager.ts` | src | reachable | 1009 |
 | `src/core/ObservationStore.ts` | src | reachable | 196 |
-| `src/core/PostgreSQLStorage.ts` | src | reachable | 801 |
+| `src/core/PostgreSQLStorage.ts` | src | reachable | 810 |
 | `src/core/RefIndex.ts` | src | reachable | 380 |
-| `src/core/RelationManager.ts` | src | reachable | 489 |
+| `src/core/RelationManager.ts` | src | reachable | 493 |
 | `src/core/segments/FileSegmentStorage.ts` | src | reachable | 678 |
 | `src/core/segments/ISegmentStorage.ts` | src | reachable | 288 |
 | `src/core/sqlite-register.ts` | src | reachable | 30 |
-| `src/core/SQLiteStorage.ts` | src | reachable | 2629 |
-| `src/core/storageCache.ts` | src | reachable | 323 |
+| `src/core/SQLiteStorage.ts` | src | reachable | 2638 |
+| `src/core/storageCache.ts` | src | reachable | 318 |
 | `src/core/storageCapabilities.ts` | src | reachable | 68 |
 | `src/core/StorageFactory.ts` | src | reachable | 158 |
 | `src/core/TransactionManager.ts` | src | reachable | 763 |
@@ -392,7 +392,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/search/QueryPlanCache.ts` | src | reachable | 493 |
 | `src/search/QueryPlanFormatter.ts` | src | reachable | 76 |
 | `src/search/QueryPlanner.ts` | src | reachable | 124 |
-| `src/search/RankedSearch.ts` | src | reachable | 557 |
+| `src/search/RankedSearch.ts` | src | reachable | 532 |
 | `src/search/ReflectionManager.ts` | src | reachable | 374 |
 | `src/search/SavedSearchManager.ts` | src | reachable | 224 |
 | `src/search/SearchFilterChain.ts` | src | reachable | 410 |
@@ -431,7 +431,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/types/search.ts` | src | reachable | 345 |
 | `src/types/skills.ts` | src | reachable | 287 |
 | `src/types/task-scheduler.ts` | src | reachable | 34 |
-| `src/types/types.ts` | src | reachable | 2588 |
+| `src/types/types.ts` | src | reachable | 2594 |
 | `src/utils/AsyncMutex.ts` | src | reachable | 174 |
 | `src/utils/BatchProcessor.ts` | src | reachable | 526 |
 | `src/utils/boundedTopK.ts` | src | reachable | 57 |
@@ -457,7 +457,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/ids.ts` | src | reachable | 23 |
 | `src/utils/IIndexHealth.ts` | src | reachable | 47 |
 | `src/utils/index.ts` | src | reachable | 455 |
-| `src/utils/indexes.ts` | src | reachable | 453 |
+| `src/utils/indexes.ts` | src | reachable | 457 |
 | `src/utils/IndexHealthMonitor.ts` | src | reachable | 78 |
 | `src/utils/jsonlMapFile.ts` | src | reachable | 127 |
 | `src/utils/jsonlRecordFile.ts` | src | reachable | 40 |
@@ -538,7 +538,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/performance/task-scheduler-benchmarks.test.ts` | tests | test | 420 |
 | `tests/performance/task-scheduler-config-benchmarks.test.ts` | tests | test | 611 |
 | `tests/performance/v10-benchmarks.test.ts` | tests | test | 335 |
-| `tests/performance/write-path-benchmarks.test.ts` | tests | test | 158 |
+| `tests/performance/write-path-benchmarks.test.ts` | tests | test | 184 |
 | `tests/performance/write-performance.test.ts` | tests | test | 464 |
 | `tests/setup/tempLeakGate.ts` | tests | test | 35 |
 | `tests/test-utils/inject-flush-failure.ts` | tests | test | 68 |
@@ -852,7 +852,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/RefIndex.test.ts` | tests | test | 634 |
 | `tests/unit/core/relation-manager-temporal.test.ts` | tests | test | 157 |
 | `tests/unit/core/RelationManager-metadata.test.ts` | tests | test | 115 |
-| `tests/unit/core/RelationManager.test.ts` | tests | test | 357 |
+| `tests/unit/core/RelationManager.test.ts` | tests | test | 371 |
 | `tests/unit/core/rename-entity.test.ts` | tests | test | 364 |
 | `tests/unit/core/segments/assertValidSegmentId.test.ts` | tests | test | 69 |
 | `tests/unit/core/segments/FileSegmentStorage.test.ts` | tests | test | 877 |
@@ -873,7 +873,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/SQLiteStorage.test.ts` | tests | test | 1724 |
 | `tests/unit/core/storage-write-ownership.test.ts` | tests | test | 140 |
 | `tests/unit/core/storageCache.rebuild.test.ts` | tests | test | 95 |
-| `tests/unit/core/storageCache.test.ts` | tests | test | 448 |
+| `tests/unit/core/storageCache.test.ts` | tests | test | 449 |
 | `tests/unit/core/storageCapabilities.test.ts` | tests | test | 123 |
 | `tests/unit/core/StorageFactory.test.ts` | tests | test | 220 |
 | `tests/unit/core/temporal-versioning.test.ts` | tests | test | 267 |
