@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- The four tool folders under `tools/` resolve `tar` 8.1.1 through an `overrides` entry (`^8.0.2`). `@yao-pkg/pkg` depends on `tar` 7, which has open high advisories, and no release of that package depends on `tar` 8. `npm audit --audit-level=high` passes for each folder again. `tar` is used only when a tool is packaged as an executable; the published library does not contain it.
+
 ### CI
 
+- The two documentation gates run with repo-tools 2.10.0 (was 2.8.0). Both gates pass on this tree with the new version: 30 claims, and 2170 of 2170 symbols.
 - **Behaviour change:** `.github/workflows/claude.yml` authenticates `claude-code-action` with `claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}` (the Claude subscription) in place of `anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}`. The workflow no longer bills the Anthropic API. The repository needs the `CLAUDE_CODE_OAUTH_TOKEN` secret (`claude setup-token`, then `gh secret set CLAUDE_CODE_OAUTH_TOKEN`).
 
 ### Added
