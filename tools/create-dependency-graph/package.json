@@ -13,8 +13,12 @@
     "create-dependency-graph": "./dist/create-dependency-graph.js"
   },
   "pkg": {
-    "scripts": ["dist/**/*.js"],
-    "targets": ["node22-win-x64"]
+    "scripts": [
+      "dist/**/*.js"
+    ],
+    "targets": [
+      "node22-win-x64"
+    ]
   },
   "dependencies": {
     "js-yaml": "^4.3.2"
@@ -27,5 +31,8 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }

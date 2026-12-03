@@ -13,8 +13,12 @@
     "start": "node dist/chunking-for-files.js"
   },
   "pkg": {
-    "scripts": ["dist/**/*.js"],
-    "targets": ["node22-win-x64"]
+    "scripts": [
+      "dist/**/*.js"
+    ],
+    "targets": [
+      "node22-win-x64"
+    ]
   },
   "keywords": [
     "markdown",
@@ -34,5 +38,8 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }
