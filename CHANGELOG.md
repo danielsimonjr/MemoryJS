@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-03
+
 ### Security
 
 - The four tool folders under `tools/` resolve `tar` 8.1.1 through an `overrides` entry (`^8.0.2`). `@yao-pkg/pkg` depends on `tar` 7, which has open high advisories, and no release of that package depends on `tar` 8. `npm audit --audit-level=high` passes for each folder again. `tar` is used only when a tool is packaged as an executable; the published library does not contain it.
