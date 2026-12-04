@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- The 5.0.0 section now lists a fourth breaking change and a fourth migration step: the exported validators (`validateWithSchema`, `validateSafe`, `validateArrayWithSchema`) take the schema type of MemoryJS, not a type of the `zod` package. The release notes said nothing about it, and a consumer found the change at compile time.
+
 ## [5.2.0] - 2026-12-03
 
 ### Security
@@ -138,12 +142,14 @@ Major release: zero runtime `dependencies`, Node `>=22.16.0`, and SQLite on `nod
 - **Node 22.16.0 or later is required** (`engines.node` is now `>=22.16.0`, previously `>=22.12.0`). The SQLite backend uses Node's built-in `node:sqlite`; FTS5 — which `SQLiteStorage` needs — only arrived there in Node 22.16.0. Node 22.13–22.15 load the module and then fail with `no such module: fts5`.
 - **`better-sqlite3` is removed.** There is no native addon to compile or rebuild; `MEMORY_SQLITE_DRIVER` still selects the built-in driver. On-disk SQLite files written by 4.x remain compatible (parity and bidirectional fixtures in the test suite).
 - **Zero runtime `dependencies`.** Former runtime packages (`better-sqlite3`, `chrono-node`, `commander`, `zod`, `@danielsimonjr/workerpool`, `async-mutex`, `cli-table3`, `chalk`, and related) are replaced by in-repo implementations with fixture-pinned behaviour. Optional integrations remain **peer** dependencies only (`@huggingface/transformers`, `pg`, `yaml`).
+- **The exported validators take the schema type of MemoryJS, not a `zod` type.** `validateWithSchema`, `validateSafe` and `validateArrayWithSchema` declare their `schema` parameter as `ZodSchema` from `src/utils/schema.ts`, which is the in-repo `BaseSchema`. In 4.x that name was the type of the `zod` package. TypeScript code that passes a schema built with the `zod` package to one of these functions can fail to compile. This note was added after the release.
 
 ### Migration
 
 1. Upgrade the runtime to **Node >= 22.16.0** (22.12–22.15 stay on the 4.x line).
 2. Run a normal `npm install` — no C++ toolchain or `better-sqlite3` rebuild step.
 3. If you pinned `better-sqlite3` alongside MemoryJS, drop it; MemoryJS does not use it from 5.0.0 onward.
+4. If your code passes a `zod` schema to `validateWithSchema`, `validateSafe` or `validateArrayWithSchema`, call `safeParse` on your schema directly. The package root does not export the schema builder of MemoryJS, so these functions accept only the schemas that MemoryJS exports.
 4. Public APIs, CLI flags, and on-disk formats targeted by the parity suites are unchanged unless noted below under **Changed** / **Fixed**.
 
 ### Changed
