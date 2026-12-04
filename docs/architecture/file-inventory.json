@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1081,
+  "totalFiles": 1082,
   "byDisposition": {
     "reachable": 423,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 622,
+    "test": 623,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 427,
-    "tests": 622,
+    "tests": 623,
     "tools": 10,
     "config": 2
   },
@@ -6207,6 +6207,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 100
+    },
+    {
+      "file": "tests/unit/scripts/release-docs.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 105
     },
     {
       "file": "tests/unit/search/BasicSearch.test.ts",

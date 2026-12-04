@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- `docs/development/RELEASE_PROCESS.md` is now the one description of the release procedure, and it matches `.github/workflows/publish.yml`. A release pull request sets the version in `package.json`, promotes the CHANGELOG and updates the three pinned CLI version files. After the squash merge, the maintainer pushes the tag `vX.Y.Z`. The workflow runs `scripts/publish-version-guard.mjs` and publishes with provenance. The maintainer then reads the registry back and creates the GitHub release by hand. The old text named `npm version`, a local `npm publish`, the branch `main`, a `v5.0.0` header and a 1.x version matrix. All of them are gone. `.claude/commands/RELEASE.md` now points to that document and stops at the open pull request. `.claude/commands/COMMIT.md` no longer bumps the version on every commit. The hand-written `Version: 4.5.0` and `Last Updated` stamps in the guides `AGENT_INTEGRATION`, `API_REFERENCE`, `CONFIGURATION`, `IMPLEMENTATION_GUIDE`, `MIGRATION_GUIDE`, `PERFORMANCE_TUNING` and `SECURITY_GUIDE` are replaced by a link to this CHANGELOG, and `QUICK_REFERENCE` no longer names a version. The API reference no longer calls the `sideEffects` allowlist unreleased (it is in effect since 4.6.0). A new test, `tests/unit/scripts/release-docs.test.ts`, fails when the release steps name `npm version` or `npm publish`, when `RELEASE.md` stops pointing to the procedure, or when a pinned CLI version file does not carry the version of `package.json`.
+
 ## [5.3.0] - 2026-12-04
 
 ### Fixed

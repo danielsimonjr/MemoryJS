@@ -2,8 +2,7 @@
 
 > **Code samples.** Samples assume `const ctx = new ManagerContext('./memory.jsonl')` and the placeholders `graph: KnowledgeGraph` (from `await ctx.storage.loadGraph()`), `entities: Entity[]` and `storage: IGraphStorage`. Every other name in a sample is imported or declared in it.
 
-**Version**: 4.5.0 (Unreleased changes noted inline)
-**Last Updated**: 2026-11-06
+**Changes by release**: see the [CHANGELOG](../../CHANGELOG.md).
 **Based on**: Dependency Graph Analysis & Codebase Exploration
 
 > The dependency graph + module list have been refreshed for v1.14.0+.
@@ -1720,6 +1719,4 @@ await ctx.rankedSearch.searchNodesRanked(query, undefined, undefined, undefined,
 
 ---
 
-**Document Version**: 1.0
-**Last Updated**: 2026-11-06
 **Generated From**: Dependency Graph Analysis & Codebase Exploration

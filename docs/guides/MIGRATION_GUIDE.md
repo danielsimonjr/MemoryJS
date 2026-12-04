@@ -2,8 +2,7 @@
 
 > **Code samples.** Samples assume `const ctx = new ManagerContext('./memory.jsonl')` and the placeholders `graph: KnowledgeGraph` (from `await ctx.storage.loadGraph()`), `entities: Entity[]` and `storage: IGraphStorage`. Every other name in a sample is imported or declared in it.
 
-**Version**: 4.5.0 (Unreleased changes noted inline)
-**Last Updated**: 2026-11-06
+**Changes by release**: see the [CHANGELOG](../../CHANGELOG.md).
 
 > **Recent migrations** — all backwards-compatible (additive):
 >
@@ -1198,8 +1197,3 @@ After any migration, verify:
 - [ ] Hierarchy relationships intact
 - [ ] Tag aliases preserved
 - [ ] Saved searches work
-
----
-
-**Document Version**: 1.0
-**Last Updated**: 2026-11-06

@@ -1,20 +1,26 @@
-Release workflow for memoryjs. Orchestrates version bump, build verification, and publish.
+Prepare the release pull request for memoryjs. This command does not publish.
 
-## Steps
+The procedure is in [RELEASE_PROCESS.md](../../docs/development/RELEASE_PROCESS.md). Read that
+document first. It is the only copy of the procedure, and this command does not repeat the steps.
 
-1. Run `bun run typecheck` to verify types
-2. Run `SKIP_BENCHMARKS=true bun run test` to verify tests pass
-3. Ask the user what version bump to apply (patch/minor/major) - default to patch
-4. Run `npm version <bump>` to update package.json and create git tag
-5. Run `bun run clean && bun run build` to create a fresh build
-6. Show the user the new version and ask for confirmation before publishing
-7. Run `npm publish --access public` to publish to npm
-8. Run `git push && git push --tags` to push the version commit and tag
-9. Report the published version
+## Scope
+
+1. Ask the user which part of the version to raise: patch, minor, or major. The default is patch.
+   Check the answer against the `[Unreleased]` entries with the versioning table of the procedure.
+2. Do release steps 1 to 9 of the procedure.
+3. Stop when every check of the pull request passes. Report the number and the URL of the pull
+   request, and the new version.
+
+## Do not
+
+- Do not merge the pull request.
+- Do not create or push a tag.
+- Do not publish the package. The publish workflow does that after the maintainer pushes the tag.
+- Do not create a GitHub release.
+
+The maintainer does release steps 10 to 17.
 
 ## Important
 
-- Always run tests BEFORE bumping the version
-- If any step fails, stop and report the error - do not continue
-- The package is scoped as `@danielsimonjr/memoryjs`
-- `prepublishOnly` script runs clean + build + test automatically, but we run them explicitly first for early failure detection
+- If a step fails, stop and report the error. Do not continue.
+- The package is scoped as `@danielsimonjr/memoryjs`.

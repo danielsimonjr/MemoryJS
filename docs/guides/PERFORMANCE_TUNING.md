@@ -2,8 +2,7 @@
 
 > **Code samples.** Samples assume `const ctx = new ManagerContext('./memory.jsonl')` and the placeholders `graph: KnowledgeGraph` (from `await ctx.storage.loadGraph()`), `entities: Entity[]` and `storage: IGraphStorage`. Every other name in a sample is imported or declared in it.
 
-**Version**: 4.5.0 (Unreleased changes noted inline)
-**Last Updated**: 2026-11-06
+**Changes by release**: see the [CHANGELOG](../../CHANGELOG.md).
 
 > **Performance-relevant additions since v1.1:**
 >
@@ -1004,9 +1003,6 @@ unchanged (asserted by regression tests comparing before/after output).
   [CONFIGURATION.md](./CONFIGURATION.md) for the full tradeoff writeup.
 
 ---
-
-**Document Version**: 1.0
-**Last Updated**: 2026-11-06
 
 ## Tuning Knobs Reference
 

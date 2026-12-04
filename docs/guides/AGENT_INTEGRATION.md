@@ -2,8 +2,7 @@
 
 > **Code samples.** Samples assume `const ctx = new ManagerContext('./memory.jsonl')` and the placeholders `graph: KnowledgeGraph` (from `await ctx.storage.loadGraph()`), `entities: Entity[]` and `storage: IGraphStorage`. Every other name in a sample is imported or declared in it.
 
-**Version**: 4.5.0 (Unreleased changes noted inline)
-**Last Updated**: 2026-11-06
+**Changes by release**: see the [CHANGELOG](../../CHANGELOG.md).
 
 > **Updated agent-memory surface (v1.7+):**
 > - **Role profiles** — built-in presets (`researcher` / `planner` /
@@ -1170,11 +1169,6 @@ await memory.setPreference('coding_style', 'functional');
 const context = await memory.getContext('How should I write TypeScript code?');
 console.log(context);
 ```
-
----
-
-**Document Version**: 2.0
-**Last Updated**: 2026-11-06
 
 ---
 
