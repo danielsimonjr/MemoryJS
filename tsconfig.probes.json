@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "noEmit": true, "rootDir": ".", "noUnusedLocals": false },
-  "include": ["src/**/*", "tests/unit/exports-barrels.test.ts"],
+  "include": ["src/**/*", "tests/unit/exports-barrels.test.ts", "tests/unit/utils/schemas.safeParseSchema.test.ts"],
   "exclude": ["node_modules", "dist", "src/**/*conflicted copy*", "src/**/*EMLLC*"]
 }

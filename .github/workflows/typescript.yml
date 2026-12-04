@@ -137,6 +137,14 @@ jobs:
       # (write, read, FTS5 search), so a runtime whose SQLite lacks FTS5 fails here.
         run: node scripts/node-runtime-smoke.mjs
 
+      # MUST stay after Build, for the same reason. The script loads the package by its own name,
+      # so Node and TypeScript resolve it through the `exports` map as they do for a consumer.
+      # It calls the three exported validators with a schema that MemoryJS does not own, and it
+      # compiles tests/consumer/validate-consumer.ts against the built declarations. A type that
+      # only a MemoryJS schema fits passes the unit tests, because they import src/, and fails here.
+      - name: Consumer smoke (the built validators accept a schema of the consumer)
+        run: node scripts/consumer-smoke.mjs
+
   # The two documentation gates of repo-tools. Both read the source, so a table that no longer
   # matches the graph, or an exported symbol without a doc comment, fails here. The `ci` job above
   # checks the census and the duplicate symbols but runs neither gate. The tool version is pinned:

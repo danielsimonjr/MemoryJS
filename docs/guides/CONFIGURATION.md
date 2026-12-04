@@ -597,20 +597,41 @@ const entityRules = {
 
 ### Custom Validation
 
+`validateWithSchema`, `validateSafe` and `validateArrayWithSchema` accept any object that has a
+Zod-style `safeParse` method (the type is `SafeParseSchema<T>`). This includes the schemas that
+MemoryJS exports, a schema of the `zod` package, and a schema that you write by hand. The package
+root does not export a schema builder. Use your own schema library or a hand-written object.
+
 ```typescript
-import { validateWithSchema, validateSafe } from '@danielsimonjr/memoryjs';
+import {
+  validateWithSchema,
+  validateSafe,
+  validateArrayWithSchema,
+  EntitySchema,
+  type SafeParseSchema,
+} from '@danielsimonjr/memoryjs';
 
 declare const input: unknown;
-declare const EntitySchema: Parameters<typeof validateWithSchema<{ name: string }>>[1];
 
-// Strict validation (throws on error)
-const entity = validateWithSchema(input, EntitySchema);
+// A schema that you own: any object with a Zod-style `safeParse` method.
+const positiveInteger: SafeParseSchema<number> = {
+  safeParse: (data) =>
+    typeof data === 'number' && Number.isInteger(data) && data > 0
+      ? { success: true, data }
+      : { success: false, error: { issues: [{ path: [], message: 'Must be a positive integer' }] } },
+};
 
-// Safe validation (returns result object)
+// Strict validation (throws ValidationError on error)
+const count = validateWithSchema(input, positiveInteger);
+
+// Safe validation (returns a result object)
 const result = validateSafe(input, EntitySchema);
 if (!result.success) {
   console.error(result.errors);
 }
+
+// Array validation (throws ValidationError and names the index of each rejected item)
+const counts = validateArrayWithSchema([1, 2, 3], positiveInteger);
 ```
 
 ---

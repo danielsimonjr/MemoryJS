@@ -1634,6 +1634,10 @@ validateImportance(5); // throws if invalid
 validateTags(['valid', 'INVALID']); // normalizes to lowercase
 ```
 
+`validateWithSchema`, `validateSafe` and `validateArrayWithSchema` accept any schema with a
+Zod-style `safeParse` method (type `SafeParseSchema<T>`). A schema that MemoryJS exports, a schema
+of the `zod` package and a hand-written object all fit. See "Custom Validation" in the configuration guide.
+
 ### Search Algorithms
 
 ```typescript
