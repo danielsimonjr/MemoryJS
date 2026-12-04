@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `validateWithSchema`, `validateSafe` and `validateArrayWithSchema` accept any schema that has a Zod-style `safeParse` method. Before, the `schema` parameter had the class type of the in-repo schema module. The package root exports no schema builder and no name for that type. A consumer could pass only the schemas that MemoryJS exports. Every other schema failed to compile with TS2345: a hand-written parser, and a schema of `zod` 3 or 4. The parameter type is now `SafeParseSchema<T>`, and `formatZodErrors` takes a `SafeParseFailure`. Both types are exported from the package root. The change is additive: every schema that was accepted is still accepted, and the validators run the same code. It also restores the 4.x behaviour that the 5.0.0 breaking change "The exported validators take the schema type of MemoryJS, not a `zod` type" removed. `formatZodErrors` now formats a symbol key in an issue path. Before, it threw a `TypeError`.
+- A new CI step, `node scripts/consumer-smoke.mjs`, runs after the build. It loads the package by its own name through the `exports` map (ESM and CJS), calls the three built validators with a passing and a failing value, and compiles `tests/consumer/validate-consumer.ts` against the built declarations.
+
 ### Documentation
 
 - The 5.0.0 section now lists a fourth breaking change and a fourth migration step: the exported validators (`validateWithSchema`, `validateSafe`, `validateArrayWithSchema`) take the schema type of MemoryJS, not a type of the `zod` package. The release notes said nothing about it, and a consumer found the change at compile time.

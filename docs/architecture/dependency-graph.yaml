@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 427
   totalModules: 12
-  totalExports: 3117
+  totalExports: 3119
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -20478,6 +20478,8 @@ modules:
             - MergeStrategyInput
             - ExportFilterInput
             - ValidationResult
+            - SafeParseSchema
+            - SafeParseFailure
             - formatZodErrors
             - validateWithSchema
             - validateSafe
@@ -20859,6 +20861,8 @@ modules:
         - MergeStrategyInput
         - ExportFilterInput
         - ValidationResult
+        - SafeParseSchema
+        - SafeParseFailure
         - formatZodErrors
         - validateWithSchema
         - validateSafe
@@ -21169,6 +21173,8 @@ modules:
         - MergeStrategyInput
         - ExportFilterInput
         - ValidationResult
+        - SafeParseSchema
+        - SafeParseFailure
         - formatZodErrors
         - validateWithSchema
         - validateSafe
@@ -21596,7 +21602,6 @@ modules:
           imports:
             - z
             - ZodSchema
-            - ZodError
         - file: ./constants.js
           imports:
             - IMPORTANCE_RANGE
@@ -21642,6 +21647,8 @@ modules:
         - validateNonEmptyArray
       interfaces:
         - ValidationResult
+        - SafeParseFailure
+        - SafeParseSchema
       functions:
         - formatZodErrors
         - validateWithSchema
@@ -22538,15 +22545,15 @@ reachability:
 statistics:
   totalTypeScriptFiles: 427
   totalModules: 12
-  totalLinesOfCode: 140747
-  totalExports: 3117
+  totalLinesOfCode: 140790
+  totalExports: 3119
   totalClasses: 310
-  totalInterfaces: 881
+  totalInterfaces: 883
   totalFunctions: 734
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 207
-  totalReExports: 1863
+  totalReExports: 1865
   totalTypeOnlyImports: 886
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
@@ -22556,4 +22563,4 @@ statistics:
   orphanedFiles: 0
   testOnlyFiles: 0
   unusedFilesCount: 0
-  unusedExportsCount: 183
+  unusedExportsCount: 184

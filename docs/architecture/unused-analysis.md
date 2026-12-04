@@ -10,9 +10,9 @@
 - **Dormant files** (runtime code on disk, unreachable from any entry/build root): 0
   - **Orphaned (reachable from nothing — delete/wire candidates)**: 0
   - **Test-only (exercised by a test, ships nothing)**: 0
-- **Potentially unused exports**: 183
+- **Potentially unused exports**: 184
   - **Unreferenced anywhere (deletion candidates)**: 5
-  - **Referenced in-module (type contracts / helpers backing live exports)**: 178
+  - **Referenced in-module (type contracts / helpers backing live exports)**: 179
 
 Seeded reachability roots (4):
 
@@ -447,6 +447,7 @@ support exports that ARE used, so they cannot be deleted in isolation.
 - `SchemaIssue` (interface) — 11 in-file refs
 - `ToJSONSchemaParams` (interface) — 1 in-file ref
 - `IssuePath` (type) — 1 in-file ref
+- `ZodError` (type) — 2 in-file refs
 - `SafeParseResult` (type) — 1 in-file ref
 - `MessageParams` (type) — 13 in-file refs
 - `RefineParams` (type) — 2 in-file refs

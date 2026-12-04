@@ -200,6 +200,8 @@ export {
   // Validation result type
   type ValidationResult,
   // Zod helpers
+  type SafeParseSchema,
+  type SafeParseFailure,
   formatZodErrors,
   validateWithSchema,
   validateSafe,

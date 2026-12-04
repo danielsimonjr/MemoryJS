@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1079,
+  "totalFiles": 1081,
   "byDisposition": {
     "reachable": 423,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 620,
+    "test": 622,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 427,
-    "tests": 620,
+    "tests": 622,
     "tools": 10,
     "config": 2
   },
@@ -2930,7 +2930,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 455
+      "loc": 457
     },
     {
       "file": "src/utils/indexes.ts",
@@ -3042,7 +3042,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 814
+      "loc": 855
     },
     {
       "file": "src/utils/SchemaValidator.ts",
@@ -3148,6 +3148,13 @@
       "area": "src",
       "disposition": "build-entry",
       "loc": 135
+    },
+    {
+      "file": "tests/consumer/validate-consumer.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 54
     },
     {
       "file": "tests/edge-cases/edge-cases.test.ts",
@@ -7334,6 +7341,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 221
+    },
+    {
+      "file": "tests/unit/utils/schemas.safeParseSchema.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 181
     },
     {
       "file": "tests/unit/utils/schemas.test.ts",

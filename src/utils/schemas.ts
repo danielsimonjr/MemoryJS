@@ -7,7 +7,7 @@
  * @module utils/schemas
  */
 
-import { z, type ZodSchema, type ZodError } from './schema.js';
+import { z, type ZodSchema } from './schema.js';
 import { IMPORTANCE_RANGE } from './constants.js';
 import { ValidationError } from './errors.js';
 
@@ -609,24 +609,65 @@ export interface ValidationResult {
 // ==================== Zod Validation Helpers ====================
 
 /**
- * Formats Zod errors into human-readable strings.
+ * The failed part of a `safeParse` result, as the validators read it.
+ * The error of a MemoryJS schema and a `ZodError` of the `zod` package both have this shape.
+ */
+export interface SafeParseFailure {
+  /** Every issue of the failed parse. The validators read only `path` and `message`. */
+  readonly issues: ReadonlyArray<{
+    readonly path: ReadonlyArray<PropertyKey>;
+    readonly message: string;
+  }>;
+}
+
+/**
+ * A schema that `validateWithSchema`, `validateSafe` and `validateArrayWithSchema` accept:
+ * any object with a Zod-style `safeParse` method. A schema that MemoryJS exports, a schema
+ * of the `zod` package and a schema that you write by hand all fit. The package root does
+ * not export a schema builder, so use your own schema library or a hand-written object.
  *
- * @param error - Zod error object
+ * @example
+ * ```typescript
+ * const positive: SafeParseSchema<number> = {
+ *   safeParse: (data) =>
+ *     typeof data === 'number' && data > 0
+ *       ? { success: true, data }
+ *       : { success: false, error: { issues: [{ path: [], message: 'Must be positive' }] } },
+ * };
+ * validateWithSchema(5, positive); // 5
+ * ```
+ */
+export interface SafeParseSchema<T> {
+  /**
+   * Check a value without throwing.
+   *
+   * @param data - The value to check
+   * @returns The parsed value on success, or the issues on failure
+   */
+  safeParse(data: unknown):
+    | { success: true; data: T }
+    | { success: false; error: SafeParseFailure };
+}
+
+/**
+ * Formats the issues of a failed parse into human-readable strings.
+ *
+ * @param error - Zod error object, or any object with an `issues` array
  * @returns Array of formatted error messages
  */
-export function formatZodErrors(error: ZodError): string[] {
+export function formatZodErrors(error: SafeParseFailure): string[] {
   return error.issues.map(issue => {
-    const path = issue.path.length > 0 ? `${issue.path.join('.')}: ` : '';
+    const path = issue.path.length > 0 ? `${issue.path.map(String).join('.')}: ` : '';
     return `${path}${issue.message}`;
   });
 }
 
 /**
- * Validates data against a Zod schema and returns the typed result.
+ * Validates data against a schema and returns the typed result.
  * Throws ValidationError with formatted error messages on failure.
  *
  * @param data - The data to validate
- * @param schema - The Zod schema to validate against
+ * @param schema - The schema to validate against: any object with a Zod-style `safeParse` method
  * @param errorMessage - Custom error message prefix (default: 'Validation failed')
  * @returns The validated and typed data
  * @throws ValidationError if validation fails
@@ -642,7 +683,7 @@ export function formatZodErrors(error: ZodError): string[] {
  */
 export function validateWithSchema<T>(
   data: unknown,
-  schema: ZodSchema<T>,
+  schema: SafeParseSchema<T>,
   errorMessage: string = 'Validation failed'
 ): T {
   const result = schema.safeParse(data);
@@ -658,7 +699,7 @@ export function validateWithSchema<T>(
  * Useful when you want to handle validation errors gracefully.
  *
  * @param data - The data to validate
- * @param schema - The Zod schema to validate against
+ * @param schema - The schema to validate against: any object with a Zod-style `safeParse` method
  * @returns Result object with success status and either data or errors
  *
  * @example
@@ -673,7 +714,7 @@ export function validateWithSchema<T>(
  */
 export function validateSafe<T>(
   data: unknown,
-  schema: ZodSchema<T>
+  schema: SafeParseSchema<T>
 ): { success: true; data: T } | { success: false; errors: string[] } {
   const result = schema.safeParse(data);
   if (result.success) {
@@ -687,14 +728,14 @@ export function validateSafe<T>(
  * Returns detailed information about which items failed validation.
  *
  * @param items - Array of items to validate
- * @param schema - Zod schema for individual items
+ * @param schema - Schema for individual items: any object with a Zod-style `safeParse` method
  * @param errorMessage - Custom error message prefix
  * @returns Array of validated items
  * @throws ValidationError if any item fails validation
  */
 export function validateArrayWithSchema<T>(
   items: unknown[],
-  schema: ZodSchema<T>,
+  schema: SafeParseSchema<T>,
   errorMessage: string = 'Array validation failed'
 ): T[] {
   const errors: string[] = [];

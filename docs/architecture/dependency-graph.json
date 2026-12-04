@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 427,
     "totalModules": 12,
-    "totalExports": 3117
+    "totalExports": 3119
   },
   "entryPoints": [
     {
@@ -29485,6 +29485,8 @@
               "MergeStrategyInput",
               "ExportFilterInput",
               "ValidationResult",
+              "SafeParseSchema",
+              "SafeParseFailure",
               "formatZodErrors",
               "validateWithSchema",
               "validateSafe",
@@ -29938,6 +29940,8 @@
           "MergeStrategyInput",
           "ExportFilterInput",
           "ValidationResult",
+          "SafeParseSchema",
+          "SafeParseFailure",
           "formatZodErrors",
           "validateWithSchema",
           "validateSafe",
@@ -30249,6 +30253,8 @@
           "MergeStrategyInput",
           "ExportFilterInput",
           "ValidationResult",
+          "SafeParseSchema",
+          "SafeParseFailure",
           "formatZodErrors",
           "validateWithSchema",
           "validateSafe",
@@ -30755,8 +30761,7 @@
             "file": "./schema.js",
             "imports": [
               "z",
-              "ZodSchema",
-              "ZodError"
+              "ZodSchema"
             ]
           },
           {
@@ -30811,7 +30816,9 @@
           "validateNonEmptyArray"
         ],
         "interfaces": [
-          "ValidationResult"
+          "ValidationResult",
+          "SafeParseFailure",
+          "SafeParseSchema"
         ],
         "functions": [
           "formatZodErrors",
@@ -31899,15 +31906,15 @@
   "statistics": {
     "totalTypeScriptFiles": 427,
     "totalModules": 12,
-    "totalLinesOfCode": 140747,
-    "totalExports": 3117,
+    "totalLinesOfCode": 140790,
+    "totalExports": 3119,
     "totalClasses": 310,
-    "totalInterfaces": 881,
+    "totalInterfaces": 883,
     "totalFunctions": 734,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 207,
-    "totalReExports": 1863,
+    "totalReExports": 1865,
     "totalTypeOnlyImports": 886,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
@@ -31917,6 +31924,6 @@
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "unusedFilesCount": 0,
-    "unusedExportsCount": 183
+    "unusedExportsCount": 184
   }
 }
