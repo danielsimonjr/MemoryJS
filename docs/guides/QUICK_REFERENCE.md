@@ -2,7 +2,7 @@
 
 > **Code samples.** Samples assume `const ctx = new ManagerContext('./memory.jsonl')` and the placeholders `graph: KnowledgeGraph` (from `await ctx.storage.loadGraph()`), `entities: Entity[]` and `storage: IGraphStorage`. Every other name in a sample is imported or declared in it.
 
-**Version 4.5.0.** A cheat sheet. Every snippet below is an excerpt of a runnable file in [`examples/`](../../examples/),
+A cheat sheet. Every snippet below is an excerpt of a runnable file in [`examples/`](../../examples/),
 and the examples run under the `tests/examples/` gate. Full documentation: [README](../../README.md).
 
 ## Setup

@@ -2,8 +2,7 @@
 
 > **Code samples.** Samples assume `const ctx = new ManagerContext('./memory.jsonl')` and the placeholders `graph: KnowledgeGraph` (from `await ctx.storage.loadGraph()`), `entities: Entity[]` and `storage: IGraphStorage`. Every other name in a sample is imported or declared in it.
 
-**Version**: 4.5.0 (Unreleased changes noted inline)
-**Last Updated**: 2026-11-06
+**Changes by release**: see the [CHANGELOG](../../CHANGELOG.md).
 
 > **Note:** sections below cover the v1.1-era surface. For the v1.6+ additions
 > (Memory Engine, Memory Validator, Trajectory Compressor, Experience Extractor,
@@ -19,7 +18,7 @@
 Complete API documentation for all public classes, methods, and types.
 
 > **Subpath exports (3.0.0):** the package ships subpath exports so bundlers can
-> tree-shake unused managers. A `sideEffects` allowlist of the `sqlite-register` modules is **Unreleased** (see CHANGELOG `[Unreleased]`):
+> tree-shake unused managers. A `sideEffects` allowlist of the `sqlite-register` modules is in effect since 4.6.0 (see CHANGELOG `[4.6.0]`):
 > `@danielsimonjr/memoryjs` (root), `/core`, `/search`, `/agent`, `/features`,
 > `/utils`, `/types`, `/adapters`, `/security`, and `/sqlite` (isolates the
 > SQLite backend so JSONL-only consumers never load the driver). Each
@@ -1837,11 +1836,6 @@ try {
   }
 }
 ```
-
----
-
-**Document Version**: 2.0
-**Last Updated**: 2026-11-06
 
 ---
 

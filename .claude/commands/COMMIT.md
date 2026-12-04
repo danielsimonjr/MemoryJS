@@ -1,19 +1,18 @@
 ---
-description: Full project commit workflow - typecheck, test, version bump, changelog, and push to GitHub
+description: Full project commit workflow - typecheck, test, changelog, and push to GitHub
 allowed-tools: ["Bash", "Read", "Edit", "Write", "Glob", "Grep"]
-argument-hint: "<major|minor|patch> <description>"
+argument-hint: "<description>"
 ---
 
 # Project Commit Workflow
 
-Execute a complete commit workflow with quality checks and version management.
+Execute a complete commit workflow with quality checks and a changelog entry.
+
+This command never changes the version. Only a release pull request changes the version. The steps
+are in `docs/development/RELEASE_PROCESS.md`
+([link](../../docs/development/RELEASE_PROCESS.md)).
 
 ## Arguments
-
-- **Version Type** (required): `major`, `minor`, or `patch`
-  - `major` - Breaking changes, major features (1.0.0 → 2.0.0)
-  - `minor` - New features, enhancements (1.0.0 → 1.1.0)
-  - `patch` - Bug fixes, cleanup, debug (1.0.0 → 1.0.1)
 
 - **Description** (required): Brief description of changes for changelog
 
@@ -47,24 +46,12 @@ bun run test
 
 **STOP if tests fail.** Fix failing tests before continuing.
 
-### Step 4: Version Bump
+### Step 4: Update CHANGELOG.md
 
-Read current version from `package.json`, then increment based on version type:
-
-| Type | Example |
-|------|---------|
-| major | 1.2.1 → 2.0.0 |
-| minor | 1.2.1 → 1.3.0 |
-| patch | 1.2.1 → 1.2.2 |
-
-Update `package.json` with new version.
-
-### Step 5: Update CHANGELOG.md
-
-Add new section at top of changelog (after header):
+Add the entry under the `## [Unreleased]` heading. Do not add a heading for a version:
 
 ```markdown
-## [X.Y.Z] - YYYY-MM-DD
+## [Unreleased]
 
 ### Added/Changed/Fixed
 
@@ -79,15 +66,15 @@ Use appropriate section header:
 - `### Fixed` - Bug fixes
 - `### Removed` - Removed features
 
-### Step 6: Update CLAUDE.md
+### Step 5: Update CLAUDE.md
 
-Update test count if tests were added. Update version reference if present.
+Update test count if tests were added.
 
-### Step 7: Git Commit
+### Step 6: Git Commit
 
 ```bash
 git add -A && git commit -m "$(cat <<'EOF'
-<type>: v<version> - <description>
+<type>: <description>
 
 <detailed bullet points of changes>
 
@@ -97,21 +84,20 @@ EOF
 ```
 
 Commit type prefixes:
-- `feat:` for major/minor (new features)
-- `fix:` for patch (bug fixes)
+- `feat:` for new features
+- `fix:` for bug fixes
 - `chore:` for maintenance/cleanup
 - `docs:` for documentation only
 
-### Step 8: Push to GitHub
+### Step 7: Push to GitHub
 
 ```bash
 git push
 ```
 
-### Step 9: Summary
+### Step 8: Summary
 
 Report final status:
-- New version number
 - Commit hash
 - Number of files changed
 - Test results summary
@@ -119,9 +105,8 @@ Report final status:
 ## Example Usage
 
 ```
-/COMMIT minor "Add parallel processing for graph algorithms"
-/COMMIT patch "Fix test report cleanup"
-/COMMIT major "Breaking API changes for v2"
+/COMMIT "Add parallel processing for graph algorithms"
+/COMMIT "Fix test report cleanup"
 ```
 
 ## Error Handling
