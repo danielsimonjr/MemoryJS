@@ -9,7 +9,8 @@ argument-hint: "<description>"
 Execute a complete commit workflow with quality checks and a changelog entry.
 
 This command never changes the version. Only a release pull request changes the version. The steps
-are in [RELEASE_PROCESS.md](../../docs/development/RELEASE_PROCESS.md).
+are in `docs/development/RELEASE_PROCESS.md`
+([link](../../docs/development/RELEASE_PROCESS.md)).
 
 ## Arguments
 

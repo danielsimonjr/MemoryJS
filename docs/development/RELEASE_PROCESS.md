@@ -227,9 +227,9 @@ The repository has one release line: `master`. A hotfix is a patch release.
 
 ## Rollback
 
-A version that is on npm stays there. If a release has a defect, mark the version as deprecated.
-Then release the fix with release steps 1 to 17. The `npm deprecate` command needs an npm account
-that has publish rights for the package.
+Do not unpublish a version. If a release has a defect, mark the version as deprecated. Then
+release the fix with release steps 1 to 17. The `npm deprecate` command needs an npm account that
+has publish rights for the package.
 
 ```bash
 npm deprecate @danielsimonjr/memoryjs@X.Y.Z "Defect: <short reason>. Use X.Y.Z+1."

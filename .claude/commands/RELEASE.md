@@ -1,7 +1,8 @@
 Prepare the release pull request for memoryjs. This command does not publish.
 
-The procedure is in [RELEASE_PROCESS.md](../../docs/development/RELEASE_PROCESS.md). Read that
-document first. It is the only copy of the procedure, and this command does not repeat the steps.
+The procedure is in `docs/development/RELEASE_PROCESS.md`
+([link](../../docs/development/RELEASE_PROCESS.md)). Read that document first. It is the only copy
+of the procedure, and this command does not repeat the steps.
 
 ## Scope
 
