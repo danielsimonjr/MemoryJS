@@ -1,6 +1,6 @@
 # MemoryJS Roadmap
 
-**Last refreshed**: 2026-05-13 (v1.15.0). Memorilla research note added 2026-10-18 — [MEMORILLA_LATENT_MEMORY_PLAN.md](./MEMORILLA_LATENT_MEMORY_PLAN.md). EMMA research track added 2026-10-29 in the section below. Both notes are docs only and do not change the snapshot below.
+**Last refreshed**: 2026-05-13 (v1.15.0). Memorilla research note added 2026-10-18 — [MEMORILLA_LATENT_MEMORY_PLAN.md](./MEMORILLA_LATENT_MEMORY_PLAN.md). EMMA research track added 2026-10-29 in the section below. EmbodiEvo research track added 2026-12-05 in the section below. These notes are docs only and do not change the snapshot below.
 
 Forward-looking work tracker. **Shipped features are not listed here** — see [CHANGELOG.md](../../CHANGELOG.md) for the per-version history and [`docs/planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md`](../planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md) for the per-phase task ledger of completed work.
 
@@ -370,6 +370,82 @@ Suggested order: **M1 → M2 → M3**. No new store, no new status enum, no work
 
 ---
 
+### Research track — EmbodiEvo (2026-12-05), audited against `src/`
+
+> Planning only. Benchmark figures in the abstract are the authors' results, not targets for this library.
+
+> Source: Gu, Chen, Hu, Jiang, Zhang, Yi, Zhang, Ge, and Wang, *EmbodiEvo: Continual Experience Evolution for Self-Improving Embodied Agents*, arXiv:2612.03276. Abstract: <https://arxiv.org/abs/2612.03276>.
+>
+> The paper's Compositional Experience Graph (CEG) is a directed state-transition graph: nodes are environmental states, edges are reusable experiences (the know-how for the corresponding state transition), and a shared node is what relates two experiences. State-Grounded Experience Composition matches the current and target states to nodes and retrieves directed paths of experiences connecting them, including experiences that came from different tasks. Joint Experience Evolution uses execution trajectories and usage feedback to plan coordinated edits to experiences and their relations, then a separate reviewer checks each proposed edit before it is applied. Experience-use records log whether a retrieved experience was adopted or rejected and the downstream outcome of the run; adoption alone is not treated as successful execution.
+>
+> The abstract reports gains of 9.0%, 5.7%, and 10.0% over the strongest baselines on EB-Habitat, EB-ALFRED, and EmbodiedCLBench. Those numbers stay with the paper.
+
+This library is not an embodied agent. The items below take the paper's memory-organization ideas and map them onto modules that already exist. They do not add a robotics runtime, a vision-language-action policy, or those benchmarks.
+
+Four candidate ideas were checked against `src/`. A graph, a path finder, an evolution loop with a structural reviewer, experience extraction, world-state snapshots, and several feedback writers already exist. The open work is the polarity the CEG uses (states as nodes, experiences as edges), composition from a current state to a target state, and a use log that separates adoption from outcome.
+
+**Already in the repo (dropped or narrowed, not scheduled again):**
+
+- The knowledge graph already stores entities and relations, and already finds paths between entities: `GraphTraversal` (`src/core/GraphTraversal.ts`) exposes BFS, DFS, shortest path, `findPathWithin`, and all-paths. `EvidencePathBuilder` (`src/search/EvidencePathBuilder.ts`) returns shortest evidence paths from query anchors to a search hit. Those are entity-to-entity paths, not state-to-state experience composition.
+- `ProceduralGraph` (`src/agent/procedural/graph/ProceduralGraph.ts`, contracts in `src/types/proceduralGraph.ts`) is already a directed graph with `PGNode` kinds `ACTION` | `SKILL` | `REASONING` | `STATE` and `PGEdge` fields `condition`, `guidance`, and `pitfalls`. Localization is `locate` plus `neighborhood` (`ProceduralGuidance` in `src/agent/procedural/graph/ProceduralGuidance.ts`). The polarity is inverted relative to a CEG: most nodes are actions or skills; edges are labelled relations (`LEADS_TO`, `TRIGGERS`, `PROVIDES_INPUT_FOR`, `CONVERGES_TO`), not first-class `Experience` objects.
+- Joint graph evolution and a structural reviewer already exist. `ProceduralGraphEvolution.run` (`src/agent/procedural/graph/ProceduralGraphEvolution.ts`) proposes node and edge edits, validates the candidate, and keeps it only when the validation score improves. `validateSnapshot` / `prepareCandidate` (`src/agent/procedural/graph/ProceduralGraphValidator.ts`) and `proposeEdits` (`src/agent/procedural/graph/ProceduralGraphRefiner.ts`) are the propose/review split for structural checks. Rounds are recorded as `PGRoundRecord` (`accepted` | `rejected-validation` | `rejected-structural` | …). This is not usage-feedback-driven evolution, and the reviewer does not check consistency against stored experiences.
+- Trajectories can already be turned into experiences: `ExperienceExtractor` (`src/agent/ExperienceExtractor.ts`) exposes `extractFromContrastivePairs`, `abstractPattern`, `learnDecisionBoundary`, `clusterTrajectories`, and `synthesizeExperience`, with `ExperienceType` `'heuristic' | 'procedure' | 'constraint' | 'preference'`.
+- A current-state snapshot already exists: `WorldModelManager.getCurrentState` (`src/agent/world/WorldModelManager.ts`) builds a `WorldStateSnapshot` (`src/agent/world/WorldStateSnapshot.ts`) from the live entity graph. `validateFact` and `predictOutcome` delegate to `MemoryValidator.validateConsistency` and `CausalReasoner.findEffects`.
+- Access and success feedback already exist, but none of them is a planning-time adopt/reject log paired with a later outcome: `AccessTracker` (`src/agent/AccessTracker.ts`) records access frequency and recency; `noteHelped` / `retire` (`src/agent/GuardedComponentEdit.ts`) publish or archive a guarded-edit version and write `helped_task` / `retired_after`; `HeuristicManager.reinforce` / `recordContradiction` (`src/agent/HeuristicManager.ts`); `ProcedureManager.refineProcedure` (`src/agent/procedural/ProcedureManager.ts`) updates an EWMA success rate; `ToolAffordanceManager.recordOutcome` (`src/agent/ToolAffordanceManager.ts`); `PGTrajectory.outcome` (`src/types/proceduralGraph.ts`). `DecayEngine` and `ImportanceScorer` already adjust importance from access and reinforcement, not from adopt-plus-outcome records.
+- Relation-level consolidation already exists: `RelationConsolidator` (`src/agent/RelationConsolidator.ts`). Fact consistency already exists: `MemoryValidator.validateConsistency` (`src/agent/MemoryValidator.ts`).
+
+#### EE1. State-as-node, experience-as-edge CEG view over the procedural graph
+
+**What.** A view (or thin convention layer) in which nodes are world states and edges are reusable `Experience` records: the know-how for getting from one state to another. Shared state nodes are what relate experiences that came from different tasks. This is an additional projection, not a second graph store.
+
+**Why.** EmbodiEvo's CEG uses that polarity so composition and joint evolution have an explicit place to attach (arXiv:2612.03276). `ProceduralGraph` already has a `STATE` node kind and guidance text on edges, but experiences are not first-class transition edges and states are not the default node.
+
+**Builds on.** `ProceduralGraph`, `PGNode` / `PGEdge` / `PGSnapshot` (`src/types/proceduralGraph.ts`), `Experience` / `ExperienceExtractor.synthesizeExperience` (`src/agent/ExperienceExtractor.ts`), `WorldStateSnapshot` and `WorldModelManager.getCurrentState` (`src/agent/world/`), and the existing procedural-graph backings (`src/agent/procedural/graph/backing/`). Prefer a `STATE` node convention and an edge payload that points at an `Experience` (or a heuristic / procedure entity) over a new collection.
+
+**Scope / phase.** Priority 3–4 research track; effort **M**. After EE4's use-log shape is sketched, so edges have a place to hang adoption and outcome counts.
+
+**Not in scope.** Replacing `ProceduralGraph`. A new storage backend. An embodied simulator or benchmark harness. Changing the paper-attested `PGBuiltInRelation` vocabulary as a breaking change.
+
+#### EE2. State-grounded composition: path search from current state to target state
+
+**What.** Match the current state and a target state to CEG nodes, then retrieve directed paths of experience edges that connect them, including edges that originated in different tasks. Use that path as guidance alongside existing semantic / hybrid search, not instead of it.
+
+**Why.** State-Grounded Experience Composition is how EmbodiEvo chains stored experience across tasks (arXiv:2612.03276). `GraphTraversal.findPathWithin` and `EvidencePathBuilder` already find paths between entities. `ProceduralGraph.locate` plus `neighborhood` localizes the last action. Neither composes experience edges from a current world state to a goal state.
+
+**Builds on.** `GraphTraversal.findPathWithin` and shortest-path / all-paths (`src/core/GraphTraversal.ts`) as the traversal implementation; `EvidencePathBuilder` (`src/search/EvidencePathBuilder.ts`) for a path result shape; `WorldModelManager.getCurrentState` to ground the start node; `ProceduralGraph.outgoing` / `locate` / `neighborhood` and `ProceduralGuidance` to attach the path to existing guidance. EE1 supplies the state/experience view this search walks.
+
+**Scope / phase.** Priority 3–4; effort **M**. Depends on EE1.
+
+**Not in scope.** A second pathfinder written from scratch. A new vector index. Replacing `HybridSearchManager` or `SemanticSearch`.
+
+#### EE3. Feed usage feedback and a consistency review into the existing evolution loop
+
+**What.** When proposing edits to experiences and to the state nodes that relate them, take execution trajectories *and* EE4 use records into account, and run a consistency review against stored experiences before applying the edit. Reuse the existing propose → validate → evaluate loop; do not start a parallel evolution engine.
+
+**Why.** EmbodiEvo jointly evolves experiences and their relations from trajectories plus usage feedback, and a separate reviewer checks each proposed edit for validity and consistency with existing experiences (arXiv:2612.03276). `ProceduralGraphEvolution` already jointly edits nodes and edges and already rejects structurally invalid or non-improving candidates. It does not consume adopt/reject-plus-outcome records, and `prepareCandidate` is a structural reviewer, not a consistency check against stored experiences.
+
+**Builds on.** `ProceduralGraphEvolution.run`, `PGEvolutionDependencies.rollout` / `evaluate` / `refiner`, `proposeEdits`, `prepareCandidate` / `validateSnapshot`, `PGRejectionRecord`, `RelationConsolidator`, `MemoryValidator.validateConsistency`, and `GuardedComponentEdit.applyGuardedEdit` for bounded, reviewed writes. EE4 is the new input.
+
+**Scope / phase.** Priority 3–4; effort **M**. Depends on EE4 and EE1.
+
+**Not in scope.** A second evolution orchestrator. Replacing `ProceduralGraphValidator` or the score-based accept rule. Auto-applying reviewer-rejected edits.
+
+#### EE4. Experience-use log: adopted or rejected, plus downstream outcome
+
+**What.** When a retrieved experience (or heuristic, procedure, or CEG edge) is considered for a task, record whether it was adopted or rejected at planning time, and later record whether that task succeeded. Query and decay logic may treat a high adopt rate with a poor outcome as a demotion signal. Adoption alone is not success.
+
+**Why.** EmbodiEvo's experience-use records bind the planning-time decision to the realized outcome and explicitly do not treat adoption as evidence of successful execution (arXiv:2612.03276). The writers listed under "Already in the repo" each capture a slice (access, post-hoc "helped", success rate, tool outcome) but not that pair.
+
+**Builds on.** `AccessTracker` for the write path and per-entity history shape; `noteHelped` / `retire` and the `helped_task` / `retired_after` relations as the post-hoc lifecycle analogue (do not overload `noteHelped` into meaning "adopted"); `PGTrajectory.outcome`; `ProcedureManager.refineProcedure`; `ToolAffordanceManager.recordOutcome`; `HeuristicManager.reinforce` / `recordContradiction`; `DecayEngine` / `ImportanceScorer` as the consumers that can demote on repeated adopted-then-failed use. A new record type (or observation convention) should point at an existing entity or `PGEdge`, a task id, `adopted` | `rejected`, and an outcome filled in later.
+
+**Scope / phase.** Priority 3; effort **S–M**. Suggested first item in this track, because EE1 and EE3 hang counts and update policy off this record.
+
+**Not in scope.** Replacing `AccessTracker` or `noteHelped`. Treating a search hit, or a mere access, as an adoption. Telemetry leaving the process.
+
+Suggested order: **EE4 → EE1 → EE2 → EE3**. No new store, no embodied benchmark harness, no replacement of `ProceduralGraph`.
+
+---
+
 ## Status Summary
 
 | Track | Outstanding items |
@@ -383,7 +459,8 @@ Suggested order: **M1 → M2 → M3**. No new store, no new status enum, no work
 | **Long horizon** | GPU, GraphSAGE, KG completion, real-time WS transport, affective tagging (deferred P3) |
 | **Latent memory (Memorilla)** | Two enhancements, not new modules: E1 wire `semanticSearch` to the existing `embeddings` table and re-embed on `contentHash` change; E2 `sourceTokens` / `compressionRatio` / optional `maxSlots` on `ContextPackage`, ranking via `HybridSearchManager`. E3 finishes the `SummarizationService` provider and adds an optional excluded-entity summary; no production code calls it yet. Soft tokens and GRPO dropped. See [`MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md). |
 | **Failure-edit loop (EMMA)** | M3 shipped (`noteHelped`, `retire`, `getLatestPublished`, draft-head search visibility). M2 shipped (`applyGuardedEdit`, `causedByFailureId`, guarded supersede). M1 shipped. See the EMMA research track above. |
-| **Out of scope** | Clawvault (sibling repo), sensory buffer (covered by ingest pipeline), Memorilla soft-token injection and in-core GRPO |
+| **Experience composition (EmbodiEvo)** | EE4 use log (adopt/reject plus downstream outcome; adoption is not success); EE1 CEG view (states as nodes, experiences as edges) over `ProceduralGraph`; EE2 state-to-state path composition; EE3 usage-feedback and consistency review inside `ProceduralGraphEvolution`. Path finding, procedural-graph evolution, experience extraction, world snapshots, and existing feedback writers are already present and are not re-proposed. See the EmbodiEvo research track above. |
+| **Out of scope** | Clawvault (sibling repo), sensory buffer (covered by ingest pipeline), Memorilla soft-token injection and in-core GRPO, EmbodiEvo robotics runtime / VLA policies / EB-Habitat–style benchmarks |
 
 **Genuinely active P1/P2 items: 6.** Everything else is gated, strategic, or long-horizon.
 
@@ -471,6 +548,9 @@ Items reaching P1/P2 must have:
 - **Niu, R., Liu, K., Yu, R., and Klinkner, K. (2026).** ["EMMA: Structured Episodic Memory for Multi-Agent Workflow Synthesis."](https://arxiv.org/abs/2610.35966) arXiv:2610.35966.
   - A reflector assigns each diagnosed failure to the scope that owns the correction and proposes one guarded edit inside that scope.
   - Audited in the EMMA research track above. Failure records, version chains, and `draft` / `published` / `archived` already exist. Open work is M1–M3: one blamed component, one failure-linked edit, and publishing or archiving that edit from a later task.
+- **Gu, Z., Chen, Y., Hu, Z., Jiang, R., Zhang, Z., Yi, L., Zhang, W., Ge, Y., and Wang, B. (2026).** ["EmbodiEvo: Continual Experience Evolution for Self-Improving Embodied Agents."](https://arxiv.org/abs/2612.03276) arXiv:2612.03276.
+  - A Compositional Experience Graph with states as nodes and experiences as edges; state-grounded path composition; joint evolution of experiences and relations from trajectories and usage feedback, with a separate reviewer; adopt/reject logs that also record downstream outcome.
+  - Audited in the EmbodiEvo research track above. Procedural graphs, entity path finding, experience extraction, world snapshots, and several feedback writers already exist. Open work is EE1–EE4: the CEG view, state-to-state composition, a use log that separates adoption from outcome, and feeding that log plus a consistency review into the existing evolution loop.
 
 ### Companion documents
 
