@@ -1,6 +1,6 @@
 # MemoryJS Roadmap
 
-**Last refreshed**: 2026-05-13 (v1.15.0). Memorilla research note added 2026-10-18 — [MEMORILLA_LATENT_MEMORY_PLAN.md](./MEMORILLA_LATENT_MEMORY_PLAN.md). EMMA research track added 2026-10-29 in the section below. EmbodiEvo research track added 2026-12-05 in the section below. These notes are docs only and do not change the snapshot below.
+**Last refreshed**: 2026-05-13 (v1.15.0). Memorilla research note added 2026-10-18 — [MEMORILLA_LATENT_MEMORY_PLAN.md](./MEMORILLA_LATENT_MEMORY_PLAN.md). EMMA research track added 2026-10-29 in the section below. EmbodiEvo research track added 2026-12-05, Hatchery research track added 2026-12-06, in the sections below. These notes are docs only and do not change the snapshot below.
 
 Forward-looking work tracker. **Shipped features are not listed here** — see [CHANGELOG.md](../../CHANGELOG.md) for the per-version history and [`docs/planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md`](../planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md) for the per-phase task ledger of completed work.
 
@@ -446,6 +446,69 @@ Suggested order: **EE4 → EE1 → EE2 → EE3**. No new store, no embodied benc
 
 ---
 
+### Research track — Hatchery (2026-12-06), audited against `src/`
+
+> Planning only. Benchmark and scaling figures in the post are Hatchery's own claims, not targets for this library.
+
+> Source: Kumar, *The bitter lesson for agent memory*, Hatchery, 2 Dec 2026. <https://hatchery.build/blog/the-bitter-lesson-for-agent-memory>.
+>
+> The post's argument is that write-time encoding and consolidation guess future queries and drop task-relevant information. The alternative is an immutable raw event log that the agent searches itself at query time, with compression deferred until a question needs it. In Hatchery's setup the agent ran SQLite FTS5 full-text search and read-only SQL over that log (plus a verbatim window read, and a `describe` of event types and fields). The proposed design is a hierarchy of derived views over the log: **L0** is a hot cache of materialised views, zero hops away, sized by access frequency; **L1** is an index of high-scent pointers one hop away (the post's examples are FTS5 snippets, query results, table names, and episode summaries); **L2** is the lossless event log, the source of truth, with unlimited capacity.
+>
+> Hatchery claims that this raw-log approach beats or matches specialised memory systems on the major memory benchmarks they ran (DolphinBench, LongMemEval V1 and V2, BEAM up to 10M tokens, Continual Learning Bench) and that scores improve with model capability, especially as history grows. Those numbers stay with the post.
+
+MemoryJS is a library, not Hatchery's Tardigrade harness. The items below map the post's memory-organization ideas onto modules that already exist. They do not add a benchmark harness, a general SQL console over the knowledge-graph database, or a requirement to remove write-time consolidation.
+
+**Already in the repo (dropped or narrowed, not scheduled again):**
+
+- **L2, the append-only raw interaction log, already exists.** `InteractionLog` (`src/agent/harness/InteractionLog.ts`, format in `src/agent/harness/InteractionLogFormat.ts`) is an append-only JSONL sidecar of model turns, tool calls, tool outputs, notes and feedback, addressed as `e<n>`. Public methods are `append`, `read`, `range` (a verbatim window of addresses, analogous to Hatchery's `sessions_read`), `search`, `select`, and `stats`. Recursa already exposes two of those to an agent: `recursa.log.append` and `recursa.log.select` (`src/adapters/RecursaToolAdapter.ts`, schemas in `src/adapters/recursaToolSchemas.ts`). The log itself is not re-proposed.
+- **`InteractionLog.search` is not the FTS5 / SQL surface the post describes.** It ranks inline content by Jaccard token overlap, optionally averaged with a `SemanticSimilarityProvider` (`setSemanticSearch`). Spilled records are matched on their inline prefix only. There is no FTS5 index on the log, and no read-only SQL tool over it.
+- **FTS5 and BM25 already run over the knowledge graph, not over `InteractionLog`.** `SQLiteStorage.fullTextSearch` (`src/core/SQLiteStorage.ts`) uses FTS5 `bm25()` on entity and observation text, via `node:sqlite` (`src/core/nodeSqliteAdapter.ts`). `RankedSearch` narrows candidates with that method. `BM25Search` (`src/search/BM25Search.ts`) is a second, unwired caller of it. `PostgreSQLStorage.fullTextSearch` is the Postgres analogue. The CLI `search --ranked` path (`src/cli/commands/search.ts`) and `SearchManager` / `HybridSearchManager` remain the graph search surface.
+- **Graph events, episodes, and turns are not a substitute for the lossless log.** `EventManager` (`src/agent/events/EventManager.ts`) reifies actions as mutable `entityType: 'event'` hubs. `EpisodicMemoryManager.createEpisode` (`src/agent/EpisodicMemoryManager.ts`) and `MemoryEngine.addTurn` (`src/agent/MemoryEngine.ts`) write episode and turn entities. `TransitionLedger` (`src/core/TransitionLedger.ts`) and `AuditLog` (`src/features/AuditLog.ts`) are append-only trails of *graph mutations* and audits, not of raw agent experience. SQLite WAL (`journal_mode = WAL` in `SQLiteStorage.initialize`) is a durability setting, not L2.
+- **Write-time compression already exists and is not being removed.** `TrajectoryCompressor`, `DistillationPipeline`, `ConsolidationPipeline`, and `SummarizationService` encode and consolidate into the graph. The Hatchery claim is that this path should not be the only way to answer a later question; the raw log should remain searchable. No item below deletes those modules.
+- **L0 / L1 as they exist today are not views over the event log.** `LRUHotTier` / `TieredIndex` / `DiskWarmTier` / `BrotliColdTier` (`src/search/tiered/`) are a hot/warm/cold *search-index* hierarchy. `QueryPlanCache` (`src/search/QueryPlanCache.ts`) caches query plans. `AccessTracker` (`src/agent/AccessTracker.ts`) records entity access and exposes `getFrequentlyAccessed` / `getRecentlyAccessed` for decay and ranking (`DecayEngine`, `ImportanceScorer`), not materialised answers with citations back to `e<n>` addresses. `SessionQueryBuilder` (`src/agent/SessionQueryBuilder.ts`) filters session entities in the graph.
+
+**Relation to EmbodiEvo (EE1–EE4).** The two tracks compose rather than compete. EE1–EE3 are derived know-how (a state/experience view, path composition, and evolution of those edges). Hatchery's L2 is the lossless log those derivations should cite and must not replace. EE4's adopt/reject-plus-outcome records are a use log on retrieved items, not L2 itself; they can later size an L0 cache (access frequency) and should point at an `InteractionLog` address or an EE1 edge. H1 (agent search over L2) is independent of EE1–EE4 and can ship first. H2/H3 should treat EE1 experiences and episode summaries as L1 pointers into L2, and should use EE4 (when it exists) as a frequency signal for L0, without overloading `noteHelped` or `AccessTracker.recordAccess` into meaning "adopted."
+
+#### H1. Agent-callable FTS5 search and read-only SQL over `InteractionLog`
+
+**What.** Give the agent the same closed-loop retrieval Hatchery used on the raw log: full-text search that returns ranked snippets with log addresses, a verbatim window read (already `range` at the library layer), a schema/`describe` of record kinds and fields, and read-only SQL over a projection of the log. Expose those next to the existing `recursa.log.append` and `recursa.log.select` tools. Compress or summarise only when a question needs it, then keep the log intact.
+
+**Why.** This is the post's core "bitter lesson" result: agentic FTS5 plus SQL over an unsummarised event log, with compression deferred to query time (Hatchery, 2 Dec 2026). The log and two of the four tool shapes already exist; FTS5, SQL, `range`, and `describe` are not on the agent surface, and `InteractionLog.search` is Jaccard rather than FTS5.
+
+**Builds on.** `InteractionLog.append` / `read` / `range` / `search` / `select` / `stats` (`src/agent/harness/InteractionLog.ts`); `recursa.log.append` and `recursa.log.select` (`src/adapters/RecursaToolAdapter.ts`, `src/adapters/recursaToolSchemas.ts`); the FTS5 pattern in `SQLiteStorage.fullTextSearch` and `nodeSqliteAdapter` (`src/core/nodeSqliteAdapter.ts`) as the index implementation to reuse or mirror, not as a query over the entity tables; `durableAppendFile` / the existing JSONL sidecar layout, so L2 stays the same files.
+
+**Scope / phase.** Priority 3 research track; effort **M**. Suggested first item in this track.
+
+**Not in scope.** A general SQL tool against `SQLiteStorage` or the knowledge-graph tables. Write or DDL statements. Replacing `InteractionLog.search`'s Jaccard API without a compatibility path. A new log format. Reproducing Hatchery's benchmark suite.
+
+#### H2. L1 scent index: pointers from snippets, queries, and summaries back to `e<n>`
+
+**What.** Build a thin index of high-scent pointers into L2: FTS snippets and saved query results that carry log addresses, plus episode or session summaries that link to the raw records they compress (the shape the post cites from Codex). One hop from the pointer to the verbatim log, not a second source of truth.
+
+**Why.** Hatchery's L1 is what reduces search hops into the log: FTS5 snippets, query results, table names, and episode summaries (Hatchery, 2 Dec 2026). Graph FTS and `SummarizationService` already exist, but they do not point at `InteractionLog` addresses.
+
+**Builds on.** H1's FTS snippets and query results; `SummarizationService` (`src/agent/SummarizationService.ts`) for the summary text; `EpisodicMemoryManager.createEpisode` and `MemoryEngine.addTurn` as optional entity faces for a summary, with a new citation to `e<n>` rather than a new store; `EvidencePathBuilder` only as a precedent for "hit plus path," not as the log index itself. EE1 experiences, when they exist, should cite the same addresses.
+
+**Scope / phase.** Priority 3–4; effort **M**. Depends on H1.
+
+**Not in scope.** Using the knowledge-graph FTS index as a stand-in for the log index. Summaries that drop the raw log. A wiki product (Hatchery's sleep-time wiki is a scaffold for weaker models in their CL-Bench arm, not a required MemoryJS surface). `AgentReflectionManager` already covers reflection notes.
+
+#### H3. L0 materialised views sized by access frequency
+
+**What.** Cache frequently needed derived answers (materialised views) in the hot path, each with references to the L2 records they were derived from, and size or evict that cache by how often those views are actually used. Zero hops for the hot set; a miss falls through to H1.
+
+**Why.** Hatchery's L0 is a hot cache of materialised views, sized by access frequency, so a repeated fact (their example is a user's location when booking a meeting) is not re-searched in the log every turn (Hatchery, 2 Dec 2026). `AccessTracker` and `LRUHotTier` already track frequency and evict, but not over log-backed views.
+
+**Builds on.** `AccessTracker.recordAccess` / `getFrequentlyAccessed` / `getRecentlyAccessed` (`src/agent/AccessTracker.ts`) for the frequency signal — or EE4 use records, once they exist, as a stricter signal that distinguishes adoption from mere access; `LRUHotTier` (`src/search/tiered/LRUHotTier.ts`) for eviction mechanics, without overloading the search-index tier; `DecayEngine` / `ImportanceScorer` as optional consumers. Each cached view should store the `e<n>` citations from H1/H2.
+
+**Scope / phase.** Priority 4; effort **S–M**. Depends on H1 (and benefits from H2 and EE4).
+
+**Not in scope.** Replacing `LRUHotTier`'s role in `TieredIndex`. Treating a search-index hit, or `AccessTracker.recordAccess` on a graph entity, as a materialised log view. Telemetry leaving the process.
+
+Suggested order: **H1 → H2 → H3**. No new log store, no general SQL over the graph database, no removal of `ConsolidationPipeline` or `TrajectoryCompressor`, no Hatchery benchmark harness.
+
+---
+
 ## Status Summary
 
 | Track | Outstanding items |
@@ -460,6 +523,7 @@ Suggested order: **EE4 → EE1 → EE2 → EE3**. No new store, no embodied benc
 | **Latent memory (Memorilla)** | Two enhancements, not new modules: E1 wire `semanticSearch` to the existing `embeddings` table and re-embed on `contentHash` change; E2 `sourceTokens` / `compressionRatio` / optional `maxSlots` on `ContextPackage`, ranking via `HybridSearchManager`. E3 finishes the `SummarizationService` provider and adds an optional excluded-entity summary; no production code calls it yet. Soft tokens and GRPO dropped. See [`MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md). |
 | **Failure-edit loop (EMMA)** | M3 shipped (`noteHelped`, `retire`, `getLatestPublished`, draft-head search visibility). M2 shipped (`applyGuardedEdit`, `causedByFailureId`, guarded supersede). M1 shipped. See the EMMA research track above. |
 | **Experience composition (EmbodiEvo)** | EE4 use log (adopt/reject plus downstream outcome; adoption is not success); EE1 CEG view (states as nodes, experiences as edges) over `ProceduralGraph`; EE2 state-to-state path composition; EE3 usage-feedback and consistency review inside `ProceduralGraphEvolution`. Path finding, procedural-graph evolution, experience extraction, world snapshots, and existing feedback writers are already present and are not re-proposed. See the EmbodiEvo research track above. |
+| **Raw-log search (Hatchery)** | H1 agent-callable FTS5 and read-only SQL over `InteractionLog` (plus `range` / `describe` on the existing Recursa log tools); H2 L1 pointers from snippets, queries, and summaries back to `e<n>`; H3 L0 materialised views sized by access frequency. The append-only log, graph FTS5, index tiers, and write-time consolidators already exist and are not re-proposed. Complements EE1–EE4: L2 stays lossless, derived experiences and EE4 use records cite it. See the Hatchery research track above. |
 | **Out of scope** | Clawvault (sibling repo), sensory buffer (covered by ingest pipeline), Memorilla soft-token injection and in-core GRPO, EmbodiEvo robotics runtime / VLA policies / EB-Habitat–style benchmarks |
 
 **Genuinely active P1/P2 items: 6.** Everything else is gated, strategic, or long-horizon.
@@ -551,6 +615,9 @@ Items reaching P1/P2 must have:
 - **Gu, Z., Chen, Y., Hu, Z., Jiang, R., Zhang, Z., Yi, L., Zhang, W., Ge, Y., and Wang, B. (2026).** ["EmbodiEvo: Continual Experience Evolution for Self-Improving Embodied Agents."](https://arxiv.org/abs/2612.03276) arXiv:2612.03276.
   - A Compositional Experience Graph with states as nodes and experiences as edges; state-grounded path composition; joint evolution of experiences and relations from trajectories and usage feedback, with a separate reviewer; adopt/reject logs that also record downstream outcome.
   - Audited in the EmbodiEvo research track above. Procedural graphs, entity path finding, experience extraction, world snapshots, and several feedback writers already exist. Open work is EE1–EE4: the CEG view, state-to-state composition, a use log that separates adoption from outcome, and feeding that log plus a consistency review into the existing evolution loop.
+- **Kumar, A. (2026).** ["The bitter lesson for agent memory."](https://hatchery.build/blog/the-bitter-lesson-for-agent-memory) Hatchery, 2 Dec 2026.
+  - Keep an immutable raw event log and let the agent search it at query time (FTS5 and read-only SQL); defer compression until a question needs it; derive L0 materialised views and L1 scent pointers over that log.
+  - Audited in the Hatchery research track above. `InteractionLog` and `recursa.log.append` / `select` already provide L2 and two agent tools. Graph FTS5, index tiers, and write-time consolidation already exist. Open work is H1–H3: agent-callable FTS5 and read-only SQL over the log, L1 pointers back to `e<n>`, and an L0 cache of log-backed views.
 
 ### Companion documents
 
