@@ -287,7 +287,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/cli/parseArgs.ts` | src | reachable | 1545 |
 | `src/cli/plainTable.ts` | src | reachable | 242 |
 | `src/core/columns/IColumnStore.ts` | src | reachable | 177 |
-| `src/core/columns/JsonlColumnStore.ts` | src | reachable | 223 |
+| `src/core/columns/JsonlColumnStore.ts` | src | reachable | 234 |
 | `src/core/context/AgentBookkeepingFacade.ts` | src | reachable | 190 |
 | `src/core/context/AgentCognitionFacade.ts` | src | reachable | 356 |
 | `src/core/context/AgentMemoryFacade.ts` | src | reachable | 480 |

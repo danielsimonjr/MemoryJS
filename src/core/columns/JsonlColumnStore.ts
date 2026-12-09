@@ -30,11 +30,6 @@ import { promises as fs } from 'fs';
 import { RunExclusiveMutex } from '../../utils/RunExclusiveMutex.js';
 import { durableWriteFile } from '../../utils/durableWriteFile.js';
 import { parseJsonlMapLines, serializeJsonlMap } from '../../utils/jsonlMapFile.js';
-import {
-  clearMapWithFlushRollback,
-  deleteFromMapWithFlushRollback,
-  mutateMapWithFlushRollback,
-} from '../../utils/mutateMapWithFlushRollback.js';
 import type { IColumnStore } from './IColumnStore.js';
 
 /**
@@ -55,9 +50,9 @@ import type { IColumnStore } from './IColumnStore.js';
  * Measured: creating three entities in one bulk save left exactly one in
  * the sidecar, silently.
  *
- * Reads wait for the same lock. A write changes the map before its flush lands and
- * restores the map when the flush fails, so a read that skipped the lock could see
- * a value that never reached the disk.
+ * Reads do not take the lock, and a flush does not hold them up. A write flushes a
+ * copy of the entries and publishes the copy only after the flush lands, so a read
+ * sees committed entries only. A value whose flush fails is never visible.
  *
  * @example
  * ```typescript
@@ -94,59 +89,57 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
   constructor(private readonly sidecarPath: string) {}
 
   async get(name: string): Promise<T | undefined> {
-    return this.locked(cache => cache.get(name));
+    const cache = await this.ensureLoaded();
+    return cache.get(name);
   }
 
   async has(name: string): Promise<boolean> {
-    return this.locked(cache => cache.has(name));
+    const cache = await this.ensureLoaded();
+    return cache.has(name);
   }
 
   async put(name: string, value: T): Promise<void> {
-    // Locked end-to-end: load, mutate and flush must not interleave with another
-    // mutation, or the later flush writes a Map that never saw the earlier change.
-    return this.locked(cache => mutateMapWithFlushRollback(cache, name, value, (c) => this.flush(c)));
+    await this.commit(current => new Map(current).set(name, value));
   }
 
   async delete(name: string): Promise<boolean> {
-    return this.locked(cache => deleteFromMapWithFlushRollback(cache, name, (c) => this.flush(c)));
+    return this.commit(current => {
+      if (!current.has(name)) return null;
+      const next = new Map(current);
+      next.delete(name);
+      return next;
+    });
   }
 
   async batchPut(entries: ReadonlyArray<{ name: string; value: T }>): Promise<void> {
     if (entries.length === 0) return;
-    // Locked like put/delete: an unserialised batch interleaving with a single put
-    // loses whichever flush lands first, and a batch loses proportionally more.
-    return this.locked(async cache => {
-      // Snapshot the whole map so a flush failure restores every key
-      // we touched. Matches the "atomic batch" contract.
-      const priorSnapshot = new Map(cache);
-      for (const entry of entries) {
-        cache.set(entry.name, entry.value);
-      }
-      try {
-        await this.flush(cache);
-      } catch (err) {
-        cache.clear();
-        for (const [k, v] of priorSnapshot) cache.set(k, v);
-        throw err;
-      }
+    // One copy and one flush for the whole batch, so a failed flush leaves every key as it was.
+    await this.commit(current => {
+      const next = new Map(current);
+      for (const entry of entries) next.set(entry.name, entry.value);
+      return next;
     });
   }
 
   async *keys(): AsyncIterable<string> {
-    // The lock covers the snapshot only. The caller iterates after the lock is gone.
-    yield* await this.locked(cache => [...cache.keys()]);
+    const cache = await this.ensureLoaded();
+    for (const key of cache.keys()) {
+      yield key;
+    }
   }
 
   async entries(): Promise<Array<{ name: string; value: T }>> {
-    return this.locked(cache => [...cache.entries()].map(([name, value]) => ({ name, value })));
+    const cache = await this.ensureLoaded();
+    return [...cache.entries()].map(([name, value]) => ({ name, value }));
   }
 
   async size(): Promise<number> {
-    return this.locked(cache => cache.size);
+    const cache = await this.ensureLoaded();
+    return cache.size;
   }
 
   async clear(): Promise<void> {
-    return this.locked(cache => clearMapWithFlushRollback(cache, c => this.flush(c)));
+    await this.commit(current => (current.size === 0 ? null : new Map()));
   }
 
   /**
@@ -166,11 +159,29 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
   }
 
   /**
-   * Runs `fn` under the lock with the loaded entries. Reads use it too, so a read
-   * never sees a change whose flush has not landed or has failed and rolled back.
+   * Runs one write under the lock. `change` receives the committed entries and returns
+   * the entries to store, built as a copy, or null for no change. The copy is flushed
+   * and becomes the committed entries only after the flush lands. A failed flush leaves
+   * the committed entries as they were. The committed map is never changed in place, so
+   * a read without the lock sees committed entries only and a flush does not hold it up.
+   *
+   * @returns false when `change` returned null, else true
    */
-  private locked<R>(fn: (cache: Map<string, T>) => Promise<R> | R): Promise<R> {
-    return this.mutex.runExclusive(async () => fn(await this.ensureLoaded()));
+  private async commit(
+    change: (current: Map<string, T>) => Map<string, T> | null,
+  ): Promise<boolean> {
+    // Locked end-to-end: load, copy and flush must not interleave with another
+    // mutation, or the later flush writes a Map that never saw the earlier change.
+    return this.mutex.runExclusive(async () => {
+      const startedIn = this.generation;
+      const next = change(await this.ensureLoaded());
+      if (next === null) return false;
+      await this.flush(next);
+      // A reload() during the flush dropped the entries on purpose. The next read
+      // loads what the flush wrote.
+      if (this.generation === startedIn) this.cache = next;
+      return true;
+    });
   }
 
   private async ensureLoaded(): Promise<Map<string, T>> {

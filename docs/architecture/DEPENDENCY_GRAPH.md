@@ -4835,7 +4835,6 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../utils/RunExclusiveMutex.js` | `RunExclusiveMutex` | Import |
 | `../../utils/durableWriteFile.js` | `durableWriteFile` | Import |
 | `../../utils/jsonlMapFile.js` | `parseJsonlMapLines, serializeJsonlMap` | Import |
-| `../../utils/mutateMapWithFlushRollback.js` | `clearMapWithFlushRollback, deleteFromMapWithFlushRollback, mutateMapWithFlushRollback` | Import |
 | `./IColumnStore.js` | `IColumnStore` | Import (type-only) |
 
 **Exports:**
@@ -8136,7 +8135,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 427 |
 | Total Modules | 12 |
-| Total Lines of Code | 140660 |
+| Total Lines of Code | 140671 |
 | Total Exports | 3121 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |

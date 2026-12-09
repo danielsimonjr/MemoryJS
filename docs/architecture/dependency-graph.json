@@ -18729,14 +18729,6 @@
             ]
           },
           {
-            "file": "../../utils/mutateMapWithFlushRollback.js",
-            "imports": [
-              "clearMapWithFlushRollback",
-              "deleteFromMapWithFlushRollback",
-              "mutateMapWithFlushRollback"
-            ]
-          },
-          {
             "file": "./IColumnStore.js",
             "imports": [
               "IColumnStore"
@@ -31923,7 +31915,7 @@
   "statistics": {
     "totalTypeScriptFiles": 427,
     "totalModules": 12,
-    "totalLinesOfCode": 140660,
+    "totalLinesOfCode": 140671,
     "totalExports": 3121,
     "totalClasses": 310,
     "totalInterfaces": 883,

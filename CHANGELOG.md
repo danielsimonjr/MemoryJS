@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `JsonlColumnStore` reads (`get`, `has`, `keys`, `entries`, `size`) wait for the store lock. Before, a read that ran while a write was flushing could return a value whose flush then failed and rolled back, so `ObservationManager.getObservationsFor` could serve an observation list that never reached the sidecar.
+- `JsonlColumnStore` reads (`get`, `has`, `keys`, `entries`, `size`) return committed entries only. Before, a write changed the in-memory map before its flush landed, so a read that ran during a flush that then failed could return a value that never reached the sidecar. A write now flushes a copy of the entries and publishes it after the flush lands. Reads still do not wait for a flush.
 
 ## [5.3.1] - 2026-12-09
 

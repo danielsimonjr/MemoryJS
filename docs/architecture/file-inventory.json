@@ -1747,7 +1747,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 223
+      "loc": 234
     },
     {
       "file": "src/core/context/AgentBookkeepingFacade.ts",
