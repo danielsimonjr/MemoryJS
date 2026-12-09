@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ErrorCode.REF_CONFLICT` and `ErrorCode.REF_NOT_FOUND`. `RefConflictError` and `RefNotFoundError` use them. The code strings (`'REF_CONFLICT'`, `'REF_NOT_FOUND'`) are the same as before.
 
+### Changed
+
+- Internal merges of duplicate helpers, with no behaviour change: `definedOnly` (`src/utils/definedOnly.ts`, five copies), the prompt-data escaper of `MemoryDistiller`, `MemoryReconstructor` and `LLMQueryPlanner` (`src/utils/promptData.ts`), the import validation of `IOManager` and the date filters of `entityUtils`. Neither helper file is exported from a barrel.
+
 ### Fixed
 
 - `ObservationNormalizer` picks the pronoun gender from a whole word of the entity name, not from a substring. Before, "Alexandra" counted as masculine because it contains "alex", so "She" stayed unresolved and "He" was replaced. Names such as "Alexandria", "Bobcat", "Johnson" and "Lisabon" no longer match either. A camelCase boundary and any character that is not a letter or digit end a word. The lists of names are module constants.
