@@ -1,9 +1,9 @@
 # 3B.8 Heuristic Guidelines Manager — Minimum-Viable Wiring Plan
 
-**Status**: planning (not yet started)
+**Status**: ✅ shipped (v2.0.x) — storage-backed `HeuristicManager`, `ctx.heuristicManager`, `HeuristicExtractionStage` (`src/agent/HeuristicManager.ts`, `src/agent/ConsolidationPipeline.ts`); tests `tests/unit/agent/HeuristicManager.test.ts`; ROADMAP item 4 / CHANGELOG v2.0.x.
 **Owner**: agent-memory track
 **Effort estimate**: 3 workflow turns (one per execution phase)
-**Last updated**: 2026-05-15
+**Last updated**: 2026-12-09 (status only; plan body retained)
 
 ---
 

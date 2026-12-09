@@ -1,9 +1,9 @@
 # Entity-level Observation Dedup — Plan
 
-**Status**: planning (not yet started)
+**Status**: ✅ shipped (v2.0.x) — `ObservationDedupManager` + `ObservationDedupReportStage` (`src/agent/ObservationDedupManager.ts`); tests `tests/unit/agent/ObservationDedupManager.test.ts`; ROADMAP item 5 / CHANGELOG v2.0.x. Auto-merge/strip remain deferred.
 **Owner**: agent-memory track
 **Effort estimate**: 3 workflow turns
-**Last updated**: 2026-05-15
+**Last updated**: 2026-12-09 (status only; plan body retained)
 
 ---
 

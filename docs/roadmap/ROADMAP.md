@@ -1,16 +1,16 @@
 # MemoryJS Roadmap
 
-**Last refreshed**: 2026-05-13 (v1.15.0). Memorilla research note added 2026-10-18 — [MEMORILLA_LATENT_MEMORY_PLAN.md](./MEMORILLA_LATENT_MEMORY_PLAN.md). EMMA research track added 2026-10-29 in the section below. EmbodiEvo research track added 2026-12-05, Hatchery research track added 2026-12-06, in the sections below. These notes are docs only and do not change the snapshot below.
+**Last refreshed**: 2026-12-09 (v5.3.0; perf & scale baseline v1.15.0 via PR #34). Memorilla research note added 2026-10-18 — [MEMORILLA_LATENT_MEMORY_PLAN.md](./MEMORILLA_LATENT_MEMORY_PLAN.md). EMMA research track added 2026-10-29 (M1–M3 shipped v4.4.0) in the section below. EmbodiEvo research track added 2026-12-05, Hatchery research track added 2026-12-06, in the sections below.
 
 Forward-looking work tracker. **Shipped features are not listed here** — see [CHANGELOG.md](../../CHANGELOG.md) for the per-version history and [`docs/planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md`](../planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md) for the per-phase task ledger of completed work.
 
-> **Where the codebase is now (v1.15.0)**
+> **Where the codebase is now (v5.3.0)**
 >
-> - 231 source files / 76,495 LOC / 7,098 passing tests / 11 modules
-> - Phases 1–3, 3B (3B.1–3B.7), 3C, 3D, η-series, δ, β all shipped
-> - Phases 0–11 of the performance & scale track shipped via PR #34: mmap-backed I/O, segment-sharded JSONL, columnar observation storage, tiered indexing, in-memory compression adapters, minimal SPARQL subset, write-ahead log, extracted `BackupManager`, CRDT primitives, ABAC + RLS + API keys, HITS / clique / Louvain graph algorithms, structured logger, bounded `TaskQueue`, BM25 incrementality, SQLite read pool
+> - 427 `src/` TypeScript files / ~140k LOC / 13,337 passing tests (596 test files; `SKIP_BENCHMARKS=true`) / 11 modules
+> - Phases 1–3, 3B (3B.1–3B.8), 3C, 3D, η-series, δ, β, Phase 2 memory-types sprints 4–8, and Phase 3 memory-types expansion all shipped (see [CHANGELOG.md](../../CHANGELOG.md))
+> - Phases 0–11 of the performance & scale track shipped via PR #34 in the v1.15.0 line: mmap-backed I/O, segment-sharded JSONL, columnar observation storage, tiered indexing, in-memory compression adapters, minimal SPARQL subset, write-ahead log, extracted `BackupManager`, CRDT primitives, ABAC + RLS + API keys, HITS / clique / Louvain graph algorithms, structured logger, bounded `TaskQueue`, BM25 incrementality, SQLite read pool
 >
-> The list below is the genuinely outstanding work as of 2026-05-13.
+> The list below is the genuinely outstanding work as of 2026-12-09.
 
 ---
 
@@ -291,7 +291,7 @@ Suggested order: **E1 → E2**. E3 has shipped as a library API. No new store, n
 >
 > Loop this section evaluates, and nothing wider: after a failed task, a reviewer blames one component and makes one small, guarded edit to it. The abstract's controller-routing memory, inheriting specialists, and per-step skill pool are a multi-agent workflow synthesizer. This library does not gain that system from the items below.
 
-Three candidate ideas were checked against `src/`. Each one already has a store, a writer, or a lifecycle. The open work is the joint that the loop needs and the current modules do not write.
+Three candidate ideas were checked against `src/`. **M1–M3 all shipped in v4.4.0** ([CHANGELOG.md](../../CHANGELOG.md#440---2026-10-30)). The subsections below keep the original audit text; implementation evidence is cited at the end of each milestone.
 
 #### M1. ~~Name one blamed component on the failure record~~ — ✅ shipped
 
@@ -314,6 +314,8 @@ Three candidate ideas were checked against `src/`. Each one already has a store,
 **Tests.** Extend `tests/unit/agent/FailureManager.test.ts`: round-trip, unknown-id rejection, status filter, and a `lookupForTask` case that stays green when the new field is absent.
 
 Effort: **S**.
+
+**Shipped (v4.4.0).** `FailureRecord.blamedComponent`, `FailureManager.lookupByComponent` (`src/agent/FailureManager.ts`); `PlanManager.findNodeOwners` (`src/agent/PlanManager.ts`); tests `tests/unit/agent/FailureManager.test.ts`.
 
 #### M2. ~~One guarded edit, saved as a new version and linked to that failure~~ — ✅ shipped
 
@@ -341,7 +343,9 @@ Effort: **S**.
 
 Effort: **M**. Depends on M1.
 
-#### M3. Start that edit as draft, publish it when a later task succeeds, archive it otherwise
+**Shipped (v4.4.0).** `applyGuardedEdit` and `causedByFailureId` (`src/agent/GuardedComponentEdit.ts`); `ContradictionDetector.supersede` `SupersedeOptions` (`src/features/ContradictionDetector.ts`); tests `tests/unit/agent/GuardedComponentEdit.test.ts`.
+
+#### M3. ~~Start that edit as draft, publish it when a later task succeeds, archive it otherwise~~ — ✅ shipped
 
 **Already covered.** Trust labels, numeric confidence, working-memory promotion, and decay already exist. M3 calls `EntityStatus` and those scorers. It adds no parallel enum.
 
@@ -366,7 +370,9 @@ Default search interaction: `entityPassesFilters` hides `isLatest === false` and
 
 Effort: **M**. Depends on M2.
 
-Suggested order: **M1 → M2 → M3**. No new store, no new status enum, no workflow synthesizer, no benchmark harness.
+**Shipped (v4.4.0).** `applyGuardedEdit` creates `lifecycleStatus: 'draft'` versions; `noteHelped` / `retire` (`src/agent/GuardedComponentEdit.ts`); `EntityManager.getLatestPublished` (`src/core/EntityManager.ts`); draft-head visibility via `SearchFilterChain.publishedAncestorsOfDraftHeads` (`src/search/SearchFilterChain.ts`); tests `tests/unit/agent/GuardedComponentEdit.test.ts`, `tests/unit/search/search-filter-chain-versioning.test.ts`.
+
+Suggested order: **M1 → M2 → M3** (complete). No new store, no new status enum, no workflow synthesizer, no benchmark harness.
 
 ---
 
@@ -513,20 +519,20 @@ Suggested order: **H1 → H2 → H3**. No new log store, no general SQL over the
 
 | Track | Outstanding items |
 |-------|-------------------|
-| **Agent memory** (Phase 3B finish + Phase 2 expansions) | **Tool Affordance Memory** (new type) |
+| **Agent memory** (Phase 3B finish + Phase 2 expansions) | _(none outstanding — Tool Affordance Memory shipped v2.0.x per [`TOOL_AFFORDANCE_PLAN.md`](./TOOL_AFFORDANCE_PLAN.md); merge/strip observation-dedup actions deferred as design follow-ups)_ |
 | **Dedup** | _(none outstanding — entity-level observation dedup shipped v2.0.x; merge/strip actions deferred as design follow-ups)_ |
 | **Backends** | MEM-05 PostgreSQL, MEM-06 concrete vector DBs |
-| **Search** | Spell correction, query DSL frontend |
+| **Search** | Query DSL frontend (spell correction shipped v2.0.x — `src/search/SpellChecker.ts`) |
 | **Integration** | Elasticsearch, REST API polish, framework adapters, GraphQL |
 | **Enterprise** | Distributed coordinator, cloud-native artefacts, GDPR tooling, encryption layer |
 | **Long horizon** | GPU, GraphSAGE, KG completion, real-time WS transport, affective tagging (deferred P3) |
-| **Latent memory (Memorilla)** | Two enhancements, not new modules: E1 wire `semanticSearch` to the existing `embeddings` table and re-embed on `contentHash` change; E2 `sourceTokens` / `compressionRatio` / optional `maxSlots` on `ContextPackage`, ranking via `HybridSearchManager`. E3 finishes the `SummarizationService` provider and adds an optional excluded-entity summary; no production code calls it yet. Soft tokens and GRPO dropped. See [`MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md). |
-| **Failure-edit loop (EMMA)** | M3 shipped (`noteHelped`, `retire`, `getLatestPublished`, draft-head search visibility). M2 shipped (`applyGuardedEdit`, `causedByFailureId`, guarded supersede). M1 shipped. See the EMMA research track above. |
+| **Latent memory (Memorilla)** | _(E1–E5 shipped v4.4.0; E3 is library-only — `src/` does not call `setSummarizer()`.)_ Soft tokens and GRPO dropped. See [`MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md). |
+| **Failure-edit loop (EMMA)** | _(M1–M3 shipped v4.4.0 — see EMMA research track above.)_ |
 | **Experience composition (EmbodiEvo)** | EE4 use log (adopt/reject plus downstream outcome; adoption is not success); EE1 CEG view (states as nodes, experiences as edges) over `ProceduralGraph`; EE2 state-to-state path composition; EE3 usage-feedback and consistency review inside `ProceduralGraphEvolution`. Path finding, procedural-graph evolution, experience extraction, world snapshots, and existing feedback writers are already present and are not re-proposed. See the EmbodiEvo research track above. |
 | **Raw-log search (Hatchery)** | H1 agent-callable FTS5 and read-only SQL over `InteractionLog` (plus `range` / `describe` on the existing Recursa log tools); H2 L1 pointers from snippets, queries, and summaries back to `e<n>`; H3 L0 materialised views sized by access frequency. The append-only log, graph FTS5, index tiers, and write-time consolidators already exist and are not re-proposed. Complements EE1–EE4: L2 stays lossless, derived experiences and EE4 use records cite it. See the Hatchery research track above. |
 | **Out of scope** | Clawvault (sibling repo), sensory buffer (covered by ingest pipeline), Memorilla soft-token injection and in-core GRPO, EmbodiEvo robotics runtime / VLA policies / EB-Habitat–style benchmarks |
 
-**Genuinely active P1/P2 items: 6.** Everything else is gated, strategic, or long-horizon.
+**Genuinely active P1/P2 items: 4** (MEM-06 external vector drivers, MEM-05 PostgreSQL, query DSL frontend, REST API polish remainder). Everything else is gated, strategic, or long-horizon.
 
 ---
 
@@ -608,10 +614,10 @@ Items reaching P1/P2 must have:
   - Sourced the Phase 3B design (3B.1–3B.7 all now shipped; 3B.8 remains)
 - **Fallahpour, A., Idehpour, P., Kothapalli, V., Mounier, N., Wu, S., Pardis, S., and Leskovec, J. (2026).** ["Memorilla: Latent Semantic Memory for LLMs."](https://arxiv.org/abs/2610.21375) arXiv:2610.21375. HTML: <https://arxiv.org/html/2610.21375>. Site: <https://memory.stanford.edu/>.
   - Write-once embeddings and a K = 16 soft-token readout for a frozen LLM
-  - Audited in [`MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md). Chunk store, vector table, hybrid search, and token budgets already exist. Open work is wiring `embeddings` into `semanticSearch` and reporting the context-packer's compression ratio. Soft-token injection is dropped.
+  - Audited in [`MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md). E1–E5 shipped v4.4.0 (SQLite `embeddings` wiring, `ContextPackage` compression fields, hybrid-ranked retrieval, summarizer API, question-type profiles, repeat-turn count). Soft-token injection is dropped.
 - **Niu, R., Liu, K., Yu, R., and Klinkner, K. (2026).** ["EMMA: Structured Episodic Memory for Multi-Agent Workflow Synthesis."](https://arxiv.org/abs/2610.35966) arXiv:2610.35966.
   - A reflector assigns each diagnosed failure to the scope that owns the correction and proposes one guarded edit inside that scope.
-  - Audited in the EMMA research track above. Failure records, version chains, and `draft` / `published` / `archived` already exist. Open work is M1–M3: one blamed component, one failure-linked edit, and publishing or archiving that edit from a later task.
+  - Audited in the EMMA research track above. M1–M3 shipped v4.4.0 (`blamedComponent`, `applyGuardedEdit` / `causedByFailureId`, `noteHelped` / `retire` / `getLatestPublished`, draft-head search filters).
 - **Gu, Z., Chen, Y., Hu, Z., Jiang, R., Zhang, Z., Yi, L., Zhang, W., Ge, Y., and Wang, B. (2026).** ["EmbodiEvo: Continual Experience Evolution for Self-Improving Embodied Agents."](https://arxiv.org/abs/2612.03276) arXiv:2612.03276.
   - A Compositional Experience Graph with states as nodes and experiences as edges; state-grounded path composition; joint evolution of experiences and relations from trajectories and usage feedback, with a separate reviewer; adopt/reject logs that also record downstream outcome.
   - Audited in the EmbodiEvo research track above. Procedural graphs, entity path finding, experience extraction, world snapshots, and several feedback writers already exist. Open work is EE1–EE4: the CEG view, state-to-state composition, a use log that separates adoption from outcome, and feeding that log plus a consistency review into the existing evolution loop.

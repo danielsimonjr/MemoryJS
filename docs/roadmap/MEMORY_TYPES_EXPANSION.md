@@ -1,8 +1,8 @@
 # Memory Types Expansion — Gap Analysis & Design Sketch
 
-**Draft**: 2026-05-13 · **Status**: Proposal for review · **Owner**: TBD
+**Draft**: 2026-05-13 · **Status**: Prospective memory ✅ shipped (see §4 integration table and CHANGELOG). Remaining sections are design history. · **Owner**: TBD · **Last status refresh**: 2026-12-09
 
-This document surveys gaps in MemoryJS's memory-type taxonomy, compares against external libraries, and sketches the most concrete addition (`ProspectiveMemoryManager`) end-to-end with integration points. Companion to [`ROADMAP.md`](./ROADMAP.md); if the user approves any item below, lift it into the roadmap as P1/P2.
+This document surveys gaps in MemoryJS's memory-type taxonomy, compares against external libraries, and sketches the most concrete addition (`ProspectiveMemoryManager`) end-to-end with integration points. Companion to [`ROADMAP.md`](./ROADMAP.md). **Implementation:** `src/agent/ProspectiveMemoryManager.ts`, `ctx.prospectiveMemory`, tests `tests/unit/agent/ProspectiveMemoryManager.test.ts`.
 
 ---
 
