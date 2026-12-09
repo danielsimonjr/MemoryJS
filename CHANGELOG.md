@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `RelationBuilder.withWeight` and `RelationBuilder.withConfidence` now throw for `NaN`. Before, `NaN` passed the range check and was set on the relation. `RelationManager.createRelations` already refused such a relation, so no `NaN` reached storage through the manager.
 - `ProcedureManager.refineProcedure` and `RelationConsolidator.consolidate` no longer store a non-finite score. Both now clamp a score with the same rule as `HeuristicManager` and `SkillManager`: NaN and both infinities give 0. Before, NaN passed through, and `+Infinity` gave 1. A `NaN` `successRateAlpha` made `refineProcedure` return and store a `NaN` `successRate`. A merged relation with a `NaN` weight or confidence failed schema validation after `consolidate({ apply: true })` had deleted its members, so the relation was lost and the error went into `errors`.
 
 ## [5.3.1] - 2026-12-09
