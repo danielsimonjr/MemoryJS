@@ -19133,6 +19133,12 @@
             ]
           },
           {
+            "file": "../../agent/SummarizationService.js",
+            "imports": [
+              "SummarizationService"
+            ]
+          },
+          {
             "file": "../../agent/MemoryFormatter.js",
             "imports": [
               "MemoryFormatter"
@@ -31906,7 +31912,7 @@
   "statistics": {
     "totalTypeScriptFiles": 427,
     "totalModules": 12,
-    "totalLinesOfCode": 140790,
+    "totalLinesOfCode": 140797,
     "totalExports": 3119,
     "totalClasses": 310,
     "totalInterfaces": 883,

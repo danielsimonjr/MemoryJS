@@ -34,6 +34,7 @@ import { ConsolidationScheduler } from '../../agent/ConsolidationScheduler.js';
 import { DreamEngine, type DreamEngineConfig } from '../../agent/DreamEngine.js';
 import { SalienceEngine } from '../../agent/SalienceEngine.js';
 import { ContextWindowManager } from '../../agent/ContextWindowManager.js';
+import { SummarizationService } from '../../agent/SummarizationService.js';
 import { MemoryFormatter } from '../../agent/MemoryFormatter.js';
 import { AgentMemoryManager } from '../../agent/AgentMemoryManager.js';
 import type { AgentMemoryConfig } from '../../agent/AgentMemoryConfig.js';
@@ -420,6 +421,9 @@ export class AgentMemoryFacade {
    * ranks candidates through the hybrid search manager once at construction.
    * The hybrid manager is not built while the switch is off.
    *
+   * The manager always has a summarizer: the default `SummarizationService`, which extracts
+   * sentences locally. A retrieval with `summarizeExcluded: true` gets `excludedSummary`.
+   *
    * This getter covers only this context's instance. `AgentMemoryManager`
    * builds its own ContextWindowManager and does not use this switch.
    */
@@ -436,6 +440,9 @@ export class AgentMemoryFacade {
           enforceDiversity: readEnvLooseFlag('MEMORY_CONTEXT_ENFORCE_DIVERSITY', true),
         }
       );
+      // The default service extracts sentences locally and calls no model. It runs only when a
+      // retrieval passes summarizeExcluded: true.
+      manager.setSummarizer(new SummarizationService());
       if (readEnvLooseFlag('MEMORY_CONTEXT_HYBRID_RANKING', false)) {
         manager.setHybridSearch(this.deps.getHybridSearchManager());
       }

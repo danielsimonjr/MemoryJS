@@ -106,6 +106,19 @@ describe('AgentMemoryFacade', () => {
     expect(on.deps.getHybridSearchManager).toHaveBeenCalledTimes(1);
   });
 
+  it('wires a summarizer into the context window, so summarizeExcluded returns a summary', async () => {
+    const { facade } = makeFacade();
+    const amm = facade.agentMemory();
+    for (const content of ['The build uses bun.', 'The tests run under vitest.', 'The release is tagged from main.']) {
+      await amm.addWorkingMemory({ sessionId: 's1', content, importance: 5 });
+    }
+    const pkg = await facade.contextWindowManager.retrieveForContext({ maxTokens: 2000, maxSlots: 1, summarizeExcluded: true });
+    expect(pkg.memories).toHaveLength(1);
+    expect(pkg.excluded.length).toBeGreaterThan(0);
+    expect(typeof pkg.excludedSummary).toBe('string');
+    expect((pkg.excludedSummary ?? '').length).toBeGreaterThan(0);
+  });
+
   it('dreamEngine() with a config always rebuilds, and without one reuses the cached engine', () => {
     const { facade } = makeFacade();
     const first = facade.dreamEngine();

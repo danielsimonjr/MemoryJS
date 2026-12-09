@@ -1768,7 +1768,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 494
+      "loc": 501
     },
     {
       "file": "src/core/context/BootstrapFacade.ts",
@@ -5282,7 +5282,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 116
+      "loc": 129
     },
     {
       "file": "tests/unit/core/context/KnowledgeGovernanceFacade.test.ts",
