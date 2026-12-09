@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `Evaluator.evaluate` now uses the first judge result when a judge returns several results for one criterion id. Before, it kept the last, while the leaf learner and every scoring lookup kept the first, so the same task, judge and answer scored differently in the two paths. A rubric may repeat a criterion id, and the built-in judge then returns one result per criterion.
+- `ChildKnowledgeOverlay` builds one scratch for overlapping calls. Before, after a rejected `applyRevision` dropped the cached scratch, overlapping `applyRevision`, `loadForContext` and `skillIdsForTasks` calls each built their own, and the later one replaced the scratch that held the applied revision. A failed build is not cached.
+
+### Changed
+
+- Internal: the scoring of judged feedback (`failedFeedback`, `feedbackFromCriteria`, weights, task scores, aggregate metrics) lives once in the `@internal` module `src/agent/evaluation/feedbackScoring.ts`. `Evaluator` and `LeafLearnerStore` share it, and `LeafLearnerStore` keeps its exports. `LearningTrace.readState` and `readTasks` share one private reader, and the `DecayEngine` forget rewrite calls `omitNamedEndpoints`. No behaviour change.
+
 ## [5.3.1] - 2026-12-09
 
 ### Fixed
