@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.1] - 2026-12-09
+
 ### Fixed
 
 - `ManagerContext.contextWindowManager` now has a summarizer: the default `SummarizationService`, which extracts sentences locally and calls no model. Before, nothing called `setSummarizer`, so `retrieveForContext({ summarizeExcluded: true })` returned no `excludedSummary` and gave no warning.
