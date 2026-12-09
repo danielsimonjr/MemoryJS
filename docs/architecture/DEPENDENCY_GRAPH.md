@@ -850,6 +850,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `BLAMED_COMPONENT_KINDS, isFailureMemory, isHeuristicMemory, toIsoDateTime` | Import |
 | `../types/agent-memory.js` | `BlamedComponent, BlamedComponentKind` | Import (type-only) |
 | `../core/EntityManager.js` | `EntityManager` | Import (type-only) |
+| `../core/storageCapabilities.js` | `appendEntitiesWithFallback` | Import |
 | `./versionedWriteFailure.js` | `patchVersionedRecord` | Import |
 | `./recordQuery.js` | `loadProjectedRecords, matchesDefined` | Import |
 | `../utils/index.js` | `validateNonEmpty` | Import |
@@ -4411,6 +4412,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../features/GovernanceManager.js` | `GovernanceError, GovernancePolicy` | Import |
 | `../utils/logger.js` | `logger` | Import |
 | `./storageCache.js` | `deleteNamesFromSnapshot` | Import |
+| `./storageCapabilities.js` | `appendEntitiesWithFallback` | Import |
 | `../utils/index.js` | `BatchCreateEntitiesSchema, UpdateEntitySchema, EntityNamesSchema, checkCancellation, createProgressReporter, createProgress` | Import |
 | `../utils/constants.js` | `GRAPH_LIMITS` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
@@ -4715,6 +4717,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/errors.js` | `ValidationError, RelationNotFoundError` | Import |
 | `../utils/index.js` | `BatchCreateRelationsSchema, DeleteRelationsSchema` | Import |
 | `../utils/constants.js` | `GRAPH_LIMITS` | Import |
+| `./storageCapabilities.js` | `appendRelationsWithFallback` | Import |
 | `./EntityManager.js` | `fireGovernanceAudits, preflightGovernanceUpdate, GovernanceAuditEvent, GovernanceHooks` | Import |
 
 **Exports:**
@@ -5261,11 +5264,11 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../types/index.js` | `IGraphStorage` | Import (type-only) |
+| `../types/index.js` | `Entity, IGraphStorage, Relation` | Import (type-only) |
 
 **Exports:**
 - Types: `DeltaCapableStorage`, `WriteLockableStorage`
-- Functions: `hasDeltaPrimitives`, `hasWriteLock`, `withStorageWriteLock`
+- Functions: `hasDeltaPrimitives`, `hasWriteLock`, `appendEntitiesWithFallback`, `appendRelationsWithFallback`, `withStorageWriteLock`
 
 ---
 
@@ -7849,7 +7852,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/agent/index` | 70 files | 1 file |
 | `src/core/GraphStorage` | 17 files | 47 files |
 | `src/utils/index` | 37 files | 27 files |
-| `src/core/EntityManager` | 12 files | 49 files |
+| `src/core/EntityManager` | 13 files | 49 files |
 | `src/search/index` | 51 files | 1 file |
 | `src/utils/errors` | 0 files | 51 files |
 | `src/utils/logger` | 0 files | 39 files |
@@ -7864,9 +7867,9 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/agent/bootstrap/Bootstrapper` | 25 files | 3 files |
 | `src/cli/parseArgs` | 0 files | 28 files |
 | `src/cli/commands/index` | 26 files | 1 file |
+| `src/core/RelationManager` | 9 files | 18 files |
 | `src/agent/ConsolidationPipeline` | 19 files | 7 files |
 | `src/agent/learning/types` | 5 files | 21 files |
-| `src/core/RelationManager` | 8 files | 18 files |
 | `src/core/context/SearchFacade` | 25 files | 1 file |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
 | `src/agent/ContextWindowManager` | 18 files | 6 files |
@@ -8134,12 +8137,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 427 |
 | Total Modules | 12 |
-| Total Lines of Code | 140797 |
-| Total Exports | 3119 |
+| Total Lines of Code | 140809 |
+| Total Exports | 3121 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
 | Total Interfaces | 883 |
-| Total Functions | 734 |
+| Total Functions | 736 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 886 |

@@ -13,6 +13,7 @@ import type { GraphStorage } from './GraphStorage.js';
 import { ValidationError, RelationNotFoundError } from '../utils/errors.js';
 import { BatchCreateRelationsSchema, DeleteRelationsSchema } from '../utils/index.js';
 import { GRAPH_LIMITS } from '../utils/constants.js';
+import { appendRelationsWithFallback } from './storageCapabilities.js';
 import {
   fireGovernanceAudits,
   preflightGovernanceUpdate,
@@ -60,17 +61,6 @@ export class RelationManager {
   //
   // Both first-party backends implement the batch delta primitives;
   // third-party / test IGraphStorage implementations may predate them.
-
-  /** Append a batch of relations, preferring the storage's batch primitive. */
-  private async appendRelationsCompat(relations: Relation[]): Promise<void> {
-    if (typeof this.storage.appendRelations === 'function') {
-      await this.storage.appendRelations(relations);
-      return;
-    }
-    for (const relation of relations) {
-      await this.storage.appendRelation(relation);
-    }
-  }
 
   /** Delete relations by key, preferring the storage's delta primitive. */
   private async deleteRelationsCompat(
@@ -209,7 +199,7 @@ export class RelationManager {
         );
         // Single delta write (one fsync / one SQLite transaction; emits
         // relation:created per relation)
-        await this.appendRelationsCompat(newRelations);
+        await appendRelationsWithFallback(this.storage, newRelations);
         fireGovernanceAudits(this.governanceHooks, auditEvents, 'RelationManager');
       }
 

@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1082,
+  "totalFiles": 1083,
   "byDisposition": {
     "reachable": 423,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 623,
+    "test": 624,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 427,
-    "tests": 623,
+    "tests": 624,
     "tools": 10,
     "config": 2
   },
@@ -543,7 +543,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 532
+      "loc": 530
     },
     {
       "file": "src/agent/GuardedComponentEdit.ts",
@@ -1817,7 +1817,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1628
+      "loc": 1618
     },
     {
       "file": "src/core/EntityStateMachine.ts",
@@ -1922,7 +1922,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 493
+      "loc": 483
     },
     {
       "file": "src/core/segments/FileSegmentStorage.ts",
@@ -1964,7 +1964,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 68
+      "loc": 102
     },
     {
       "file": "src/core/StorageFactory.ts",
@@ -5208,6 +5208,13 @@
       "loc": 76
     },
     {
+      "file": "tests/unit/core/appendFallback.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 115
+    },
+    {
       "file": "tests/unit/core/BatchTransaction.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -5863,7 +5870,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 123
+      "loc": 242
     },
     {
       "file": "tests/unit/core/StorageFactory.test.ts",
