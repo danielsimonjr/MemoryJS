@@ -290,7 +290,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/columns/JsonlColumnStore.ts` | src | reachable | 227 |
 | `src/core/context/AgentBookkeepingFacade.ts` | src | reachable | 217 |
 | `src/core/context/AgentCognitionFacade.ts` | src | reachable | 380 |
-| `src/core/context/AgentMemoryFacade.ts` | src | reachable | 494 |
+| `src/core/context/AgentMemoryFacade.ts` | src | reachable | 501 |
 | `src/core/context/BootstrapFacade.ts` | src | reachable | 104 |
 | `src/core/context/envBounds.ts` | src | reachable | 12 |
 | `src/core/context/KnowledgeGovernanceFacade.ts` | src | reachable | 262 |
@@ -792,7 +792,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/ConcurrencyControl.test.ts` | tests | test | 459 |
 | `tests/unit/core/context/AgentBookkeepingFacade.test.ts` | tests | test | 69 |
 | `tests/unit/core/context/AgentCognitionFacade.test.ts` | tests | test | 94 |
-| `tests/unit/core/context/AgentMemoryFacade.test.ts` | tests | test | 116 |
+| `tests/unit/core/context/AgentMemoryFacade.test.ts` | tests | test | 129 |
 | `tests/unit/core/context/KnowledgeGovernanceFacade.test.ts` | tests | test | 99 |
 | `tests/unit/core/context/LazyGetters.freshness-temporal.test.ts` | tests | test | 83 |
 | `tests/unit/core/context/ManagerContext.close.test.ts` | tests | test | 45 |

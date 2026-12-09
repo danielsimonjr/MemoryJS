@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `ManagerContext.contextWindowManager` now has a summarizer: the default `SummarizationService`, which extracts sentences locally and calls no model. Before, nothing called `setSummarizer`, so `retrieveForContext({ summarizeExcluded: true })` returned no `excludedSummary` and gave no warning.
+
 ### Documentation
 
 - Hatchery research track in `docs/roadmap/ROADMAP.md` (2026-12-06): audit of [The bitter lesson for agent memory](https://hatchery.build/blog/the-bitter-lesson-for-agent-memory) against `src/`. Items H1–H3 cover agent-callable FTS5 and read-only SQL over the existing `InteractionLog`, L1 pointers back to log addresses, and an L0 cache of log-backed views sized by access frequency. The append-only log, graph FTS5, index tiers, and write-time consolidators are listed as already covered and are not re-proposed. Planning only; no code changes.

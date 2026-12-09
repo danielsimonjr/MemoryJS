@@ -4923,6 +4923,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../agent/DreamEngine.js` | `DreamEngine, DreamEngineConfig` | Import |
 | `../../agent/SalienceEngine.js` | `SalienceEngine` | Import |
 | `../../agent/ContextWindowManager.js` | `ContextWindowManager` | Import |
+| `../../agent/SummarizationService.js` | `SummarizationService` | Import |
 | `../../agent/MemoryFormatter.js` | `MemoryFormatter` | Import |
 | `../../agent/AgentMemoryManager.js` | `AgentMemoryManager` | Import |
 | `../../agent/AgentMemoryConfig.js` | `AgentMemoryConfig` | Import (type-only) |
@@ -7855,7 +7856,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/agent/AgentMemoryManager` | 33 files | 3 files |
 | `src/types/learning` | 2 files | 34 files |
 | `src/types/skills` | 1 file | 34 files |
-| `src/core/context/AgentMemoryFacade` | 32 files | 1 file |
+| `src/core/context/AgentMemoryFacade` | 33 files | 1 file |
 | `src/agent/knowledge/KnowledgeRepository` | 12 files | 19 files |
 | `src/agent/learning/RecursiveLearner` | 23 files | 7 files |
 | `src/utils/textSimilarity` | 0 files | 30 files |
@@ -8133,7 +8134,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 427 |
 | Total Modules | 12 |
-| Total Lines of Code | 140790 |
+| Total Lines of Code | 140797 |
 | Total Exports | 3119 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
