@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 427
+  totalFiles: 431
   totalModules: 12
-  totalExports: 3121
+  totalExports: 3131
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -513,7 +513,11 @@ modules:
         - file: ../agent/skills/skillTreeFs.js
           imports:
             - resolveConfinedTreeDir
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
+        - definedOnly
         - defineTool
         - makeToolSet
         - messageOf
@@ -522,7 +526,6 @@ modules:
         - issuesOf
         - jsonSchemaOf
         - reservedKeyPath
-        - definedOnly
         - publishTargetOf
         - ToolFailure
       classes:
@@ -541,7 +544,6 @@ modules:
         - issuesOf
         - jsonSchemaOf
         - reservedKeyPath
-        - definedOnly
         - publishTargetOf
   agent:
     src/agent/AccessTracker.ts:
@@ -698,6 +700,9 @@ modules:
           imports:
             - ProfileManagerConfig
           typeOnly: true
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
         - loadConfigFromEnv
         - mergeConfig
@@ -1362,6 +1367,9 @@ modules:
         - file: ../core/storageCapabilities.js
           imports:
             - hasDeltaPrimitives
+        - file: ../core/storageCache.js
+          imports:
+            - omitNamedEndpoints
         - file: ../types/agent-memory.js
           imports:
             - DecayResult
@@ -1942,6 +1950,9 @@ modules:
           imports:
             - VersionConflictError
             - EntityNotFoundError
+        - file: ../utils/clamp.js
+          imports:
+            - clamp01
       exports:
         - HeuristicManager
       classes:
@@ -2433,6 +2444,9 @@ modules:
         - file: ../utils/fillDefaults.js
           imports:
             - fillDefaults
+        - file: ../utils/clamp.js
+          imports:
+            - clamp01
       exports:
         - normalizeRelationType
         - relationKey
@@ -3649,7 +3663,6 @@ modules:
       internalDependencies:
         - file: ../../types/learning.js
           imports:
-            - CriterionResult
             - EvalMetrics
             - Feedback
             - TaskRecord
@@ -3661,6 +3674,14 @@ modules:
           imports:
             - RubricJudge
           typeOnly: true
+        - file: ./feedbackScoring.js
+          imports:
+            - aggregate
+            - effectiveWeight
+            - failedFeedback
+            - feedbackFromCriteria
+            - scoreTask
+            - UNCATEGORIZED
       exports:
         - stratifiedSplit
         - Evaluator
@@ -3732,6 +3753,37 @@ modules:
         - RubricAuditOptions
       functions:
         - auditRubrics
+    src/agent/evaluation/feedbackScoring.ts:
+      description: Shared scoring of judged feedback for `Evaluator` and the leaf-learner store.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: ../../types/learning.js
+          imports:
+            - CriterionResult
+            - EvalMetrics
+            - Feedback
+            - TaskRecord
+          typeOnly: true
+      exports:
+        - UNCATEGORIZED
+        - failedFeedback
+        - feedbackFromCriteria
+        - effectiveWeight
+        - mean
+        - scoreTask
+        - aggregate
+      interfaces:
+        - TaskScore
+      functions:
+        - failedFeedback
+        - feedbackFromCriteria
+        - effectiveWeight
+        - mean
+        - scoreTask
+        - aggregate
+      constants:
+        - UNCATEGORIZED
     src/agent/evaluation/index.ts:
       description: "Recursa evaluation layer (RS-25, RS-26): rubric judges, the task"
       externalDependencies: []
@@ -6735,6 +6787,12 @@ modules:
           imports:
             - IsoDateTime
           typeOnly: true
+        - file: ../evaluation/feedbackScoring.js
+          imports:
+            - aggregate
+            - failedFeedback
+            - feedbackFromCriteria
+            - scoreTask
         - file: ./LearningTrace.js
           imports:
             - LearningTrace
@@ -6748,11 +6806,11 @@ modules:
             - LoadedKnowledge
           typeOnly: true
       exports:
+        - feedbackFromCriteria
+        - failedFeedback
         - ANSWER_CAP_BYTES
         - EMPTY_METRICS
         - capAnswer
-        - feedbackFromCriteria
-        - failedFeedback
         - summarize
         - accountantFrom
         - syncAccounting
@@ -6768,8 +6826,6 @@ modules:
         - LeafRun
       functions:
         - capAnswer
-        - feedbackFromCriteria
-        - failedFeedback
         - summarize
         - accountantFrom
         - syncAccounting
@@ -8278,6 +8334,9 @@ modules:
           imports:
             - jaccard
             - tokenizeToSet
+        - file: ../../utils/clamp.js
+          imports:
+            - clamp01
       exports:
         - ProcedureManager
       classes:
@@ -9688,6 +9747,9 @@ modules:
             - DistilledSentence
             - PersonalFact
           typeOnly: true
+        - file: ../../utils/promptData.js
+          imports:
+            - escapePromptData
         - file: ./CueTagContentGraph.js
           imports:
             - CueTagContentGraph
@@ -9759,6 +9821,9 @@ modules:
             - TraversalActionType
             - TraversalStep
           typeOnly: true
+        - file: ../../utils/promptData.js
+          imports:
+            - escapePromptData
         - file: ./CueTagContentGraph.js
           imports:
             - CueTagContentGraph
@@ -10067,6 +10132,12 @@ modules:
         - file: ../../utils/envConfig.js
           imports:
             - readEnvNumber
+        - file: ../../utils/definedOnly.js
+          imports:
+            - definedOnly
+        - file: ../../utils/clamp.js
+          imports:
+            - clamp01
         - file: ../../utils/errors.js
           imports:
             - ValidationError
@@ -11839,6 +11910,9 @@ modules:
         - file: ../utils/relationHelpers.js
           imports:
             - walkParents
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
         - DEFAULT_ALL_PATHS_MAX_PATHS
         - DEFAULT_ALL_PATHS_MAX_EXPANSIONS
@@ -14225,6 +14299,7 @@ modules:
           imports:
             - EntitySchema
             - RelationSchema
+            - SafeParseSchema
         - file: ../security/PiiRedactor.js
           imports:
             - PiiRedactor
@@ -16003,7 +16078,10 @@ modules:
       description: LLM Query Planner
       externalDependencies: []
       nodeDependencies: []
-      internalDependencies: []
+      internalDependencies:
+        - file: ../utils/promptData.js
+          imports:
+            - escapePromptData
       exports:
         - LLMQueryPlanner
       classes:
@@ -16277,6 +16355,9 @@ modules:
         - file: ../utils/envConfig.js
           imports:
             - readEnvStrictFlag
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
         - QueryLogger
       classes:
@@ -19806,6 +19887,15 @@ modules:
         - BoundedTopK
       classes:
         - BoundedTopK
+    src/utils/clamp.ts:
+      description: Numeric clamp helper for unit-interval scores.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - clamp01
+      functions:
+        - clamp01
     src/utils/compressedCache.ts:
       description: Compressed Cache Utility
       externalDependencies: []
@@ -19984,6 +20074,15 @@ modules:
         - SEMANTIC_SEARCH_LIMITS
         - OPENAI_API_CONFIG
         - STREAMING_CONFIG
+    src/utils/definedOnly.ts:
+      description: Object helper that drops keys whose value is `undefined`.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - definedOnly
+      functions:
+        - definedOnly
     src/utils/durableWriteFile.ts:
       description: Durable file write helper
       externalDependencies: []
@@ -21498,6 +21597,15 @@ modules:
         - removeIdFromPostings
       functions:
         - removeIdFromPostings
+    src/utils/promptData.ts:
+      description: Escaping of untrusted text that goes into a fenced block of an LLM prompt.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - escapePromptData
+      functions:
+        - escapePromptData
     src/utils/relationHelpers.ts:
       description: Relation Helper Utilities
       externalDependencies: []
@@ -22171,6 +22279,7 @@ dependencyGraph:
         - src/agent/evaluation/Evaluator.ts
         - src/agent/evaluation/LLMRubricJudge.ts
         - src/agent/evaluation/RubricAudit.ts
+        - src/agent/evaluation/feedbackScoring.ts
         - src/agent/evaluation/index.ts
         - src/agent/events/EventManager.ts
         - src/agent/events/index.ts
@@ -22490,12 +22599,14 @@ dependencyGraph:
         - src/utils/WorkerPoolManager.ts
         - src/utils/WorkerTaskManager.ts
         - src/utils/boundedTopK.ts
+        - src/utils/clamp.ts
         - src/utils/compressedCache.ts
         - src/utils/compression/CompressedMap.ts
         - src/utils/compression/ICompressionAdapter.ts
         - src/utils/compressionUtil.ts
         - src/utils/confinedPath.ts
         - src/utils/constants.ts
+        - src/utils/definedOnly.ts
         - src/utils/durableWriteFile.ts
         - src/utils/entityUtils.ts
         - src/utils/envConfig.ts
@@ -22517,6 +22628,7 @@ dependencyGraph:
         - src/utils/operationUtils.ts
         - src/utils/parallelUtils.ts
         - src/utils/postingIndex.ts
+        - src/utils/promptData.ts
         - src/utils/relationHelpers.ts
         - src/utils/relationValidation.ts
         - src/utils/schema.ts
@@ -22541,29 +22653,29 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 427
+  reachableCount: 431
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 427
+  totalTypeScriptFiles: 431
   totalModules: 12
-  totalLinesOfCode: 140671
-  totalExports: 3121
+  totalLinesOfCode: 140637
+  totalExports: 3131
   totalClasses: 310
-  totalInterfaces: 883
-  totalFunctions: 736
+  totalInterfaces: 884
+  totalFunctions: 742
   totalTypeGuards: 52
   totalEnums: 4
-  totalConstants: 207
+  totalConstants: 208
   totalReExports: 1865
-  totalTypeOnlyImports: 886
+  totalTypeOnlyImports: 887
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
   entryRoots: 4
-  reachableFiles: 427
+  reachableFiles: 431
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
   unusedFilesCount: 0
-  unusedExportsCount: 184
+  unusedExportsCount: 185

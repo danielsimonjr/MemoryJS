@@ -37,7 +37,7 @@ This document provides a comprehensive dependency graph of all files, components
 The codebase is organized into the following modules:
 
 - **adapters**: 12 files
-- **agent**: 178 files
+- **agent**: 179 files
 - **cli**: 35 files
 - **core**: 36 files
 - **features**: 26 files
@@ -46,7 +46,7 @@ The codebase is organized into the following modules:
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 55 files
+- **utils**: 58 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **431** of 431 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -270,12 +270,13 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/schema.js` | `z` | Import |
 | `../utils/errors.js` | `ValidationError, KnowledgeGraphError` | Import |
 | `../agent/skills/skillTreeFs.js` | `resolveConfinedTreeDir` | Import |
+| `../utils/definedOnly.js` | `definedOnly` | Import |
 
 **Exports:**
 - Classes: `ToolFailure`
 - Interfaces: `ToolDescriptor`, `ToolSet`, `ToolEntry`, `ToolSpec`
 - Types: `RecursaToolResult`
-- Functions: `defineTool`, `makeToolSet`, `messageOf`, `fail`, `failureOf`, `issuesOf`, `jsonSchemaOf`, `reservedKeyPath`, `definedOnly`, `publishTargetOf`
+- Functions: `defineTool`, `makeToolSet`, `messageOf`, `fail`, `failureOf`, `issuesOf`, `jsonSchemaOf`, `reservedKeyPath`, `publishTargetOf`
 
 ---
 
@@ -340,6 +341,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `./CollaborativeSynthesis.js` | `CollaborativeSynthesisConfig` | Import (type-only) |
 | `../core/GraphTraversal.js` | `GraphTraversal` | Import (type-only) |
 | `./ProfileManager.js` | `ProfileManagerConfig` | Import (type-only) |
+| `../utils/definedOnly.js` | `definedOnly` | Import |
 
 **Exports:**
 - Interfaces: `AgentMemoryConfig`
@@ -621,6 +623,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/halfLife.js` | `clampedHalfLifeScore` | Import |
 | `./connectivity.js` | `computeDegreeMap, normalizedDegree, DegreeMap` | Import |
 | `../core/storageCapabilities.js` | `hasDeltaPrimitives` | Import |
+| `../core/storageCache.js` | `omitNamedEndpoints` | Import |
 | `../types/agent-memory.js` | `DecayResult, ForgetOptions, ForgetResult` | Re-export (type-only) |
 
 **Exports:**
@@ -912,6 +915,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `isHeuristicMemory, toIsoDateTime` | Import |
 | `../core/EntityManager.js` | `EntityManager` | Import (type-only) |
 | `../utils/errors.js` | `VersionConflictError, EntityNotFoundError` | Import |
+| `../utils/clamp.js` | `clamp01` | Import |
 
 **Exports:**
 - Classes: `HeuristicManager`
@@ -1179,6 +1183,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ConsolidationPipeline.js` | `PipelineStage, StageResult` | Import (type-only) |
 | `../types/agent-memory.js` | `AgentEntity, ConsolidateOptions` | Import (type-only) |
 | `../utils/fillDefaults.js` | `fillDefaults` | Import |
+| `../utils/clamp.js` | `clamp01` | Import |
 
 **Exports:**
 - Classes: `RelationConsolidator`, `RelationConsolidationStage`
@@ -1694,9 +1699,10 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../../types/learning.js` | `CriterionResult, EvalMetrics, Feedback, TaskRecord` | Import (type-only) |
+| `../../types/learning.js` | `EvalMetrics, Feedback, TaskRecord` | Import (type-only) |
 | `../harness/ConcurrencyLimiter.js` | `runAll` | Import |
 | `./DeterministicJudge.js` | `RubricJudge` | Import (type-only) |
+| `./feedbackScoring.js` | `aggregate, effectiveWeight, failedFeedback, feedbackFromCriteria, scoreTask, UNCATEGORIZED` | Import |
 
 **Exports:**
 - Classes: `Evaluator`
@@ -1737,6 +1743,20 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 - Interfaces: `RubricIssue`, `RubricAuditOptions`
 - Types: `RubricIssueKind`
 - Functions: `auditRubrics`
+
+---
+
+### `src/agent/evaluation/feedbackScoring.ts` - Shared scoring of judged feedback for `Evaluator` and the leaf-learner store.
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../../types/learning.js` | `CriterionResult, EvalMetrics, Feedback, TaskRecord` | Import (type-only) |
+
+**Exports:**
+- Interfaces: `TaskScore`
+- Functions: `failedFeedback`, `feedbackFromCriteria`, `effectiveWeight`, `mean`, `scoreTask`, `aggregate`
+- Constants: `UNCATEGORIZED`
 
 ---
 
@@ -2390,13 +2410,14 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../types/learning.js` | `CriterionResult, Diagnosis, EvalMetrics, Feedback, LearningBudget, LeafState, TaskRecord` | Import (type-only) |
 | `../../types/skills.js` | `KnowledgeRevisionRecord` | Import (type-only) |
 | `../../types/agent-memory.js` | `IsoDateTime` | Import (type-only) |
+| `../evaluation/feedbackScoring.js` | `aggregate, failedFeedback, feedbackFromCriteria, scoreTask` | Import |
 | `./LearningTrace.js` | `LearningTrace` | Import (type-only) |
 | `./LearningAccountant.js` | `LearningAccountant, AccountantState` | Import |
 | `./types.js` | `LoadedKnowledge` | Import (type-only) |
 
 **Exports:**
 - Interfaces: `LeafRunOptions`, `CappedAnswer`, `PersistedPlan`, `ValidationRun`, `LeafRun`
-- Functions: `capAnswer`, `feedbackFromCriteria`, `failedFeedback`, `summarize`, `accountantFrom`, `syncAccounting`, `serializeRun`, `taskRecordsJson`, `loadTasksByIds`, `loadRun`
+- Functions: `capAnswer`, `summarize`, `accountantFrom`, `syncAccounting`, `serializeRun`, `taskRecordsJson`, `loadTasksByIds`, `loadRun`
 - Constants: `ANSWER_CAP_BYTES`, `EMPTY_METRICS`
 
 ---
@@ -2877,6 +2898,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ProcedureStore.js` | `ProcedureStore` | Import |
 | `./StepSequencer.js` | `StepSequencer` | Import |
 | `../../utils/textSimilarity.js` | `jaccard, tokenizeToSet` | Import |
+| `../../utils/clamp.js` | `clamp01` | Import |
 
 **Exports:**
 - Classes: `ProcedureManager`
@@ -3422,6 +3444,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../search/LLMQueryPlanner.js` | `LLMProvider` | Import (type-only) |
 | `../../features/KeywordExtractor.js` | `KeywordExtractor` | Import |
 | `../../types/reconstruction.js` | `DialogueTurn, ConversationDistillationResult, DistilledSentence, PersonalFact` | Import (type-only) |
+| `../../utils/promptData.js` | `escapePromptData` | Import |
 | `./CueTagContentGraph.js` | `CueTagContentGraph` | Import |
 
 **Exports:**
@@ -3458,6 +3481,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../search/LLMQueryPlanner.js` | `LLMProvider` | Import (type-only) |
 | `../../features/KeywordExtractor.js` | `KeywordExtractor` | Import |
 | `../../types/reconstruction.js` | `ContentNode, CueNode, ReconstructionOptions, ReconstructionResult, TagNode, TraversalActionType, TraversalStep` | Import (type-only) |
+| `../../utils/promptData.js` | `escapePromptData` | Import |
 | `./CueTagContentGraph.js` | `CueTagContentGraph` | Import |
 | `./MemoryToolkit.js` | `MemoryToolkit` | Import |
 | `./MemoryDistiller.js` | `extractJson` | Import |
@@ -3614,6 +3638,8 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../utils/textSimilarity.js` | `jaccard` | Import |
 | `../../utils/tokenEstimate.js` | `estimateTokensFromText` | Import |
 | `../../utils/envConfig.js` | `readEnvNumber` | Import |
+| `../../utils/definedOnly.js` | `definedOnly` | Import |
+| `../../utils/clamp.js` | `clamp01` | Import |
 | `../../utils/errors.js` | `ValidationError, VersionConflictError` | Import |
 | `../../core/EntityManager.js` | `EntityManager` | Import |
 | `../../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
@@ -4497,6 +4523,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/index.js` | `checkCancellation` | Import |
 | `../utils/textSimilarity.js` | `jaccard, tokenizeToSet` | Import |
 | `../utils/relationHelpers.js` | `walkParents` | Import |
+| `../utils/definedOnly.js` | `definedOnly` | Import |
 
 **Exports:**
 - Classes: `GraphTraversal`
@@ -5472,7 +5499,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/entityUtils.js` | `escapeCsvCell, escapeRegExp` | Import |
 | `./StreamingExporter.js` | `StreamingExporter, StreamResult` | Import |
 | `./BackupManager.js` | `BackupManager` | Import |
-| `../utils/schemas.js` | `EntitySchema, RelationSchema` | Import |
+| `../utils/schemas.js` | `EntitySchema, RelationSchema, SafeParseSchema` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `durableWriteFile` | Import |
 | `../agent/skills/SkillManager.js` | `SkillManager` | Import |
@@ -6076,6 +6103,11 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 
 ### `src/search/LLMQueryPlanner.ts` - LLM Query Planner
 
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../utils/promptData.js` | `escapePromptData` | Import |
+
 **Exports:**
 - Classes: `LLMQueryPlanner`
 - Interfaces: `LLMProvider`, `StructuredQuery`, `LLMQueryPlannerConfig`
@@ -6249,6 +6281,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../types/search.js` | `LogLevel, QueryLogEntry` | Import (type-only) |
 | `../utils/envConfig.js` | `readEnvStrictFlag` | Import |
+| `../utils/definedOnly.js` | `definedOnly` | Import |
 
 **Exports:**
 - Classes: `QueryLogger`
@@ -7279,6 +7312,13 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/clamp.ts` - Numeric clamp helper for unit-interval scores.
+
+**Exports:**
+- Functions: `clamp01`
+
+---
+
 ### `src/utils/compressedCache.ts` - Compressed Cache Utility
 
 **Node.js Built-in Dependencies:**
@@ -7364,6 +7404,13 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 - Types: `CompressionQuality`
 - Functions: `getEmbeddingConfig`
 - Constants: `FILE_EXTENSIONS`, `FILE_SUFFIXES`, `DEFAULT_FILE_NAMES`, `ENV_VARS`, `DEFAULT_BASE_DIR`, `LOG_PREFIXES`, `SIMILARITY_WEIGHTS`, `DEFAULT_DUPLICATE_THRESHOLD`, `SEARCH_LIMITS`, `FUZZY_SEARCH_LIMITS`, `IMPORTANCE_RANGE`, `GRAPH_LIMITS`, `QUERY_LIMITS`, `COMPRESSION_CONFIG`, `EMBEDDING_ENV_VARS`, `EMBEDDING_DEFAULTS`, `SEMANTIC_SEARCH_LIMITS`, `OPENAI_API_CONFIG`, `STREAMING_CONFIG`
+
+---
+
+### `src/utils/definedOnly.ts` - Object helper that drops keys whose value is `undefined`.
+
+**Exports:**
+- Functions: `definedOnly`
 
 ---
 
@@ -7634,6 +7681,13 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/promptData.ts` - Escaping of untrusted text that goes into a fenced block of an LLM prompt.
+
+**Exports:**
+- Functions: `escapePromptData`
+
+---
+
 ### `src/utils/relationHelpers.ts` - Relation Helper Utilities
 
 **Internal Dependencies:**
@@ -7854,8 +7908,8 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/search/index` | 51 files | 1 file |
 | `src/utils/errors` | 0 files | 51 files |
 | `src/utils/logger` | 0 files | 39 files |
+| `src/types/learning` | 2 files | 35 files |
 | `src/agent/AgentMemoryManager` | 33 files | 3 files |
-| `src/types/learning` | 2 files | 34 files |
 | `src/types/skills` | 1 file | 34 files |
 | `src/core/context/AgentMemoryFacade` | 33 files | 1 file |
 | `src/agent/knowledge/KnowledgeRepository` | 12 files | 19 files |
@@ -7872,17 +7926,17 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/context/LearningFacade` | 22 files | 3 files |
 | `src/agent/ContextWindowManager` | 18 files | 6 files |
 | `src/cli/formatters` | 4 files | 20 files |
+| `src/agent/skills/SkillManager` | 13 files | 10 files |
 | `src/utils/envConfig` | 1 file | 22 files |
 | `src/agent/learning/LearningTrace` | 11 files | 11 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
 | `src/search/SearchManager` | 17 files | 5 files |
-| `src/agent/skills/SkillManager` | 11 files | 10 files |
 | `src/search/RankedSearch` | 12 files | 9 files |
 | `src/utils/entityUtils` | 3 files | 18 files |
+| `src/agent/AgentMemoryConfig` | 16 files | 4 files |
+| `src/agent/DecayEngine` | 9 files | 11 files |
 | `src/agent/learning/LeafLearner` | 10 files | 10 files |
 | `src/core/ObservationManager` | 12 files | 8 files |
-| `src/features/IOManager` | 16 files | 4 files |
-| `src/types/proceduralGraph` | 0 files | 20 files |
 
 ---
 
@@ -7942,7 +7996,7 @@ graph TD
         N18[CollaborativeSynthesis]
         N19[ConflictResolver]
         N20[ConsolidationPipeline]
-        N21[...168 more]
+        N21[...169 more]
     end
 
     subgraph Cli
@@ -8042,7 +8096,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...45 more]
+        N94[...48 more]
     end
 
     subgraph Workers
@@ -8133,21 +8187,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 427 |
+| Total TypeScript Files | 431 |
 | Total Modules | 12 |
-| Total Lines of Code | 140671 |
-| Total Exports | 3121 |
+| Total Lines of Code | 140637 |
+| Total Exports | 3131 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
-| Total Interfaces | 883 |
-| Total Functions | 736 |
+| Total Interfaces | 884 |
+| Total Functions | 742 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
-| Type-only Imports | 886 |
+| Type-only Imports | 887 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 427 |
+| Reachable Files | 431 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---
