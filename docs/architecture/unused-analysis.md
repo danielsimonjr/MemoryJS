@@ -10,9 +10,9 @@
 - **Dormant files** (runtime code on disk, unreachable from any entry/build root): 0
   - **Orphaned (reachable from nothing — delete/wire candidates)**: 0
   - **Test-only (exercised by a test, ships nothing)**: 0
-- **Potentially unused exports**: 186
+- **Potentially unused exports**: 185
   - **Unreferenced anywhere (deletion candidates)**: 5
-  - **Referenced in-module (type contracts / helpers backing live exports)**: 181
+  - **Referenced in-module (type contracts / helpers backing live exports)**: 180
 
 Seeded reachability roots (4):
 
@@ -163,7 +163,6 @@ support exports that ARE used, so they cannot be deleted in isolation.
 
 ### `src/agent/learning/ChildKnowledgeOverlay.ts`
 
-- `OverlayBase` (interface) — 2 in-file refs
 - `CHILD_REVISIONS_TAG` (constant) — 3 in-file refs
 
 ### `src/agent/learning/Diagnoser.ts`
