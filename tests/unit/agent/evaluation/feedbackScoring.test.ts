@@ -168,3 +168,46 @@ describe('Evaluator and the leaf-learner store agree', () => {
     expect(feedback[0]).toEqual(failedFeedback(t, 'judge failed: nope'));
   });
 });
+
+describe('a criterion id that repeats in the judge output', () => {
+  const judgeReturning = (results: Array<{ criterionId: string; pass: boolean }>) => ({
+    async judge() {
+      return results;
+    },
+  });
+
+  it('uses the first result in Evaluator and in the leaf helpers (pass first)', async () => {
+    const t = task('t1', [fact('c', 'x')]);
+    const results = [
+      { criterionId: 'c', pass: true },
+      { criterionId: 'c', pass: false },
+    ];
+    const { feedback, metrics } = await new Evaluator().evaluate([t], echo, judgeReturning(results));
+    const leaf = feedbackFromCriteria(t, results);
+    expect(leaf.criteria).toEqual([{ criterionId: 'c', pass: true }]);
+    expect(feedback[0]).toEqual(leaf);
+    expect(metrics).toEqual(summarize([t], { t1: leaf }));
+  });
+
+  it('uses the first result in Evaluator and in the leaf helpers (fail first)', async () => {
+    const t = task('t1', [fact('c', 'x')]);
+    const results = [
+      { criterionId: 'c', pass: false },
+      { criterionId: 'c', pass: true },
+    ];
+    const { feedback } = await new Evaluator().evaluate([t], echo, judgeReturning(results));
+    expect(feedback[0]).toEqual(feedbackFromCriteria(t, results));
+    expect(feedback[0]!.allPass).toBe(false);
+  });
+
+  it('gives Evaluator and the leaf helpers the same feedback for a rubric that repeats an id', async () => {
+    const t = task('t1', [fact('c', 'yes'), fact('c', 'no')]);
+    const judge = new DeterministicJudge();
+    const results = await judge.judge(t, 'yes');
+    expect(results.map((r) => r.pass)).toEqual([true, false]);
+    const { feedback, metrics } = await new Evaluator().evaluate([t], async () => 'yes', judge);
+    const leaf = feedbackFromCriteria(t, results);
+    expect(feedback[0]).toEqual(leaf);
+    expect(metrics).toEqual(summarize([t], { t1: leaf }));
+  });
+});

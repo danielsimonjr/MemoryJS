@@ -42,7 +42,7 @@ import type {
 } from '../../types/learning.js';
 import type { KnowledgeRevisionRecord } from '../../types/skills.js';
 import type { IsoDateTime } from '../../types/agent-memory.js';
-import { aggregate, failedFeedback, scoreTask } from '../evaluation/feedbackScoring.js';
+import { aggregate, failedFeedback, feedbackFromCriteria, scoreTask } from '../evaluation/feedbackScoring.js';
 import type { LearningTrace } from './LearningTrace.js';
 import { LearningAccountant, type AccountantState } from './LearningAccountant.js';
 import type { LoadedKnowledge } from './types.js';
@@ -175,30 +175,9 @@ export interface LeafRun {
 /** Metrics of an empty evaluation. */
 export const EMPTY_METRICS: EvalMetrics = { tasks: 0, allPass: 0, meanCriteria: 0, byCategory: {} };
 
-/**
- * Feedback for one task from judge results. Criteria missing from `criteria` fail with
- * `no judge result`; `null` (judge failed) fails every criterion.
- *
- * @param task - Task that was judged.
- * @param criteria - Judge results, or `null` when the judge failed.
- * @returns Feedback in rubric order.
- */
-export function feedbackFromCriteria(task: TaskRecord, criteria: readonly CriterionResult[] | null): Feedback {
-  const criteriaOut = task.rubric.map((c): CriterionResult => {
-    if (criteria === null) return { criterionId: c.id, pass: false, note: 'judge failed' };
-    return criteria.find((r) => r.criterionId === c.id) ?? { criterionId: c.id, pass: false, note: 'no judge result' };
-  });
-  return {
-    taskId: task.id,
-    criteria: criteriaOut,
-    allPass: task.rubric.length > 0 && criteriaOut.every((c) => c.pass),
-    source: 'judge',
-  };
-}
-
-// `failedFeedback` (a task whose solver call failed: every criterion fails with one note) lives in
-// the shared scoring module and stays importable from here.
-export { failedFeedback };
+// `feedbackFromCriteria` (feedback from judge results) and `failedFeedback` (a task whose solver
+// call failed) live in the shared scoring module and stay importable from here.
+export { feedbackFromCriteria, failedFeedback };
 
 /**
  * Evaluation metrics over a set of tasks, from their feedback. A task without feedback counts

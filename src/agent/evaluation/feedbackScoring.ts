@@ -8,7 +8,7 @@
  * @internal Not re-exported from the evaluation barrel.
  */
 
-import type { EvalMetrics, Feedback, TaskRecord } from '../../types/learning.js';
+import type { CriterionResult, EvalMetrics, Feedback, TaskRecord } from '../../types/learning.js';
 
 /** Category key used when a task has none. */
 export const UNCATEGORIZED = 'uncategorized';
@@ -33,6 +33,28 @@ export function failedFeedback(task: TaskRecord, note: string): Feedback {
     taskId: task.id,
     criteria: task.rubric.map((c) => ({ criterionId: c.id, pass: false, note })),
     allPass: false,
+    source: 'judge',
+  };
+}
+
+/**
+ * Feedback for one task from judge results. Criteria missing from `criteria` fail with
+ * `no judge result`; `null` (judge failed) fails every criterion. When the results repeat a
+ * criterion id, the first result wins, as in {@link scoreTask}.
+ *
+ * @param task - Task that was judged
+ * @param criteria - Judge results, or `null` when the judge failed
+ * @returns Feedback in rubric order
+ */
+export function feedbackFromCriteria(task: TaskRecord, criteria: readonly CriterionResult[] | null): Feedback {
+  const criteriaOut = task.rubric.map((c): CriterionResult => {
+    if (criteria === null) return { criterionId: c.id, pass: false, note: 'judge failed' };
+    return criteria.find((r) => r.criterionId === c.id) ?? { criterionId: c.id, pass: false, note: 'no judge result' };
+  });
+  return {
+    taskId: task.id,
+    criteria: criteriaOut,
+    allPass: task.rubric.length > 0 && criteriaOut.every((c) => c.pass),
     source: 'judge',
   };
 }

@@ -1693,10 +1693,10 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../../types/learning.js` | `CriterionResult, EvalMetrics, Feedback, TaskRecord` | Import (type-only) |
+| `../../types/learning.js` | `EvalMetrics, Feedback, TaskRecord` | Import (type-only) |
 | `../harness/ConcurrencyLimiter.js` | `runAll` | Import |
 | `./DeterministicJudge.js` | `RubricJudge` | Import (type-only) |
-| `./feedbackScoring.js` | `aggregate, effectiveWeight, failedFeedback, scoreTask, UNCATEGORIZED` | Import |
+| `./feedbackScoring.js` | `aggregate, effectiveWeight, failedFeedback, feedbackFromCriteria, scoreTask, UNCATEGORIZED` | Import |
 
 **Exports:**
 - Classes: `Evaluator`
@@ -1745,11 +1745,11 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../../types/learning.js` | `EvalMetrics, Feedback, TaskRecord` | Import (type-only) |
+| `../../types/learning.js` | `CriterionResult, EvalMetrics, Feedback, TaskRecord` | Import (type-only) |
 
 **Exports:**
 - Interfaces: `TaskScore`
-- Functions: `failedFeedback`, `effectiveWeight`, `mean`, `scoreTask`, `aggregate`
+- Functions: `failedFeedback`, `feedbackFromCriteria`, `effectiveWeight`, `mean`, `scoreTask`, `aggregate`
 - Constants: `UNCATEGORIZED`
 
 ---
@@ -2404,14 +2404,14 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../types/learning.js` | `CriterionResult, Diagnosis, EvalMetrics, Feedback, LearningBudget, LeafState, TaskRecord` | Import (type-only) |
 | `../../types/skills.js` | `KnowledgeRevisionRecord` | Import (type-only) |
 | `../../types/agent-memory.js` | `IsoDateTime` | Import (type-only) |
-| `../evaluation/feedbackScoring.js` | `aggregate, failedFeedback, scoreTask` | Import |
+| `../evaluation/feedbackScoring.js` | `aggregate, failedFeedback, feedbackFromCriteria, scoreTask` | Import |
 | `./LearningTrace.js` | `LearningTrace` | Import (type-only) |
 | `./LearningAccountant.js` | `LearningAccountant, AccountantState` | Import |
 | `./types.js` | `LoadedKnowledge` | Import (type-only) |
 
 **Exports:**
 - Interfaces: `LeafRunOptions`, `CappedAnswer`, `PersistedPlan`, `ValidationRun`, `LeafRun`
-- Functions: `capAnswer`, `feedbackFromCriteria`, `summarize`, `accountantFrom`, `syncAccounting`, `serializeRun`, `taskRecordsJson`, `loadTasksByIds`, `loadRun`
+- Functions: `capAnswer`, `summarize`, `accountantFrom`, `syncAccounting`, `serializeRun`, `taskRecordsJson`, `loadTasksByIds`, `loadRun`
 - Constants: `ANSWER_CAP_BYTES`, `EMPTY_METRICS`
 
 ---
@@ -8150,8 +8150,8 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 428 |
 | Total Modules | 12 |
-| Total Lines of Code | 140763 |
-| Total Exports | 3125 |
+| Total Lines of Code | 140742 |
+| Total Exports | 3126 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
 | Total Interfaces | 884 |

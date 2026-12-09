@@ -106,8 +106,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/EntropyFilter.ts` | src | reachable | 179 |
 | `src/agent/EpisodicMemoryManager.ts` | src | reachable | 531 |
 | `src/agent/evaluation/DeterministicJudge.ts` | src | reachable | 227 |
-| `src/agent/evaluation/Evaluator.ts` | src | reachable | 299 |
-| `src/agent/evaluation/feedbackScoring.ts` | src | reachable | 121 |
+| `src/agent/evaluation/Evaluator.ts` | src | reachable | 277 |
+| `src/agent/evaluation/feedbackScoring.ts` | src | reachable | 143 |
 | `src/agent/evaluation/index.ts` | src | reachable | 10 |
 | `src/agent/evaluation/LLMRubricJudge.ts` | src | reachable | 233 |
 | `src/agent/evaluation/RubricAudit.ts` | src | reachable | 224 |
@@ -149,7 +149,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/LeafLearnerContext.ts` | src | reachable | 296 |
 | `src/agent/learning/LeafLearnerDeps.ts` | src | reachable | 114 |
 | `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 184 |
-| `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 301 |
+| `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 280 |
 | `src/agent/learning/LeafRound.ts` | src | reachable | 294 |
 | `src/agent/learning/LeafValidation.ts` | src | reachable | 231 |
 | `src/agent/learning/LearningAccountant.ts` | src | reachable | 329 |
@@ -609,7 +609,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/evaluation/DeterministicJudge.test.ts` | tests | test | 131 |
 | `tests/unit/agent/evaluation/Evaluator.hardening.test.ts` | tests | test | 94 |
 | `tests/unit/agent/evaluation/Evaluator.test.ts` | tests | test | 197 |
-| `tests/unit/agent/evaluation/feedbackScoring.test.ts` | tests | test | 171 |
+| `tests/unit/agent/evaluation/feedbackScoring.test.ts` | tests | test | 214 |
 | `tests/unit/agent/evaluation/LLMRubricJudge.hardening.test.ts` | tests | test | 78 |
 | `tests/unit/agent/evaluation/LLMRubricJudge.test.ts` | tests | test | 129 |
 | `tests/unit/agent/evaluation/RubricAudit.hardening.test.ts` | tests | test | 53 |

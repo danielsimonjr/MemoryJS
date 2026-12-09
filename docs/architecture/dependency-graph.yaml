@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 428
   totalModules: 12
-  totalExports: 3125
+  totalExports: 3126
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -3646,7 +3646,6 @@ modules:
       internalDependencies:
         - file: ../../types/learning.js
           imports:
-            - CriterionResult
             - EvalMetrics
             - Feedback
             - TaskRecord
@@ -3663,6 +3662,7 @@ modules:
             - aggregate
             - effectiveWeight
             - failedFeedback
+            - feedbackFromCriteria
             - scoreTask
             - UNCATEGORIZED
       exports:
@@ -3743,6 +3743,7 @@ modules:
       internalDependencies:
         - file: ../../types/learning.js
           imports:
+            - CriterionResult
             - EvalMetrics
             - Feedback
             - TaskRecord
@@ -3750,6 +3751,7 @@ modules:
       exports:
         - UNCATEGORIZED
         - failedFeedback
+        - feedbackFromCriteria
         - effectiveWeight
         - mean
         - scoreTask
@@ -3758,6 +3760,7 @@ modules:
         - TaskScore
       functions:
         - failedFeedback
+        - feedbackFromCriteria
         - effectiveWeight
         - mean
         - scoreTask
@@ -6771,6 +6774,7 @@ modules:
           imports:
             - aggregate
             - failedFeedback
+            - feedbackFromCriteria
             - scoreTask
         - file: ./LearningTrace.js
           imports:
@@ -6785,11 +6789,11 @@ modules:
             - LoadedKnowledge
           typeOnly: true
       exports:
+        - feedbackFromCriteria
         - failedFeedback
         - ANSWER_CAP_BYTES
         - EMPTY_METRICS
         - capAnswer
-        - feedbackFromCriteria
         - summarize
         - accountantFrom
         - syncAccounting
@@ -6805,7 +6809,6 @@ modules:
         - LeafRun
       functions:
         - capAnswer
-        - feedbackFromCriteria
         - summarize
         - accountantFrom
         - syncAccounting
@@ -22588,8 +22591,8 @@ reachability:
 statistics:
   totalTypeScriptFiles: 428
   totalModules: 12
-  totalLinesOfCode: 140763
-  totalExports: 3125
+  totalLinesOfCode: 140742
+  totalExports: 3126
   totalClasses: 310
   totalInterfaces: 884
   totalFunctions: 738

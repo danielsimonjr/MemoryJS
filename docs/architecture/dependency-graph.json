@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 428,
     "totalModules": 12,
-    "totalExports": 3125
+    "totalExports": 3126
   },
   "entryPoints": [
     {
@@ -5664,7 +5664,6 @@
           {
             "file": "../../types/learning.js",
             "imports": [
-              "CriterionResult",
               "EvalMetrics",
               "Feedback",
               "TaskRecord"
@@ -5690,6 +5689,7 @@
               "aggregate",
               "effectiveWeight",
               "failedFeedback",
+              "feedbackFromCriteria",
               "scoreTask",
               "UNCATEGORIZED"
             ]
@@ -5812,6 +5812,7 @@
           {
             "file": "../../types/learning.js",
             "imports": [
+              "CriterionResult",
               "EvalMetrics",
               "Feedback",
               "TaskRecord"
@@ -5822,6 +5823,7 @@
         "exports": [
           "UNCATEGORIZED",
           "failedFeedback",
+          "feedbackFromCriteria",
           "effectiveWeight",
           "mean",
           "scoreTask",
@@ -5832,6 +5834,7 @@
         ],
         "functions": [
           "failedFeedback",
+          "feedbackFromCriteria",
           "effectiveWeight",
           "mean",
           "scoreTask",
@@ -9754,6 +9757,7 @@
             "imports": [
               "aggregate",
               "failedFeedback",
+              "feedbackFromCriteria",
               "scoreTask"
             ]
           },
@@ -9780,11 +9784,11 @@
           }
         ],
         "exports": [
+          "feedbackFromCriteria",
           "failedFeedback",
           "ANSWER_CAP_BYTES",
           "EMPTY_METRICS",
           "capAnswer",
-          "feedbackFromCriteria",
           "summarize",
           "accountantFrom",
           "syncAccounting",
@@ -9802,7 +9806,6 @@
         ],
         "functions": [
           "capAnswer",
-          "feedbackFromCriteria",
           "summarize",
           "accountantFrom",
           "syncAccounting",
@@ -31967,8 +31970,8 @@
   "statistics": {
     "totalTypeScriptFiles": 428,
     "totalModules": 12,
-    "totalLinesOfCode": 140763,
-    "totalExports": 3125,
+    "totalLinesOfCode": 140742,
+    "totalExports": 3126,
     "totalClasses": 310,
     "totalInterfaces": 884,
     "totalFunctions": 738,

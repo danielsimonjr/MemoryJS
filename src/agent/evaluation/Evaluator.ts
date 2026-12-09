@@ -13,14 +13,13 @@
  */
 
 import type {
-  CriterionResult,
   EvalMetrics,
   Feedback,
   TaskRecord,
 } from '../../types/learning.js';
 import { runAll } from '../harness/ConcurrencyLimiter.js';
 import type { RubricJudge } from './DeterministicJudge.js';
-import { aggregate, effectiveWeight, failedFeedback, scoreTask, UNCATEGORIZED } from './feedbackScoring.js';
+import { aggregate, effectiveWeight, failedFeedback, feedbackFromCriteria, scoreTask, UNCATEGORIZED } from './feedbackScoring.js';
 
 /** Solver: produces an answer for one task. */
 export type Solver = (
@@ -73,27 +72,6 @@ export interface StratifiedSplitResult {
 /** Describe an unknown thrown value. */
 function describe(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
-}
-
-/**
- * Turn judge output into feedback in rubric order. Criteria with no result fail.
- *
- * @param task - Task that was judged
- * @param results - Judge output
- * @returns Feedback for the task
- */
-function toFeedback(task: TaskRecord, results: CriterionResult[]): Feedback {
-  const byId = new Map(results.map((r) => [r.criterionId, r]));
-  const criteria = task.rubric.map(
-    (c): CriterionResult =>
-      byId.get(c.id) ?? { criterionId: c.id, pass: false, note: 'no judge result' },
-  );
-  return {
-    taskId: task.id,
-    criteria,
-    allPass: task.rubric.length > 0 && criteria.every((c) => c.pass),
-    source: 'judge',
-  };
 }
 
 /** Note recorded on a criterion whose weight was rejected. */
@@ -168,7 +146,7 @@ export class Evaluator {
           return failedFeedback(task, `solver failed: ${describe(err)}`);
         }
         try {
-          return toFeedback(task, await judge.judge(task, answer, signal));
+          return feedbackFromCriteria(task, await judge.judge(task, answer, signal));
         } catch (err) {
           return failedFeedback(task, `judge failed: ${describe(err)}`);
         }
