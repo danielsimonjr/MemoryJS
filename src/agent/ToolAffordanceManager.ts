@@ -247,6 +247,7 @@ export class ToolAffordanceManager {
 
   /** Drop the record for a tool. Returns `true` if it existed. */
   async remove(toolName: string): Promise<boolean> {
+    await this.storage.ensureLoaded();
     const name = entityNameFor(toolName);
     if (!isToolAffordanceMemory(this.storage.getEntityByName(name))) return false;
     await this.entityManager.deleteEntities([name]);

@@ -165,6 +165,7 @@ export class HeuristicManager {
 
   /** Remove a heuristic. Returns true if it existed. */
   async remove(id: HeuristicId | string): Promise<boolean> {
+    await this.storage.ensureLoaded();
     if (!isHeuristicMemory(this.storage.getEntityByName(id))) return false;
     await this.entityManager.deleteEntities([id]);
     return true;

@@ -172,6 +172,7 @@ export class ExclusionManager {
    * "user said forget" semantics.
    */
   async remove(id: string): Promise<boolean> {
+    await this.storage.ensureLoaded();
     if (!isExclusionMemory(this.storage.getEntityByName(id))) return false;
     await this.entityManager.deleteEntities([id]);
     return true;
