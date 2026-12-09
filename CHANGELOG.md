@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Internal merges with no change in behaviour: one append fallback for entity, relation and failure writes (`appendEntitiesWithFallback`, `appendRelationsWithFallback` in `src/core/storageCapabilities.ts`, not exported from the barrel); `SearchFilterChain.filterByImportance` delegates to the shared filter; the file-backed index tiers run every operation through one lock helper and share one `put`; `GraphEventEmitter` stamps events in one private helper; thirty lazy getters in the context facades use `??=`.
+
 ### Fixed
 
 - `JsonlColumnStore` reads (`get`, `has`, `keys`, `entries`, `size`) wait for the store lock. Before, a read that ran while a write was flushing could return a value whose flush then failed and rolled back, so `ObservationManager.getObservationsFor` could serve an observation list that never reached the sidecar.
