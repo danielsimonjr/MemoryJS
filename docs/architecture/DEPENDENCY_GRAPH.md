@@ -46,7 +46,7 @@ The codebase is organized into the following modules:
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 57 files
+- **utils**: 58 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **429** of 429 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **430** of 430 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -3426,6 +3426,7 @@ Reachable from a root: **429** of 429 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../search/LLMQueryPlanner.js` | `LLMProvider` | Import (type-only) |
 | `../../features/KeywordExtractor.js` | `KeywordExtractor` | Import |
 | `../../types/reconstruction.js` | `DialogueTurn, ConversationDistillationResult, DistilledSentence, PersonalFact` | Import (type-only) |
+| `../../utils/promptData.js` | `escapePromptData` | Import |
 | `./CueTagContentGraph.js` | `CueTagContentGraph` | Import |
 
 **Exports:**
@@ -3462,6 +3463,7 @@ Reachable from a root: **429** of 429 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../search/LLMQueryPlanner.js` | `LLMProvider` | Import (type-only) |
 | `../../features/KeywordExtractor.js` | `KeywordExtractor` | Import |
 | `../../types/reconstruction.js` | `ContentNode, CueNode, ReconstructionOptions, ReconstructionResult, TagNode, TraversalActionType, TraversalStep` | Import (type-only) |
+| `../../utils/promptData.js` | `escapePromptData` | Import |
 | `./CueTagContentGraph.js` | `CueTagContentGraph` | Import |
 | `./MemoryToolkit.js` | `MemoryToolkit` | Import |
 | `./MemoryDistiller.js` | `extractJson` | Import |
@@ -6082,6 +6084,11 @@ Reachable from a root: **429** of 429 files. Dormant: **0** (0 orphaned, 0 test-
 
 ### `src/search/LLMQueryPlanner.ts` - LLM Query Planner
 
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../utils/promptData.js` | `escapePromptData` | Import |
+
 **Exports:**
 - Classes: `LLMQueryPlanner`
 - Interfaces: `LLMProvider`, `StructuredQuery`, `LLMQueryPlannerConfig`
@@ -7656,6 +7663,13 @@ Reachable from a root: **429** of 429 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/promptData.ts` - Escaping of untrusted text that goes into a fenced block of an LLM prompt.
+
+**Exports:**
+- Functions: `escapePromptData`
+
+---
+
 ### `src/utils/relationHelpers.ts` - Relation Helper Utilities
 
 **Internal Dependencies:**
@@ -8064,7 +8078,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...47 more]
+        N94[...48 more]
     end
 
     subgraph Workers
@@ -8155,21 +8169,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 429 |
+| Total TypeScript Files | 430 |
 | Total Modules | 12 |
 | Total Lines of Code | 140786 |
-| Total Exports | 3121 |
+| Total Exports | 3122 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
 | Total Interfaces | 883 |
-| Total Functions | 735 |
+| Total Functions | 736 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 886 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 429 |
+| Reachable Files | 430 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

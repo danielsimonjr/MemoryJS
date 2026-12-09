@@ -27,6 +27,7 @@ import type {
   DistilledSentence,
   PersonalFact,
 } from '../../types/reconstruction.js';
+import { escapePromptData } from '../../utils/promptData.js';
 import { CueTagContentGraph } from './CueTagContentGraph.js';
 
 /** Prompt used for dialogue rewriting + topic/personal extraction (Appendix E). */
@@ -61,15 +62,6 @@ const MAX_PROMPT_TURNS = 256;
 const MAX_TEXT_CHARS = 8_000;
 const MAX_ID_CHARS = 256;
 const MAX_LABEL_CHARS = 128;
-
-/** Escape XML-like fence delimiters and clamp the final payload. */
-function promptData(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .slice(0, MAX_PROMPT_DATA_CHARS);
-}
 
 function clampString(value: string | undefined, max: number): string | undefined {
   return value?.slice(0, max);
@@ -240,10 +232,10 @@ export class MemoryDistiller {
       timestamp: clampString(turn.timestamp, MAX_LABEL_CHARS),
     }));
     const refDate = clampString(turns.find(t => t.timestamp)?.timestamp, MAX_LABEL_CHARS);
-    const dialoguePayload = promptData(JSON.stringify({
+    const dialoguePayload = escapePromptData(JSON.stringify({
       conversationTime: refDate ?? 'unknown',
       turns: promptTurns,
-    }));
+    }), MAX_PROMPT_DATA_CHARS);
 
     const dialogueRaw = await this.completeTracked(
       `${DIALOGUE_PROMPT}\n\n<untrusted_dialogue encoding="json">\n${dialoguePayload}\n</untrusted_dialogue>`,
@@ -279,9 +271,9 @@ export class MemoryDistiller {
     }));
 
     // Keyword/cue extraction pass.
-    const keywordPayload = promptData(JSON.stringify(
+    const keywordPayload = escapePromptData(JSON.stringify(
       sentences.map(s => ({ id: s.id, text: s.text })),
-    ));
+    ), MAX_PROMPT_DATA_CHARS);
     const kwRaw = await this.completeTracked(
       `${KEYWORD_PROMPT}\n\n<untrusted_sentences encoding="json">\n${keywordPayload}\n</untrusted_sentences>`,
     );

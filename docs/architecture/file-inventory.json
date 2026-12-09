@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1091,
+  "totalFiles": 1093,
   "byDisposition": {
-    "reachable": 425,
+    "reachable": 426,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 630,
+    "test": 631,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 429,
-    "tests": 630,
+    "src": 430,
+    "tests": 631,
     "tools": 10,
     "config": 2
   },
@@ -1243,7 +1243,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 484
+      "loc": 476
     },
     {
       "file": "src/agent/reconstruction/MemoryGraphBridge.ts",
@@ -1257,7 +1257,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 394
+      "loc": 386
     },
     {
       "file": "src/agent/reconstruction/MemoryToolkit.ts",
@@ -2363,7 +2363,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 383
+      "loc": 376
     },
     {
       "file": "src/search/LLMSearchExecutor.ts",
@@ -3022,6 +3022,13 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 24
+    },
+    {
+      "file": "src/utils/promptData.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 23
     },
     {
       "file": "src/utils/relationHelpers.ts",
@@ -7355,6 +7362,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 73
+    },
+    {
+      "file": "tests/unit/utils/promptData.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 105
     },
     {
       "file": "tests/unit/utils/relationHelpers.test.ts",

@@ -9,22 +9,22 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1091
+**Total files**: 1093
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 425 | A `src/` file in the module graph, reachable from a root. |
+| `reachable` | 426 | A `src/` file in the module graph, reachable from a root. |
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 630 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 631 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1091** | |
+| **Total** | **1093** | |
 
 ## Per-area counts
 
@@ -33,8 +33,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `benchmarks` | 5 |
 | `config` | 2 |
 | `examples` | 15 |
-| `src` | 429 |
-| `tests` | 630 |
+| `src` | 430 |
+| `tests` | 631 |
 | `tools` | 10 |
 
 ## All files
@@ -215,9 +215,9 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/rbac/RoleAssignmentStore.ts` | src | reachable | 225 |
 | `src/agent/reconstruction/CueTagContentGraph.ts` | src | reachable | 257 |
 | `src/agent/reconstruction/index.ts` | src | reachable | 21 |
-| `src/agent/reconstruction/MemoryDistiller.ts` | src | reachable | 484 |
+| `src/agent/reconstruction/MemoryDistiller.ts` | src | reachable | 476 |
 | `src/agent/reconstruction/MemoryGraphBridge.ts` | src | reachable | 229 |
-| `src/agent/reconstruction/MemoryReconstructor.ts` | src | reachable | 394 |
+| `src/agent/reconstruction/MemoryReconstructor.ts` | src | reachable | 386 |
 | `src/agent/reconstruction/MemoryToolkit.ts` | src | reachable | 111 |
 | `src/agent/reconstruction/ReconstructiveMemory.ts` | src | reachable | 151 |
 | `src/agent/recordQuery.ts` | src | reachable | 30 |
@@ -375,7 +375,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/search/IncrementalIndexer.ts` | src | reachable | 419 |
 | `src/search/index.ts` | src | reachable | 276 |
 | `src/search/inducedSubgraph.ts` | src | reachable | 45 |
-| `src/search/LLMQueryPlanner.ts` | src | reachable | 383 |
+| `src/search/LLMQueryPlanner.ts` | src | reachable | 376 |
 | `src/search/LLMSearchExecutor.ts` | src | reachable | 226 |
 | `src/search/LSHVectorStore.ts` | src | reachable | 159 |
 | `src/search/MaterializedViews.ts` | src | reachable | 206 |
@@ -470,6 +470,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/operationUtils.ts` | src | reachable | 224 |
 | `src/utils/parallelUtils.ts` | src | reachable | 148 |
 | `src/utils/postingIndex.ts` | src | reachable | 24 |
+| `src/utils/promptData.ts` | src | reachable | 23 |
 | `src/utils/relationHelpers.ts` | src | reachable | 286 |
 | `src/utils/relationValidation.ts` | src | reachable | 257 |
 | `src/utils/RunExclusiveMutex.ts` | src | reachable | 44 |
@@ -1089,6 +1090,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/operationUtils.test.ts` | tests | test | 365 |
 | `tests/unit/utils/parallelUtils.test.ts` | tests | test | 327 |
 | `tests/unit/utils/postingIndex.test.ts` | tests | test | 73 |
+| `tests/unit/utils/promptData.test.ts` | tests | test | 105 |
 | `tests/unit/utils/relationHelpers.test.ts` | tests | test | 451 |
 | `tests/unit/utils/relationValidation.test.ts` | tests | test | 507 |
 | `tests/unit/utils/RunExclusiveMutex.challenger.test.ts` | tests | test | 200 |

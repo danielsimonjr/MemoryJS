@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 429
+  totalFiles: 430
   totalModules: 12
-  totalExports: 3121
+  totalExports: 3122
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -9699,6 +9699,9 @@ modules:
             - DistilledSentence
             - PersonalFact
           typeOnly: true
+        - file: ../../utils/promptData.js
+          imports:
+            - escapePromptData
         - file: ./CueTagContentGraph.js
           imports:
             - CueTagContentGraph
@@ -9770,6 +9773,9 @@ modules:
             - TraversalActionType
             - TraversalStep
           typeOnly: true
+        - file: ../../utils/promptData.js
+          imports:
+            - escapePromptData
         - file: ./CueTagContentGraph.js
           imports:
             - CueTagContentGraph
@@ -16024,7 +16030,10 @@ modules:
       description: LLM Query Planner
       externalDependencies: []
       nodeDependencies: []
-      internalDependencies: []
+      internalDependencies:
+        - file: ../utils/promptData.js
+          imports:
+            - escapePromptData
       exports:
         - LLMQueryPlanner
       classes:
@@ -21542,6 +21551,15 @@ modules:
         - removeIdFromPostings
       functions:
         - removeIdFromPostings
+    src/utils/promptData.ts:
+      description: Escaping of untrusted text that goes into a fenced block of an LLM prompt.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - escapePromptData
+      functions:
+        - escapePromptData
     src/utils/relationHelpers.ts:
       description: Relation Helper Utilities
       externalDependencies: []
@@ -22563,6 +22581,7 @@ dependencyGraph:
         - src/utils/operationUtils.ts
         - src/utils/parallelUtils.ts
         - src/utils/postingIndex.ts
+        - src/utils/promptData.ts
         - src/utils/relationHelpers.ts
         - src/utils/relationValidation.ts
         - src/utils/schema.ts
@@ -22587,18 +22606,18 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 429
+  reachableCount: 430
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 429
+  totalTypeScriptFiles: 430
   totalModules: 12
   totalLinesOfCode: 140786
-  totalExports: 3121
+  totalExports: 3122
   totalClasses: 310
   totalInterfaces: 883
-  totalFunctions: 735
+  totalFunctions: 736
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 207
@@ -22607,7 +22626,7 @@ statistics:
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
   entryRoots: 4
-  reachableFiles: 429
+  reachableFiles: 430
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
