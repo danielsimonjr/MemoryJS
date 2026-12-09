@@ -1,9 +1,9 @@
 # Phase 3 Memory-Types Expansion — Plan
 
-**Status**: planning (not yet started)
+**Status**: ✅ shipped (v2.0.x) — all three types (`decision`, `project_context`, `do_not_remember`): `DecisionManager`, `ProjectContextManager`, `ExclusionManager` + CLI; see types below and ROADMAP Phase 3 memory-types item / CHANGELOG v2.0.x.
 **Owner**: agent-memory track
 **Effort estimate**: ~3 workflow turns per type (9 total if all three ship)
-**Last updated**: 2026-05-15
+**Last updated**: 2026-12-09 (status only; plan body retained)
 
 ---
 

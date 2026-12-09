@@ -1,9 +1,9 @@
 # Tool Affordance Memory — Plan
 
-**Status**: planning (not yet started)
+**Status**: ✅ shipped (v2.0.x) — `ToolAffordanceManager`, `ToolCallObserver`, `MCPToolObserverAdapter`, CLI (`src/agent/ToolAffordanceManager.ts`, `src/agent/ToolCallObserver.ts`, `src/adapters/MCPToolObserverAdapter.ts`); tests `tests/unit/cli/toolAffordance.test.ts`; ROADMAP item 6.
 **Owner**: agent-memory track
 **Effort estimate**: 4 workflow turns
-**Last updated**: 2026-05-15
+**Last updated**: 2026-12-09 (status only; plan body retained)
 
 ---
 

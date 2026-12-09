@@ -1,16 +1,18 @@
 # Future Features
 
-**Last refreshed**: 2026-05-13 (v1.15.0)
+**Last refreshed**: 2026-12-09 (v5.3.0; perf & scale baseline v1.15.0 via PR #34)
 
-Forward-looking work tracker. **Shipped features are not listed here** — see [CHANGELOG.md](../../CHANGELOG.md) for the per-version history of completed work. This document tracks the genuinely outstanding items, mirrored from [`ROADMAP.md`](./ROADMAP.md) with deeper proposal-level detail per item.
+Forward-looking work tracker. **Shipped features are not listed here** — see [CHANGELOG.md](../../CHANGELOG.md) for the per-version history of completed work. This document tracks the genuinely outstanding items, mirrored from [`ROADMAP.md`](./ROADMAP.md) with deeper proposal-level detail per item. Sections marked ✅ shipped are retained for design history.
 
-> **Why this list is much shorter than the prior version**: PR #34 shipped Phases 0–11 of the performance & scale track in v1.15.0, absorbing all of §1 (Search Latency), §2 (Write Throughput), §4 (Query Execution), §5 (Storage Backends), and most of §6 (Observability), §7–§8 (Search Intelligence + Graph Analytics), §9–§10 (Entity Lifecycle + CLI), and large portions of §13 (Advanced Features) and §14 (Enterprise). The η-series (η.4.4 / η.5.4 / η.5.5.a–d / η.6.1 / η.6.3) and 3B.1–3B.7 also shipped in the v1.14.0 → v1.15.0 line. What remains below is the genuinely outstanding work.
+> **Why this list is much shorter than the prior version**: PR #34 shipped Phases 0–11 of the performance & scale track in the v1.15.0 line, absorbing all of §1 (Search Latency), §2 (Write Throughput), §4 (Query Execution), §5 (Storage Backends), and most of §6 (Observability), §7–§8 (Search Intelligence + Graph Analytics), §9–§10 (Entity Lifecycle + CLI), and large portions of §13 (Advanced Features) and §14 (Enterprise). The η-series (η.4.4 / η.5.4 / η.5.5.a–d / η.6.1 / η.6.3) and 3B.1–3B.8 also shipped in the v1.14.0 → v5.x line. Several former P1/P2 items below were completed afterward (observation dedup, spell correction, heuristics, prospective memory, tool affordance). What remains is the genuinely outstanding work.
 
 ---
 
 ## 3. Memory Footprint Optimizations
 
-### 3.1 Entity-Level Observation Deduplication — P1
+### 3.1 ~~Entity-Level Observation Deduplication~~ — ✅ shipped (v2.0.x)
+
+**Evidence:** `ObservationDedupManager` + `ctx.observationDedupManager` (`src/agent/ObservationDedupManager.ts`); `ObservationDedupReportStage` (`src/agent/ConsolidationPipeline.ts`); tests `tests/unit/agent/ObservationDedupManager.test.ts`; CHANGELOG v2.0.x observation-dedup entries. Merge/strip actions remain deferred design follow-ups.
 
 Store identical observation strings once and reference by hash. *Distinct from the turn-level dedup in `MemoryEngine` (Tier 1–4 chain) — this is for cross-entity duplicate observations like "Created on 2025-01-15" that appear on many entities.*
 
@@ -28,7 +30,9 @@ Store identical observation strings once and reference by hash. *Distinct from t
 
 ## 7. Search Intelligence
 
-### 7.1 Context-Aware Spell Correction — P2
+### 7.1 ~~Context-Aware Spell Correction~~ — ✅ shipped (v2.0.x)
+
+**Evidence:** `SpellChecker` (`src/search/SpellChecker.ts`), `ctx.spellChecker`; tests `tests/unit/search/SpellChecker.test.ts`, CLI `tests/unit/cli/spell.test.ts`; CHANGELOG v2.0.x. Parse-time `QueryAnalyzer` integration remains a follow-up.
 
 Correct typos using the graph's own vocabulary as a dictionary.
 
@@ -45,11 +49,13 @@ Correct typos using the graph's own vocabulary as a dictionary.
 
 ## 11. Memory Intelligence
 
-### 11.1 Heuristic Guidelines Manager (3B.8) — P1
+### 11.1 ~~Heuristic Guidelines Manager (3B.8)~~ — ✅ shipped (v2.0.x)
+
+**Evidence:** storage-backed `HeuristicManager` (`src/agent/HeuristicManager.ts`), `HeuristicExtractionStage`, `ctx.heuristicManager`; tests `tests/unit/agent/HeuristicManager.test.ts`; plan closed in [`HEURISTIC_3B8_PLAN.md`](./HEURISTIC_3B8_PLAN.md); ROADMAP item 4.
 
 Crystallize implicit patterns into explicit natural-language strategies. Final 3B item — closes the "From Storage to Experience" memory-evolution series.
 
-**Status**: `src/agent/HeuristicManager.ts` exists as a scaffold but is not wired into `ConsolidationPipeline`.
+**Historical status (pre-ship):** `HeuristicManager` was once an in-memory scaffold not wired into `ConsolidationPipeline`.
 
 **Proposal**:
 - Wire `HeuristicManager` into the consolidation pipeline as a late-stage stage
@@ -59,13 +65,15 @@ Crystallize implicit patterns into explicit natural-language strategies. Final 3
 - Prioritised application when multiple heuristics match
 - Reinforcement / decay tied to procedural-memory success metrics
 
-### 11.2 Prospective memory (new memory type) — P1
+### 11.2 ~~Prospective memory (new memory type)~~ — ✅ shipped
+
+**Evidence:** `ProspectiveMemoryManager` (`src/agent/ProspectiveMemoryManager.ts`), `ctx.prospectiveMemory`, `ProspectivePromotionStage`, wake-up L1.5 layer; tests `tests/unit/agent/ProspectiveMemoryManager.test.ts`; design in [`MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md) (shipped sections §4–§6); CHANGELOG prospective-memory entries.
 
 Memory for intentions to perform actions at specific future times or in specific future contexts. Extends the canonical `MemoryType` union to `'working' | 'episodic' | 'semantic' | 'procedural' | 'prospective'`.
 
 **Cognitive-science basis**: Einstein & McDaniel 1990 — distinguishes **time-based** (T+5h) from **event-based** (when I see X) prospective memory.
 
-**Status**: not started. Full design + integration + test surface lives in [`MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md); summary below.
+**Historical status (pre-ship):** design + integration spec lived in [`MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md); summary below retained for rationale.
 
 **Proposal**:
 - New `ProspectiveEntity` extending `AgentEntity` with `trigger` (time / time-window / event / conditional) + `action` (inject-context / invoke / tag-related) + lifecycle (`status`, `firedAt`, `fireCount`, `maxFireCount`)
@@ -113,13 +121,12 @@ A purpose-built query language for knowledge-graph operations.
 - **MongoDB** adapter for document-oriented storage (P3)
 - Connection-pooling pattern available from `SQLiteStorage` read-pool implementation; extend when concrete drivers land
 
-### 12.2 REST API Generation polish — P2
+### 12.2 REST API Generation polish — P2 (partial, v2.0.x)
 
-`RestRouter` scaffold shipped under `src/adapters/`. Remaining: framework binding, OpenAPI generation, rate-limiting + pagination.
+`RestRouter` scaffold shipped under `src/adapters/`. **Shipped:** `RateLimiter` (`src/adapters/RateLimiter.ts`) and pagination helpers (`src/adapters/pagination.ts`, wired into `RestRouter.withDefaults`). **Still pending:**
 
 - **Fastify plugin** wrapping `RestRouter` for one-line `app.register(memoryjs)` integration
 - **OpenAPI / Swagger** generation from `RestRouter` route metadata
-- **Rate limiting + cursor-based pagination** middleware
 - **Error-response normalisation** mapping internal errors to RFC 7807 problem-detail JSON
 
 ### 12.3 Elasticsearch Integration — P4 (gated)
@@ -237,7 +244,7 @@ Items in the codebase-health track that are still partially open:
 
 ### 15.2 Agent-memory test gaps — P2
 
-7,098 tests pass and 273 test files cover the codebase. Known gaps:
+13,337 tests pass (`SKIP_BENCHMARKS=true`, 2026-12-09) and 596 test files cover the codebase. Known gaps:
 
 - Visibility time-window edge cases (`AgentEntity.visibleFrom` / `visibleUntil` boundary tests)
 - `ConsolidationScheduler` race-condition tests under high write rates
@@ -257,7 +264,7 @@ Items in the codebase-health track that are still partially open:
 
 ### 15.10 Documentation drift — P2 (continuous)
 
-- README.md + `docs/architecture/*` refreshed 2026-05-13 alongside this roadmap
+- README.md + `docs/architecture/*` drift continuously; roadmap snapshot refreshed 2026-12-09 (this file + [`ROADMAP.md`](./ROADMAP.md))
 - `tools/create-dependency-graph` should be re-run on every release (consider adding to CI)
 - `npm run audit:plans` (PostToolUse hook) catches plan-doc rot going forward
 
@@ -267,14 +274,15 @@ Items in the codebase-health track that are still partially open:
 
 | Priority | Items |
 |----------|-------|
-| **P1** | 3.1 Entity-level dedup, 11.1 Heuristic Manager wiring, 11.2 Prospective memory (new type) |
-| **P2** | 7.1 Spell correction, 11B.1 Query DSL frontend, 12.1 PostgreSQL driver, 12.2 REST API polish, 13.1 Concrete vector-DB drivers (pgvector), 15.2 Agent-memory test gaps, 15.10 Documentation drift |
+| **P1** | _(none — former P1 items 3.1, 11.1, 11.2 shipped)_ |
+| **P2** | 11B.1 Query DSL frontend, 12.1 PostgreSQL driver, 12.2 REST API polish (Fastify/OpenAPI remainder), 13.1 Concrete vector-DB drivers (pgvector), 15.2 Agent-memory test gaps, 15.10 Documentation drift |
 | **P3** | 12.1 MongoDB driver, 12.5 Framework integrations, 12.6 LLM ecosystem, 13.1 Pinecone/Weaviate drivers, 14.3 GDPR tooling, 15.7 Dep currency, 15.8 API tiering |
 | **P4** | 12.3 Elasticsearch, 12.4 GraphQL, 14.2 Distributed architecture, 14.4 Cloud-native artefacts |
 | **P5** | 14.5 GPU acceleration |
 | **Out of scope / speculative** | 15.1 Real-time WS, 15.2 GraphSAGE, 15.3 KG completion, 15.4 Clawvault |
+| **Shipped (retained above)** | 3.1 Observation dedup, 7.1 Spell correction, 11.1 Heuristics (3B.8), 11.2 Prospective memory |
 
-**P1/P2 count: 10 items.** That's the realistic "active forward work" load for the next 1–2 quarters.
+**P1/P2 count: 6 items** (active forward work excluding shipped sections retained for history).
 
 ---
 

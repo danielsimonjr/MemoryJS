@@ -1,6 +1,6 @@
 # Memory Types Expansion — Phase 2 Planning
 
-**Draft**: 2026-05-13 · **Status**: Proposal for review · **Companion to**: [`MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md)
+**Draft**: 2026-05-13 · **Status**: Sprints 4–8 shipped (see table below; Sprint 7 closed v2.0.x) · **Companion to**: [`MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md) · **Last status refresh**: 2026-12-09
 
 This document applies the **Agentic Memory Library — Type Catalog & Design Reference** (the catalog henceforth) to MemoryJS's current shipped state to identify the next round of memory-type expansions. The catalog proposes 13 memory types organized around a 4-axis design space; this doc maps each type to MemoryJS's existing surface, identifies the genuine gaps, and ranks them by leverage.
 
@@ -161,7 +161,7 @@ Ordered for maximum compound value:
 | **Sprint 4** | **Failure Memory hardening** (Type 9 enhancement) — ✅ shipped | ~5 days | Highest single-feature ROI per the catalog. Existing `FailureDistillation` becomes the producer of structured `FailureRecord`s; pre-task lookup hook delivers immediate user-visible value. Doesn't depend on any other planned work. |
 | **Sprint 5** | **Plan / Goal Stack** (Type 6, new memory type) — ✅ shipped | ~10 days | Foundational per the catalog's MVP sequence. Closed via `PlanManager` + `MemoryType: 'plan'` + `ctx.plan`. Pairs structurally with prospective memory (intentions × goals × episodes is the full forward-time triplet). Consolidation stage + wakeUp injection deferred to a follow-up sprint per the prospective-memory pattern. |
 | **Sprint 6** | **Trust Hierarchy formalization** (Type 12 enhancement) — ✅ shipped (partial) | ~3 days | Meta-improvement. Closed via `TrustLevel` union on `MemorySource` + `inferTrustLevel` backfill + `'trust_level'` `ConflictStrategy` with recency tiebreak. `CollaborativeSynthesis.resolveConflicts` ordering integration deferred to a follow-up sprint per scope cut. Sets up the discriminated-union pattern for future provenance-related work. |
-| **Sprint 7** | **Tool Affordance Memory** (Type 8, new memory type) | ~7 days | High adaptive-tool-selection value. Could wait if MCP-server integration isn't a near-term priority. |
+| **Sprint 7** | **Tool Affordance Memory** (Type 8, new memory type) — ✅ shipped (v2.0.x) | ~7 days | Closed per [`TOOL_AFFORDANCE_PLAN.md`](./TOOL_AFFORDANCE_PLAN.md): `ToolAffordanceManager`, `ToolCallObserver`, MCP shim, CLI. |
 | **Sprint 8** | **Reflection Log scheduled pass** (Type 10 enhancement) — ✅ shipped | ~5 days | Closed via `ReflectionManager` + `MemoryType: 'reflection'` + `ReflectionStage` (additive; raw confidence gate; session-end scheduling via explicit `runOnSessionEnd` helper; content-hash dedup). `ExperienceExtractor` wiring and `PatternResult.sourceEntities` narrowing deferred to follow-ups. |
 
 **Sprints 4 + 5 + 6 alone (~18 days)** deliver the catalog's MVP set (Failure + Plan + formalized Provenance). That's the recommended Phase-2 cut.
