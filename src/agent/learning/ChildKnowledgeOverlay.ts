@@ -44,7 +44,8 @@ export interface OverlayBase {
  * ```
  */
 export class ChildKnowledgeOverlay {
-  private scratch: ScratchKnowledge | undefined;
+  /** Build of the cached scratch; shared by overlapping calls, dropped when the scratch is stale. */
+  private scratch: Promise<ScratchKnowledge> | undefined;
   private traceId: string | undefined;
 
   /**
@@ -84,7 +85,7 @@ export class ChildKnowledgeOverlay {
   ): Promise<ChildKnowledgeOverlay> {
     const applied = traceId === undefined ? [] : await readChildRevisions(storage, traceId);
     const overlay = new ChildKnowledgeOverlay(base, storage, entityManager, applied, traceId);
-    overlay.scratch = await overlay.build();
+    await overlay.cachedScratch();
     return overlay;
   }
 
@@ -147,7 +148,7 @@ export class ChildKnowledgeOverlay {
    */
   async applyRevision(revision: KnowledgeRevisionRecord, _options?: { expectedSnapshotId: string }): Promise<ApplyResult> {
     if (this.traceId === undefined) throw new Error('ChildKnowledgeOverlay: bind() before applying a revision');
-    const scratch = this.scratch ?? (this.scratch = await this.build());
+    const scratch = await this.cachedScratch();
     const result = scratch.apply(revision.ops);
     if (!result.ok) {
       this.scratch = undefined;
@@ -180,7 +181,7 @@ export class ChildKnowledgeOverlay {
    * @returns The loaded knowledge.
    */
   async loadForContext(options: LoadForContextOptions): Promise<LoadedKnowledge> {
-    const scratch = this.scratch ?? (this.scratch = await this.build());
+    const scratch = await this.cachedScratch();
     return scratch.loadForContext(options);
   }
 
@@ -191,7 +192,7 @@ export class ChildKnowledgeOverlay {
    * @returns Skill ids, at most 50.
    */
   async skillIdsForTasks(taskIds: readonly string[]): Promise<string[]> {
-    const scratch = this.scratch ?? (this.scratch = await this.build());
+    const scratch = await this.cachedScratch();
     return scratch.skillIdsForTasks(taskIds);
   }
 
@@ -202,6 +203,24 @@ export class ChildKnowledgeOverlay {
    */
   async liveDigest(): Promise<string> {
     return `${await this.base.liveDigest()}#${this.applied.length}`;
+  }
+
+  /**
+   * The cached scratch. Overlapping calls share one build, so a revision applied to the scratch is
+   * never lost to a second build. A failed build is not cached: the next call builds again.
+   *
+   * @returns The scratch.
+   * @throws Error when a persisted revision no longer applies.
+   */
+  private cachedScratch(): Promise<ScratchKnowledge> {
+    if (this.scratch === undefined) {
+      const building = this.build();
+      this.scratch = building;
+      building.catch(() => {
+        if (this.scratch === building) this.scratch = undefined;
+      });
+    }
+    return this.scratch;
   }
 
   /**

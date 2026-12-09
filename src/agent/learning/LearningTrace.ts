@@ -360,10 +360,7 @@ export class LearningTrace {
    * @returns The JSON text, or `undefined` when the trace is unknown or has no state.
    */
   async readState(id: string): Promise<string | undefined> {
-    await this.storage.ensureLoaded();
-    const entity = this.readEntity(id);
-    if (!isLearningTraceEntity(entity)) return undefined;
-    return decodeChunks(entity.observations, STATE_TAG);
+    return this.readChunks(id, STATE_TAG);
   }
 
   /**
@@ -385,10 +382,21 @@ export class LearningTrace {
    * @returns The JSON text, or `undefined` when the trace is unknown or has no task records.
    */
   async readTasks(id: string): Promise<string | undefined> {
+    return this.readChunks(id, TASKS_TAG);
+  }
+
+  /**
+   * Read the chunked text stored under one observation tag of a trace.
+   *
+   * @param id - Trace id.
+   * @param tag - Observation tag, such as the state or tasks tag.
+   * @returns The joined text, or `undefined` when the trace is unknown or has no such record.
+   */
+  private async readChunks(id: string, tag: string): Promise<string | undefined> {
     await this.storage.ensureLoaded();
     const entity = this.readEntity(id);
     if (!isLearningTraceEntity(entity)) return undefined;
-    return decodeChunks(entity.observations, TASKS_TAG);
+    return decodeChunks(entity.observations, tag);
   }
 
   /**
