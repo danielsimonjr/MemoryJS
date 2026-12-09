@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1097,
+  "totalFiles": 1098,
   "byDisposition": {
     "reachable": 426,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 635,
+    "test": 636,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 430,
-    "tests": 635,
+    "tests": 636,
     "tools": 10,
     "config": 2
   },
@@ -2881,7 +2881,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 474
+      "loc": 476
     },
     {
       "file": "src/utils/errorSuggestions.ts",
@@ -7194,6 +7194,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 254
+    },
+    {
+      "file": "tests/unit/utils/errors.refCodes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 35
     },
     {
       "file": "tests/unit/utils/errors.test.ts",
