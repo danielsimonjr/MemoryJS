@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1082,
+  "totalFiles": 1084,
   "byDisposition": {
-    "reachable": 423,
+    "reachable": 424,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 623,
+    "test": 624,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 427,
-    "tests": 623,
+    "src": 428,
+    "tests": 624,
     "tools": 10,
     "config": 2
   },
@@ -480,7 +480,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 404
+      "loc": 299
+    },
+    {
+      "file": "src/agent/evaluation/feedbackScoring.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 121
     },
     {
       "file": "src/agent/evaluation/index.ts",
@@ -774,7 +781,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 351
+      "loc": 301
     },
     {
       "file": "src/agent/learning/LeafRound.ts",
@@ -3988,6 +3995,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 197
+    },
+    {
+      "file": "tests/unit/agent/evaluation/feedbackScoring.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 171
     },
     {
       "file": "tests/unit/agent/evaluation/LLMRubricJudge.hardening.test.ts",

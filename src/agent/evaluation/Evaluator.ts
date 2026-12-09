@@ -20,6 +20,7 @@ import type {
 } from '../../types/learning.js';
 import { runAll } from '../harness/ConcurrencyLimiter.js';
 import type { RubricJudge } from './DeterministicJudge.js';
+import { aggregate, effectiveWeight, failedFeedback, scoreTask, UNCATEGORIZED } from './feedbackScoring.js';
 
 /** Solver: produces an answer for one task. */
 export type Solver = (
@@ -69,31 +70,6 @@ export interface StratifiedSplitResult {
   test: TaskRecord[];
 }
 
-/** Category key used when a task has none. */
-const UNCATEGORIZED = 'uncategorized';
-
-/** Per-task aggregate of judged criteria. */
-interface TaskScore {
-  allPass: boolean;
-  fraction: number;
-}
-
-/**
- * Fail every criterion of a task with the same note.
- *
- * @param task - Task that failed
- * @param note - Explanation recorded on each criterion
- * @returns Feedback in which every criterion fails
- */
-function failAll(task: TaskRecord, note: string): Feedback {
-  return {
-    taskId: task.id,
-    criteria: task.rubric.map((c) => ({ criterionId: c.id, pass: false, note })),
-    allPass: false,
-    source: 'judge',
-  };
-}
-
 /** Describe an unknown thrown value. */
 function describe(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
@@ -118,20 +94,6 @@ function toFeedback(task: TaskRecord, results: CriterionResult[]): Feedback {
     allPass: task.rubric.length > 0 && criteria.every((c) => c.pass),
     source: 'judge',
   };
-}
-
-/**
- * Effective weight of a criterion: `weight` when finite and >= 0, else 1.
- * A zero weight is kept: the criterion still counts toward `allPass` but adds
- * nothing to `meanCriteria`.
- *
- * @param weight - Declared weight
- * @returns Weight to use and whether the declared value was rejected
- */
-function effectiveWeight(weight: number | undefined): { weight: number; invalid: boolean } {
-  if (weight === undefined) return { weight: 1, invalid: false };
-  if (Number.isFinite(weight) && weight >= 0) return { weight, invalid: false };
-  return { weight: 1, invalid: true };
 }
 
 /** Note recorded on a criterion whose weight was rejected. */
@@ -174,73 +136,6 @@ function assertUniqueTaskIds(tasks: readonly TaskRecord[], caller: string): void
   }
 }
 
-/**
- * Weighted pass fraction of a feedback record. Weight defaults to 1 per criterion;
- * see {@link effectiveWeight} for invalid and zero weights.
- *
- * @param task - Task the feedback belongs to
- * @param feedback - Feedback to score
- * @returns Score in [0, 1]; 0 for an empty rubric or zero total weight
- */
-function scoreTask(task: TaskRecord, feedback: Feedback): TaskScore {
-  let total = 0;
-  let passed = 0;
-  for (const criterion of task.rubric) {
-    const { weight } = effectiveWeight(criterion.weight);
-    total += weight;
-    const result = feedback.criteria.find((r) => r.criterionId === criterion.id);
-    if (result?.pass) {
-      passed += weight;
-    }
-  }
-  return {
-    allPass: feedback.allPass,
-    fraction: total > 0 ? passed / total : 0,
-  };
-}
-
-/** Mean of a list, 0 for an empty list. */
-function mean(values: number[]): number {
-  return values.length === 0 ? 0 : values.reduce((sum, v) => sum + v, 0) / values.length;
-}
-
-/**
- * Aggregate per-task scores into {@link EvalMetrics}.
- *
- * @param tasks - Tasks evaluated, with their categories
- * @param scores - Score per task, aligned with `tasks`
- * @returns Metrics overall and per category
- */
-function aggregate(
-  tasks: TaskRecord[],
-  scores: TaskScore[],
-): EvalMetrics {
-  const groups = new Map<string, TaskScore[]>();
-  tasks.forEach((task, i) => {
-    const key = task.category ?? UNCATEGORIZED;
-    const bucket = groups.get(key) ?? [];
-    bucket.push(scores[i]!);
-    groups.set(key, bucket);
-  });
-  // Map entries keep `__proto__` / `constructor` categories as own properties.
-  const byCategory: EvalMetrics['byCategory'] = Object.fromEntries(
-    [...groups].map(([key, bucket]) => [
-      key,
-      {
-        tasks: bucket.length,
-        allPass: bucket.filter((s) => s.allPass).length / bucket.length,
-        meanCriteria: mean(bucket.map((s) => s.fraction)),
-      },
-    ]),
-  );
-  return {
-    tasks: tasks.length,
-    allPass: tasks.length === 0 ? 0 : scores.filter((s) => s.allPass).length / tasks.length,
-    meanCriteria: mean(scores.map((s) => s.fraction)),
-    byCategory,
-  };
-}
-
 /** Runs solvers and judges over tasks and aggregates the results. */
 export class Evaluator {
   /**
@@ -270,12 +165,12 @@ export class Evaluator {
         try {
           answer = await solver(task, { knowledge: options.knowledge, signal });
         } catch (err) {
-          return failAll(task, `solver failed: ${describe(err)}`);
+          return failedFeedback(task, `solver failed: ${describe(err)}`);
         }
         try {
           return toFeedback(task, await judge.judge(task, answer, signal));
         } catch (err) {
-          return failAll(task, `judge failed: ${describe(err)}`);
+          return failedFeedback(task, `judge failed: ${describe(err)}`);
         }
       },
       { concurrency: options.concurrency ?? 4, signal: options.signal },
@@ -283,7 +178,7 @@ export class Evaluator {
 
     const feedback = outcomes.map((outcome, i): Feedback => {
       const task = tasks[i]!;
-      const fb = outcome.ok ? outcome.value : failAll(task, `not completed: ${describe(outcome.error)}`);
+      const fb = outcome.ok ? outcome.value : failedFeedback(task, `not completed: ${describe(outcome.error)}`);
       return noteInvalidWeights(task, fb);
     });
     const scores = feedback.map((fb, i) => scoreTask(tasks[i]!, fb));

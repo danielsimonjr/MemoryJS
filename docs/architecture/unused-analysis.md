@@ -10,9 +10,9 @@
 - **Dormant files** (runtime code on disk, unreachable from any entry/build root): 0
   - **Orphaned (reachable from nothing — delete/wire candidates)**: 0
   - **Test-only (exercised by a test, ships nothing)**: 0
-- **Potentially unused exports**: 184
+- **Potentially unused exports**: 186
   - **Unreferenced anywhere (deletion candidates)**: 5
-  - **Referenced in-module (type contracts / helpers backing live exports)**: 179
+  - **Referenced in-module (type contracts / helpers backing live exports)**: 181
 
 Seeded reachability roots (4):
 
@@ -120,6 +120,11 @@ support exports that ARE used, so they cannot be deleted in isolation.
 
 - `MemoryEntityParts` (interface) — 1 in-file ref
 - `PartitionableSource` (interface) — 2 in-file refs
+
+### `src/agent/evaluation/feedbackScoring.ts`
+
+- `mean` (function) — 3 in-file refs
+- `TaskScore` (interface) — 3 in-file refs
 
 ### `src/agent/harness/InteractionLogFormat.ts`
 

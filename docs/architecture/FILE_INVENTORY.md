@@ -9,22 +9,22 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1082
+**Total files**: 1084
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 423 | A `src/` file in the module graph, reachable from a root. |
+| `reachable` | 424 | A `src/` file in the module graph, reachable from a root. |
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 623 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 624 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1082** | |
+| **Total** | **1084** | |
 
 ## Per-area counts
 
@@ -33,8 +33,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `benchmarks` | 5 |
 | `config` | 2 |
 | `examples` | 15 |
-| `src` | 427 |
-| `tests` | 623 |
+| `src` | 428 |
+| `tests` | 624 |
 | `tools` | 10 |
 
 ## All files
@@ -106,7 +106,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/EntropyFilter.ts` | src | reachable | 179 |
 | `src/agent/EpisodicMemoryManager.ts` | src | reachable | 531 |
 | `src/agent/evaluation/DeterministicJudge.ts` | src | reachable | 227 |
-| `src/agent/evaluation/Evaluator.ts` | src | reachable | 404 |
+| `src/agent/evaluation/Evaluator.ts` | src | reachable | 299 |
+| `src/agent/evaluation/feedbackScoring.ts` | src | reachable | 121 |
 | `src/agent/evaluation/index.ts` | src | reachable | 10 |
 | `src/agent/evaluation/LLMRubricJudge.ts` | src | reachable | 233 |
 | `src/agent/evaluation/RubricAudit.ts` | src | reachable | 224 |
@@ -148,7 +149,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/LeafLearnerContext.ts` | src | reachable | 296 |
 | `src/agent/learning/LeafLearnerDeps.ts` | src | reachable | 114 |
 | `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 184 |
-| `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 351 |
+| `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 301 |
 | `src/agent/learning/LeafRound.ts` | src | reachable | 294 |
 | `src/agent/learning/LeafValidation.ts` | src | reachable | 231 |
 | `src/agent/learning/LearningAccountant.ts` | src | reachable | 329 |
@@ -608,6 +609,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/evaluation/DeterministicJudge.test.ts` | tests | test | 131 |
 | `tests/unit/agent/evaluation/Evaluator.hardening.test.ts` | tests | test | 94 |
 | `tests/unit/agent/evaluation/Evaluator.test.ts` | tests | test | 197 |
+| `tests/unit/agent/evaluation/feedbackScoring.test.ts` | tests | test | 171 |
 | `tests/unit/agent/evaluation/LLMRubricJudge.hardening.test.ts` | tests | test | 78 |
 | `tests/unit/agent/evaluation/LLMRubricJudge.test.ts` | tests | test | 129 |
 | `tests/unit/agent/evaluation/RubricAudit.hardening.test.ts` | tests | test | 53 |

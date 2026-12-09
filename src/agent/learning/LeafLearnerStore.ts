@@ -42,6 +42,7 @@ import type {
 } from '../../types/learning.js';
 import type { KnowledgeRevisionRecord } from '../../types/skills.js';
 import type { IsoDateTime } from '../../types/agent-memory.js';
+import { aggregate, failedFeedback, scoreTask } from '../evaluation/feedbackScoring.js';
 import type { LearningTrace } from './LearningTrace.js';
 import { LearningAccountant, type AccountantState } from './LearningAccountant.js';
 import type { LoadedKnowledge } from './types.js';
@@ -195,31 +196,9 @@ export function feedbackFromCriteria(task: TaskRecord, criteria: readonly Criter
   };
 }
 
-/**
- * Feedback for a task whose solver call failed: every criterion fails with `note`.
- *
- * @param task - Task that failed.
- * @param note - Explanation recorded on each criterion.
- * @returns Failing feedback.
- */
-export function failedFeedback(task: TaskRecord, note: string): Feedback {
-  return {
-    taskId: task.id,
-    criteria: task.rubric.map((c) => ({ criterionId: c.id, pass: false, note })),
-    allPass: false,
-    source: 'judge',
-  };
-}
-
-/**
- * Effective criterion weight, matching `Evaluator`: finite and non-negative, otherwise 1.
- *
- * @param weight - Declared weight.
- * @returns Weight to use.
- */
-function weightOf(weight: number | undefined): number {
-  return weight !== undefined && Number.isFinite(weight) && weight >= 0 ? weight : 1;
-}
+// `failedFeedback` (a task whose solver call failed: every criterion fails with one note) lives in
+// the shared scoring module and stays importable from here.
+export { failedFeedback };
 
 /**
  * Evaluation metrics over a set of tasks, from their feedback. A task without feedback counts
@@ -230,36 +209,7 @@ function weightOf(weight: number | undefined): number {
  * @returns Aggregate metrics, overall and per category.
  */
 export function summarize(tasks: readonly TaskRecord[], feedback: Readonly<Record<string, Feedback>>): EvalMetrics {
-  const groups = new Map<string, Array<{ allPass: boolean; fraction: number }>>();
-  const scores = tasks.map((task) => {
-    const fb = feedback[task.id];
-    let total = 0;
-    let passed = 0;
-    for (const criterion of task.rubric) {
-      const weight = weightOf(criterion.weight);
-      total += weight;
-      if (fb?.criteria.find((r) => r.criterionId === criterion.id)?.pass) passed += weight;
-    }
-    return { allPass: fb?.allPass === true, fraction: total > 0 ? passed / total : 0, category: task.category ?? 'uncategorized' };
-  });
-  for (const score of scores) {
-    const bucket = groups.get(score.category) ?? [];
-    bucket.push(score);
-    groups.set(score.category, bucket);
-  }
-  const mean = (xs: number[]): number => (xs.length === 0 ? 0 : xs.reduce((s, x) => s + x, 0) / xs.length);
-  const byCategory: EvalMetrics['byCategory'] = Object.fromEntries(
-    [...groups].map(([key, bucket]) => [
-      key,
-      { tasks: bucket.length, allPass: bucket.filter((s) => s.allPass).length / bucket.length, meanCriteria: mean(bucket.map((s) => s.fraction)) },
-    ]),
-  );
-  return {
-    tasks: tasks.length,
-    allPass: tasks.length === 0 ? 0 : scores.filter((s) => s.allPass).length / tasks.length,
-    meanCriteria: mean(scores.map((s) => s.fraction)),
-    byCategory,
-  };
+  return aggregate(tasks, tasks.map((task) => scoreTask(task, feedback[task.id])));
 }
 
 /**

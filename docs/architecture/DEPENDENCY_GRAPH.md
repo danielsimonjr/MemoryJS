@@ -37,7 +37,7 @@ This document provides a comprehensive dependency graph of all files, components
 The codebase is organized into the following modules:
 
 - **adapters**: 12 files
-- **agent**: 178 files
+- **agent**: 179 files
 - **cli**: 35 files
 - **core**: 36 files
 - **features**: 26 files
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -1696,6 +1696,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../types/learning.js` | `CriterionResult, EvalMetrics, Feedback, TaskRecord` | Import (type-only) |
 | `../harness/ConcurrencyLimiter.js` | `runAll` | Import |
 | `./DeterministicJudge.js` | `RubricJudge` | Import (type-only) |
+| `./feedbackScoring.js` | `aggregate, effectiveWeight, failedFeedback, scoreTask, UNCATEGORIZED` | Import |
 
 **Exports:**
 - Classes: `Evaluator`
@@ -1736,6 +1737,20 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 - Interfaces: `RubricIssue`, `RubricAuditOptions`
 - Types: `RubricIssueKind`
 - Functions: `auditRubrics`
+
+---
+
+### `src/agent/evaluation/feedbackScoring.ts` - Shared scoring of judged feedback for `Evaluator` and the leaf-learner store.
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../../types/learning.js` | `EvalMetrics, Feedback, TaskRecord` | Import (type-only) |
+
+**Exports:**
+- Interfaces: `TaskScore`
+- Functions: `failedFeedback`, `effectiveWeight`, `mean`, `scoreTask`, `aggregate`
+- Constants: `UNCATEGORIZED`
 
 ---
 
@@ -2389,13 +2404,14 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../types/learning.js` | `CriterionResult, Diagnosis, EvalMetrics, Feedback, LearningBudget, LeafState, TaskRecord` | Import (type-only) |
 | `../../types/skills.js` | `KnowledgeRevisionRecord` | Import (type-only) |
 | `../../types/agent-memory.js` | `IsoDateTime` | Import (type-only) |
+| `../evaluation/feedbackScoring.js` | `aggregate, failedFeedback, scoreTask` | Import |
 | `./LearningTrace.js` | `LearningTrace` | Import (type-only) |
 | `./LearningAccountant.js` | `LearningAccountant, AccountantState` | Import |
 | `./types.js` | `LoadedKnowledge` | Import (type-only) |
 
 **Exports:**
 - Interfaces: `LeafRunOptions`, `CappedAnswer`, `PersistedPlan`, `ValidationRun`, `LeafRun`
-- Functions: `capAnswer`, `feedbackFromCriteria`, `failedFeedback`, `summarize`, `accountantFrom`, `syncAccounting`, `serializeRun`, `taskRecordsJson`, `loadTasksByIds`, `loadRun`
+- Functions: `capAnswer`, `feedbackFromCriteria`, `summarize`, `accountantFrom`, `syncAccounting`, `serializeRun`, `taskRecordsJson`, `loadTasksByIds`, `loadRun`
 - Constants: `ANSWER_CAP_BYTES`, `EMPTY_METRICS`
 
 ---
@@ -7853,8 +7869,8 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/search/index` | 51 files | 1 file |
 | `src/utils/errors` | 0 files | 51 files |
 | `src/utils/logger` | 0 files | 39 files |
+| `src/types/learning` | 2 files | 35 files |
 | `src/agent/AgentMemoryManager` | 33 files | 3 files |
-| `src/types/learning` | 2 files | 34 files |
 | `src/types/skills` | 1 file | 34 files |
 | `src/core/context/AgentMemoryFacade` | 33 files | 1 file |
 | `src/agent/knowledge/KnowledgeRepository` | 12 files | 19 files |
@@ -7941,7 +7957,7 @@ graph TD
         N18[CollaborativeSynthesis]
         N19[ConflictResolver]
         N20[ConsolidationPipeline]
-        N21[...168 more]
+        N21[...169 more]
     end
 
     subgraph Cli
@@ -8132,21 +8148,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 427 |
+| Total TypeScript Files | 428 |
 | Total Modules | 12 |
-| Total Lines of Code | 140797 |
-| Total Exports | 3119 |
+| Total Lines of Code | 140763 |
+| Total Exports | 3125 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
-| Total Interfaces | 883 |
-| Total Functions | 734 |
+| Total Interfaces | 884 |
+| Total Functions | 738 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
-| Type-only Imports | 886 |
+| Type-only Imports | 887 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 427 |
+| Reachable Files | 428 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

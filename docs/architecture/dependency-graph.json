@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 427,
+    "totalFiles": 428,
     "totalModules": 12,
-    "totalExports": 3119
+    "totalExports": 3125
   },
   "entryPoints": [
     {
@@ -5683,6 +5683,16 @@
               "RubricJudge"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./feedbackScoring.js",
+            "imports": [
+              "aggregate",
+              "effectiveWeight",
+              "failedFeedback",
+              "scoreTask",
+              "UNCATEGORIZED"
+            ]
           }
         ],
         "exports": [
@@ -5792,6 +5802,43 @@
         ],
         "functions": [
           "auditRubrics"
+        ]
+      },
+      "src/agent/evaluation/feedbackScoring.ts": {
+        "description": "Shared scoring of judged feedback for `Evaluator` and the leaf-learner store.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../../types/learning.js",
+            "imports": [
+              "EvalMetrics",
+              "Feedback",
+              "TaskRecord"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": [
+          "UNCATEGORIZED",
+          "failedFeedback",
+          "effectiveWeight",
+          "mean",
+          "scoreTask",
+          "aggregate"
+        ],
+        "interfaces": [
+          "TaskScore"
+        ],
+        "functions": [
+          "failedFeedback",
+          "effectiveWeight",
+          "mean",
+          "scoreTask",
+          "aggregate"
+        ],
+        "constants": [
+          "UNCATEGORIZED"
         ]
       },
       "src/agent/evaluation/index.ts": {
@@ -9703,6 +9750,14 @@
             "typeOnly": true
           },
           {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "aggregate",
+              "failedFeedback",
+              "scoreTask"
+            ]
+          },
+          {
             "file": "./LearningTrace.js",
             "imports": [
               "LearningTrace"
@@ -9725,11 +9780,11 @@
           }
         ],
         "exports": [
+          "failedFeedback",
           "ANSWER_CAP_BYTES",
           "EMPTY_METRICS",
           "capAnswer",
           "feedbackFromCriteria",
-          "failedFeedback",
           "summarize",
           "accountantFrom",
           "syncAccounting",
@@ -9748,7 +9803,6 @@
         "functions": [
           "capAnswer",
           "feedbackFromCriteria",
-          "failedFeedback",
           "summarize",
           "accountantFrom",
           "syncAccounting",
@@ -31499,6 +31553,7 @@
           "src/agent/evaluation/Evaluator.ts",
           "src/agent/evaluation/LLMRubricJudge.ts",
           "src/agent/evaluation/RubricAudit.ts",
+          "src/agent/evaluation/feedbackScoring.ts",
           "src/agent/evaluation/index.ts",
           "src/agent/events/EventManager.ts",
           "src/agent/events/index.ts",
@@ -31904,32 +31959,32 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 427,
+    "reachableCount": 428,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 427,
+    "totalTypeScriptFiles": 428,
     "totalModules": 12,
-    "totalLinesOfCode": 140797,
-    "totalExports": 3119,
+    "totalLinesOfCode": 140763,
+    "totalExports": 3125,
     "totalClasses": 310,
-    "totalInterfaces": 883,
-    "totalFunctions": 734,
+    "totalInterfaces": 884,
+    "totalFunctions": 738,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 207,
+    "totalConstants": 208,
     "totalReExports": 1865,
-    "totalTypeOnlyImports": 886,
+    "totalTypeOnlyImports": 887,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
     "entryRoots": 4,
-    "reachableFiles": 427,
+    "reachableFiles": 428,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "unusedFilesCount": 0,
-    "unusedExportsCount": 184
+    "unusedExportsCount": 186
   }
 }
