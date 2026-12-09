@@ -21262,7 +21262,8 @@
             "file": "../utils/schemas.js",
             "imports": [
               "EntitySchema",
-              "RelationSchema"
+              "RelationSchema",
+              "SafeParseSchema"
             ]
           },
           {
@@ -32023,7 +32024,7 @@
   "statistics": {
     "totalTypeScriptFiles": 430,
     "totalModules": 12,
-    "totalLinesOfCode": 140794,
+    "totalLinesOfCode": 140790,
     "totalExports": 3122,
     "totalClasses": 310,
     "totalInterfaces": 883,

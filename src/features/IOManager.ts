@@ -37,7 +37,7 @@ import {
 import { escapeCsvCell, escapeRegExp } from '../utils/entityUtils.js';
 import { StreamingExporter, type StreamResult } from './StreamingExporter.js';
 import { BackupManager } from './BackupManager.js';
-import { EntitySchema, RelationSchema } from '../utils/schemas.js';
+import { EntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { durableWriteFile } from '../utils/durableWriteFile.js';
 import { SkillManager } from '../agent/skills/SkillManager.js';
@@ -1163,32 +1163,28 @@ export class IOManager {
     return { entities, relations };
   }
 
-  private validateImportedEntity(
-    raw: Record<string, unknown>,
-    format: 'CSV' | 'GraphML',
-    index: number,
-  ): Entity {
-    const result = EntitySchema.safeParse(sanitizeObject(raw));
-    if (!result.success) {
-      throw new Error(
-        `Invalid ${format} entity ${index}: ${formatZodErrors(result.error).join('; ')}`,
-      );
-    }
-    return result.data as Entity;
+  private validateImportedEntity(raw: Record<string, unknown>, format: 'CSV' | 'GraphML', index: number): Entity {
+    return this.validateImported<Entity>(EntitySchema, 'entity', raw, format, index);
   }
 
-  private validateImportedRelation(
+  private validateImportedRelation(raw: Record<string, unknown>, format: 'CSV' | 'GraphML', index: number): Relation {
+    return this.validateImported<Relation>(RelationSchema, 'relation', raw, format, index);
+  }
+
+  private validateImported<T>(
+    schema: SafeParseSchema<unknown>,
+    kind: 'entity' | 'relation',
     raw: Record<string, unknown>,
     format: 'CSV' | 'GraphML',
     index: number,
-  ): Relation {
-    const result = RelationSchema.safeParse(sanitizeObject(raw));
+  ): T {
+    const result = schema.safeParse(sanitizeObject(raw));
     if (!result.success) {
       throw new Error(
-        `Invalid ${format} relation ${index}: ${formatZodErrors(result.error).join('; ')}`,
+        `Invalid ${format} ${kind} ${index}: ${formatZodErrors(result.error).join('; ')}`,
       );
     }
-    return result.data as Relation;
+    return result.data as T;
   }
 
   private parseCsvImport(data: string): KnowledgeGraph {

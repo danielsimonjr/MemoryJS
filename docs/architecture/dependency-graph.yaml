@@ -14252,6 +14252,7 @@ modules:
           imports:
             - EntitySchema
             - RelationSchema
+            - SafeParseSchema
         - file: ../security/PiiRedactor.js
           imports:
             - PiiRedactor
@@ -22613,7 +22614,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 430
   totalModules: 12
-  totalLinesOfCode: 140794
+  totalLinesOfCode: 140790
   totalExports: 3122
   totalClasses: 310
   totalInterfaces: 883

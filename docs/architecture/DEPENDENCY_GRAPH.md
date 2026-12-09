@@ -5480,7 +5480,7 @@ Reachable from a root: **430** of 430 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/entityUtils.js` | `escapeCsvCell, escapeRegExp` | Import |
 | `./StreamingExporter.js` | `StreamingExporter, StreamResult` | Import |
 | `./BackupManager.js` | `BackupManager` | Import |
-| `../utils/schemas.js` | `EntitySchema, RelationSchema` | Import |
+| `../utils/schemas.js` | `EntitySchema, RelationSchema, SafeParseSchema` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `durableWriteFile` | Import |
 | `../agent/skills/SkillManager.js` | `SkillManager` | Import |
@@ -8171,7 +8171,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 430 |
 | Total Modules | 12 |
-| Total Lines of Code | 140794 |
+| Total Lines of Code | 140790 |
 | Total Exports | 3122 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
