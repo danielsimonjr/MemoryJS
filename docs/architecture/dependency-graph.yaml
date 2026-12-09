@@ -17864,9 +17864,6 @@ modules:
         - file: ../../utils/durableWriteFile.js
           imports:
             - durableWriteFile
-        - file: ../../utils/mutateMapWithFlushRollback.js
-          imports:
-            - mutateMapWithFlushRollback
         - file: ./MapFileTier.js
           imports:
             - MapFileTier
@@ -17948,6 +17945,7 @@ modules:
           imports:
             - clearMapWithFlushRollback
             - deleteFromMapWithFlushRollback
+            - mutateMapWithFlushRollback
         - file: ../../utils/RunExclusiveMutex.js
           imports:
             - RunExclusiveMutex
@@ -22563,7 +22561,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 427
   totalModules: 12
-  totalLinesOfCode: 140803
+  totalLinesOfCode: 140798
   totalExports: 3121
   totalClasses: 310
   totalInterfaces: 883

@@ -2573,14 +2573,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 169
+      "loc": 161
     },
     {
       "file": "src/search/tiered/DiskWarmTier.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 263
+      "loc": 262
     },
     {
       "file": "src/search/tiered/ITieredIndex.ts",
@@ -2601,7 +2601,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 155
+      "loc": 159
     },
     {
       "file": "src/search/tiered/TieredIndex.ts",
@@ -6801,7 +6801,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 69
+      "loc": 124
     },
     {
       "file": "tests/unit/search/tiered/DiskWarmTier.compaction.test.ts",

@@ -26321,12 +26321,6 @@
             ]
           },
           {
-            "file": "../../utils/mutateMapWithFlushRollback.js",
-            "imports": [
-              "mutateMapWithFlushRollback"
-            ]
-          },
-          {
             "file": "./MapFileTier.js",
             "imports": [
               "MapFileTier"
@@ -26449,7 +26443,8 @@
             "file": "../../utils/mutateMapWithFlushRollback.js",
             "imports": [
               "clearMapWithFlushRollback",
-              "deleteFromMapWithFlushRollback"
+              "deleteFromMapWithFlushRollback",
+              "mutateMapWithFlushRollback"
             ]
           },
           {
@@ -31936,7 +31931,7 @@
   "statistics": {
     "totalTypeScriptFiles": 427,
     "totalModules": 12,
-    "totalLinesOfCode": 140803,
+    "totalLinesOfCode": 140798,
     "totalExports": 3121,
     "totalClasses": 310,
     "totalInterfaces": 883,

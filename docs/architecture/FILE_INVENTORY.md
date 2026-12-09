@@ -405,11 +405,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/search/TemporalSearch.ts` | src | reachable | 174 |
 | `src/search/TFIDFEventSync.ts` | src | reachable | 420 |
 | `src/search/TFIDFIndexManager.ts` | src | reachable | 714 |
-| `src/search/tiered/BrotliColdTier.ts` | src | reachable | 169 |
-| `src/search/tiered/DiskWarmTier.ts` | src | reachable | 263 |
+| `src/search/tiered/BrotliColdTier.ts` | src | reachable | 161 |
+| `src/search/tiered/DiskWarmTier.ts` | src | reachable | 262 |
 | `src/search/tiered/ITieredIndex.ts` | src | reachable | 235 |
 | `src/search/tiered/LRUHotTier.ts` | src | reachable | 177 |
-| `src/search/tiered/MapFileTier.ts` | src | reachable | 155 |
+| `src/search/tiered/MapFileTier.ts` | src | reachable | 159 |
 | `src/search/tiered/TieredIndex.ts` | src | reachable | 314 |
 | `src/search/VectorStore.ts` | src | reachable | 473 |
 | `src/security/ABACPolicy.ts` | src | reachable | 271 |
@@ -1009,7 +1009,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/search/TFIDFIncrementalPersistence.test.ts` | tests | test | 103 |
 | `tests/unit/search/TFIDFIndexManager.test.ts` | tests | test | 564 |
 | `tests/unit/search/tiered/BrotliColdTier.test.ts` | tests | test | 599 |
-| `tests/unit/search/tiered/disk-tier-concurrency.test.ts` | tests | test | 69 |
+| `tests/unit/search/tiered/disk-tier-concurrency.test.ts` | tests | test | 124 |
 | `tests/unit/search/tiered/DiskWarmTier.compaction.test.ts` | tests | test | 159 |
 | `tests/unit/search/tiered/DiskWarmTier.test.ts` | tests | test | 559 |
 | `tests/unit/search/tiered/ITieredIndex.test.ts` | tests | test | 175 |

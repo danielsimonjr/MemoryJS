@@ -6782,7 +6782,6 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../../utils/compressionUtil.js` | `compress, decompress` | Import |
 | `../../utils/durableWriteFile.js` | `durableWriteFile` | Import |
-| `../../utils/mutateMapWithFlushRollback.js` | `mutateMapWithFlushRollback` | Import |
 | `./MapFileTier.js` | `MapFileTier` | Import |
 
 **Exports:**
@@ -6839,7 +6838,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../../utils/mutateMapWithFlushRollback.js` | `clearMapWithFlushRollback, deleteFromMapWithFlushRollback` | Import |
+| `../../utils/mutateMapWithFlushRollback.js` | `clearMapWithFlushRollback, deleteFromMapWithFlushRollback, mutateMapWithFlushRollback` | Import |
 | `../../utils/RunExclusiveMutex.js` | `RunExclusiveMutex` | Import |
 | `../../utils/jsonlMapFile.js` | `parseJsonlMapLines, serializeJsonlMap, JsonlMapFormat` | Import |
 | `./ITieredIndex.js` | `IIndexTier` | Import (type-only) |
@@ -8137,7 +8136,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 427 |
 | Total Modules | 12 |
-| Total Lines of Code | 140803 |
+| Total Lines of Code | 140798 |
 | Total Exports | 3121 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
