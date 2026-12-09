@@ -608,6 +608,125 @@ describe('RelationConsolidator (R3)', () => {
     expect(report.errors.some((e) => e.startsWith('[info]'))).toBe(true);
   });
 
+  // ==================== Apply failures never lose a group ====================
+
+  describe('apply failures', () => {
+    /** Wrap the real manager; `failCreate(n)` decides whether the n-th create (1-based) throws. */
+    function flaky(opts: { failCreate?: (n: number) => boolean; failDelete?: (n: number) => boolean }) {
+      let creates = 0;
+      let deletes = 0;
+      return {
+        getRelations: (name: string) => relationManager.getRelations(name),
+        createRelations: async (rels: Relation[]) => {
+          creates += 1;
+          if (opts.failCreate?.(creates)) throw new Error('create boom');
+          return relationManager.createRelations(rels);
+        },
+        deleteRelations: async (rels: Relation[]) => {
+          deletes += 1;
+          if (opts.failDelete?.(deletes)) throw new Error('delete boom');
+          return relationManager.deleteRelations(rels);
+        },
+      };
+    }
+
+    async function seedNewSurvivorGroup(): Promise<void> {
+      await seedEntities(['Bob', 'Initech', 'Dana', 'Eve']);
+      await relationManager.createRelations([
+        { from: 'Bob', to: 'Initech', relationType: 'works-at', properties: { confirmationCount: 2 } },
+        { from: 'Bob', to: 'Initech', relationType: 'WorksAt', properties: { confirmationCount: 3 } },
+        { from: 'Dana', to: 'Initech', relationType: 'works_at' },
+        { from: 'Eve', to: 'Initech', relationType: 'works_at' },
+      ]);
+    }
+
+    async function seedSameKeySurvivorGroup(): Promise<void> {
+      await seedEntities(['Alice', 'Acme', 'Carol']);
+      await relationManager.createRelations([
+        { from: 'Alice', to: 'Acme', relationType: 'works_at', properties: { confirmationCount: 1 } },
+        { from: 'Alice', to: 'Acme', relationType: 'works-at', properties: { confirmationCount: 2 } },
+        { from: 'Carol', to: 'Acme', relationType: 'works_at' },
+      ]);
+    }
+
+    const keys = (rels: Relation[]): string[] => rels.map(relationKey).sort();
+
+    it('keeps every member when the survivor create fails (new survivor key)', async () => {
+      await seedNewSurvivorGroup();
+      const before = keys(await allRelations());
+      const consolidator = new RelationConsolidator(
+        flaky({ failCreate: () => true }),
+        entityManager
+      );
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.errors).toContain(
+        'RelationConsolidator: merge failed for Bob|works_at|Initech: create boom'
+      );
+      expect(result.relationsDeleted).toBe(0);
+      expect(result.relationsCreated).toBe(0);
+      expect(keys(await allRelations())).toEqual(before);
+    });
+
+    it('keeps every member when the survivor create fails (survivor key equals a member)', async () => {
+      await seedSameKeySurvivorGroup();
+      const before = await allRelations();
+      const consolidator = new RelationConsolidator(
+        flaky({ failCreate: (n) => n === 1 }),
+        entityManager
+      );
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.errors).toContain(
+        'RelationConsolidator: merge failed for Alice|works_at|Acme: create boom'
+      );
+      expect(result.relationsDeleted).toBe(0);
+      expect(result.relationsCreated).toBe(0);
+      const after = await allRelations();
+      expect(keys(after)).toEqual(keys(before));
+      const survivor = after.find((r) => relationKey(r) === 'Alice|works_at|Acme');
+      expect(survivor?.properties?.confirmationCount).toBe(1);
+    });
+
+    it('names the lost relation when the restore also fails', async () => {
+      await seedSameKeySurvivorGroup();
+      const consolidator = new RelationConsolidator(
+        flaky({ failCreate: () => true }),
+        entityManager
+      );
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(
+        result.errors.some(
+          (e) => e.includes('restore failed') && e.includes('Alice|works_at|Acme')
+        )
+      ).toBe(true);
+      // The redundant member was never touched.
+      expect(keys(await allRelations())).toContain('Alice|works-at|Acme');
+    });
+
+    it('keeps the redundant members when their delete fails after the survivor exists', async () => {
+      await seedNewSurvivorGroup();
+      const consolidator = new RelationConsolidator(
+        flaky({ failDelete: () => true }),
+        entityManager
+      );
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.errors.some((e) => e.includes('delete boom'))).toBe(true);
+      expect(result.relationsCreated).toBe(1);
+      expect(result.relationsDeleted).toBe(0);
+      const after = keys(await allRelations());
+      expect(after).toContain('Bob|works_at|Initech');
+      expect(after).toContain('Bob|works-at|Initech');
+      expect(after).toContain('Bob|WorksAt|Initech');
+    });
+  });
+
   // ==================== RelationConsolidationStage ====================
 
   describe('RelationConsolidationStage', () => {

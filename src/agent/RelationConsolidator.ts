@@ -26,8 +26,10 @@
  *   decides what to do with the feedback. No provider = tier skipped.
  *
  * Merge semantics on `consolidate({ apply: true })` (tiers 1+2 only):
- * each merge group is applied as `deleteRelations(members)` followed by
- * `createRelations([merged])`. The merged relation carries the earliest
+ * each merge group is applied as `createRelations([merged])` followed by
+ * `deleteRelations(redundant members)`. A member that shares the merged
+ * relation's key is deleted first and restored when the create fails, so a
+ * failed merge keeps the group. The merged relation carries the earliest
  * `createdAt`, the max `weight`/`confidence`, the survivor's `properties`
  * with `confirmationCount` summed across the group. Free-form
  * `Relation.metadata` is NOT carried over (the relation-creation schema
@@ -549,23 +551,70 @@ export class RelationConsolidator {
 
   // ==================== Internals ====================
 
-  /** Delete a group's members and create the merged survivor. */
+  /**
+   * Create the merged survivor, then delete the redundant members. The
+   * create call skips a relation whose key already exists, so a member that
+   * shares the survivor's key is replaced first; it is restored when the
+   * create fails. Every other member stays until the survivor exists, so a
+   * failure never leaves the group without a survivor.
+   */
   private async applyMerge(
     members: Relation[],
     merged: Relation,
     dead: Set<string>,
     result: RelationConsolidationResult
   ): Promise<void> {
+    const survivorKey = relationKey(merged);
+    const replaced = members.filter((m) => relationKey(m) === survivorKey);
+    const redundant = members.filter((m) => relationKey(m) !== survivorKey);
+
+    if (replaced.length > 0) {
+      try {
+        await this.relationOps.deleteRelations(replaced.map(toTriple));
+      } catch (err) {
+        result.errors.push(`RelationConsolidator: merge failed for ${survivorKey}: ${errMsg(err)}`);
+        return;
+      }
+      result.relationsDeleted += replaced.length;
+    }
+
     try {
-      await this.relationOps.deleteRelations(members.map(toTriple));
-      result.relationsDeleted += members.length;
-      for (const m of members) dead.add(relationKey(m));
       await this.relationOps.createRelations([sanitizeForCreate(merged)]);
-      result.relationsCreated += 1;
-      dead.delete(relationKey(merged));
+    } catch (err) {
+      result.errors.push(`RelationConsolidator: merge failed for ${survivorKey}: ${errMsg(err)}`);
+      await this.restoreReplaced(replaced, dead, result);
+      return;
+    }
+    result.relationsCreated += 1;
+
+    if (redundant.length === 0) return;
+    try {
+      await this.relationOps.deleteRelations(redundant.map(toTriple));
     } catch (err) {
       result.errors.push(
-        `RelationConsolidator: merge failed for ${relationKey(merged)}: ${errMsg(err)}`
+        `RelationConsolidator: merge incomplete for ${survivorKey}: redundant relations not deleted: ${errMsg(err)}`
+      );
+      return;
+    }
+    result.relationsDeleted += redundant.length;
+    for (const m of redundant) dead.add(relationKey(m));
+  }
+
+  /** Re-create the members a failed merge replaced; report any that stay lost. */
+  private async restoreReplaced(
+    replaced: Relation[],
+    dead: Set<string>,
+    result: RelationConsolidationResult
+  ): Promise<void> {
+    if (replaced.length === 0) return;
+    try {
+      await this.relationOps.createRelations(replaced.map(sanitizeForCreate));
+      result.relationsDeleted -= replaced.length;
+    } catch (err) {
+      const lost = replaced.map(relationKey).join(', ');
+      for (const m of replaced) dead.add(relationKey(m));
+      result.errors.push(
+        `RelationConsolidator: restore failed, relations lost: ${lost}: ${errMsg(err)}`
       );
     }
   }
