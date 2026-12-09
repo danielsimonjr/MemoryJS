@@ -7,13 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ErrorCode.REF_CONFLICT` and `ErrorCode.REF_NOT_FOUND`. `RefConflictError` and `RefNotFoundError` use them. The code strings (`'REF_CONFLICT'`, `'REF_NOT_FOUND'`) are the same as before.
+
 ### Changed
 
 - Internal merges with no change in behaviour: one append fallback for entity, relation and failure writes (`appendEntitiesWithFallback`, `appendRelationsWithFallback` in `src/core/storageCapabilities.ts`, not exported from the barrel); `SearchFilterChain.filterByImportance` delegates to the shared filter; the file-backed index tiers run every operation through one lock helper and share one `put`; `GraphEventEmitter` stamps events in one private helper; thirty lazy getters in the context facades use `??=`.
+- Internal merges of duplicate helpers, with no behaviour change: `definedOnly` (`src/utils/definedOnly.ts`, five copies), the prompt-data escaper of `MemoryDistiller`, `MemoryReconstructor` and `LLMQueryPlanner` (`src/utils/promptData.ts`), the import validation of `IOManager` and the date filters of `entityUtils`. None of the new helper files (`definedOnly.ts`, `clamp.ts`, `promptData.ts`) is exported from a barrel.
 
 ### Fixed
 
 - `JsonlColumnStore` reads (`get`, `has`, `keys`, `entries`, `size`) return committed entries only. Before, a write changed the in-memory map before its flush landed, so a read that ran during a flush that then failed could return a value that never reached the sidecar. A write now flushes a copy of the entries and publishes it after the flush lands. Reads still do not wait for a flush.
+- `ObservationNormalizer` picks the pronoun gender from a whole word of the entity name, not from a substring. Before, "Alexandra" counted as masculine because it contains "alex", so "He" was replaced with "Alexandra". For "Alice Alexander", "She" stayed unresolved because the masculine check ran first. Names such as "Alexandria", "Bobcat", "Johnson" and "Lisabon" no longer match either. A camelCase boundary and any character that is not a letter or digit end a word. The lists of names are module constants.
+- `RelationBuilder.withWeight` and `RelationBuilder.withConfidence` now throw for `NaN`. Before, `NaN` passed the range check and was set on the relation. `RelationManager.createRelations` already refused such a relation, so no `NaN` reached storage through the manager.
+- `ProcedureManager.refineProcedure` and `RelationConsolidator.consolidate` no longer store a non-finite score. Both now clamp a score with the same rule as `HeuristicManager` and `SkillManager`: NaN and both infinities give 0. Before, NaN passed through, and `+Infinity` gave 1. A `NaN` `successRateAlpha` made `refineProcedure` return a `NaN` `successRate`. When the relation source returned a `NaN` weight or confidence, the merged relation failed schema validation after `consolidate({ apply: true })` had deleted its members, so the relation was lost and the error went into `errors`.
 
 ## [5.3.1] - 2026-12-09
 

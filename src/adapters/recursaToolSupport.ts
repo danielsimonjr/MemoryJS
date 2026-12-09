@@ -11,6 +11,7 @@ import { z } from '../utils/schema.js';
 import { isAbsolute, resolve } from 'path';
 import { ValidationError, KnowledgeGraphError } from '../utils/errors.js';
 import { resolveConfinedTreeDir } from '../agent/skills/skillTreeFs.js';
+import { definedOnly } from '../utils/definedOnly.js';
 
 /** Longest error message returned to the caller, in characters. */
 const MAX_MESSAGE_CHARS = 500;
@@ -223,15 +224,7 @@ export function reservedKeyPath(value: unknown, path = '', depth = 0): string | 
   return undefined;
 }
 
-/**
- * Drop keys whose value is `undefined`, so optional fields can be passed with `exactOptionalPropertyTypes`.
- *
- * @param obj - Object with possibly undefined values.
- * @returns A copy without the undefined keys.
- */
-export function definedOnly<T extends Record<string, unknown>>(obj: T): Partial<T> {
-  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>;
-}
+export { definedOnly };
 
 /**
  * Publish target of a skills tool: `publishDir` itself, or a relative subpath strictly below it.

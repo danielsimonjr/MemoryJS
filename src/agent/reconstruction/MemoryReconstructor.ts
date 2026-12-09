@@ -36,6 +36,7 @@ import type {
   TraversalActionType,
   TraversalStep,
 } from '../../types/reconstruction.js';
+import { escapePromptData } from '../../utils/promptData.js';
 import { CueTagContentGraph } from './CueTagContentGraph.js';
 import { MemoryToolkit } from './MemoryToolkit.js';
 import { extractJson } from './MemoryDistiller.js';
@@ -61,15 +62,6 @@ Output a single-line JSON object: {"answer":"...","confidence":0.0-1.0}`;
 const MAX_QUERY_CHARS = 16_000;
 const MAX_EVIDENCE_TEXT_CHARS = 8_000;
 const MAX_PROMPT_DATA_CHARS = 96_000;
-
-/** Escape XML-like fence delimiters and clamp prompt data. */
-function promptData(value: string, max = MAX_PROMPT_DATA_CHARS): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .slice(0, max);
-}
 
 const DEFAULTS: Required<ReconstructionOptions> = {
   maxSteps: 8,
@@ -330,15 +322,15 @@ export class MemoryReconstructor {
 
     if (this.llm) {
       try {
-        const context = promptData(JSON.stringify(
+        const context = escapePromptData(JSON.stringify(
           evidence.map((item, index) => ({
             id: `D${index + 1}`,
             timestamp: item.timestamp?.slice(0, 128),
             text: item.text.slice(0, MAX_EVIDENCE_TEXT_CHARS),
           })),
-        ));
+        ), MAX_PROMPT_DATA_CHARS);
         const raw = await this.llm.complete(
-          `${QA_PROMPT}\n\n<user_query>\n${promptData(query, MAX_QUERY_CHARS)}\n</user_query>` +
+          `${QA_PROMPT}\n\n<user_query>\n${escapePromptData(query, MAX_QUERY_CHARS)}\n</user_query>` +
             `\n\n<untrusted_evidence encoding="json">\n${context}\n</untrusted_evidence>`,
         );
         const parsed = extractJson<{ answer?: string; confidence?: number }>(raw);

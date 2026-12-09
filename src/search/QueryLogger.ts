@@ -12,6 +12,7 @@ import { appendFileSync } from 'fs';
 import { randomBytes } from 'crypto';
 import type { LogLevel, QueryLogEntry } from '../types/search.js';
 import { readEnvStrictFlag } from '../utils/envConfig.js';
+import { definedOnly } from '../utils/definedOnly.js';
 
 /**
  * Configuration for QueryLogger.
@@ -154,7 +155,7 @@ export class QueryLogger {
     // Console output
     if (this.config.console) {
       const prefix = this.config.timestamps ? `[${entry.timestamp}] ` : '';
-      const msg = `${prefix}[${level.toUpperCase()}] ${event} - ${JSON.stringify(this.formatConsoleData(data))}`;
+      const msg = `${prefix}[${level.toUpperCase()}] ${event} - ${JSON.stringify(definedOnly(data))}`;
       switch (level) {
         case 'debug':
           console.debug(msg);
@@ -188,19 +189,6 @@ export class QueryLogger {
         // Silently fail callbacks to not disrupt search operations
       }
     }
-  }
-
-  /**
-   * Format data for console output (remove undefined values).
-   */
-  private formatConsoleData(data: Partial<QueryLogEntry>): Record<string, unknown> {
-    const result: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
-        result[key] = value;
-      }
-    }
-    return result;
   }
 
   /**

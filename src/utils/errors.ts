@@ -15,6 +15,8 @@ export enum ErrorCode {
   DUPLICATE_ENTITY = 'DUPLICATE_ENTITY',
   STORAGE_CORRUPTED = 'STORAGE_CORRUPTED',
   FILE_OPERATION_ERROR = 'FILE_OPERATION_ERROR',
+  REF_CONFLICT = 'REF_CONFLICT',
+  REF_NOT_FOUND = 'REF_NOT_FOUND',
 
   // Search errors
   SEARCH_FAILED = 'SEARCH_FAILED',
@@ -273,7 +275,7 @@ export class InsufficientEntitiesError extends KnowledgeGraphError {
  */
 export class RefConflictError extends KnowledgeGraphError {
   constructor(ref: string) {
-    super(`Ref '${ref}' is already registered`, 'REF_CONFLICT', {
+    super(`Ref '${ref}' is already registered`, ErrorCode.REF_CONFLICT, {
       context: { ref },
       suggestions: [
         'Choose a different alias for the new ref',
@@ -290,7 +292,7 @@ export class RefConflictError extends KnowledgeGraphError {
  */
 export class RefNotFoundError extends KnowledgeGraphError {
   constructor(ref: string) {
-    super(`Ref '${ref}' not found`, 'REF_NOT_FOUND', {
+    super(`Ref '${ref}' not found`, ErrorCode.REF_NOT_FOUND, {
       context: { ref },
       suggestions: [
         'Check the alias spelling',
