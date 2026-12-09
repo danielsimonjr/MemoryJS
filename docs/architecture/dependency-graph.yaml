@@ -11696,16 +11696,8 @@ modules:
             - IGraphEventEmitter
             - Entity
             - Relation
-            - EntityCreatedEvent
-            - EntityUpdatedEvent
-            - EntityDeletedEvent
-            - EntityRenamedEvent
-            - RelationCreatedEvent
-            - RelationDeletedEvent
             - ObservationAddedEvent
             - ObservationDeletedEvent
-            - GraphSavedEvent
-            - GraphLoadedEvent
           typeOnly: true
         - file: ../utils/logger.js
           imports:
@@ -22561,7 +22553,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 427
   totalModules: 12
-  totalLinesOfCode: 140798
+  totalLinesOfCode: 140754
   totalExports: 3121
   totalClasses: 310
   totalInterfaces: 883
