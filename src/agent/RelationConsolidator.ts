@@ -45,6 +45,7 @@ import { cosineParts } from '../utils/textSimilarity.js';
 import type { PipelineStage, StageResult } from './ConsolidationPipeline.js';
 import type { AgentEntity, ConsolidateOptions } from '../types/agent-memory.js';
 import { fillDefaults } from '../utils/fillDefaults.js';
+import { clamp01 } from '../utils/clamp.js';
 
 // ==================== Structural dependency interfaces ====================
 
@@ -252,8 +253,6 @@ function errMsg(err: unknown): string {
 function toTriple(r: Relation): Relation {
   return { from: r.from, to: r.to, relationType: r.relationType };
 }
-
-const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
 
 /**
  * Strip a merged relation down to the fields `CreateRelationSchema`

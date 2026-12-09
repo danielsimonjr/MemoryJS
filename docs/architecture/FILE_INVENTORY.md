@@ -9,22 +9,22 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1087
+**Total files**: 1091
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 424 | A `src/` file in the module graph, reachable from a root. |
+| `reachable` | 425 | A `src/` file in the module graph, reachable from a root. |
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 627 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 630 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1087** | |
+| **Total** | **1091** | |
 
 ## Per-area counts
 
@@ -33,8 +33,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `benchmarks` | 5 |
 | `config` | 2 |
 | `examples` | 15 |
-| `src` | 428 |
-| `tests` | 627 |
+| `src` | 429 |
+| `tests` | 630 |
 | `tools` | 10 |
 
 ## All files
@@ -124,7 +124,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/harness/InteractionLogBlobs.ts` | src | reachable | 133 |
 | `src/agent/harness/InteractionLogFormat.ts` | src | reachable | 390 |
 | `src/agent/harness/InteractionLogRegex.ts` | src | reachable | 180 |
-| `src/agent/HeuristicManager.ts` | src | reachable | 342 |
+| `src/agent/HeuristicManager.ts` | src | reachable | 338 |
 | `src/agent/ImportanceScorer.ts` | src | reachable | 91 |
 | `src/agent/index.ts` | src | reachable | 641 |
 | `src/agent/InMemoryBackend.ts` | src | reachable | 115 |
@@ -202,7 +202,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/procedural/graph/prompts.ts` | src | reachable | 96 |
 | `src/agent/procedural/graph/tokenTail.ts` | src | reachable | 51 |
 | `src/agent/procedural/index.ts` | src | reachable | 30 |
-| `src/agent/procedural/ProcedureManager.ts` | src | reachable | 247 |
+| `src/agent/procedural/ProcedureManager.ts` | src | reachable | 242 |
 | `src/agent/procedural/ProcedureStore.ts` | src | reachable | 763 |
 | `src/agent/procedural/StepSequencer.ts` | src | reachable | 86 |
 | `src/agent/ProfileManager.ts` | src | reachable | 241 |
@@ -221,7 +221,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/reconstruction/MemoryToolkit.ts` | src | reachable | 111 |
 | `src/agent/reconstruction/ReconstructiveMemory.ts` | src | reachable | 151 |
 | `src/agent/recordQuery.ts` | src | reachable | 30 |
-| `src/agent/RelationConsolidator.ts` | src | reachable | 962 |
+| `src/agent/RelationConsolidator.ts` | src | reachable | 961 |
 | `src/agent/retrieval/ActiveRetrievalController.ts` | src | reachable | 205 |
 | `src/agent/retrieval/index.ts` | src | reachable | 20 |
 | `src/agent/retrieval/QueryRewriter.ts` | src | reachable | 83 |
@@ -234,7 +234,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/SessionQueryBuilder.ts` | src | reachable | 541 |
 | `src/agent/skills/index.ts` | src | reachable | 56 |
 | `src/agent/skills/SkillFormat.ts` | src | reachable | 423 |
-| `src/agent/skills/SkillManager.ts` | src | reachable | 448 |
+| `src/agent/skills/SkillManager.ts` | src | reachable | 445 |
 | `src/agent/skills/SkillPublisher.ts` | src | reachable | 318 |
 | `src/agent/skills/skillRecordUtils.ts` | src | reachable | 132 |
 | `src/agent/skills/skillTreeFs.ts` | src | reachable | 132 |
@@ -436,6 +436,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/BatchProcessor.ts` | src | reachable | 526 |
 | `src/utils/boundedTopK.ts` | src | reachable | 57 |
 | `src/utils/CachePressureCoordinator.ts` | src | reachable | 177 |
+| `src/utils/clamp.ts` | src | reachable | 18 |
 | `src/utils/compressedCache.ts` | src | reachable | 493 |
 | `src/utils/compression/CompressedMap.ts` | src | reachable | 295 |
 | `src/utils/compression/ICompressionAdapter.ts` | src | reachable | 176 |
@@ -702,6 +703,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/procedural/graph/ProcedureGraphAdapter.test.ts` | tests | test | 135 |
 | `tests/unit/agent/procedural/graph/prompts.test.ts` | tests | test | 49 |
 | `tests/unit/agent/procedural/graph/tokenTail.test.ts` | tests | test | 93 |
+| `tests/unit/agent/ProcedureManager.nan.test.ts` | tests | test | 74 |
 | `tests/unit/agent/ProcedureManager.test.ts` | tests | test | 565 |
 | `tests/unit/agent/ProcedureStore.test.ts` | tests | test | 666 |
 | `tests/unit/agent/profile-manager-basics.test.ts` | tests | test | 79 |
@@ -718,6 +720,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/reconstruction/ReconstructiveMemory.test.ts` | tests | test | 135 |
 | `tests/unit/agent/recordQuery.test.ts` | tests | test | 23 |
 | `tests/unit/agent/ReflectionStage.test.ts` | tests | test | 344 |
+| `tests/unit/agent/RelationConsolidator.nan.test.ts` | tests | test | 91 |
 | `tests/unit/agent/RelationConsolidator.test.ts` | tests | test | 678 |
 | `tests/unit/agent/RoleProfiles.test.ts` | tests | test | 255 |
 | `tests/unit/agent/RuleEvaluator.test.ts` | tests | test | 310 |
@@ -1045,6 +1048,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/BatchProcessor.test.ts` | tests | test | 672 |
 | `tests/unit/utils/boundedTopK.test.ts` | tests | test | 18 |
 | `tests/unit/utils/CachePressureCoordinator.test.ts` | tests | test | 108 |
+| `tests/unit/utils/clamp.test.ts` | tests | test | 31 |
 | `tests/unit/utils/compressedCache.test.ts` | tests | test | 601 |
 | `tests/unit/utils/compression/compressedEntityCache-wiring.test.ts` | tests | test | 110 |
 | `tests/unit/utils/compression/CompressedMap.test.ts` | tests | test | 464 |

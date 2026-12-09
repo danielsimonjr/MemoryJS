@@ -28,6 +28,7 @@ import { ProcedureStore } from './ProcedureStore.js';
 import { StepSequencer } from './StepSequencer.js';
 import { randomUUID } from 'crypto';
 import { jaccard, tokenizeToSet } from '../../utils/textSimilarity.js';
+import { clamp01 } from '../../utils/clamp.js';
 
 /** Options for {@link ProcedureManager}. */
 export interface ProcedureManagerConfig {
@@ -237,10 +238,4 @@ export class ProcedureManager {
     await this.store.update(updated);
     return updated;
   }
-}
-
-// -------- internals --------
-
-function clamp01(x: number): number {
-  return Math.max(0, Math.min(1, x));
 }

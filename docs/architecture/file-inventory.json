@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1087,
+  "totalFiles": 1091,
   "byDisposition": {
-    "reachable": 424,
+    "reachable": 425,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 627,
+    "test": 630,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 428,
-    "tests": 627,
+    "src": 429,
+    "tests": 630,
     "tools": 10,
     "config": 2
   },
@@ -606,7 +606,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 342
+      "loc": 338
     },
     {
       "file": "src/agent/ImportanceScorer.ts",
@@ -1152,7 +1152,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 247
+      "loc": 242
     },
     {
       "file": "src/agent/procedural/ProcedureStore.ts",
@@ -1285,7 +1285,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 962
+      "loc": 961
     },
     {
       "file": "src/agent/retrieval/ActiveRetrievalController.ts",
@@ -1376,7 +1376,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 448
+      "loc": 445
     },
     {
       "file": "src/agent/skills/SkillPublisher.ts",
@@ -2784,6 +2784,13 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 177
+    },
+    {
+      "file": "src/utils/clamp.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 18
     },
     {
       "file": "src/utils/compressedCache.ts",
@@ -4648,6 +4655,13 @@
       "loc": 93
     },
     {
+      "file": "tests/unit/agent/ProcedureManager.nan.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 74
+    },
+    {
       "file": "tests/unit/agent/ProcedureManager.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -4758,6 +4772,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 344
+    },
+    {
+      "file": "tests/unit/agent/RelationConsolidator.nan.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 91
     },
     {
       "file": "tests/unit/agent/RelationConsolidator.test.ts",
@@ -7047,6 +7068,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 108
+    },
+    {
+      "file": "tests/unit/utils/clamp.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 31
     },
     {
       "file": "tests/unit/utils/compressedCache.test.ts",

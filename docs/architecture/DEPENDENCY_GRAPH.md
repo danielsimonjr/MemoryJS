@@ -46,7 +46,7 @@ The codebase is organized into the following modules:
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 56 files
+- **utils**: 57 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **429** of 429 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -913,6 +913,7 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `isHeuristicMemory, toIsoDateTime` | Import |
 | `../core/EntityManager.js` | `EntityManager` | Import (type-only) |
 | `../utils/errors.js` | `VersionConflictError, EntityNotFoundError` | Import |
+| `../utils/clamp.js` | `clamp01` | Import |
 
 **Exports:**
 - Classes: `HeuristicManager`
@@ -1180,6 +1181,7 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ConsolidationPipeline.js` | `PipelineStage, StageResult` | Import (type-only) |
 | `../types/agent-memory.js` | `AgentEntity, ConsolidateOptions` | Import (type-only) |
 | `../utils/fillDefaults.js` | `fillDefaults` | Import |
+| `../utils/clamp.js` | `clamp01` | Import |
 
 **Exports:**
 - Classes: `RelationConsolidator`, `RelationConsolidationStage`
@@ -2878,6 +2880,7 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ProcedureStore.js` | `ProcedureStore` | Import |
 | `./StepSequencer.js` | `StepSequencer` | Import |
 | `../../utils/textSimilarity.js` | `jaccard, tokenizeToSet` | Import |
+| `../../utils/clamp.js` | `clamp01` | Import |
 
 **Exports:**
 - Classes: `ProcedureManager`
@@ -3616,6 +3619,7 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../utils/tokenEstimate.js` | `estimateTokensFromText` | Import |
 | `../../utils/envConfig.js` | `readEnvNumber` | Import |
 | `../../utils/definedOnly.js` | `definedOnly` | Import |
+| `../../utils/clamp.js` | `clamp01` | Import |
 | `../../utils/errors.js` | `ValidationError, VersionConflictError` | Import |
 | `../../core/EntityManager.js` | `EntityManager` | Import |
 | `../../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
@@ -7283,6 +7287,13 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/clamp.ts` - Numeric clamp helper for unit-interval scores.
+
+**Exports:**
+- Functions: `clamp01`
+
+---
+
 ### `src/utils/compressedCache.ts` - Compressed Cache Utility
 
 **Node.js Built-in Dependencies:**
@@ -7883,9 +7894,9 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/context/LearningFacade` | 22 files | 3 files |
 | `src/agent/ContextWindowManager` | 18 files | 6 files |
 | `src/cli/formatters` | 4 files | 20 files |
+| `src/agent/skills/SkillManager` | 13 files | 10 files |
 | `src/utils/envConfig` | 1 file | 22 files |
 | `src/agent/learning/LearningTrace` | 11 files | 11 files |
-| `src/agent/skills/SkillManager` | 12 files | 10 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
 | `src/search/SearchManager` | 17 files | 5 files |
 | `src/search/RankedSearch` | 12 files | 9 files |
@@ -8053,7 +8064,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...46 more]
+        N94[...47 more]
     end
 
     subgraph Workers
@@ -8144,21 +8155,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 428 |
+| Total TypeScript Files | 429 |
 | Total Modules | 12 |
-| Total Lines of Code | 140781 |
-| Total Exports | 3120 |
+| Total Lines of Code | 140786 |
+| Total Exports | 3121 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
 | Total Interfaces | 883 |
-| Total Functions | 734 |
+| Total Functions | 735 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 886 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 428 |
+| Reachable Files | 429 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

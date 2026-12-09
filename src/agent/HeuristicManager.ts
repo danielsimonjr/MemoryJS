@@ -33,6 +33,7 @@ import type {
 import { isHeuristicMemory, toIsoDateTime } from '../types/agent-memory.js';
 import type { EntityManager } from '../core/EntityManager.js';
 import { VersionConflictError, EntityNotFoundError } from '../utils/errors.js';
+import { clamp01 } from '../utils/clamp.js';
 
 /** Input shape for `add`. */
 export interface AddHeuristicOptions {
@@ -316,11 +317,6 @@ export class HeuristicManager {
 
 function tokenSet(s: string): Set<string> {
   return tokenSetWithoutStopwords(s, ENGLISH_STOPWORDS_SMALL, 2);
-}
-
-function clamp01(n: number): number {
-  if (!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(1, n));
 }
 
 /**

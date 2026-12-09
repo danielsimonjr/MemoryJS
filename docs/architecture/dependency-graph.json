@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 428,
+    "totalFiles": 429,
     "totalModules": 12,
-    "totalExports": 3120
+    "totalExports": 3121
   },
   "entryPoints": [
     {
@@ -3054,6 +3054,12 @@
               "VersionConflictError",
               "EntityNotFoundError"
             ]
+          },
+          {
+            "file": "../utils/clamp.js",
+            "imports": [
+              "clamp01"
+            ]
           }
         ],
         "exports": [
@@ -3822,6 +3828,12 @@
             "file": "../utils/fillDefaults.js",
             "imports": [
               "fillDefaults"
+            ]
+          },
+          {
+            "file": "../utils/clamp.js",
+            "imports": [
+              "clamp01"
             ]
           }
         ],
@@ -11955,6 +11967,12 @@
               "jaccard",
               "tokenizeToSet"
             ]
+          },
+          {
+            "file": "../../utils/clamp.js",
+            "imports": [
+              "clamp01"
+            ]
           }
         ],
         "exports": [
@@ -14535,6 +14553,12 @@
             "file": "../../utils/definedOnly.js",
             "imports": [
               "definedOnly"
+            ]
+          },
+          {
+            "file": "../../utils/clamp.js",
+            "imports": [
+              "clamp01"
             ]
           },
           {
@@ -28657,6 +28681,18 @@
           "BoundedTopK"
         ]
       },
+      "src/utils/clamp.ts": {
+        "description": "Numeric clamp helper for unit-interval scores.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "clamp01"
+        ],
+        "functions": [
+          "clamp01"
+        ]
+      },
       "src/utils/compressedCache.ts": {
         "description": "Compressed Cache Utility",
         "externalDependencies": [],
@@ -31886,6 +31922,7 @@
           "src/utils/WorkerPoolManager.ts",
           "src/utils/WorkerTaskManager.ts",
           "src/utils/boundedTopK.ts",
+          "src/utils/clamp.ts",
           "src/utils/compressedCache.ts",
           "src/utils/compression/CompressedMap.ts",
           "src/utils/compression/ICompressionAdapter.ts",
@@ -31946,19 +31983,19 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 428,
+    "reachableCount": 429,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 428,
+    "totalTypeScriptFiles": 429,
     "totalModules": 12,
-    "totalLinesOfCode": 140781,
-    "totalExports": 3120,
+    "totalLinesOfCode": 140786,
+    "totalExports": 3121,
     "totalClasses": 310,
     "totalInterfaces": 883,
-    "totalFunctions": 734,
+    "totalFunctions": 735,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 207,
@@ -31967,7 +32004,7 @@
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
     "entryRoots": 4,
-    "reachableFiles": 428,
+    "reachableFiles": 429,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
