@@ -17,6 +17,7 @@ import { tokenizeToSet } from '../utils/textSimilarity.js';
 import { clampedHalfLifeScore } from '../utils/halfLife.js';
 import { computeDegreeMap, normalizedDegree, type DegreeMap } from './connectivity.js';
 import { hasDeltaPrimitives } from '../core/storageCapabilities.js';
+import { omitNamedEndpoints } from '../core/storageCache.js';
 
 // Re-export for convenience
 export type { DecayResult, ForgetOptions, ForgetResult } from '../types/agent-memory.js';
@@ -741,17 +742,7 @@ export class DecayEngine {
       if (typeof this.storage.deleteEntities === 'function') {
         await this.storage.deleteEntities(forgottenNames);
       } else {
-        const forgottenSet = new Set(forgottenNames);
-        const updatedEntities = graph.entities.filter(
-          e => !forgottenSet.has(e.name)
-        );
-        const updatedRelations = graph.relations.filter(
-          r => !forgottenSet.has(r.from) && !forgottenSet.has(r.to)
-        );
-        await this.storage.saveGraph({
-          entities: updatedEntities,
-          relations: updatedRelations,
-        });
+        await this.storage.saveGraph(omitNamedEndpoints(graph, new Set(forgottenNames)));
       }
     }
 

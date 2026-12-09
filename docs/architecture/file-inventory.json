@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1086,
+  "totalFiles": 1087,
   "byDisposition": {
     "reachable": 424,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 626,
+    "test": 627,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 428,
-    "tests": 626,
+    "tests": 627,
     "tools": 10,
     "config": 2
   },
@@ -417,7 +417,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 827
+      "loc": 818
     },
     {
       "file": "src/agent/DecayScheduler.ts",
@@ -3897,6 +3897,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 1753
+    },
+    {
+      "file": "tests/unit/agent/DecayEngine.forgetRewrite.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 95
     },
     {
       "file": "tests/unit/agent/DecayEngine.reinforceBatch.test.ts",

@@ -1362,6 +1362,9 @@ modules:
         - file: ../core/storageCapabilities.js
           imports:
             - hasDeltaPrimitives
+        - file: ../core/storageCache.js
+          imports:
+            - omitNamedEndpoints
         - file: ../types/agent-memory.js
           imports:
             - DecayResult
@@ -22591,7 +22594,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 428
   totalModules: 12
-  totalLinesOfCode: 140769
+  totalLinesOfCode: 140760
   totalExports: 3126
   totalClasses: 310
   totalInterfaces: 884

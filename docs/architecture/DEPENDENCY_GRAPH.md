@@ -621,6 +621,7 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/halfLife.js` | `clampedHalfLifeScore` | Import |
 | `./connectivity.js` | `computeDegreeMap, normalizedDegree, DegreeMap` | Import |
 | `../core/storageCapabilities.js` | `hasDeltaPrimitives` | Import |
+| `../core/storageCache.js` | `omitNamedEndpoints` | Import |
 | `../types/agent-memory.js` | `DecayResult, ForgetOptions, ForgetResult` | Re-export (type-only) |
 
 **Exports:**
@@ -7894,10 +7895,10 @@ Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/agent/skills/SkillManager` | 11 files | 10 files |
 | `src/search/RankedSearch` | 12 files | 9 files |
 | `src/utils/entityUtils` | 3 files | 18 files |
+| `src/agent/DecayEngine` | 9 files | 11 files |
 | `src/agent/learning/LeafLearner` | 10 files | 10 files |
 | `src/core/ObservationManager` | 12 files | 8 files |
 | `src/features/IOManager` | 16 files | 4 files |
-| `src/types/proceduralGraph` | 0 files | 20 files |
 
 ---
 
@@ -8150,7 +8151,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 428 |
 | Total Modules | 12 |
-| Total Lines of Code | 140769 |
+| Total Lines of Code | 140760 |
 | Total Exports | 3126 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
