@@ -33,6 +33,24 @@ export interface NormalizationResult {
   keywords?: string[];
 }
 
+/** First names that give a masculine pronoun hint (lowercase). */
+const MASCULINE_NAMES: ReadonlySet<string> = new Set(['john', 'james', 'bob', 'mike', 'david', 'alex']);
+
+/** First names that give a feminine pronoun hint (lowercase). */
+const FEMININE_NAMES: ReadonlySet<string> = new Set(['alice', 'jane', 'sarah', 'mary', 'emma', 'lisa']);
+
+/**
+ * True when one whole word of the name is in `names`. A camelCase boundary or any character that is
+ * not a letter or digit ends a word, so "Alexandra" and "Johnson" do not match "alex" and "john".
+ */
+function hasNameToken(name: string, names: ReadonlySet<string>): boolean {
+  return name
+    .replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, '$1 $2')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .some(token => names.has(token));
+}
+
 /**
  * Observation Normalizer transforms observations to self-contained facts.
  *
@@ -127,8 +145,8 @@ export class ObservationNormalizer {
     let changed = false;
 
     // Determine gender hint from entity type or name patterns
-    const isMasculine = this.guessMasculine(entity);
-    const isFeminine = this.guessFeminine(entity);
+    const isMasculine = hasNameToken(entity.name, MASCULINE_NAMES);
+    const isFeminine = hasNameToken(entity.name, FEMININE_NAMES);
 
     // Replace pronouns based on detected gender
     if (isMasculine) {
@@ -158,16 +176,6 @@ export class ObservationNormalizer {
     }
 
     return { text: result, changed };
-  }
-
-  private guessMasculine(entity: Entity): boolean {
-    const masculineNames = ['john', 'james', 'bob', 'mike', 'david', 'alex'];
-    return masculineNames.some(n => entity.name.toLowerCase().includes(n));
-  }
-
-  private guessFeminine(entity: Entity): boolean {
-    const feminineNames = ['alice', 'jane', 'sarah', 'mary', 'emma', 'lisa'];
-    return feminineNames.some(n => entity.name.toLowerCase().includes(n));
   }
 
   /**

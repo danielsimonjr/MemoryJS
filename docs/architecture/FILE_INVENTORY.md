@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1094
+**Total files**: 1095
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 632 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 633 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1094** | |
+| **Total** | **1095** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 2 |
 | `examples` | 15 |
 | `src` | 430 |
-| `tests` | 632 |
+| `tests` | 633 |
 | `tools` | 10 |
 
 ## All files
@@ -344,7 +344,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/features/IOManager.ts` | src | reachable | 2169 |
 | `src/features/KeywordExtractor.ts` | src | reachable | 150 |
 | `src/features/ObservableDataModelAdapter.ts` | src | reachable | 360 |
-| `src/features/ObservationNormalizer.ts` | src | reachable | 266 |
+| `src/features/ObservationNormalizer.ts` | src | reachable | 274 |
 | `src/features/SemanticForget.ts` | src | reachable | 189 |
 | `src/features/StreamingExporter.ts` | src | reachable | 311 |
 | `src/features/TagManager.ts` | src | reachable | 255 |
@@ -919,6 +919,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/IOManager.test.ts` | tests | test | 1778 |
 | `tests/unit/features/IOManager.xmlGoldens.test.ts` | tests | test | 236 |
 | `tests/unit/features/ObservableDataModelAdapter.test.ts` | tests | test | 446 |
+| `tests/unit/features/ObservationNormalizer.names.test.ts` | tests | test | 78 |
 | `tests/unit/features/ObservationNormalizer.test.ts` | tests | test | 339 |
 | `tests/unit/features/pii-redaction-export.test.ts` | tests | test | 224 |
 | `tests/unit/features/semantic-forget-exact.test.ts` | tests | test | 81 |

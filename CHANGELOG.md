@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `ObservationNormalizer` picks the pronoun gender from a whole word of the entity name, not from a substring. Before, "Alexandra" counted as masculine because it contains "alex", so "She" stayed unresolved and "He" was replaced. Names such as "Alexandria", "Bobcat", "Johnson" and "Lisabon" no longer match either. A camelCase boundary and any character that is not a letter or digit end a word. The lists of names are module constants.
 - `RelationBuilder.withWeight` and `RelationBuilder.withConfidence` now throw for `NaN`. Before, `NaN` passed the range check and was set on the relation. `RelationManager.createRelations` already refused such a relation, so no `NaN` reached storage through the manager.
 - `ProcedureManager.refineProcedure` and `RelationConsolidator.consolidate` no longer store a non-finite score. Both now clamp a score with the same rule as `HeuristicManager` and `SkillManager`: NaN and both infinities give 0. Before, NaN passed through, and `+Infinity` gave 1. A `NaN` `successRateAlpha` made `refineProcedure` return and store a `NaN` `successRate`. A merged relation with a `NaN` weight or confidence failed schema validation after `consolidate({ apply: true })` had deleted its members, so the relation was lost and the error went into `errors`.
 
