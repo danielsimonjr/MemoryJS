@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1082,
+  "totalFiles": 1087,
   "byDisposition": {
-    "reachable": 423,
+    "reachable": 424,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 623,
+    "test": 627,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 427,
-    "tests": 623,
+    "src": 428,
+    "tests": 627,
     "tools": 10,
     "config": 2
   },
@@ -235,7 +235,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 257
+      "loc": 250
     },
     {
       "file": "src/adapters/RestRouter.ts",
@@ -263,7 +263,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 265
+      "loc": 256
     },
     {
       "file": "src/agent/AgentMemoryManager.ts",
@@ -1376,7 +1376,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 451
+      "loc": 448
     },
     {
       "file": "src/agent/skills/SkillPublisher.ts",
@@ -1845,7 +1845,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1463
+      "loc": 1461
     },
     {
       "file": "src/core/HierarchyManager.ts",
@@ -2447,7 +2447,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 213
+      "loc": 201
     },
     {
       "file": "src/search/QueryParser.ts",
@@ -2826,6 +2826,13 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 344
+    },
+    {
+      "file": "src/utils/definedOnly.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 17
     },
     {
       "file": "src/utils/Diagnostics.ts",
@@ -3680,6 +3687,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 144
+    },
+    {
+      "file": "tests/unit/agent/AgentMemoryConfig.mergeConfig.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 36
     },
     {
       "file": "tests/unit/agent/AgentMemoryManager.collaborativeSynthesis.test.ts",
@@ -5418,6 +5432,13 @@
       "loc": 75
     },
     {
+      "file": "tests/unit/core/GraphTraversal.definedOptions.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 56
+    },
+    {
       "file": "tests/unit/core/GraphTraversal.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6552,6 +6573,13 @@
       "loc": 759
     },
     {
+      "file": "tests/unit/search/QueryLogger.consoleData.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 32
+    },
+    {
       "file": "tests/unit/search/QueryLogger.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -7054,6 +7082,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 551
+    },
+    {
+      "file": "tests/unit/utils/definedOnly.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 61
     },
     {
       "file": "tests/unit/utils/deleteFromMapWithFlushRollback.test.ts",

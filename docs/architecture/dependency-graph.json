@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 427,
+    "totalFiles": 428,
     "totalModules": 12,
-    "totalExports": 3119
+    "totalExports": 3120
   },
   "entryPoints": [
     {
@@ -747,9 +747,16 @@
             "imports": [
               "resolveConfinedTreeDir"
             ]
+          },
+          {
+            "file": "../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
+            ]
           }
         ],
         "exports": [
+          "definedOnly",
           "defineTool",
           "makeToolSet",
           "messageOf",
@@ -758,7 +765,6 @@
           "issuesOf",
           "jsonSchemaOf",
           "reservedKeyPath",
-          "definedOnly",
           "publishTargetOf",
           "ToolFailure"
         ],
@@ -780,7 +786,6 @@
           "issuesOf",
           "jsonSchemaOf",
           "reservedKeyPath",
-          "definedOnly",
           "publishTargetOf"
         ]
       }
@@ -1031,6 +1036,12 @@
               "ProfileManagerConfig"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
+            ]
           }
         ],
         "exports": [
@@ -14521,6 +14532,12 @@
             ]
           },
           {
+            "file": "../../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
+            ]
+          },
+          {
             "file": "../../utils/errors.js",
             "imports": [
               "ValidationError",
@@ -17302,6 +17319,12 @@
             "file": "../utils/relationHelpers.js",
             "imports": [
               "walkParents"
+            ]
+          },
+          {
+            "file": "../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
             ]
           }
         ],
@@ -24096,6 +24119,12 @@
             "imports": [
               "readEnvStrictFlag"
             ]
+          },
+          {
+            "file": "../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
+            ]
           }
         ],
         "exports": [
@@ -28870,6 +28899,18 @@
           "STREAMING_CONFIG"
         ]
       },
+      "src/utils/definedOnly.ts": {
+        "description": "Object helper that drops keys whose value is `undefined`.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "definedOnly"
+        ],
+        "functions": [
+          "definedOnly"
+        ]
+      },
       "src/utils/durableWriteFile.ts": {
         "description": "Durable file write helper",
         "externalDependencies": [],
@@ -31851,6 +31892,7 @@
           "src/utils/compressionUtil.ts",
           "src/utils/confinedPath.ts",
           "src/utils/constants.ts",
+          "src/utils/definedOnly.ts",
           "src/utils/durableWriteFile.ts",
           "src/utils/entityUtils.ts",
           "src/utils/envConfig.ts",
@@ -31904,16 +31946,16 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 427,
+    "reachableCount": 428,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 427,
+    "totalTypeScriptFiles": 428,
     "totalModules": 12,
-    "totalLinesOfCode": 140797,
-    "totalExports": 3119,
+    "totalLinesOfCode": 140781,
+    "totalExports": 3120,
     "totalClasses": 310,
     "totalInterfaces": 883,
     "totalFunctions": 734,
@@ -31925,7 +31967,7 @@
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
     "entryRoots": 4,
-    "reachableFiles": 427,
+    "reachableFiles": 428,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,

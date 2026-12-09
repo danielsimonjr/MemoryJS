@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 427
+  totalFiles: 428
   totalModules: 12
-  totalExports: 3119
+  totalExports: 3120
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -513,7 +513,11 @@ modules:
         - file: ../agent/skills/skillTreeFs.js
           imports:
             - resolveConfinedTreeDir
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
+        - definedOnly
         - defineTool
         - makeToolSet
         - messageOf
@@ -522,7 +526,6 @@ modules:
         - issuesOf
         - jsonSchemaOf
         - reservedKeyPath
-        - definedOnly
         - publishTargetOf
         - ToolFailure
       classes:
@@ -541,7 +544,6 @@ modules:
         - issuesOf
         - jsonSchemaOf
         - reservedKeyPath
-        - definedOnly
         - publishTargetOf
   agent:
     src/agent/AccessTracker.ts:
@@ -698,6 +700,9 @@ modules:
           imports:
             - ProfileManagerConfig
           typeOnly: true
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
         - loadConfigFromEnv
         - mergeConfig
@@ -10064,6 +10069,9 @@ modules:
         - file: ../../utils/envConfig.js
           imports:
             - readEnvNumber
+        - file: ../../utils/definedOnly.js
+          imports:
+            - definedOnly
         - file: ../../utils/errors.js
           imports:
             - ValidationError
@@ -11841,6 +11849,9 @@ modules:
         - file: ../utils/relationHelpers.js
           imports:
             - walkParents
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
         - DEFAULT_ALL_PATHS_MAX_PATHS
         - DEFAULT_ALL_PATHS_MAX_EXPANSIONS
@@ -16275,6 +16286,9 @@ modules:
         - file: ../utils/envConfig.js
           imports:
             - readEnvStrictFlag
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
         - QueryLogger
       classes:
@@ -19984,6 +19998,15 @@ modules:
         - SEMANTIC_SEARCH_LIMITS
         - OPENAI_API_CONFIG
         - STREAMING_CONFIG
+    src/utils/definedOnly.ts:
+      description: Object helper that drops keys whose value is `undefined`.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - definedOnly
+      functions:
+        - definedOnly
     src/utils/durableWriteFile.ts:
       description: Durable file write helper
       externalDependencies: []
@@ -22496,6 +22519,7 @@ dependencyGraph:
         - src/utils/compressionUtil.ts
         - src/utils/confinedPath.ts
         - src/utils/constants.ts
+        - src/utils/definedOnly.ts
         - src/utils/durableWriteFile.ts
         - src/utils/entityUtils.ts
         - src/utils/envConfig.ts
@@ -22541,15 +22565,15 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 427
+  reachableCount: 428
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 427
+  totalTypeScriptFiles: 428
   totalModules: 12
-  totalLinesOfCode: 140797
-  totalExports: 3119
+  totalLinesOfCode: 140781
+  totalExports: 3120
   totalClasses: 310
   totalInterfaces: 883
   totalFunctions: 734
@@ -22561,7 +22585,7 @@ statistics:
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
   entryRoots: 4
-  reachableFiles: 427
+  reachableFiles: 428
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0

@@ -46,7 +46,7 @@ The codebase is organized into the following modules:
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 55 files
+- **utils**: 56 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **428** of 428 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -270,12 +270,13 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/schema.js` | `z` | Import |
 | `../utils/errors.js` | `ValidationError, KnowledgeGraphError` | Import |
 | `../agent/skills/skillTreeFs.js` | `resolveConfinedTreeDir` | Import |
+| `../utils/definedOnly.js` | `definedOnly` | Import |
 
 **Exports:**
 - Classes: `ToolFailure`
 - Interfaces: `ToolDescriptor`, `ToolSet`, `ToolEntry`, `ToolSpec`
 - Types: `RecursaToolResult`
-- Functions: `defineTool`, `makeToolSet`, `messageOf`, `fail`, `failureOf`, `issuesOf`, `jsonSchemaOf`, `reservedKeyPath`, `definedOnly`, `publishTargetOf`
+- Functions: `defineTool`, `makeToolSet`, `messageOf`, `fail`, `failureOf`, `issuesOf`, `jsonSchemaOf`, `reservedKeyPath`, `publishTargetOf`
 
 ---
 
@@ -340,6 +341,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `./CollaborativeSynthesis.js` | `CollaborativeSynthesisConfig` | Import (type-only) |
 | `../core/GraphTraversal.js` | `GraphTraversal` | Import (type-only) |
 | `./ProfileManager.js` | `ProfileManagerConfig` | Import (type-only) |
+| `../utils/definedOnly.js` | `definedOnly` | Import |
 
 **Exports:**
 - Interfaces: `AgentMemoryConfig`
@@ -3613,6 +3615,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../utils/textSimilarity.js` | `jaccard` | Import |
 | `../../utils/tokenEstimate.js` | `estimateTokensFromText` | Import |
 | `../../utils/envConfig.js` | `readEnvNumber` | Import |
+| `../../utils/definedOnly.js` | `definedOnly` | Import |
 | `../../utils/errors.js` | `ValidationError, VersionConflictError` | Import |
 | `../../core/EntityManager.js` | `EntityManager` | Import |
 | `../../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
@@ -4495,6 +4498,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/index.js` | `checkCancellation` | Import |
 | `../utils/textSimilarity.js` | `jaccard, tokenizeToSet` | Import |
 | `../utils/relationHelpers.js` | `walkParents` | Import |
+| `../utils/definedOnly.js` | `definedOnly` | Import |
 
 **Exports:**
 - Classes: `GraphTraversal`
@@ -6247,6 +6251,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../types/search.js` | `LogLevel, QueryLogEntry` | Import (type-only) |
 | `../utils/envConfig.js` | `readEnvStrictFlag` | Import |
+| `../utils/definedOnly.js` | `definedOnly` | Import |
 
 **Exports:**
 - Classes: `QueryLogger`
@@ -7366,6 +7371,13 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/definedOnly.ts` - Object helper that drops keys whose value is `undefined`.
+
+**Exports:**
+- Functions: `definedOnly`
+
+---
+
 ### `src/utils/durableWriteFile.ts` - Durable file write helper
 
 **Node.js Built-in Dependencies:**
@@ -7873,15 +7885,15 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/cli/formatters` | 4 files | 20 files |
 | `src/utils/envConfig` | 1 file | 22 files |
 | `src/agent/learning/LearningTrace` | 11 files | 11 files |
+| `src/agent/skills/SkillManager` | 12 files | 10 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
 | `src/search/SearchManager` | 17 files | 5 files |
-| `src/agent/skills/SkillManager` | 11 files | 10 files |
 | `src/search/RankedSearch` | 12 files | 9 files |
 | `src/utils/entityUtils` | 3 files | 18 files |
+| `src/agent/AgentMemoryConfig` | 16 files | 4 files |
 | `src/agent/learning/LeafLearner` | 10 files | 10 files |
 | `src/core/ObservationManager` | 12 files | 8 files |
 | `src/features/IOManager` | 16 files | 4 files |
-| `src/types/proceduralGraph` | 0 files | 20 files |
 
 ---
 
@@ -8041,7 +8053,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...45 more]
+        N94[...46 more]
     end
 
     subgraph Workers
@@ -8132,10 +8144,10 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 427 |
+| Total TypeScript Files | 428 |
 | Total Modules | 12 |
-| Total Lines of Code | 140797 |
-| Total Exports | 3119 |
+| Total Lines of Code | 140781 |
+| Total Exports | 3120 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
 | Total Interfaces | 883 |
@@ -8146,7 +8158,7 @@ graph TD
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 427 |
+| Reachable Files | 428 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

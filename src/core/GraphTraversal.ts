@@ -23,6 +23,7 @@ import type { AccessTracker } from '../agent/AccessTracker.js';
 import { checkCancellation } from '../utils/index.js';
 import { jaccard, tokenizeToSet } from '../utils/textSimilarity.js';
 import { walkParents } from '../utils/relationHelpers.js';
+import { definedOnly } from '../utils/definedOnly.js';
 
 /**
  * Structural similarity surface for NL-guided neighbor ranking (R7).
@@ -194,10 +195,7 @@ export class GraphTraversal {
     options: TraversalOptions = {}
   ): Array<{ neighbor: string; relation: Relation }> {
     // Filter out undefined values before merging with defaults
-    const definedOptions = Object.fromEntries(
-      Object.entries(options).filter(([, v]) => v !== undefined)
-    );
-    const opts = { ...DEFAULT_OPTIONS, ...definedOptions };
+    const opts = { ...DEFAULT_OPTIONS, ...definedOnly(options) };
     const neighbors: Array<{ neighbor: string; relation: Relation }> = [];
 
     // Get relations based on direction
