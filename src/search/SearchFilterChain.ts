@@ -13,7 +13,7 @@ import { DEFAULT_ENTITY_STATUS } from '../core/EntityStateMachine.js';
 import {
   normalizeTags,
   hasMatchingTag,
-  isWithinImportanceRange,
+  filterByImportance as filterEntitiesByImportance,
   entityPassesFilters as passesCommonFilters,
   validatePagination,
   applyPagination,
@@ -395,13 +395,7 @@ export class SearchFilterChain {
     minImportance?: number,
     maxImportance?: number
   ): Entity[] {
-    if (minImportance === undefined && maxImportance === undefined) {
-      return entities;
-    }
-
-    return entities.filter(entity =>
-      isWithinImportanceRange(entity.importance, minImportance, maxImportance)
-    );
+    return filterEntitiesByImportance(entities, minImportance, maxImportance);
   }
 }
 

@@ -7,7 +7,10 @@
 import { describe, it, expect } from 'vitest';
 import { SearchFilterChain, type SearchFilters } from '../../../src/search/SearchFilterChain.js';
 import type { Entity } from '../../../src/types/index.js';
-import { normalizeTags } from '../../../src/utils/index.js';
+import {
+  normalizeTags,
+  filterByImportance as filterEntitiesByImportance,
+} from '../../../src/utils/index.js';
 
 describe('SearchFilterChain', () => {
   const sampleEntities: Entity[] = [
@@ -334,6 +337,34 @@ describe('SearchFilterChain', () => {
     it('should return all entities when no importance filters', () => {
       const result = SearchFilterChain.filterByImportance(sampleEntities, undefined, undefined);
       expect(result).toHaveLength(5);
+    });
+
+    it('should return the input array itself when no importance filters', () => {
+      expect(SearchFilterChain.filterByImportance(sampleEntities)).toBe(sampleEntities);
+    });
+
+    it('should exclude entities without importance when a bound is set', () => {
+      const names = SearchFilterChain.filterByImportance(sampleEntities, 0).map(e => e.name);
+      expect(names).toEqual(['Alice', 'Bob', 'Project X']);
+      const upper = SearchFilterChain.filterByImportance(sampleEntities, undefined, 10).map(e => e.name);
+      expect(upper).toEqual(['Alice', 'Bob', 'Project X']);
+    });
+
+    it('should include both bounds and return a new array in input order', () => {
+      const result = SearchFilterChain.filterByImportance(sampleEntities, 8, 9);
+      expect(result.map(e => e.name)).toEqual(['Alice', 'Project X']);
+      expect(result).not.toBe(sampleEntities);
+    });
+
+    it('should match entityUtils.filterByImportance for every bound pair', () => {
+      const bounds = [undefined, 0, 7, 8, 9, 10];
+      for (const min of bounds) {
+        for (const max of bounds) {
+          expect(SearchFilterChain.filterByImportance(sampleEntities, min, max)).toEqual(
+            filterEntitiesByImportance(sampleEntities, min, max),
+          );
+        }
+      }
     });
   });
 

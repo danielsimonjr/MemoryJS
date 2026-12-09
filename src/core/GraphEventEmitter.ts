@@ -16,18 +16,13 @@ import type {
   IGraphEventEmitter,
   Entity,
   Relation,
-  EntityCreatedEvent,
-  EntityUpdatedEvent,
-  EntityDeletedEvent,
-  EntityRenamedEvent,
-  RelationCreatedEvent,
-  RelationDeletedEvent,
   ObservationAddedEvent,
   ObservationDeletedEvent,
-  GraphSavedEvent,
-  GraphLoadedEvent,
 } from '../types/index.js';
 import { logger } from '../utils/logger.js';
+
+/** The fields of one event variant that a caller supplies. The emitter adds `timestamp`. */
+type UnstampedEvent<E = GraphEvent> = E extends GraphEvent ? Omit<E, 'timestamp'> : never;
 
 /**
  * Phase 10 Sprint 2: Event emitter for graph change notifications.
@@ -265,17 +260,22 @@ export class GraphEventEmitter implements IGraphEventEmitter {
   }
 
   /**
+   * Adds the timestamp to an event body and emits it. The payload keys are
+   * `type`, `timestamp`, then the body fields in the order the caller wrote them.
+   *
+   * @param body - The event without its timestamp
+   */
+  private emitStamped(body: UnstampedEvent): void {
+    this.emit(Object.assign({ type: body.type, timestamp: new Date().toISOString() }, body));
+  }
+
+  /**
    * Emit an entity:created event.
    *
    * @param entity - The entity that was created
    */
   emitEntityCreated(entity: Entity): void {
-    const event: EntityCreatedEvent = {
-      type: 'entity:created',
-      timestamp: new Date().toISOString(),
-      entity,
-    };
-    this.emit(event);
+    this.emitStamped({ type: 'entity:created', entity });
   }
 
   /**
@@ -290,14 +290,7 @@ export class GraphEventEmitter implements IGraphEventEmitter {
     changes: Partial<Entity>,
     previousValues?: Partial<Entity>
   ): void {
-    const event: EntityUpdatedEvent = {
-      type: 'entity:updated',
-      timestamp: new Date().toISOString(),
-      entityName,
-      changes,
-      previousValues,
-    };
-    this.emit(event);
+    this.emitStamped({ type: 'entity:updated', entityName, changes, previousValues });
   }
 
   /**
@@ -307,13 +300,7 @@ export class GraphEventEmitter implements IGraphEventEmitter {
    * @param entity - Optional entity data before deletion
    */
   emitEntityDeleted(entityName: string, entity?: Entity): void {
-    const event: EntityDeletedEvent = {
-      type: 'entity:deleted',
-      timestamp: new Date().toISOString(),
-      entityName,
-      entity,
-    };
-    this.emit(event);
+    this.emitStamped({ type: 'entity:deleted', entityName, entity });
   }
 
   /**
@@ -328,14 +315,7 @@ export class GraphEventEmitter implements IGraphEventEmitter {
    * @param entity - The renamed entity (name === newName)
    */
   emitEntityRenamed(oldName: string, newName: string, entity: Entity): void {
-    const event: EntityRenamedEvent = {
-      type: 'entity:renamed',
-      timestamp: new Date().toISOString(),
-      oldName,
-      newName,
-      entity,
-    };
-    this.emit(event);
+    this.emitStamped({ type: 'entity:renamed', oldName, newName, entity });
   }
 
   /**
@@ -344,12 +324,7 @@ export class GraphEventEmitter implements IGraphEventEmitter {
    * @param relation - The relation that was created
    */
   emitRelationCreated(relation: Relation): void {
-    const event: RelationCreatedEvent = {
-      type: 'relation:created',
-      timestamp: new Date().toISOString(),
-      relation,
-    };
-    this.emit(event);
+    this.emitStamped({ type: 'relation:created', relation });
   }
 
   /**
@@ -360,14 +335,7 @@ export class GraphEventEmitter implements IGraphEventEmitter {
    * @param relationType - Type of the deleted relation
    */
   emitRelationDeleted(from: string, to: string, relationType: string): void {
-    const event: RelationDeletedEvent = {
-      type: 'relation:deleted',
-      timestamp: new Date().toISOString(),
-      from,
-      to,
-      relationType,
-    };
-    this.emit(event);
+    this.emitStamped({ type: 'relation:deleted', from, to, relationType });
   }
 
   /**
@@ -421,13 +389,7 @@ export class GraphEventEmitter implements IGraphEventEmitter {
    * @param relationCount - Number of relations in the saved graph
    */
   emitGraphSaved(entityCount: number, relationCount: number): void {
-    const event: GraphSavedEvent = {
-      type: 'graph:saved',
-      timestamp: new Date().toISOString(),
-      entityCount,
-      relationCount,
-    };
-    this.emit(event);
+    this.emitStamped({ type: 'graph:saved', entityCount, relationCount });
   }
 
   /**
@@ -437,13 +399,7 @@ export class GraphEventEmitter implements IGraphEventEmitter {
    * @param relationCount - Number of relations in the loaded graph
    */
   emitGraphLoaded(entityCount: number, relationCount: number): void {
-    const event: GraphLoadedEvent = {
-      type: 'graph:loaded',
-      timestamp: new Date().toISOString(),
-      entityCount,
-      relationCount,
-    };
-    this.emit(event);
+    this.emitStamped({ type: 'graph:loaded', entityCount, relationCount });
   }
 
   // ==================== Helper Methods ====================

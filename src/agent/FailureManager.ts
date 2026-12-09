@@ -40,6 +40,7 @@ import {
 } from '../types/agent-memory.js';
 import type { BlamedComponent, BlamedComponentKind } from '../types/agent-memory.js';
 import type { EntityManager } from '../core/EntityManager.js';
+import { appendEntitiesWithFallback } from '../core/storageCapabilities.js';
 import { patchVersionedRecord } from './versionedWriteFailure.js';
 import { loadProjectedRecords, matchesDefined } from './recordQuery.js';
 import { validateNonEmpty } from '../utils/index.js';
@@ -212,17 +213,14 @@ export class FailureManager {
    * This goes through the storage layer, not `EntityManager`, for two reasons that were already
    * true of the single-record path: `EntityManager.createEntities` applies entity-schema validation
    * that a failure envelope (`tags`/`agentId` left undefined) does not satisfy, and the failure sink
-   * is a low-level record store rather than a governed graph mutation. The batch primitive is used
-   * when the backend has it (both first-party backends do) and the single-item primitive otherwise.
+   * is a low-level record store rather than a governed graph mutation. It uses the shared append
+   * helper: the batch primitive when the backend has one (both first-party backends do), else the
+   * single-item primitive.
    *
    * @param entities - Failure entities to persist.
    */
   private async appendFailures(entities: Entity[]): Promise<void> {
-    if (typeof this.storage.appendEntities === 'function') {
-      await this.storage.appendEntities(entities);
-      return;
-    }
-    for (const entity of entities) await this.storage.appendEntity(entity);
+    await appendEntitiesWithFallback(this.storage, entities);
   }
 
   /**

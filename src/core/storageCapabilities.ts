@@ -10,7 +10,7 @@
  * @experimental
  */
 
-import type { IGraphStorage } from '../types/index.js';
+import type { Entity, IGraphStorage, Relation } from '../types/index.js';
 
 /** Storage whose five batch delta primitives are all present. */
 export type DeltaCapableStorage = IGraphStorage &
@@ -46,6 +46,40 @@ export function hasDeltaPrimitives(storage: IGraphStorage): storage is DeltaCapa
 export function hasWriteLock(storage: IGraphStorage): storage is WriteLockableStorage {
   const mutex = storage.graphMutex;
   return mutex !== undefined && mutex !== null && typeof mutex.acquire === 'function';
+}
+
+/**
+ * Append a batch of entities. Uses the storage's batch primitive when it has
+ * one, else appends one entity at a time in input order.
+ */
+export async function appendEntitiesWithFallback(
+  storage: IGraphStorage,
+  entities: Entity[],
+): Promise<void> {
+  if (typeof storage.appendEntities === 'function') {
+    await storage.appendEntities(entities);
+    return;
+  }
+  for (const entity of entities) {
+    await storage.appendEntity(entity);
+  }
+}
+
+/**
+ * Append a batch of relations. Uses the storage's batch primitive when it has
+ * one, else appends one relation at a time in input order.
+ */
+export async function appendRelationsWithFallback(
+  storage: IGraphStorage,
+  relations: Relation[],
+): Promise<void> {
+  if (typeof storage.appendRelations === 'function') {
+    await storage.appendRelations(relations);
+    return;
+  }
+  for (const relation of relations) {
+    await storage.appendRelation(relation);
+  }
 }
 
 /**

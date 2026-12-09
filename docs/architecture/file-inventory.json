@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1082,
+  "totalFiles": 1086,
   "byDisposition": {
     "reachable": 423,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 623,
+    "test": 627,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 427,
-    "tests": 623,
+    "tests": 627,
     "tools": 10,
     "config": 2
   },
@@ -543,7 +543,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 532
+      "loc": 530
     },
     {
       "file": "src/agent/GuardedComponentEdit.ts",
@@ -1747,28 +1747,28 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 227
+      "loc": 234
     },
     {
       "file": "src/core/context/AgentBookkeepingFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 217
+      "loc": 190
     },
     {
       "file": "src/core/context/AgentCognitionFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 380
+      "loc": 356
     },
     {
       "file": "src/core/context/AgentMemoryFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 501
+      "loc": 480
     },
     {
       "file": "src/core/context/BootstrapFacade.ts",
@@ -1789,7 +1789,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 262
+      "loc": 250
     },
     {
       "file": "src/core/context/LearningFacade.ts",
@@ -1803,7 +1803,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 323
+      "loc": 317
     },
     {
       "file": "src/core/context/StorageInfraFacade.ts",
@@ -1817,7 +1817,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1628
+      "loc": 1618
     },
     {
       "file": "src/core/EntityStateMachine.ts",
@@ -1831,7 +1831,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 471
+      "loc": 427
     },
     {
       "file": "src/core/GraphStorage.ts",
@@ -1922,7 +1922,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 493
+      "loc": 483
     },
     {
       "file": "src/core/segments/FileSegmentStorage.ts",
@@ -1964,7 +1964,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 68
+      "loc": 102
     },
     {
       "file": "src/core/StorageFactory.ts",
@@ -2503,7 +2503,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 410
+      "loc": 404
     },
     {
       "file": "src/search/SearchManager.ts",
@@ -2573,14 +2573,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 169
+      "loc": 161
     },
     {
       "file": "src/search/tiered/DiskWarmTier.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 263
+      "loc": 262
     },
     {
       "file": "src/search/tiered/ITieredIndex.ts",
@@ -2601,7 +2601,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 155
+      "loc": 159
     },
     {
       "file": "src/search/tiered/TieredIndex.ts",
@@ -5208,6 +5208,13 @@
       "loc": 76
     },
     {
+      "file": "tests/unit/core/appendFallback.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 115
+    },
+    {
       "file": "tests/unit/core/BatchTransaction.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -5234,6 +5241,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 132
+    },
+    {
+      "file": "tests/unit/core/columns/JsonlColumnStore.committedReads.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 119
     },
     {
       "file": "tests/unit/core/columns/JsonlColumnStore.test.ts",
@@ -5297,6 +5311,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 83
+    },
+    {
+      "file": "tests/unit/core/context/LazyGetters.singleConstruction.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 72
     },
     {
       "file": "tests/unit/core/context/ManagerContext.close.test.ts",
@@ -5388,6 +5409,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 78
+    },
+    {
+      "file": "tests/unit/core/GraphEventEmitter.payload.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 99
     },
     {
       "file": "tests/unit/core/GraphEventEmitter.test.ts",
@@ -5863,7 +5891,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 123
+      "loc": 242
     },
     {
       "file": "tests/unit/core/StorageFactory.test.ts",
@@ -6647,7 +6675,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 581
+      "loc": 612
     },
     {
       "file": "tests/unit/search/SearchManager.test.ts",
@@ -6794,7 +6822,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 69
+      "loc": 124
     },
     {
       "file": "tests/unit/search/tiered/DiskWarmTier.compaction.test.ts",

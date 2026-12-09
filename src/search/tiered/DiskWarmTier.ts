@@ -131,9 +131,8 @@ export class DiskWarmTier<V> extends MapFileTier<V> {
     this.compactEvery = options.compactEvery;
   }
 
-  async put(key: string, value: V): Promise<void> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
+  override async put(key: string, value: V): Promise<void> {
+    return this.locked(async cache => {
       // The whole map is copied before any change. A copy restores the
       // entries and their insertion order byte for byte when the flush fails.
       const snapshot = new Map(cache);

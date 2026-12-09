@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 427
   totalModules: 12
-  totalExports: 3119
+  totalExports: 3121
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -1793,6 +1793,9 @@ modules:
           imports:
             - EntityManager
           typeOnly: true
+        - file: ../core/storageCapabilities.js
+          imports:
+            - appendEntitiesWithFallback
         - file: ./versionedWriteFailure.js
           imports:
             - patchVersionedRecord
@@ -11623,6 +11626,9 @@ modules:
         - file: ./storageCache.js
           imports:
             - deleteNamesFromSnapshot
+        - file: ./storageCapabilities.js
+          imports:
+            - appendEntitiesWithFallback
         - file: ../utils/index.js
           imports:
             - BatchCreateEntitiesSchema
@@ -11690,16 +11696,8 @@ modules:
             - IGraphEventEmitter
             - Entity
             - Relation
-            - EntityCreatedEvent
-            - EntityUpdatedEvent
-            - EntityDeletedEvent
-            - EntityRenamedEvent
-            - RelationCreatedEvent
-            - RelationDeletedEvent
             - ObservationAddedEvent
             - ObservationDeletedEvent
-            - GraphSavedEvent
-            - GraphLoadedEvent
           typeOnly: true
         - file: ../utils/logger.js
           imports:
@@ -12444,6 +12442,9 @@ modules:
         - file: ../utils/constants.js
           imports:
             - GRAPH_LIMITS
+        - file: ./storageCapabilities.js
+          imports:
+            - appendRelationsWithFallback
         - file: ./EntityManager.js
           imports:
             - fireGovernanceAudits
@@ -12687,11 +12688,6 @@ modules:
           imports:
             - parseJsonlMapLines
             - serializeJsonlMap
-        - file: ../../utils/mutateMapWithFlushRollback.js
-          imports:
-            - clearMapWithFlushRollback
-            - deleteFromMapWithFlushRollback
-            - mutateMapWithFlushRollback
         - file: ./IColumnStore.js
           imports:
             - IColumnStore
@@ -13799,15 +13795,21 @@ modules:
       internalDependencies:
         - file: ../types/index.js
           imports:
+            - Entity
             - IGraphStorage
+            - Relation
           typeOnly: true
       exports:
         - hasDeltaPrimitives
         - hasWriteLock
+        - appendEntitiesWithFallback
+        - appendRelationsWithFallback
         - withStorageWriteLock
       functions:
         - hasDeltaPrimitives
         - hasWriteLock
+        - appendEntitiesWithFallback
+        - appendRelationsWithFallback
         - withStorageWriteLock
   features:
     src/features/AnalyticsManager.ts:
@@ -16492,7 +16494,7 @@ modules:
           imports:
             - normalizeTags
             - hasMatchingTag
-            - isWithinImportanceRange
+            - filterByImportance
             - entityPassesFilters
             - validatePagination
             - applyPagination
@@ -17849,9 +17851,6 @@ modules:
         - file: ../../utils/durableWriteFile.js
           imports:
             - durableWriteFile
-        - file: ../../utils/mutateMapWithFlushRollback.js
-          imports:
-            - mutateMapWithFlushRollback
         - file: ./MapFileTier.js
           imports:
             - MapFileTier
@@ -17933,6 +17932,7 @@ modules:
           imports:
             - clearMapWithFlushRollback
             - deleteFromMapWithFlushRollback
+            - mutateMapWithFlushRollback
         - file: ../../utils/RunExclusiveMutex.js
           imports:
             - RunExclusiveMutex
@@ -22548,11 +22548,11 @@ reachability:
 statistics:
   totalTypeScriptFiles: 427
   totalModules: 12
-  totalLinesOfCode: 140797
-  totalExports: 3119
+  totalLinesOfCode: 140671
+  totalExports: 3121
   totalClasses: 310
   totalInterfaces: 883
-  totalFunctions: 734
+  totalFunctions: 736
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 207

@@ -30,11 +30,6 @@ import { promises as fs } from 'fs';
 import { RunExclusiveMutex } from '../../utils/RunExclusiveMutex.js';
 import { durableWriteFile } from '../../utils/durableWriteFile.js';
 import { parseJsonlMapLines, serializeJsonlMap } from '../../utils/jsonlMapFile.js';
-import {
-  clearMapWithFlushRollback,
-  deleteFromMapWithFlushRollback,
-  mutateMapWithFlushRollback,
-} from '../../utils/mutateMapWithFlushRollback.js';
 import type { IColumnStore } from './IColumnStore.js';
 
 /**
@@ -54,6 +49,10 @@ import type { IColumnStore } from './IColumnStore.js';
  * own Map and the later flush erased the earlier entity outright.
  * Measured: creating three entities in one bulk save left exactly one in
  * the sidecar, silently.
+ *
+ * Reads do not take the lock, and a flush does not hold them up. A write flushes a
+ * copy of the entries and publishes the copy only after the flush lands, so a read
+ * sees committed entries only. A value whose flush fails is never visible.
  *
  * @example
  * ```typescript
@@ -100,40 +99,25 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
   }
 
   async put(name: string, value: T): Promise<void> {
-    // Locked end-to-end: load, mutate and flush must not interleave with another
-    // mutation, or the later flush writes a Map that never saw the earlier change.
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      await mutateMapWithFlushRollback(cache, name, value, (c) => this.flush(c));
-    });
+    await this.commit(current => new Map(current).set(name, value));
   }
 
   async delete(name: string): Promise<boolean> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      return deleteFromMapWithFlushRollback(cache, name, (c) => this.flush(c));
+    return this.commit(current => {
+      if (!current.has(name)) return null;
+      const next = new Map(current);
+      next.delete(name);
+      return next;
     });
   }
 
   async batchPut(entries: ReadonlyArray<{ name: string; value: T }>): Promise<void> {
     if (entries.length === 0) return;
-    // Locked like put/delete: an unserialised batch interleaving with a single put
-    // loses whichever flush lands first, and a batch loses proportionally more.
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      // Snapshot the whole map so a flush failure restores every key
-      // we touched. Matches the "atomic batch" contract.
-      const priorSnapshot = new Map(cache);
-      for (const entry of entries) {
-        cache.set(entry.name, entry.value);
-      }
-      try {
-        await this.flush(cache);
-      } catch (err) {
-        cache.clear();
-        for (const [k, v] of priorSnapshot) cache.set(k, v);
-        throw err;
-      }
+    // One copy and one flush for the whole batch, so a failed flush leaves every key as it was.
+    await this.commit(current => {
+      const next = new Map(current);
+      for (const entry of entries) next.set(entry.name, entry.value);
+      return next;
     });
   }
 
@@ -155,10 +139,7 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
   }
 
   async clear(): Promise<void> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      await clearMapWithFlushRollback(cache, c => this.flush(c));
-    });
+    await this.commit(current => (current.size === 0 ? null : new Map()));
   }
 
   /**
@@ -175,6 +156,32 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
     this.generation++;
     this.cache = null;
     this.loadPromise = null;
+  }
+
+  /**
+   * Runs one write under the lock. `change` receives the committed entries and returns
+   * the entries to store, built as a copy, or null for no change. The copy is flushed
+   * and becomes the committed entries only after the flush lands. A failed flush leaves
+   * the committed entries as they were. The committed map is never changed in place, so
+   * a read without the lock sees committed entries only and a flush does not hold it up.
+   *
+   * @returns false when `change` returned null, else true
+   */
+  private async commit(
+    change: (current: Map<string, T>) => Map<string, T> | null,
+  ): Promise<boolean> {
+    // Locked end-to-end: load, copy and flush must not interleave with another
+    // mutation, or the later flush writes a Map that never saw the earlier change.
+    return this.mutex.runExclusive(async () => {
+      const startedIn = this.generation;
+      const next = change(await this.ensureLoaded());
+      if (next === null) return false;
+      await this.flush(next);
+      // A reload() during the flush dropped the entries on purpose. The next read
+      // loads what the flush wrote.
+      if (this.generation === startedIn) this.cache = next;
+      return true;
+    });
   }
 
   private async ensureLoaded(): Promise<Map<string, T>> {

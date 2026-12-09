@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 427,
     "totalModules": 12,
-    "totalExports": 3119
+    "totalExports": 3121
   },
   "entryPoints": [
     {
@@ -2806,6 +2806,12 @@
               "EntityManager"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "appendEntitiesWithFallback"
+            ]
           },
           {
             "file": "./versionedWriteFailure.js",
@@ -16970,6 +16976,12 @@
             ]
           },
           {
+            "file": "./storageCapabilities.js",
+            "imports": [
+              "appendEntitiesWithFallback"
+            ]
+          },
+          {
             "file": "../utils/index.js",
             "imports": [
               "BatchCreateEntitiesSchema",
@@ -17061,16 +17073,8 @@
               "IGraphEventEmitter",
               "Entity",
               "Relation",
-              "EntityCreatedEvent",
-              "EntityUpdatedEvent",
-              "EntityDeletedEvent",
-              "EntityRenamedEvent",
-              "RelationCreatedEvent",
-              "RelationDeletedEvent",
               "ObservationAddedEvent",
-              "ObservationDeletedEvent",
-              "GraphSavedEvent",
-              "GraphLoadedEvent"
+              "ObservationDeletedEvent"
             ],
             "typeOnly": true
           },
@@ -18341,6 +18345,12 @@
             ]
           },
           {
+            "file": "./storageCapabilities.js",
+            "imports": [
+              "appendRelationsWithFallback"
+            ]
+          },
+          {
             "file": "./EntityManager.js",
             "imports": [
               "fireGovernanceAudits",
@@ -18716,14 +18726,6 @@
             "imports": [
               "parseJsonlMapLines",
               "serializeJsonlMap"
-            ]
-          },
-          {
-            "file": "../../utils/mutateMapWithFlushRollback.js",
-            "imports": [
-              "clearMapWithFlushRollback",
-              "deleteFromMapWithFlushRollback",
-              "mutateMapWithFlushRollback"
             ]
           },
           {
@@ -20540,7 +20542,9 @@
           {
             "file": "../types/index.js",
             "imports": [
-              "IGraphStorage"
+              "Entity",
+              "IGraphStorage",
+              "Relation"
             ],
             "typeOnly": true
           }
@@ -20548,11 +20552,15 @@
         "exports": [
           "hasDeltaPrimitives",
           "hasWriteLock",
+          "appendEntitiesWithFallback",
+          "appendRelationsWithFallback",
           "withStorageWriteLock"
         ],
         "functions": [
           "hasDeltaPrimitives",
           "hasWriteLock",
+          "appendEntitiesWithFallback",
+          "appendRelationsWithFallback",
           "withStorageWriteLock"
         ]
       }
@@ -24437,7 +24445,7 @@
             "imports": [
               "normalizeTags",
               "hasMatchingTag",
-              "isWithinImportanceRange",
+              "filterByImportance",
               "entityPassesFilters",
               "validatePagination",
               "applyPagination",
@@ -26297,12 +26305,6 @@
             ]
           },
           {
-            "file": "../../utils/mutateMapWithFlushRollback.js",
-            "imports": [
-              "mutateMapWithFlushRollback"
-            ]
-          },
-          {
             "file": "./MapFileTier.js",
             "imports": [
               "MapFileTier"
@@ -26425,7 +26427,8 @@
             "file": "../../utils/mutateMapWithFlushRollback.js",
             "imports": [
               "clearMapWithFlushRollback",
-              "deleteFromMapWithFlushRollback"
+              "deleteFromMapWithFlushRollback",
+              "mutateMapWithFlushRollback"
             ]
           },
           {
@@ -31912,11 +31915,11 @@
   "statistics": {
     "totalTypeScriptFiles": 427,
     "totalModules": 12,
-    "totalLinesOfCode": 140797,
-    "totalExports": 3119,
+    "totalLinesOfCode": 140671,
+    "totalExports": 3121,
     "totalClasses": 310,
     "totalInterfaces": 883,
-    "totalFunctions": 734,
+    "totalFunctions": 736,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 207,

@@ -64,5 +64,60 @@ for (const Tier of [DiskWarmTier, BrotliColdTier]) {
       expect(await restored.get('key')).toBe(1);
       expect(await restored.get('other')).toBe(3);
     });
+
+    /** Starts a `put('new', 2)` that fails after the test calls `release`. */
+    async function startBlockedFailingPut(tier: InstanceType<typeof Tier<number>>) {
+      let release!: () => void;
+      let started!: () => void;
+      const blocked = new Promise<void>(r => { release = r; });
+      const entered = new Promise<void>(r => { started = r; });
+      vi.spyOn(fs, 'rename').mockImplementationOnce(async () => {
+        started();
+        await blocked;
+        throw new Error('injected write failure');
+      });
+      const failed = expect(tier.put('new', 2)).rejects.toThrow('injected');
+      await entered;
+      return { release, failed };
+    }
+
+    it('shows only committed values to get, has, size and delete queued behind a failing put', async () => {
+      const tier = new Tier<number>({ filePath });
+      await tier.put('old', 1);
+      const { release, failed } = await startBlockedFailingPut(tier);
+
+      const getNew = tier.get('new');
+      const hasNew = tier.has('new');
+      const size = tier.size();
+      const deleteNew = tier.delete('new');
+      const getOld = tier.get('old');
+      release();
+      await failed;
+
+      expect(await getNew).toBeUndefined();
+      expect(await hasNew).toBe(false);
+      expect(await size).toBe(1);
+      expect(await deleteNew).toBe(false);
+      expect(await getOld).toBe(1);
+      const restored = new Tier<number>({ filePath });
+      expect(await restored.size()).toBe(1);
+      expect(await restored.get('old')).toBe(1);
+    });
+
+    it('does not bring back a failed put when clear runs behind it', async () => {
+      const tier = new Tier<number>({ filePath });
+      await tier.put('old', 1);
+      const { release, failed } = await startBlockedFailingPut(tier);
+
+      const cleared = tier.clear();
+      release();
+      await failed;
+      await cleared;
+
+      expect(await tier.size()).toBe(0);
+      const restored = new Tier<number>({ filePath });
+      expect(await restored.size()).toBe(0);
+      expect(await restored.has('new')).toBe(false);
+    });
   });
 }

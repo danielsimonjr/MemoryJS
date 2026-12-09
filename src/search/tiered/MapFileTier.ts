@@ -3,8 +3,8 @@
  *
  * `DiskWarmTier` and `BrotliColdTier` keep their entries in memory and in
  * one file. This base class holds the lock, the lazy load and the operations
- * that both tiers share. A subclass supplies the file access and its own
- * `put`.
+ * that both tiers share. A subclass supplies the file access. It can override
+ * `put` to add its own bookkeeping.
  *
  * Each line of the file text holds one `{ "k": key, "v": value }` object. A
  * subclass can store that text in another form, for example compressed.
@@ -15,6 +15,7 @@
 import {
   clearMapWithFlushRollback,
   deleteFromMapWithFlushRollback,
+  mutateMapWithFlushRollback,
 } from '../../utils/mutateMapWithFlushRollback.js';
 import { RunExclusiveMutex } from '../../utils/RunExclusiveMutex.js';
 import {
@@ -61,41 +62,36 @@ export abstract class MapFileTier<V> implements IIndexTier<string, V> {
   /** Replaces the file text with `content`. */
   protected abstract writeContent(content: string): Promise<void>;
 
-  abstract put(key: string, value: V): Promise<void>;
+  /**
+   * Sets `key` and rewrites the file. A failed flush restores the previous
+   * entry. A subclass can override this to add its own bookkeeping.
+   */
+  async put(key: string, value: V): Promise<void> {
+    return this.locked(cache =>
+      mutateMapWithFlushRollback(cache, key, value, c => this.flush(c)),
+    );
+  }
 
   async get(key: string): Promise<V | undefined> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      return cache.get(key);
-    });
+    return this.locked(cache => cache.get(key));
   }
 
   async has(key: string): Promise<boolean> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      return cache.has(key);
-    });
+    return this.locked(cache => cache.has(key));
   }
 
   async delete(key: string): Promise<boolean> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      return deleteFromMapWithFlushRollback(cache, key, c => this.persistDelete(c, key));
-    });
+    return this.locked(cache =>
+      deleteFromMapWithFlushRollback(cache, key, c => this.persistDelete(c, key)),
+    );
   }
 
   async size(): Promise<number> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      return cache.size;
-    });
+    return this.locked(cache => cache.size);
   }
 
   async clear(): Promise<void> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      await clearMapWithFlushRollback(cache, c => this.flush(c));
-    });
+    return this.locked(cache => clearMapWithFlushRollback(cache, c => this.flush(c)));
   }
 
   /**
@@ -106,6 +102,14 @@ export abstract class MapFileTier<V> implements IIndexTier<string, V> {
     return this.mutex.runExclusive(async () => {
       this.cache = null;
     });
+  }
+
+  /**
+   * Runs `fn` under the lock with the loaded entries. Every read and write
+   * goes through this method, so an operation sees committed entries only.
+   */
+  protected locked<T>(fn: (cache: Map<string, V>) => Promise<T> | T): Promise<T> {
+    return this.mutex.runExclusive(async () => fn(await this.ensureLoaded()));
   }
 
   /**

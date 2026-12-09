@@ -79,10 +79,7 @@ export class AgentBookkeepingFacade {
    * `Entity.ttl` / `Entity.confidence`. Lazy; constructed on first access.
    */
   get freshnessManager(): FreshnessManager {
-    if (!this._freshnessManager) {
-      this._freshnessManager = new FreshnessManager(this.deps.storage);
-    }
-    return this._freshnessManager;
+    return (this._freshnessManager ??= new FreshnessManager(this.deps.storage));
   }
 
   /**
@@ -90,10 +87,7 @@ export class AgentBookkeepingFacade {
    * heuristic guidelines. `@experimental` match algorithm. Lazy.
    */
   get heuristicManager(): HeuristicManager {
-    if (!this._heuristicManager) {
-      this._heuristicManager = new HeuristicManager(this.deps.storage, this.deps.getEntityManager());
-    }
-    return this._heuristicManager;
+    return (this._heuristicManager ??= new HeuristicManager(this.deps.storage, this.deps.getEntityManager()));
   }
   /**
    * ObservationDedupManager — read-only cross-entity duplicate-observation finder.
@@ -102,10 +96,7 @@ export class AgentBookkeepingFacade {
    * near-verbatim across distinct entities. Lazy.
    */
   get observationDedupManager(): ObservationDedupManager {
-    if (!this._observationDedupManager) {
-      this._observationDedupManager = new ObservationDedupManager(this.deps.storage);
-    }
-    return this._observationDedupManager;
+    return (this._observationDedupManager ??= new ObservationDedupManager(this.deps.storage));
   }
   /**
    * ExclusionManager (Phase 3) — user-supplied content-pattern exclusion rules
@@ -114,10 +105,7 @@ export class AgentBookkeepingFacade {
    * only. Lazy.
    */
   get exclusionManager(): ExclusionManager {
-    if (!this._exclusionManager) {
-      this._exclusionManager = new ExclusionManager(this.deps.storage, this.deps.getEntityManager());
-    }
-    return this._exclusionManager;
+    return (this._exclusionManager ??= new ExclusionManager(this.deps.storage, this.deps.getEntityManager()));
   }
   /**
    * DecisionManager (Phase 3 Decision Rationale) — runtime-queryable
@@ -125,10 +113,7 @@ export class AgentBookkeepingFacade {
    * accepted → superseded. OCC-protected via `EntityManager.updateEntity({expectedVersion})`. Lazy.
    */
   get decisionManager(): DecisionManager {
-    if (!this._decisionManager) {
-      this._decisionManager = new DecisionManager(this.deps.storage, this.deps.getEntityManager());
-    }
-    return this._decisionManager;
+    return (this._decisionManager ??= new DecisionManager(this.deps.storage, this.deps.getEntityManager()));
   }
   /**
    * ProjectContextManager (Phase 3 Project Context) — structured project knowledge
@@ -136,13 +121,10 @@ export class AgentBookkeepingFacade {
    * `forContext(projectId)` formats the record as prose for the wake-up L0 layer. Lazy.
    */
   get projectContextManager(): ProjectContextManager {
-    if (!this._projectContextManager) {
-      this._projectContextManager = new ProjectContextManager(
-        this.deps.storage,
-        this.deps.getEntityManager(),
-      );
-    }
-    return this._projectContextManager;
+    return (this._projectContextManager ??= new ProjectContextManager(
+      this.deps.storage,
+      this.deps.getEntityManager(),
+    ));
   }
   /**
    * SpellChecker — spell-correction layer over the existing `NGramIndex`.
@@ -150,10 +132,7 @@ export class AgentBookkeepingFacade {
    * returns ranked corrections filtered by score and Levenshtein distance. Lazy.
    */
   get spellChecker(): SpellChecker {
-    if (!this._spellChecker) {
-      this._spellChecker = new SpellChecker(this.deps.storage);
-    }
-    return this._spellChecker;
+    return (this._spellChecker ??= new SpellChecker(this.deps.storage));
   }
   /**
    * ToolAffordanceManager (catalog Type 8, Phase Tool A) — per-tool rolling outcome
@@ -161,10 +140,7 @@ export class AgentBookkeepingFacade {
    * {@link AgentCognitionFacade.toolCallObserver}; direct `recordOutcome` use is supported. Lazy.
    */
   get toolAffordanceManager(): ToolAffordanceManager {
-    if (!this._toolAffordanceManager) {
-      this._toolAffordanceManager = new ToolAffordanceManager(this.deps.storage, this.deps.getEntityManager());
-    }
-    return this._toolAffordanceManager;
+    return (this._toolAffordanceManager ??= new ToolAffordanceManager(this.deps.storage, this.deps.getEntityManager()));
   }
   /**
    * ToolCallObserver (Phase Tool B) — canonical producer pipeline for
@@ -173,10 +149,7 @@ export class AgentBookkeepingFacade {
    * Lazy; auto-wires `toolAffordanceManager`.
    */
   get toolCallObserver(): ToolCallObserver {
-    if (!this._toolCallObserver) {
-      this._toolCallObserver = new ToolCallObserver(this.toolAffordanceManager);
-    }
-    return this._toolCallObserver;
+    return (this._toolCallObserver ??= new ToolCallObserver(this.toolAffordanceManager));
   }
   /**
    * MemoryValidator (ROADMAP §3B.1, Phase δ.1) — reflection-stage service that
