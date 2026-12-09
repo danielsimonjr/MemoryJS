@@ -395,7 +395,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/search/RankedSearch.ts` | src | reachable | 532 |
 | `src/search/ReflectionManager.ts` | src | reachable | 374 |
 | `src/search/SavedSearchManager.ts` | src | reachable | 224 |
-| `src/search/SearchFilterChain.ts` | src | reachable | 410 |
+| `src/search/SearchFilterChain.ts` | src | reachable | 404 |
 | `src/search/SearchManager.ts` | src | reachable | 561 |
 | `src/search/SearchSuggestions.ts` | src | reachable | 240 |
 | `src/search/SemanticSearch.ts` | src | reachable | 586 |
@@ -988,7 +988,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/search/SavedSearchManager.test.ts` | tests | test | 364 |
 | `tests/unit/search/search-filter-chain-project.test.ts` | tests | test | 52 |
 | `tests/unit/search/search-filter-chain-versioning.test.ts` | tests | test | 149 |
-| `tests/unit/search/SearchFilterChain.test.ts` | tests | test | 581 |
+| `tests/unit/search/SearchFilterChain.test.ts` | tests | test | 612 |
 | `tests/unit/search/SearchManager.test.ts` | tests | test | 633 |
 | `tests/unit/search/SearchSuggestions.test.ts` | tests | test | 304 |
 | `tests/unit/search/searchTwinsFts.test.ts` | tests | test | 367 |

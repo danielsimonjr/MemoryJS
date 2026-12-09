@@ -2503,7 +2503,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 410
+      "loc": 404
     },
     {
       "file": "src/search/SearchManager.ts",
@@ -6654,7 +6654,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 581
+      "loc": 612
     },
     {
       "file": "tests/unit/search/SearchManager.test.ts",

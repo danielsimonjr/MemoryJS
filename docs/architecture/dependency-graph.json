@@ -24461,7 +24461,7 @@
             "imports": [
               "normalizeTags",
               "hasMatchingTag",
-              "isWithinImportanceRange",
+              "filterByImportance",
               "entityPassesFilters",
               "validatePagination",
               "applyPagination",
@@ -31936,7 +31936,7 @@
   "statistics": {
     "totalTypeScriptFiles": 427,
     "totalModules": 12,
-    "totalLinesOfCode": 140809,
+    "totalLinesOfCode": 140803,
     "totalExports": 3121,
     "totalClasses": 310,
     "totalInterfaces": 883,

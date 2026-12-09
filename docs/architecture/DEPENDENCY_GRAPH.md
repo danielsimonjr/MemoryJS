@@ -6375,7 +6375,7 @@ Reachable from a root: **427** of 427 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../types/index.js` | `Entity, EntityStatus` | Import (type-only) |
 | `../core/EntityStateMachine.js` | `DEFAULT_ENTITY_STATUS` | Import |
-| `../utils/index.js` | `normalizeTags, hasMatchingTag, isWithinImportanceRange, entityPassesFilters, validatePagination, applyPagination, ValidatedPagination` | Import |
+| `../utils/index.js` | `normalizeTags, hasMatchingTag, filterByImportance, entityPassesFilters, validatePagination, applyPagination, ValidatedPagination` | Import |
 
 **Exports:**
 - Classes: `SearchFilterChain`
@@ -8137,7 +8137,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 427 |
 | Total Modules | 12 |
-| Total Lines of Code | 140809 |
+| Total Lines of Code | 140803 |
 | Total Exports | 3121 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
