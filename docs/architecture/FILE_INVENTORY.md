@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1084
+**Total files**: 1085
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 625 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 626 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1084** | |
+| **Total** | **1085** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 2 |
 | `examples` | 15 |
 | `src` | 427 |
-| `tests` | 625 |
+| `tests` | 626 |
 | `tools` | 10 |
 
 ## All files
@@ -288,14 +288,14 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/cli/plainTable.ts` | src | reachable | 242 |
 | `src/core/columns/IColumnStore.ts` | src | reachable | 177 |
 | `src/core/columns/JsonlColumnStore.ts` | src | reachable | 227 |
-| `src/core/context/AgentBookkeepingFacade.ts` | src | reachable | 217 |
-| `src/core/context/AgentCognitionFacade.ts` | src | reachable | 380 |
-| `src/core/context/AgentMemoryFacade.ts` | src | reachable | 501 |
+| `src/core/context/AgentBookkeepingFacade.ts` | src | reachable | 190 |
+| `src/core/context/AgentCognitionFacade.ts` | src | reachable | 356 |
+| `src/core/context/AgentMemoryFacade.ts` | src | reachable | 480 |
 | `src/core/context/BootstrapFacade.ts` | src | reachable | 104 |
 | `src/core/context/envBounds.ts` | src | reachable | 12 |
-| `src/core/context/KnowledgeGovernanceFacade.ts` | src | reachable | 262 |
+| `src/core/context/KnowledgeGovernanceFacade.ts` | src | reachable | 250 |
 | `src/core/context/LearningFacade.ts` | src | reachable | 252 |
-| `src/core/context/SearchFacade.ts` | src | reachable | 323 |
+| `src/core/context/SearchFacade.ts` | src | reachable | 317 |
 | `src/core/context/StorageInfraFacade.ts` | src | reachable | 277 |
 | `src/core/EntityManager.ts` | src | reachable | 1618 |
 | `src/core/EntityStateMachine.ts` | src | reachable | 104 |
@@ -796,6 +796,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/context/AgentMemoryFacade.test.ts` | tests | test | 129 |
 | `tests/unit/core/context/KnowledgeGovernanceFacade.test.ts` | tests | test | 99 |
 | `tests/unit/core/context/LazyGetters.freshness-temporal.test.ts` | tests | test | 83 |
+| `tests/unit/core/context/LazyGetters.singleConstruction.test.ts` | tests | test | 72 |
 | `tests/unit/core/context/ManagerContext.close.test.ts` | tests | test | 45 |
 | `tests/unit/core/context/ManagerContext.newMembers.test.ts` | tests | test | 36 |
 | `tests/unit/core/context/SearchFacade.test.ts` | tests | test | 118 |

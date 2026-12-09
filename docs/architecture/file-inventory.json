@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1084,
+  "totalFiles": 1085,
   "byDisposition": {
     "reachable": 423,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 625,
+    "test": 626,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 427,
-    "tests": 625,
+    "tests": 626,
     "tools": 10,
     "config": 2
   },
@@ -1754,21 +1754,21 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 217
+      "loc": 190
     },
     {
       "file": "src/core/context/AgentCognitionFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 380
+      "loc": 356
     },
     {
       "file": "src/core/context/AgentMemoryFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 501
+      "loc": 480
     },
     {
       "file": "src/core/context/BootstrapFacade.ts",
@@ -1789,7 +1789,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 262
+      "loc": 250
     },
     {
       "file": "src/core/context/LearningFacade.ts",
@@ -1803,7 +1803,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 323
+      "loc": 317
     },
     {
       "file": "src/core/context/StorageInfraFacade.ts",
@@ -5304,6 +5304,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 83
+    },
+    {
+      "file": "tests/unit/core/context/LazyGetters.singleConstruction.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 72
     },
     {
       "file": "tests/unit/core/context/ManagerContext.close.test.ts",

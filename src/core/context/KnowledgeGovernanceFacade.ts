@@ -174,27 +174,21 @@ export class KnowledgeGovernanceFacade {
 
   /** InstructionSetManager (Recursa RS-5), lazy; `history()` uses `transitionLedger`. */
   get instructionSets(): InstructionSetManager {
-    if (!this._instructionSets) {
-      this._instructionSets = new InstructionSetManager(this.deps.storage, {
-        ledger: this.transitionLedger,
-        entityManager: this.deps.getEntityManager(),
-      });
-    }
-    return this._instructionSets;
+    return (this._instructionSets ??= new InstructionSetManager(this.deps.storage, {
+      ledger: this.transitionLedger,
+      entityManager: this.deps.getEntityManager(),
+    }));
   }
 
   /** KnowledgeRepository (Recursa RS-5), lazy: snapshots, revisions, `loadForContext`. */
   get knowledgeRepository(): KnowledgeRepository {
-    if (!this._knowledgeRepository) {
-      this._knowledgeRepository = new KnowledgeRepository({
-        storage: this.deps.storage,
-        instructionSets: this.instructionSets,
-        skills: this.skillManager,
-        failures: this.deps.getFailureManager(),
-        entityManager: this.deps.getEntityManager(),
-      });
-    }
-    return this._knowledgeRepository;
+    return (this._knowledgeRepository ??= new KnowledgeRepository({
+      storage: this.deps.storage,
+      instructionSets: this.instructionSets,
+      skills: this.skillManager,
+      failures: this.deps.getFailureManager(),
+      entityManager: this.deps.getEntityManager(),
+    }));
   }
 
   /** SkillPublisher (Recursa RS-3), lazy: atomic SKILL.md publish and import. */
@@ -210,10 +204,7 @@ export class KnowledgeGovernanceFacade {
    * constructor if a JSONL sidecar is wanted.
    */
   get roleAssignmentStore(): RoleAssignmentStore {
-    if (!this._roleAssignmentStore) {
-      this._roleAssignmentStore = new RoleAssignmentStore();
-    }
-    return this._roleAssignmentStore;
+    return (this._roleAssignmentStore ??= new RoleAssignmentStore());
   }
 
   /**
@@ -221,10 +212,7 @@ export class KnowledgeGovernanceFacade {
    * {@link KnowledgeGovernanceFacade.roleAssignmentStore}. Lazy.
    */
   get rbacMiddleware(): RbacMiddleware {
-    if (!this._rbacMiddleware) {
-      this._rbacMiddleware = new RbacMiddleware(this.roleAssignmentStore);
-    }
-    return this._rbacMiddleware;
+    return (this._rbacMiddleware ??= new RbacMiddleware(this.roleAssignmentStore));
   }
 
   /**
