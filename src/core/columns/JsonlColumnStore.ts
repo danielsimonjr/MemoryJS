@@ -55,6 +55,10 @@ import type { IColumnStore } from './IColumnStore.js';
  * Measured: creating three entities in one bulk save left exactly one in
  * the sidecar, silently.
  *
+ * Reads wait for the same lock. A write changes the map before its flush lands and
+ * restores the map when the flush fails, so a read that skipped the lock could see
+ * a value that never reached the disk.
+ *
  * @example
  * ```typescript
  * const store = new JsonlColumnStore<ObservationColumn>('./memory.observations.jsonl');
@@ -90,37 +94,28 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
   constructor(private readonly sidecarPath: string) {}
 
   async get(name: string): Promise<T | undefined> {
-    const cache = await this.ensureLoaded();
-    return cache.get(name);
+    return this.locked(cache => cache.get(name));
   }
 
   async has(name: string): Promise<boolean> {
-    const cache = await this.ensureLoaded();
-    return cache.has(name);
+    return this.locked(cache => cache.has(name));
   }
 
   async put(name: string, value: T): Promise<void> {
     // Locked end-to-end: load, mutate and flush must not interleave with another
     // mutation, or the later flush writes a Map that never saw the earlier change.
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      await mutateMapWithFlushRollback(cache, name, value, (c) => this.flush(c));
-    });
+    return this.locked(cache => mutateMapWithFlushRollback(cache, name, value, (c) => this.flush(c)));
   }
 
   async delete(name: string): Promise<boolean> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      return deleteFromMapWithFlushRollback(cache, name, (c) => this.flush(c));
-    });
+    return this.locked(cache => deleteFromMapWithFlushRollback(cache, name, (c) => this.flush(c)));
   }
 
   async batchPut(entries: ReadonlyArray<{ name: string; value: T }>): Promise<void> {
     if (entries.length === 0) return;
     // Locked like put/delete: an unserialised batch interleaving with a single put
     // loses whichever flush lands first, and a batch loses proportionally more.
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
+    return this.locked(async cache => {
       // Snapshot the whole map so a flush failure restores every key
       // we touched. Matches the "atomic batch" contract.
       const priorSnapshot = new Map(cache);
@@ -138,27 +133,20 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
   }
 
   async *keys(): AsyncIterable<string> {
-    const cache = await this.ensureLoaded();
-    for (const key of cache.keys()) {
-      yield key;
-    }
+    // The lock covers the snapshot only. The caller iterates after the lock is gone.
+    yield* await this.locked(cache => [...cache.keys()]);
   }
 
   async entries(): Promise<Array<{ name: string; value: T }>> {
-    const cache = await this.ensureLoaded();
-    return [...cache.entries()].map(([name, value]) => ({ name, value }));
+    return this.locked(cache => [...cache.entries()].map(([name, value]) => ({ name, value })));
   }
 
   async size(): Promise<number> {
-    const cache = await this.ensureLoaded();
-    return cache.size;
+    return this.locked(cache => cache.size);
   }
 
   async clear(): Promise<void> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      await clearMapWithFlushRollback(cache, c => this.flush(c));
-    });
+    return this.locked(cache => clearMapWithFlushRollback(cache, c => this.flush(c)));
   }
 
   /**
@@ -175,6 +163,14 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
     this.generation++;
     this.cache = null;
     this.loadPromise = null;
+  }
+
+  /**
+   * Runs `fn` under the lock with the loaded entries. Reads use it too, so a read
+   * never sees a change whose flush has not landed or has failed and rolled back.
+   */
+  private locked<R>(fn: (cache: Map<string, T>) => Promise<R> | R): Promise<R> {
+    return this.mutex.runExclusive(async () => fn(await this.ensureLoaded()));
   }
 
   private async ensureLoaded(): Promise<Map<string, T>> {
