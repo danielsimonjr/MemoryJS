@@ -15,7 +15,7 @@ import {
   compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress,
   validateFilePath, sanitizeObject, formatZodErrors,
 } from '../utils/index.js';
-import { escapeCsvCell, escapeRegExp } from '../utils/entityUtils.js';
+import { escapeCsvCell, escapeRegExp, unescapeCsvFormula } from '../utils/entityUtils.js';
 import { StreamingExporter, type StreamResult } from './StreamingExporter.js';
 import { BackupManager } from './BackupManager.js';
 import { EntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
@@ -133,6 +133,8 @@ const GRAPHML_KEYS = [
   ['e2', 'edge', 'lastModified', 'string'],
 ];
 
+/** A parsed import: the graph, and one message for each record that was read but not kept. */
+type ParsedImport = KnowledgeGraph & { errors?: string[] };
 type Chunk = IngestInput['messages'];
 type Distiller = import('../agent/reconstruction/MemoryDistiller.js').MemoryDistiller;
 
@@ -204,27 +206,69 @@ function importCountError(kind: string, what: 'entity' | 'relation'): FileOperat
   return importLimitError(kind, `exceeds maximum ${what} count of ${MAX_IMPORT_ITEMS}`);
 }
 
-/** Split one CSV line into fields; quotes work within the line only. */
-function parseCsvLine(line: string): string[] {
-  const fields: string[] = [];
+/** One CSV record: its fields, the line where it starts, its trimmed raw text and a read error, if any. */
+interface CsvRecord { fields: string[]; line: number; raw: string; error?: string }
+
+/**
+ * Split CSV text into records (RFC 4180). A quoted field can hold commas, line breaks (LF or CRLF) and
+ * doubled quotes. A quote opens a quoted field only at the start of a field; elsewhere it is data.
+ * Space around a record is dropped. A record that ends inside a quote has `error` set.
+ */
+function parseCsvRecords(data: string): CsvRecord[] {
+  const records: CsvRecord[] = [];
+  let fields: string[] = [];
   let field = '';
   let quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"' && quoted && line[i + 1] === '"') {
-      field += '"';
-      i++;
-    } else if (ch === '"') {
-      quoted = !quoted;
-    } else if (ch === ',' && !quoted) {
+  let fieldStart = true;
+  let kept = 0; // length of `field` up to its last closing quote: only space after it is dropped at the record end
+  let recordStart = 0;
+  let recordLine = 1;
+  let line = 1;
+  const endRecord = (end: number, error?: string): void => {
+    fields.push(field.slice(0, kept) + field.slice(kept).trimEnd());
+    records.push({ fields, line: recordLine, raw: data.slice(recordStart, end).trim(), error });
+    fields = [];
+    field = '';
+    quoted = false;
+    fieldStart = true;
+    kept = 0;
+    recordStart = end + 1;
+    recordLine = line;
+  };
+  for (let i = 0; i < data.length; i++) {
+    const ch = data[i];
+    if (quoted) {
+      if (ch !== '"') {
+        if (ch === '\n') line++;
+        field += ch;
+      } else if (data[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else {
+        quoted = false;
+        kept = field.length;
+      }
+    } else if (ch === '"' && fieldStart) {
+      quoted = true;
+      fieldStart = false;
+    } else if (ch === ',') {
       fields.push(field);
       field = '';
+      fieldStart = true;
+      kept = 0;
+    } else if (ch === '\n') {
+      line++;
+      endRecord(i);
+    } else if (fieldStart && fields.length === 0 && /\s/.test(ch)) {
+      continue; // leading space of a record
     } else {
       field += ch;
+      fieldStart = false;
     }
   }
-  fields.push(field);
-  return fields;
+  if (quoted) endRecord(data.length, 'unterminated quote');
+  else if (recordStart < data.length) endRecord(data.length);
+  return records;
 }
 
 /** Decoded text of the `<data>` element with key `id` or else `name`; `fallback` when both are empty or absent. */
@@ -726,6 +770,8 @@ export class IOManager {
   private exportAsCsv(graph: ReadonlyKnowledgeGraph): string {
     // Each value is read and escaped in turn, so a throwing getter or `toString` hits at the same step as before.
     const cell = (value: string | undefined): string => escapeCsvCell(value);
+    // The importer reads a record that starts with `#` as a comment, so a first cell like that is quoted.
+    const firstCell = (value: string): string => escapeCsvCell(value, { alwaysQuote: String(value).startsWith('#') });
     const lines = ['# ENTITIES', 'name,entityType,observations,createdAt,lastModified,tags,importance'];
 
     for (const entity of graph.entities) {
@@ -733,7 +779,7 @@ export class IOManager {
       const tagsStr = entity.tags ? entity.tags.join('; ') : '';
       const importanceStr = entity.importance !== undefined ? String(entity.importance) : '';
       lines.push([
-        cell(entity.name), cell(entity.entityType), cell(observationsStr), cell(entity.createdAt),
+        firstCell(entity.name), cell(entity.entityType), cell(observationsStr), cell(entity.createdAt),
         cell(entity.lastModified), cell(tagsStr), cell(importanceStr),
       ].join(','));
     }
@@ -741,7 +787,7 @@ export class IOManager {
     lines.push('', '# RELATIONS', 'from,to,relationType,createdAt,lastModified');
     for (const relation of graph.relations) {
       lines.push([
-        cell(relation.from), cell(relation.to), cell(relation.relationType),
+        firstCell(relation.from), cell(relation.to), cell(relation.relationType),
         cell(relation.createdAt), cell(relation.lastModified),
       ].join(','));
     }
@@ -945,7 +991,7 @@ export class IOManager {
     const report = createProgressReporter(options?.onProgress);
     report?.(createProgress(0, 100, 'importGraph'));
 
-    let parsed: KnowledgeGraph;
+    let parsed: ParsedImport;
     try {
       report?.(createProgress(5, 100, 'parsing data'));
       checkCancellation(options?.signal, 'importGraph');
@@ -963,7 +1009,7 @@ export class IOManager {
     return await this.mergeImportedGraph(parsed, mergeStrategy, dryRun, options);
   }
 
-  private parseJsonImport(data: string): KnowledgeGraph {
+  private parseJsonImport(data: string): ParsedImport {
     assertImportSize(data, 'JSON');
     const parsed = JSON.parse(data);
 
@@ -1008,29 +1054,45 @@ export class IOManager {
     return parsed.data as T;
   }
 
-  private parseCsvImport(data: string): KnowledgeGraph {
+  private parseCsvImport(data: string): ParsedImport {
     assertImportSize(data, 'CSV');
 
     const entities: Entity[] = [];
     const relations: Relation[] = [];
+    const errors: string[] = [];
     let section: 'entities' | 'relations' | null = null;
     let awaitingHeader = false;
 
-    for (const line of data.split('\n').map(text => text.trim()).filter(text => text)) {
-      const heading = line.startsWith('# ENTITIES') ? 'entities' : line.startsWith('# RELATIONS') ? 'relations' : null;
+    for (const record of parseCsvRecords(data)) {
+      const { raw } = record;
+      if (!raw) continue;
+      const heading = raw.startsWith('# ENTITIES') ? 'entities' : raw.startsWith('# RELATIONS') ? 'relations' : null;
       if (heading) {
         section = heading;
         awaitingHeader = true;
         continue;
       }
-      if (!section || line.startsWith('#')) continue;
+      if (!section || raw.startsWith('#')) continue;
       if (awaitingHeader) {
         awaitingHeader = false;
         continue;
       }
+      if (record.error) {
+        errors.push(`CSV record at line ${record.line}: ${record.error}`);
+        continue;
+      }
 
-      const fields = parseCsvLine(line);
-      if (section === 'entities' && fields.length >= 2) {
+      // The exporter guards each cell against a formula (`escapeCsvCell`); take the guard off again.
+      const fields = record.fields.map(unescapeCsvFormula);
+      const [min, max] = section === 'entities' ? [2, 7] : [3, 5];
+      if (fields.length < min || fields.length > max) {
+        errors.push(
+          `CSV ${section === 'entities' ? 'entity' : 'relation'} record at line ${record.line}: ` +
+          `${fields.length} ${fields.length === 1 ? 'field' : 'fields'}, expected ${min} to ${max}`,
+        );
+        continue;
+      }
+      if (section === 'entities') {
         if (entities.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'entity');
         const rawImportance = fields[6]?.trim();
         entities.push(this.validateImportedEntity({
@@ -1042,7 +1104,7 @@ export class IOManager {
           tags: fields[5] ? splitList(fields[5]) : undefined,
           importance: rawImportance ? Number(rawImportance) : undefined,
         }, 'CSV', entities.length + 1));
-      } else if (section === 'relations' && fields.length >= 3) {
+      } else {
         if (relations.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'relation');
         relations.push(this.validateImportedRelation({
           from: fields[0],
@@ -1054,7 +1116,7 @@ export class IOManager {
       }
     }
 
-    return { entities, relations };
+    return { entities, relations, errors };
   }
 
   private parseGraphMLImport(data: string): KnowledgeGraph {
@@ -1102,7 +1164,7 @@ export class IOManager {
   }
 
   private async mergeImportedGraph(
-    importedGraph: KnowledgeGraph,
+    importedGraph: ParsedImport,
     mergeStrategy: MergeStrategy,
     dryRun: boolean,
     options?: LongRunningOperationOptions
@@ -1112,7 +1174,7 @@ export class IOManager {
 
     const beforeGraph = await this.storage.loadGraph();
     const existingGraph = await this.storage.getGraphForMutation();
-    const result = importResult();
+    const result = importResult([...(importedGraph.errors ?? [])]);
 
     const entitiesByName = new Map<string, Entity>();
     for (const entity of existingGraph.entities) entitiesByName.set(entity.name, entity);
