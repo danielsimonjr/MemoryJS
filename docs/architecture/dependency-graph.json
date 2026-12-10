@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 433,
+    "totalFiles": 436,
     "totalModules": 12,
-    "totalExports": 3142
+    "totalExports": 3152
   },
   "entryPoints": [
     {
@@ -17647,6 +17647,12 @@
             ]
           },
           {
+            "file": "./persistedEntityFields.js",
+            "imports": [
+              "OPTIONAL_PERSISTED_ENTITY_FIELDS"
+            ]
+          },
+          {
             "file": "./storageCache.js",
             "imports": [
               "deleteNamesFromSnapshot",
@@ -20303,6 +20309,18 @@
           "createNodeSqliteDatabaseCtor"
         ]
       },
+      "src/core/persistedEntityFields.ts": {
+        "description": "The optional entity fields that the storage backends persist, besides the always-written core fields.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "OPTIONAL_PERSISTED_ENTITY_FIELDS"
+        ],
+        "constants": [
+          "OPTIONAL_PERSISTED_ENTITY_FIELDS"
+        ]
+      },
       "src/core/segments/FileSegmentStorage.ts": {
         "description": "File Segment Storage — JSONL-per-segment backend",
         "externalDependencies": [],
@@ -21189,8 +21207,8 @@
           {
             "file": "../utils/entityUtils.js",
             "imports": [
-              "escapeCsvCell",
-              "escapeRegExp"
+              "escapeRegExp",
+              "unescapeCsvFormula"
             ]
           },
           {
@@ -21210,8 +21228,39 @@
             "file": "../utils/schemas.js",
             "imports": [
               "EntitySchema",
+              "CreateEntitySchema",
               "RelationSchema",
               "SafeParseSchema"
+            ]
+          },
+          {
+            "file": "../core/persistedEntityFields.js",
+            "imports": [
+              "OPTIONAL_PERSISTED_ENTITY_FIELDS"
+            ]
+          },
+          {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
+          },
+          {
+            "file": "./csvFormat.js",
+            "imports": [
+              "CSV_ENTITY_HEADER",
+              "CSV_RELATION_HEADER",
+              "csvEntityRow",
+              "csvRelationRow",
+              "joinList",
+              "splitList"
+            ]
+          },
+          {
+            "file": "./markdownText.js",
+            "imports": [
+              "mdCode",
+              "mdText"
             ]
           },
           {
@@ -21481,6 +21530,15 @@
             "file": "../utils/entityUtils.js",
             "imports": [
               "escapeCsvCell"
+            ]
+          },
+          {
+            "file": "./csvFormat.js",
+            "imports": [
+              "CSV_ENTITY_HEADER",
+              "CSV_RELATION_HEADER",
+              "csvEntityRow",
+              "csvRelationRow"
             ]
           },
           {
@@ -22257,6 +22315,45 @@
           "AmrImportReport"
         ]
       },
+      "src/features/csvFormat.ts": {
+        "description": "Shared text format of the importable CSV and GraphML lists: an observation list or a tag list is one cell",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../types/index.js",
+            "imports": [
+              "Entity",
+              "Relation"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "../utils/entityUtils.js",
+            "imports": [
+              "escapeCsvCell"
+            ]
+          }
+        ],
+        "exports": [
+          "CSV_ENTITY_HEADER",
+          "CSV_RELATION_HEADER",
+          "csvEntityRow",
+          "csvRelationRow",
+          "joinList",
+          "splitList"
+        ],
+        "functions": [
+          "csvEntityRow",
+          "csvRelationRow",
+          "joinList",
+          "splitList"
+        ],
+        "constants": [
+          "CSV_ENTITY_HEADER",
+          "CSV_RELATION_HEADER"
+        ]
+      },
       "src/features/index.ts": {
         "description": "Features Module Barrel Export",
         "externalDependencies": [],
@@ -22787,6 +22884,20 @@
           "Contradiction",
           "SemanticForgetResult",
           "SemanticForgetOptions"
+        ]
+      },
+      "src/features/markdownText.ts": {
+        "description": "Markdown-safe text for the Markdown export: a name, a type, an observation or a tag is written as literal",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "mdText",
+          "mdCode"
+        ],
+        "functions": [
+          "mdText",
+          "mdCode"
         ]
       }
     },
@@ -29044,6 +29155,7 @@
           "entityPassesFilters",
           "sanitizeObject",
           "escapeCsvFormula",
+          "unescapeCsvFormula",
           "escapeCsvCell",
           "escapeRegExp",
           "validateFilePath",
@@ -29085,6 +29197,7 @@
           "entityPassesFilters",
           "sanitizeObject",
           "escapeCsvFormula",
+          "unescapeCsvFormula",
           "escapeCsvCell",
           "escapeRegExp",
           "validateFilePath",
@@ -31780,6 +31893,7 @@
           "src/core/mmap/FsReadMmapBackend.ts",
           "src/core/mmap/IMmapBackend.ts",
           "src/core/nodeSqliteAdapter.ts",
+          "src/core/persistedEntityFields.ts",
           "src/core/segments/FileSegmentStorage.ts",
           "src/core/segments/ISegmentStorage.ts",
           "src/core/sqlite-register.ts",
@@ -31815,7 +31929,9 @@
           "src/features/amr/GitRunner.ts",
           "src/features/amr/SecretScanner.ts",
           "src/features/amr/index.ts",
-          "src/features/index.ts"
+          "src/features/csvFormat.ts",
+          "src/features/index.ts",
+          "src/features/markdownText.ts"
         ]
       },
       {
@@ -32006,28 +32122,28 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 433,
+    "reachableCount": 436,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 433,
+    "totalTypeScriptFiles": 436,
     "totalModules": 12,
-    "totalLinesOfCode": 137924,
-    "totalExports": 3142,
+    "totalLinesOfCode": 138274,
+    "totalExports": 3152,
     "totalClasses": 311,
     "totalInterfaces": 883,
-    "totalFunctions": 748,
+    "totalFunctions": 755,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 210,
+    "totalConstants": 213,
     "totalReExports": 1867,
-    "totalTypeOnlyImports": 822,
+    "totalTypeOnlyImports": 823,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
     "entryRoots": 4,
-    "reachableFiles": 433,
+    "reachableFiles": 436,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,

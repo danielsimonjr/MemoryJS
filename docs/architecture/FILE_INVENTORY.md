@@ -9,22 +9,22 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1138
+**Total files**: 1157
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 429 | A `src/` file in the module graph, reachable from a root. |
+| `reachable` | 432 | A `src/` file in the module graph, reachable from a root. |
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 672 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 688 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1138** | |
+| **Total** | **1157** | |
 
 ## Per-area counts
 
@@ -33,8 +33,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `benchmarks` | 5 |
 | `config` | 3 |
 | `examples` | 15 |
-| `src` | 433 |
-| `tests` | 672 |
+| `src` | 436 |
+| `tests` | 688 |
 | `tools` | 10 |
 
 ## All files
@@ -302,7 +302,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/EntityManager.ts` | src | reachable | 1622 |
 | `src/core/EntityStateMachine.ts` | src | reachable | 104 |
 | `src/core/GraphEventEmitter.ts` | src | reachable | 427 |
-| `src/core/GraphStorage.ts` | src | reachable | 2040 |
+| `src/core/GraphStorage.ts` | src | reachable | 1981 |
 | `src/core/GraphTraversal.ts` | src | reachable | 1461 |
 | `src/core/HierarchyManager.ts` | src | reachable | 314 |
 | `src/core/index.ts` | src | reachable | 60 |
@@ -312,6 +312,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/nodeSqliteAdapter.ts` | src | reachable | 634 |
 | `src/core/ObservationManager.ts` | src | reachable | 1011 |
 | `src/core/ObservationStore.ts` | src | reachable | 196 |
+| `src/core/persistedEntityFields.ts` | src | reachable | 68 |
 | `src/core/PostgreSQLStorage.ts` | src | reachable | 965 |
 | `src/core/RefIndex.ts` | src | reachable | 380 |
 | `src/core/RelationManager.ts` | src | reachable | 483 |
@@ -339,16 +340,18 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/features/BackupManager.ts` | src | reachable | 416 |
 | `src/features/CompressionManager.ts` | src | reachable | 708 |
 | `src/features/ContradictionDetector.ts` | src | reachable | 211 |
+| `src/features/csvFormat.ts` | src | reachable | 78 |
 | `src/features/FactExtractor.ts` | src | reachable | 353 |
 | `src/features/FreshnessManager.ts` | src | reachable | 309 |
 | `src/features/GovernanceManager.ts` | src | reachable | 718 |
 | `src/features/index.ts` | src | reachable | 184 |
-| `src/features/IOManager.ts` | src | reachable | 1444 |
+| `src/features/IOManager.ts` | src | reachable | 1607 |
 | `src/features/KeywordExtractor.ts` | src | reachable | 150 |
+| `src/features/markdownText.ts` | src | reachable | 43 |
 | `src/features/ObservableDataModelAdapter.ts` | src | reachable | 360 |
 | `src/features/ObservationNormalizer.ts` | src | reachable | 274 |
 | `src/features/SemanticForget.ts` | src | reachable | 189 |
-| `src/features/StreamingExporter.ts` | src | reachable | 168 |
+| `src/features/StreamingExporter.ts` | src | reachable | 191 |
 | `src/features/TagManager.ts` | src | reachable | 255 |
 | `src/index.ts` | src | build-entry | 36 |
 | `src/search/BasicSearch.ts` | src | reachable | 169 |
@@ -448,7 +451,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/definedOnly.ts` | src | reachable | 17 |
 | `src/utils/Diagnostics.ts` | src | reachable | 111 |
 | `src/utils/durableWriteFile.ts` | src | reachable | 289 |
-| `src/utils/entityUtils.ts` | src | reachable | 894 |
+| `src/utils/entityUtils.ts` | src | reachable | 911 |
 | `src/utils/EntityValidator.ts` | src | reachable | 310 |
 | `src/utils/envConfig.ts` | src | reachable | 197 |
 | `src/utils/errors.ts` | src | reachable | 492 |
@@ -477,8 +480,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/relationHelpers.ts` | src | reachable | 286 |
 | `src/utils/relationValidation.ts` | src | reachable | 257 |
 | `src/utils/RunExclusiveMutex.ts` | src | reachable | 44 |
-| `src/utils/schema.ts` | src | reachable | 1658 |
-| `src/utils/schemas.ts` | src | reachable | 855 |
+| `src/utils/schema.ts` | src | reachable | 1663 |
+| `src/utils/schemas.ts` | src | reachable | 867 |
 | `src/utils/SchemaValidator.ts` | src | reachable | 373 |
 | `src/utils/searchAlgorithms.ts` | src | reachable | 252 |
 | `src/utils/searchCache.ts` | src | reachable | 523 |
@@ -529,7 +532,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/integration/storage-dedup-safety.test.ts` | tests | test | 1251 |
 | `tests/integration/storage/graph-storage-new-fields.test.ts` | tests | test | 73 |
 | `tests/integration/storage/sqlite-storage-new-fields.test.ts` | tests | test | 65 |
-| `tests/integration/streaming-export.test.ts` | tests | test | 227 |
+| `tests/integration/streaming-export.test.ts` | tests | test | 228 |
 | `tests/integration/transaction-isolation.test.ts` | tests | test | 230 |
 | `tests/integration/worker-pool-integration.test.ts` | tests | test | 237 |
 | `tests/integration/workflows.test.ts` | tests | test | 540 |
@@ -923,6 +926,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/TransactionBatching.test.ts` | tests | test | 440 |
 | `tests/unit/core/TransactionManager.test.ts` | tests | test | 769 |
 | `tests/unit/core/TransitionLedger.test.ts` | tests | test | 521 |
+| `tests/unit/core/update-entity-prospective-fields.test.ts` | tests | test | 79 |
 | `tests/unit/core/write-path-delta.test.ts` | tests | test | 745 |
 | `tests/unit/exports-barrels.recursa.test.ts` | tests | test | 233 |
 | `tests/unit/exports-barrels.test.ts` | tests | test | 198 |
@@ -945,15 +949,27 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/GovernanceManager-delta.test.ts` | tests | test | 293 |
 | `tests/unit/features/GovernanceManager-fresh-storage.test.ts` | tests | test | 65 |
 | `tests/unit/features/GovernanceManager.test.ts` | tests | test | 747 |
+| `tests/unit/features/helpers/strictXml.ts` | tests | test | 43 |
 | `tests/unit/features/ingest-provenance-modes.test.ts` | tests | test | 277 |
 | `tests/unit/features/io-manager-ingest.test.ts` | tests | test | 148 |
 | `tests/unit/features/io-manager-split.test.ts` | tests | test | 52 |
 | `tests/unit/features/io-manager-visualize.test.ts` | tests | test | 83 |
+| `tests/unit/features/IOManager.backendRoundTrip.test.ts` | tests | test | 74 |
+| `tests/unit/features/IOManager.csvRoundTrip.test.ts` | tests | test | 227 |
+| `tests/unit/features/IOManager.dotLabels.test.ts` | tests | test | 93 |
 | `tests/unit/features/IOManager.graphmlDataValue.test.ts` | tests | test | 50 |
 | `tests/unit/features/IOManager.importErrors.test.ts` | tests | test | 83 |
+| `tests/unit/features/IOManager.jsonRoundTrip.test.ts` | tests | test | 159 |
+| `tests/unit/features/IOManager.largeGraph.test.ts` | tests | test | 92 |
+| `tests/unit/features/IOManager.listEscaping.test.ts` | tests | test | 67 |
+| `tests/unit/features/IOManager.markdownEscaping.test.ts` | tests | test | 92 |
+| `tests/unit/features/IOManager.markupEscaping.test.ts` | tests | test | 127 |
+| `tests/unit/features/IOManager.nodeIds.test.ts` | tests | test | 150 |
 | `tests/unit/features/IOManager.rdf-export.test.ts` | tests | test | 290 |
 | `tests/unit/features/IOManager.test.ts` | tests | test | 1778 |
+| `tests/unit/features/IOManager.visualizePathGuard.test.ts` | tests | test | 77 |
 | `tests/unit/features/IOManager.xmlGoldens.test.ts` | tests | test | 236 |
+| `tests/unit/features/IOManager.xmlIllegalChars.test.ts` | tests | test | 80 |
 | `tests/unit/features/ObservableDataModelAdapter.test.ts` | tests | test | 446 |
 | `tests/unit/features/ObservationNormalizer.names.test.ts` | tests | test | 78 |
 | `tests/unit/features/ObservationNormalizer.test.ts` | tests | test | 339 |
@@ -961,6 +977,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/semantic-forget-exact.test.ts` | tests | test | 81 |
 | `tests/unit/features/semantic-forget-semantic.test.ts` | tests | test | 74 |
 | `tests/unit/features/StreamingExporter-frame-pins.test.ts` | tests | test | 184 |
+| `tests/unit/features/StreamingExporter.importable.test.ts` | tests | test | 77 |
 | `tests/unit/features/StreamingExporter.test.ts` | tests | test | 363 |
 | `tests/unit/features/TagManager-loader-pins.test.ts` | tests | test | 253 |
 | `tests/unit/features/TagManager.test.ts` | tests | test | 330 |
@@ -1095,6 +1112,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/compression/CompressedMap.test.ts` | tests | test | 464 |
 | `tests/unit/utils/compression/ICompressionAdapter.test.ts` | tests | test | 140 |
 | `tests/unit/utils/compressionUtil.test.ts` | tests | test | 551 |
+| `tests/unit/utils/csvFormulaGuard.linefeed.test.ts` | tests | test | 32 |
 | `tests/unit/utils/definedOnly.test.ts` | tests | test | 61 |
 | `tests/unit/utils/deleteFromMapWithFlushRollback.test.ts` | tests | test | 81 |
 | `tests/unit/utils/Diagnostics.observationDedup.test.ts` | tests | test | 120 |
@@ -1143,6 +1161,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/schema.failures.test.ts` | tests | test | 103 |
 | `tests/unit/utils/schema.inventory.test.ts` | tests | test | 231 |
 | `tests/unit/utils/schema.parity.test.ts` | tests | test | 221 |
+| `tests/unit/utils/schema.shape.test.ts` | tests | test | 38 |
 | `tests/unit/utils/schemas.safeParseSchema.test.ts` | tests | test | 181 |
 | `tests/unit/utils/schemas.test.ts` | tests | test | 894 |
 | `tests/unit/utils/schemas.validateResult.test.ts` | tests | test | 50 |

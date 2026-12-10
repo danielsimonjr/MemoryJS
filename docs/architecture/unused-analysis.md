@@ -455,7 +455,7 @@ support exports that ARE used, so they cannot be deleted in isolation.
 - `SafeParseResult` (type) — 1 in-file ref
 - `MessageParams` (type) — 13 in-file refs
 - `RefineParams` (type) — 2 in-file refs
-- `SchemaShape` (type) — 11 in-file refs
+- `SchemaShape` (type) — 12 in-file refs
 - `AnySchema` (type) — 60 in-file refs
 - `ObjectOutput` (type) — 1 in-file ref
 - `infer` (type) — 6 in-file refs

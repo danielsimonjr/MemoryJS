@@ -39,8 +39,8 @@ The codebase is organized into the following modules:
 - **adapters**: 12 files
 - **agent**: 180 files
 - **cli**: 35 files
-- **core**: 36 files
-- **features**: 26 files
+- **core**: 37 files
+- **features**: 28 files
 - **entry**: 1 file
 - **search**: 63 files
 - **security**: 5 files
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -4557,6 +4557,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./segments/ISegmentStorage.js` | `FnvSegmentRouter` | Import |
 | `./mmap/FsReadMmapBackend.js` | `FsReadMmapBackend` | Import |
 | `./mmap/IMmapBackend.js` | `streamLines` | Import |
+| `./persistedEntityFields.js` | `OPTIONAL_PERSISTED_ENTITY_FIELDS` | Import |
 | `./storageCache.js` | `deleteNamesFromSnapshot, entitiesByTypeFromIndexes, rebuildRelationIndexes, deleteRelationsFromSnapshot, bindStorageCacheState, relationKeyOf, removeEntitiesFromIndexes, upsertEntityInCache, upsertRelationInCache, StorageCacheOwner, StorageCacheState` | Import |
 
 **Exports:**
@@ -5208,6 +5209,13 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/core/persistedEntityFields.ts` - The optional entity fields that the storage backends persist, besides the always-written core fields.
+
+**Exports:**
+- Constants: `OPTIONAL_PERSISTED_ENTITY_FIELDS`
+
+---
+
 ### `src/core/segments/FileSegmentStorage.ts` - File Segment Storage — JSONL-per-segment backend
 
 **Node.js Built-in Dependencies:**
@@ -5489,10 +5497,14 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../core/RelationManager.js` | `RelationManager` | Import |
 | `../utils/errors.js` | `FileOperationError` | Import |
 | `../utils/index.js` | `compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress, validateFilePath, sanitizeObject, formatZodErrors` | Import |
-| `../utils/entityUtils.js` | `escapeCsvCell, escapeRegExp` | Import |
+| `../utils/entityUtils.js` | `escapeRegExp, unescapeCsvFormula` | Import |
 | `./StreamingExporter.js` | `StreamingExporter, StreamResult` | Import |
 | `./BackupManager.js` | `BackupManager` | Import |
-| `../utils/schemas.js` | `EntitySchema, RelationSchema, SafeParseSchema` | Import |
+| `../utils/schemas.js` | `EntitySchema, CreateEntitySchema, RelationSchema, SafeParseSchema` | Import |
+| `../core/persistedEntityFields.js` | `OPTIONAL_PERSISTED_ENTITY_FIELDS` | Import |
+| `../utils/ownValue.js` | `setOwnValue` | Import |
+| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow, joinList, splitList` | Import |
+| `./markdownText.js` | `mdCode, mdText` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `durableWriteFile` | Import |
 | `../agent/skills/SkillManager.js` | `SkillManager` | Import |
@@ -5580,6 +5592,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/types.js` | `Entity, ReadonlyKnowledgeGraph, LongRunningOperationOptions` | Import (type-only) |
 | `../utils/index.js` | `checkCancellation, createProgressReporter, createProgress, validateFilePath` | Import |
 | `../utils/entityUtils.js` | `escapeCsvCell` | Import |
+| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `restrictSensitiveFilePermissions` | Import |
 
@@ -5779,6 +5792,20 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/features/csvFormat.ts` - Shared text format of the importable CSV and GraphML lists: an observation list or a tag list is one cell
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../types/index.js` | `Entity, Relation` | Import (type-only) |
+| `../utils/entityUtils.js` | `escapeCsvCell` | Import |
+
+**Exports:**
+- Functions: `csvEntityRow`, `csvRelationRow`, `joinList`, `splitList`
+- Constants: `CSV_ENTITY_HEADER`, `CSV_RELATION_HEADER`
+
+---
+
 ### `src/features/index.ts` - Features Module Barrel Export
 
 **Internal Dependencies:**
@@ -5806,6 +5833,13 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Re-exports: `TagManager`, `IOManager`, `ExportFormat`, `ImportFormat`, `MergeStrategy`, `BackupMetadata`, `BackupInfo`, `IngestInput`, `IngestOptions`, `IngestResult`, `IngestProduced`, `SplitOptions`, `SplitResult`, `VisualizeOptions`, `PiiRedactionOption`, `AnalyticsManager`, `CompressionManager`, `ArchiveManager`, `ArchiveCriteria`, `ArchiveOptions`, `ArchiveResult`, `StreamingExporter`, `StreamResult`, `StreamingExportOptions`, `AutoLinker`, `AutoLinkOptions`, `AutoLinkResult`, `FactExtractor`, `ExtractedFact`, `FactExtractionOptions`, `FactExtractionResult`, `ObservationNormalizer`, `NormalizationOptions`, `NormalizationResult`, `KeywordExtractor`, `ScoredKeyword`, `AuditLog`, `AuditEntry`, `AuditOperation`, `AuditFilter`, `AuditStats`, `GovernanceManager`, `GovernanceTransaction`, `GovernanceError`, `GovernanceManagerOptions`, `GovernancePolicy`, `GovernanceOperationOptions`, `FreshnessManager`, `FreshnessManagerConfig`, `FreshnessReport`, `ContradictionDetector`, `SemanticForget`, `createObservableDataModelFromGraph`, `ReadOnlyMemoryGraphDataError`, `ObservableDataModelShape`, `ObservableDataModelAdapterOptions`, `GraphProjection`, `JSONValue`, `parseEntryText`, `formatEntryText`, `extractLinks`, `parseAmrDocument`, `renderAmrDocument`, `setEntry`, `setEntries`, `AmrEntryEdit`, `AmrEol`, `AmrLineKind`, `AmrEntry`, `AmrLine`, `AmrDocument`, `ParsedEntryText`, `AMR_READER_DEFAULTS`, `checkAmrLink`, `readAmrFile`, `loadAmrContext`, `findCaseDuplicates`, `checkAmr`, `AmrCheckOptions`, `AmrReaderOptions`, `AmrLinkCheck`, `AmrLinkReason`, `AmrReadResult`, `AmrContext`, `AmrIssue`, `AmrIssueCode`, `AmrCheckReport`, `AMR_GIT_DEFAULTS`, `AmrGitError`, `GitRunner`, `GitRunnerConfig`, `GitRunResult`, `GitCleanCheck`, `GitCommitResult`, `AmrGitErrorCode`, `DEFAULT_SECRET_PATTERNS`, `loadSecretPatterns`, `scanForSecrets`, `validateSecretPatterns`, `SecretPattern`, `SecretHit`, `writeAmrFile`, `writeAmrFiles`, `commitAmrEdits`, `AMR_COMMIT_MESSAGE_MAX_CHARS`, `checkAmrWritePath`, `checkFileText`, `AmrFileRefusal`, `AmrWriteOptions`, `AmrWriteResult`, `AmrWriteReason`, `AmrFileText`, `AmrBatchResult`, `AmrEditOptions`, `parseFrontMatter`, `renderFrontMatter`, `FrontMatterValues`, `FrontMatterParse`, `AMR_SYNC_DEFAULTS`, `amrPathForEntity`, `exportAmr`, `importAmr`, `normalizeObservation`, `AmrSyncDefaults`, `AmrSyncMode`, `AmrSyncOptions`, `AmrFileReport`, `AmrExportReport`, `AmrImportEntity`, `AmrImportOptions`, `AmrImportReport`, `walkAmrMarkdown`, `Contradiction`, `SemanticForgetResult`, `SemanticForgetOptions`
+
+---
+
+### `src/features/markdownText.ts` - Markdown-safe text for the Markdown export: a name, a type, an observation or a tag is written as literal
+
+**Exports:**
+- Functions: `mdText`, `mdCode`
 
 ---
 
@@ -7442,7 +7476,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Interfaces: `CommonSearchFilters`
-- Functions: `fnv1aHash`, `hash31`, `findEntityByName`, `findEntityByName`, `findEntityByName`, `findEntityByName`, `findEntitiesByNames`, `entityExists`, `getEntityIndex`, `removeEntityByName`, `getEntityNameSet`, `groupEntitiesByType`, `touchEntity`, `normalizeTag`, `normalizeTags`, `hasMatchingTag`, `hasAllTags`, `filterByTags`, `addUniqueTags`, `removeTags`, `isWithinDateRange`, `parseDateRange`, `isValidISODate`, `getCurrentTimestamp`, `isWithinImportanceRange`, `filterByImportance`, `filterByCreatedDate`, `filterByModifiedDate`, `filterByEntityType`, `entityPassesFilters`, `sanitizeObject`, `escapeCsvFormula`, `escapeCsvCell`, `escapeRegExp`, `validateFilePath`, `ensureMemoryFilePath`
+- Functions: `fnv1aHash`, `hash31`, `findEntityByName`, `findEntityByName`, `findEntityByName`, `findEntityByName`, `findEntitiesByNames`, `entityExists`, `getEntityIndex`, `removeEntityByName`, `getEntityNameSet`, `groupEntitiesByType`, `touchEntity`, `normalizeTag`, `normalizeTags`, `hasMatchingTag`, `hasAllTags`, `filterByTags`, `addUniqueTags`, `removeTags`, `isWithinDateRange`, `parseDateRange`, `isValidISODate`, `getCurrentTimestamp`, `isWithinImportanceRange`, `filterByImportance`, `filterByCreatedDate`, `filterByModifiedDate`, `filterByEntityType`, `entityPassesFilters`, `sanitizeObject`, `escapeCsvFormula`, `unescapeCsvFormula`, `escapeCsvCell`, `escapeRegExp`, `validateFilePath`, `ensureMemoryFilePath`
 - Constants: `defaultMemoryPath`
 
 ---
@@ -7907,10 +7941,10 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports From | Exports To |
 |------|--------------|------------|
 | `src/types/types` | 1 file | 88 files |
-| `src/types/index` | 13 files | 70 files |
+| `src/types/index` | 13 files | 71 files |
 | `src/types/agent-memory` | 3 files | 73 files |
 | `src/agent/index` | 70 files | 1 file |
-| `src/core/GraphStorage` | 17 files | 47 files |
+| `src/core/GraphStorage` | 18 files | 47 files |
 | `src/utils/index` | 37 files | 27 files |
 | `src/core/EntityManager` | 13 files | 49 files |
 | `src/search/index` | 51 files | 1 file |
@@ -7937,14 +7971,14 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/agent/ContextWindowManager` | 19 files | 5 files |
 | `src/agent/learning/LearningTrace` | 13 files | 11 files |
 | `src/cli/formatters` | 4 files | 20 files |
+| `src/features/IOManager` | 20 files | 4 files |
 | `src/utils/envConfig` | 1 file | 22 files |
 | `src/agent/skills/SkillManager` | 13 files | 9 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
+| `src/utils/entityUtils` | 3 files | 19 files |
 | `src/core/ObservationManager` | 13 files | 8 files |
 | `src/search/SearchManager` | 17 files | 4 files |
-| `src/utils/entityUtils` | 3 files | 18 files |
 | `src/agent/AgentMemoryConfig` | 16 files | 4 files |
-| `src/features/IOManager` | 16 files | 4 files |
 | `src/search/RankedSearch` | 12 files | 8 files |
 
 ---
@@ -8033,7 +8067,7 @@ graph TD
         N40[ObservationManager]
         N41[ObservationStore]
         N42[PostgreSQLStorage]
-        N43[...26 more]
+        N43[...27 more]
     end
 
     subgraph Features
@@ -8047,7 +8081,7 @@ graph TD
         N51[FactExtractor]
         N52[FreshnessManager]
         N53[GovernanceManager]
-        N54[...16 more]
+        N54[...18 more]
     end
 
     subgraph Entry
@@ -8196,21 +8230,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 433 |
+| Total TypeScript Files | 436 |
 | Total Modules | 12 |
-| Total Lines of Code | 137924 |
-| Total Exports | 3142 |
+| Total Lines of Code | 138274 |
+| Total Exports | 3152 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 883 |
-| Total Functions | 748 |
+| Total Functions | 755 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
-| Type-only Imports | 822 |
+| Type-only Imports | 823 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 433 |
+| Reachable Files | 436 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

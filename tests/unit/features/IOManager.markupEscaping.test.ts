@@ -47,10 +47,12 @@ describe('IOManager exports: hostile values stay data in every markup format', (
     const data = (el: El, key: string): string | undefined => all(el, 'data').find(d => d.attrs.key === key)?.text;
     expect(nodes[0].attrs.id).toBe(`n1${H}`);
     expect(data(nodes[0], 'd0')).toBe(`type${H}`);
-    expect(data(nodes[0], 'd1')).toBe(`first${H}; second${H}`);
+    // The list join puts a backslash in front of a semicolon and of a backslash inside an item.
+    const HL = H.replace(/[\\;]/g, '\\$&');
+    expect(data(nodes[0], 'd1')).toBe(`first${HL}; second${HL}`);
     expect(data(nodes[0], 'd2')).toBe(`created${H}`);
     expect(data(nodes[0], 'd3')).toBe(`modified${H}`);
-    expect(data(nodes[0], 'd4')).toBe(`tag${H}; tag2${H}`);
+    expect(data(nodes[0], 'd4')).toBe(`tag${HL}; tag2${HL}`);
     expect(data(nodes[0], 'd5')).toBe(`imp${H}`);
     expect(edges[0].attrs.source).toBe(`n1${H}`);
     expect(edges[0].attrs.target).toBe(`n2${H}`);
