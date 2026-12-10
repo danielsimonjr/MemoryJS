@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1127,
+  "totalFiles": 1129,
   "byDisposition": {
     "reachable": 429,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 662,
+    "test": 664,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 433,
-    "tests": 662,
+    "tests": 664,
     "tools": 10,
     "config": 2
   },
@@ -389,7 +389,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2147
+      "loc": 2151
     },
     {
       "file": "src/agent/ConsolidationScheduler.ts",
@@ -970,7 +970,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1162
+      "loc": 1166
     },
     {
       "file": "src/agent/ObservationDedupManager.ts",
@@ -1922,7 +1922,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 815
+      "loc": 842
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -1964,7 +1964,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2707
+      "loc": 2736
     },
     {
       "file": "src/core/storageCache.ts",
@@ -2769,7 +2769,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2609
+      "loc": 2610
     },
     {
       "file": "src/utils/AsyncMutex.ts",
@@ -5110,6 +5110,13 @@
       "loc": 1269
     },
     {
+      "file": "tests/unit/agent/workThreadFreshComplete.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 34
+    },
+    {
       "file": "tests/unit/agent/WorkThreadManager.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -5684,6 +5691,13 @@
       "loc": 234
     },
     {
+      "file": "tests/unit/core/loadEventReentry.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 114
+    },
+    {
       "file": "tests/unit/core/manager-context-default-embedding.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -5884,7 +5898,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 623
+      "loc": 661
     },
     {
       "file": "tests/unit/core/rebuild-native.test.ts",
