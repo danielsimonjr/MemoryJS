@@ -6,6 +6,12 @@
  * @internal Not re-exported from a barrel.
  */
 
+/**
+ * The fields of a prospective intention's state machine. Only `ProspectiveMemoryManager` changes them: a generic
+ * update (`UpdateEntitySchema`, a batch or a transaction) leaves them as they are.
+ */
+export const PROSPECTIVE_STATE_FIELDS: ReadonlyArray<string> = ['trigger', 'action', 'lifecycle', 'maxFireCount', 'cancelOnEvent'];
+
 // Required fields are always serialized via the explicit literal at each
 // call site. This list is the *optional* fields — additive across schema
 // evolution. Add new optional Entity / AgentEntity / SessionEntity /
