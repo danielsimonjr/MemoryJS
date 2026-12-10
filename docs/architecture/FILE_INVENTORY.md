@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1129
+**Total files**: 1132
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 664 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 667 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1129** | |
+| **Total** | **1132** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 2 |
 | `examples` | 15 |
 | `src` | 433 |
-| `tests` | 664 |
+| `tests` | 667 |
 | `tools` | 10 |
 
 ## All files
@@ -249,7 +249,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/VisibilityResolver.ts` | src | reachable | 104 |
 | `src/agent/workingMemoryGuard.ts` | src | reachable | 39 |
 | `src/agent/WorkingMemoryManager.ts` | src | reachable | 820 |
-| `src/agent/WorkThreadManager.ts` | src | reachable | 867 |
+| `src/agent/WorkThreadManager.ts` | src | reachable | 868 |
 | `src/agent/world/index.ts` | src | reachable | 17 |
 | `src/agent/world/WorldModelManager.ts` | src | reachable | 128 |
 | `src/agent/world/WorldStateSnapshot.ts` | src | reachable | 125 |
@@ -328,8 +328,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/features/amr/AmrFrontMatter.ts` | src | reachable | 156 |
 | `src/features/amr/AmrReader.ts` | src | reachable | 753 |
 | `src/features/amr/AmrSync.ts` | src | reachable | 1519 |
-| `src/features/amr/AmrWriter.ts` | src | reachable | 739 |
-| `src/features/amr/GitRunner.ts` | src | reachable | 479 |
+| `src/features/amr/AmrWriter.ts` | src | reachable | 738 |
+| `src/features/amr/GitRunner.ts` | src | reachable | 512 |
 | `src/features/amr/index.ts` | src | reachable | 65 |
 | `src/features/amr/SecretScanner.ts` | src | reachable | 133 |
 | `src/features/AnalyticsManager.ts` | src | reachable | 247 |
@@ -354,7 +354,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/search/BasicSearch.ts` | src | reachable | 169 |
 | `src/search/BloomFilter.ts` | src | reachable | 143 |
 | `src/search/BloomPreScreener.ts` | src | reachable | 156 |
-| `src/search/BM25Search.ts` | src | reachable | 542 |
+| `src/search/BM25Search.ts` | src | reachable | 539 |
 | `src/search/BooleanSearch.ts` | src | reachable | 571 |
 | `src/search/EarlyTerminationManager.ts` | src | reachable | 182 |
 | `src/search/EmbeddingCache.ts` | src | reachable | 340 |
@@ -516,6 +516,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/integration/hybrid-search.test.ts` | tests | test | 332 |
 | `tests/integration/MemoryEngineStorage.test.ts` | tests | test | 182 |
 | `tests/integration/operation-progress.test.ts` | tests | test | 270 |
+| `tests/integration/postgres-storage.integration.test.ts` | tests | test | 68 |
 | `tests/integration/procedural-graph-guidance.test.ts` | tests | test | 57 |
 | `tests/integration/procedural-graph-iomanager-roundtrip.test.ts` | tests | test | 81 |
 | `tests/integration/procedural-graph-recovery.test.ts` | tests | test | 231 |
@@ -729,7 +730,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/ProspectiveMemoryManager.conditional.test.ts` | tests | test | 314 |
 | `tests/unit/agent/ProspectiveMemoryManager.test.ts` | tests | test | 724 |
 | `tests/unit/agent/rbac.test.ts` | tests | test | 315 |
-| `tests/unit/agent/readsOnFreshContext.test.ts` | tests | test | 185 |
+| `tests/unit/agent/readsOnFreshContext.test.ts` | tests | test | 211 |
 | `tests/unit/agent/reconstruction/CueTagContentGraph.test.ts` | tests | test | 88 |
 | `tests/unit/agent/reconstruction/MemoryDistiller.test.ts` | tests | test | 121 |
 | `tests/unit/agent/reconstruction/MemoryGraphBridge.test.ts` | tests | test | 121 |
@@ -744,7 +745,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/RuleEvaluator.test.ts` | tests | test | 310 |
 | `tests/unit/agent/SalienceEngine-heap-pins.test.ts` | tests | test | 179 |
 | `tests/unit/agent/SalienceEngine.test.ts` | tests | test | 874 |
-| `tests/unit/agent/segmentModeEntryPoints.test.ts` | tests | test | 71 |
+| `tests/unit/agent/segmentModeEntryPoints.test.ts` | tests | test | 97 |
 | `tests/unit/agent/selectWeightedTurns.test.ts` | tests | test | 75 |
 | `tests/unit/agent/SessionCheckpoint.test.ts` | tests | test | 698 |
 | `tests/unit/agent/SessionManager.test.ts` | tests | test | 848 |
@@ -769,7 +770,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/workingMemoryGuard.test.ts` | tests | test | 104 |
 | `tests/unit/agent/WorkingMemoryManager.test.ts` | tests | test | 1269 |
 | `tests/unit/agent/workThreadFreshComplete.test.ts` | tests | test | 34 |
-| `tests/unit/agent/WorkThreadManager.test.ts` | tests | test | 1212 |
+| `tests/unit/agent/WorkThreadManager.test.ts` | tests | test | 1240 |
 | `tests/unit/agent/WorldModel.test.ts` | tests | test | 176 |
 | `tests/unit/cli/actionFrame.test.ts` | tests | test | 446 |
 | `tests/unit/cli/amr.test.ts` | tests | test | 319 |
@@ -905,6 +906,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/sqlite-on-disk-compat.test.ts` | tests | test | 227 |
 | `tests/unit/core/SQLiteStorage.autoIndexDeprecation.test.ts` | tests | test | 112 |
 | `tests/unit/core/SQLiteStorage.test.ts` | tests | test | 1715 |
+| `tests/unit/core/sqliteSyncOpenBusyTimeout.test.ts` | tests | test | 85 |
 | `tests/unit/core/storage-write-ownership.test.ts` | tests | test | 140 |
 | `tests/unit/core/storageCache.rebuild.test.ts` | tests | test | 95 |
 | `tests/unit/core/storageCache.test.ts` | tests | test | 449 |
@@ -922,8 +924,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/exports-barrels.test.ts` | tests | test | 198 |
 | `tests/unit/features/amr/AmrCodec.test.ts` | tests | test | 561 |
 | `tests/unit/features/amr/AmrReader.test.ts` | tests | test | 718 |
-| `tests/unit/features/amr/AmrSync.test.ts` | tests | test | 1062 |
-| `tests/unit/features/amr/AmrWriter.test.ts` | tests | test | 1348 |
+| `tests/unit/features/amr/AmrSync.test.ts` | tests | test | 1098 |
+| `tests/unit/features/amr/AmrWriter.test.ts` | tests | test | 1367 |
 | `tests/unit/features/amr/observationMetaMeta.test.ts` | tests | test | 80 |
 | `tests/unit/features/AnalyticsManager.test.ts` | tests | test | 400 |
 | `tests/unit/features/ArchiveManager.test.ts` | tests | test | 774 |
@@ -969,6 +971,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/search/BloomFilter.test.ts` | tests | test | 175 |
 | `tests/unit/search/BM25Search.test.ts` | tests | test | 338 |
 | `tests/unit/search/BM25SearchReadPath.test.ts` | tests | test | 281 |
+| `tests/unit/search/BM25Tokenize.test.ts` | tests | test | 61 |
 | `tests/unit/search/BooleanSearch.test.ts` | tests | test | 653 |
 | `tests/unit/search/cache-isolation.test.ts` | tests | test | 113 |
 | `tests/unit/search/EarlyTerminationManager.test.ts` | tests | test | 411 |

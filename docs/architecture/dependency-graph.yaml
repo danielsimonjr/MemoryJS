@@ -15770,6 +15770,9 @@ modules:
         - file: ../utils/graphCopy.js
           imports:
             - borrowGraphView
+        - file: ../utils/searchAlgorithms.js
+          imports:
+            - tokenize
         - file: ./ftsCandidates.js
           imports:
             - getFtsCandidateNames
@@ -22875,7 +22878,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 139738
+  totalLinesOfCode: 139768
   totalExports: 3143
   totalClasses: 311
   totalInterfaces: 884

@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1129,
+  "totalFiles": 1132,
   "byDisposition": {
     "reachable": 429,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 664,
+    "test": 667,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 433,
-    "tests": 664,
+    "tests": 667,
     "tools": 10,
     "config": 2
   },
@@ -1481,7 +1481,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 867
+      "loc": 868
     },
     {
       "file": "src/agent/world/index.ts",
@@ -2034,14 +2034,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 739
+      "loc": 738
     },
     {
       "file": "src/features/amr/GitRunner.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 479
+      "loc": 512
     },
     {
       "file": "src/features/amr/index.ts",
@@ -2216,7 +2216,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 542
+      "loc": 539
     },
     {
       "file": "src/search/BooleanSearch.ts",
@@ -3344,6 +3344,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 270
+    },
+    {
+      "file": "tests/integration/postgres-storage.integration.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 68
     },
     {
       "file": "tests/integration/procedural-graph-guidance.test.ts",
@@ -4841,7 +4848,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 185
+      "loc": 211
     },
     {
       "file": "tests/unit/agent/reconstruction/CueTagContentGraph.test.ts",
@@ -4946,7 +4953,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 71
+      "loc": 97
     },
     {
       "file": "tests/unit/agent/selectWeightedTurns.test.ts",
@@ -5121,7 +5128,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 1212
+      "loc": 1240
     },
     {
       "file": "tests/unit/agent/WorldModel.test.ts",
@@ -6069,6 +6076,13 @@
       "loc": 1715
     },
     {
+      "file": "tests/unit/core/sqliteSyncOpenBusyTimeout.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 85
+    },
+    {
       "file": "tests/unit/core/storage-write-ownership.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6192,14 +6206,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 1062
+      "loc": 1098
     },
     {
       "file": "tests/unit/features/amr/AmrWriter.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 1348
+      "loc": 1367
     },
     {
       "file": "tests/unit/features/amr/observationMetaMeta.test.ts",
@@ -6515,6 +6529,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 281
+    },
+    {
+      "file": "tests/unit/search/BM25Tokenize.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 61
     },
     {
       "file": "tests/unit/search/BooleanSearch.test.ts",

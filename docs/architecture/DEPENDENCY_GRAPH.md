@@ -5910,6 +5910,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/constants.js` | `SEARCH_LIMITS` | Import |
 | `../utils/boundedTopK.js` | `BoundedTopK` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
+| `../utils/searchAlgorithms.js` | `tokenize` | Import |
 | `./ftsCandidates.js` | `getFtsCandidateNames, FtsOwner` | Import |
 
 **Exports:**
@@ -8262,7 +8263,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 139738 |
+| Total Lines of Code | 139768 |
 | Total Exports | 3143 |
 | Total Re-exports | 1868 |
 | Total Classes | 311 |
