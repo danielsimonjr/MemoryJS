@@ -8,7 +8,7 @@
  */
 
 import { borrowGraphView, deepCopyPlain } from '../utils/graphCopy.js';
-import { promises as fs, readFileSync, readdirSync } from 'fs';
+import { promises as fs, readFileSync, readdirSync, statSync } from 'fs';
 import {
   durableWriteFile as durableWriteFileShared,
   restrictModeFromStat,
@@ -71,6 +71,16 @@ import {
 // Strict decimal parsing (rejects floats, exponents, hex, leading zeros,
 // signs, whitespace) and the `[2, 1024]` range live in `parseSegmentCount`
 // (shared with JsonlProceduralGraphBacking).
+/**
+ * Size above which `ensureLoaded` reads the JSONL file by mmap, or null when
+ * `MEMORY_USE_MMAP` is not `'true'`. `MEMORY_MMAP_THRESHOLD_BYTES=0` means
+ * every non-empty file.
+ */
+function mmapThresholdBytes(): number | null {
+  if (!readEnvStrictFlag('MEMORY_USE_MMAP')) return null;
+  return readEnvStrictInt('MEMORY_MMAP_THRESHOLD_BYTES', { min: 0 }) ?? 100 * 1024 * 1024;
+}
+
 /** Report whether an error is a missing-file error. */
 function isMissingFile(error: unknown): boolean {
   return error instanceof Error && (error as NodeJS.ErrnoException).code === 'ENOENT';
@@ -137,7 +147,8 @@ const OPTIONAL_PERSISTED_ENTITY_FIELDS: ReadonlyArray<string> = [
   'exclusionRule',              // ExclusionEntity
   'projectContextRecord',       // ProjectContextEntity
   'toolAffordanceRecord',       // ToolAffordanceEntity
-  'prospectiveRecord',          // ProspectiveEntity
+  'prospectiveRecord',          // ProspectiveEntity (older record field)
+  'trigger', 'action', 'lifecycle', 'maxFireCount', 'cancelOnEvent', // ProspectiveEntity
   'failureRecord',              // FailureEntity
   'planRecord',                 // PlanEntity
   'reflectionRecord',           // ReflectionEntity
@@ -271,6 +282,9 @@ export class GraphStorage implements IGraphStorage {
    * Null when cache is empty or invalidated.
    */
   private cache: KnowledgeGraph | null = null;
+
+  /** True when segment mode found no segment files. `clearCache` resets it. */
+  private segmentDirKnownEmpty = false;
 
   /**
    * In-flight load promise. When two concurrent `loadGraph()` /
@@ -602,31 +616,48 @@ export class GraphStorage implements IGraphStorage {
    *
    * Every sync index accessor calls this method first, so a sync read on a
    * fresh storage sees the stored records. The method builds the same cache,
-   * indexes and `graph:loaded` event as `ensureLoaded`. It always reads the
-   * whole file, because the mmap path is only a speed option for large files.
+   * indexes and `graph:loaded` event as `ensureLoaded`. A missing file gives
+   * an empty graph, as `ensureLoaded` does.
    *
-   * @throws StorageNotLoadedError in segment mode when segment files exist,
-   *   because segment recovery is asynchronous. Call `ensureLoaded()` first.
+   * @throws StorageNotLoadedError when a sync load is not possible: in segment
+   *   mode when segment files exist (segment recovery is asynchronous), and
+   *   for a file that `ensureLoaded` reads by mmap (a file that large can
+   *   exceed the longest string that a sync read can hold). Call
+   *   `ensureLoaded()` first in these modes.
+   * @throws StorageNotLoadedError with the cause attached when the file
+   *   cannot be read or its records cannot be indexed. Nothing is committed,
+   *   so the next read tries again.
    */
   private loadSyncIfCold(): void {
     if (this.cache !== null) return;
     if (this.segmentStorage !== null) {
+      if (this.segmentDirKnownEmpty) return;
       if (hasSegmentFiles(join(dirname(this.memoryFilePath), 'segments'))) {
-        throw new StorageNotLoadedError(this.memoryFilePath);
+        throw new StorageNotLoadedError(this.memoryFilePath, 'segment files need an async load');
       }
+      this.segmentDirKnownEmpty = true;
       return;
     }
     let data: string;
     try {
+      const threshold = mmapThresholdBytes();
+      if (threshold !== null && statSync(this.memoryFilePath).size > threshold) {
+        throw new StorageNotLoadedError(this.memoryFilePath, 'the file is read by mmap, which is async');
+      }
       data = readFileSync(this.memoryFilePath, 'utf-8');
     } catch (error) {
       if (isMissingFile(error)) {
         this.commitEmptyGraph();
         return;
       }
-      throw error;
+      if (error instanceof StorageNotLoadedError) throw error;
+      throw new StorageNotLoadedError(this.memoryFilePath, 'the file cannot be read', error);
     }
-    this.commitJsonlText(data);
+    try {
+      this.commitJsonlText(data);
+    } catch (error) {
+      throw new StorageNotLoadedError(this.memoryFilePath, 'the records cannot be indexed', error);
+    }
   }
 
   /**
@@ -754,13 +785,8 @@ export class GraphStorage implements IGraphStorage {
    * eats the mmap perf benefit.
    */
   private async shouldUseMmap(): Promise<boolean> {
-    if (!readEnvStrictFlag('MEMORY_USE_MMAP')) return false;
-    // Phase 11 review #4: accept `0` to mean "always use mmap"
-    // (size > 0 trivially true for any non-empty file). Without
-    // this, `'0'` silently fell back to the 100 MB default which
-    // surprised operators who wrote `MEMORY_MMAP_THRESHOLD_BYTES=0`
-    // to force the mmap path on.
-    const threshold = readEnvStrictInt('MEMORY_MMAP_THRESHOLD_BYTES', { min: 0 }) ?? 100 * 1024 * 1024;
+    const threshold = mmapThresholdBytes();
+    if (threshold === null) return false;
     try {
       const stat = await fs.stat(this.memoryFilePath);
       return stat.size > threshold;
@@ -892,9 +918,16 @@ export class GraphStorage implements IGraphStorage {
       entities: Array.from(entityMap.values()),
       relations: Array.from(relationMap.values()),
     };
+    // Build the indexes before the cache is set. When a build throws, the
+    // indexes are cleared and the cache stays null, so the next load retries.
+    try {
+      this.buildEntityIndexes(graph.entities);
+      this.buildRelationIndex(graph.relations);
+    } catch (error) {
+      this.clearIndexes();
+      throw error;
+    }
     this.cache = graph;
-    this.buildEntityIndexes(graph.entities);
-    this.buildRelationIndex(graph.relations);
     this.eventEmitter.emitGraphLoaded(graph.entities.length, graph.relations.length);
     if (malformedCount > 0) {
       logger.warn(`[GraphStorage] ${this.memoryFilePath}: skipped ${malformedCount} malformed line(s)`);
@@ -1771,6 +1804,7 @@ export class GraphStorage implements IGraphStorage {
    */
   clearCache(): void {
     this.cache = null;
+    this.segmentDirKnownEmpty = false;
     this.clearIndexes();
   }
 

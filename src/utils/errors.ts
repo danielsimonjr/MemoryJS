@@ -310,9 +310,10 @@ export class RefNotFoundError extends KnowledgeGraphError {
  * itself synchronously and has not loaded yet.
  */
 export class StorageNotLoadedError extends KnowledgeGraphError {
-  constructor(path: string) {
-    super(`Storage '${path}' is not loaded`, ErrorCode.STORAGE_NOT_LOADED, {
-      context: { path },
+  constructor(path: string, reason = 'nothing has loaded it', cause?: unknown) {
+    super(`Storage '${path}' is not loaded: ${reason}`, ErrorCode.STORAGE_NOT_LOADED, {
+      context: { path, reason },
+      cause: cause instanceof Error ? cause : undefined,
       suggestions: ['Call await storage.ensureLoaded() before a sync index read'],
     });
     this.name = 'StorageNotLoadedError';
