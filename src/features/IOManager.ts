@@ -833,10 +833,11 @@ export class IOManager {
       },
     );
 
-    lines.push('    <nodes>', ...nodeLines, '    </nodes>');
-    lines.push('    <edges>', ...edgeLines, '    </edges>');
-    lines.push('  </graph>', '</gexf>');
-    return lines.join('\n');
+    // Array literals spread without a call, so the graph size does not limit the stack.
+    return [
+      ...lines, '    <nodes>', ...nodeLines, '    </nodes>',
+      '    <edges>', ...edgeLines, '    </edges>', '  </graph>', '</gexf>',
+    ].join('\n');
   }
 
   private exportAsDOT(graph: ReadonlyKnowledgeGraph): string {
@@ -1302,7 +1303,7 @@ export class IOManager {
     result.chunkCount = chunkNo;
     if (tokenUsage) result.tokenUsage = tokenUsage;
 
-    const createdRelations: Relation[] = [];
+    let createdRelations: Relation[] = [];
     if (!dryRun && manifestLines.length > 0) {
       try {
         await em.createEntities([{
@@ -1317,11 +1318,11 @@ export class IOManager {
       }
       if (createdEntities.length > 0) {
         const rm = this.relationManager ?? new RelationManager(this.storage);
-        createdRelations.push(...await rm.createRelations(createdEntities.map(e => ({
+        createdRelations = await rm.createRelations(createdEntities.map(e => ({
           from: e.name,
           to: manifestEntity,
           relationType: INGEST_DERIVED_FROM_RELATION,
-        }))));
+        })));
       }
     }
 
