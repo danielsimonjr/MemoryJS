@@ -4804,6 +4804,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/index.js` | `Entity, Relation, IGraphStorage, KnowledgeGraph, LongRunningOperationOptions, BatchOperation, BatchResult, BatchOptions, OperationResult` | Import (type-only) |
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
+| `./persistedEntityFields.js` | `PROSPECTIVE_STATE_FIELDS` | Import |
 | `../features/IOManager.js` | `IOManager` | Import |
 | `../utils/errors.js` | `KnowledgeGraphError` | Import |
 | `../utils/index.js` | `checkCancellation, createProgressReporter, createProgress, sanitizeObject` | Import |
@@ -5212,7 +5213,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 ### `src/core/persistedEntityFields.ts` - The optional entity fields that the storage backends persist, besides the always-written core fields.
 
 **Exports:**
-- Constants: `OPTIONAL_PERSISTED_ENTITY_FIELDS`
+- Constants: `PROSPECTIVE_STATE_FIELDS`, `OPTIONAL_PERSISTED_ENTITY_FIELDS`
 
 ---
 
@@ -5503,7 +5504,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/schemas.js` | `EntitySchema, CreateEntitySchema, RelationSchema, SafeParseSchema` | Import |
 | `../core/persistedEntityFields.js` | `OPTIONAL_PERSISTED_ENTITY_FIELDS` | Import |
 | `../utils/ownValue.js` | `setOwnValue` | Import |
-| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy` | Import |
+| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, newerFormatWarning, csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy` | Import |
 | `./markdownText.js` | `mdCode, mdText` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `durableWriteFile` | Import |
@@ -5802,7 +5803,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Functions: `csvEntityRow`, `csvRelationRow`, `joinList`, `splitList`
-- Constants: `FORMAT_VERSION`, `CSV_FORMAT_MARKER`, `CSV_FORMAT_MARKER_PATTERN`, `GRAPHML_FORMAT_KEY`, `CSV_ENTITY_HEADER`, `CSV_RELATION_HEADER`, `splitListLegacy`
+- Constants: `FORMAT_VERSION`, `CSV_FORMAT_MARKER`, `CSV_FORMAT_MARKER_PATTERN`, `GRAPHML_FORMAT_KEY`, `GRAPHML_FORMAT_NAME`, `newerFormatWarning`, `CSV_ENTITY_HEADER`, `CSV_RELATION_HEADER`, `splitListLegacy`
 
 ---
 
@@ -8232,8 +8233,8 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 436 |
 | Total Modules | 12 |
-| Total Lines of Code | 138409 |
-| Total Exports | 3157 |
+| Total Lines of Code | 138453 |
+| Total Exports | 3160 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 883 |

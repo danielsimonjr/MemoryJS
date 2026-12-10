@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 436
   totalModules: 12
-  totalExports: 3157
+  totalExports: 3160
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -12606,6 +12606,9 @@ modules:
         - file: ./storageCapabilities.js
           imports:
             - hasWriteLock
+        - file: ./persistedEntityFields.js
+          imports:
+            - PROSPECTIVE_STATE_FIELDS
         - file: ../features/IOManager.js
           imports:
             - IOManager
@@ -13628,8 +13631,10 @@ modules:
       nodeDependencies: []
       internalDependencies: []
       exports:
+        - PROSPECTIVE_STATE_FIELDS
         - OPTIONAL_PERSISTED_ENTITY_FIELDS
       constants:
+        - PROSPECTIVE_STATE_FIELDS
         - OPTIONAL_PERSISTED_ENTITY_FIELDS
     src/core/segments/FileSegmentStorage.ts:
       description: File Segment Storage — JSONL-per-segment backend
@@ -14243,6 +14248,8 @@ modules:
             - CSV_RELATION_HEADER
             - FORMAT_VERSION
             - GRAPHML_FORMAT_KEY
+            - GRAPHML_FORMAT_NAME
+            - newerFormatWarning
             - csvEntityRow
             - csvRelationRow
             - joinList
@@ -15020,6 +15027,8 @@ modules:
         - CSV_FORMAT_MARKER
         - CSV_FORMAT_MARKER_PATTERN
         - GRAPHML_FORMAT_KEY
+        - GRAPHML_FORMAT_NAME
+        - newerFormatWarning
         - CSV_ENTITY_HEADER
         - CSV_RELATION_HEADER
         - splitListLegacy
@@ -15037,6 +15046,8 @@ modules:
         - CSV_FORMAT_MARKER
         - CSV_FORMAT_MARKER_PATTERN
         - GRAPHML_FORMAT_KEY
+        - GRAPHML_FORMAT_NAME
+        - newerFormatWarning
         - CSV_ENTITY_HEADER
         - CSV_RELATION_HEADER
         - splitListLegacy
@@ -22704,14 +22715,14 @@ reachability:
 statistics:
   totalTypeScriptFiles: 436
   totalModules: 12
-  totalLinesOfCode: 138409
-  totalExports: 3157
+  totalLinesOfCode: 138453
+  totalExports: 3160
   totalClasses: 311
   totalInterfaces: 883
   totalFunctions: 755
   totalTypeGuards: 52
   totalEnums: 4
-  totalConstants: 218
+  totalConstants: 221
   totalReExports: 1867
   totalTypeOnlyImports: 823
   runtimeCircularDeps: 0

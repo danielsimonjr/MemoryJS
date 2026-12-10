@@ -611,7 +611,7 @@ const importResult = await ctx.ioManager.importGraph('json', jsonData, 'merge', 
 // Merge strategy is the third argument ('merge' | 'replace' | 'skip' | 'fail'); the fourth is dryRun
 
 console.log(importResult);
-// { entitiesCreated: 5, entitiesUpdated: 2, entitiesSkipped: 1, errors: [] }
+// { entitiesAdded: 5, entitiesSkipped: 1, entitiesUpdated: 2, relationsAdded: 0, relationsSkipped: 0, errors: [], warnings: [] }
 
 // Backup management
 const backup = await ctx.ioManager.createBackup({ compress: true });

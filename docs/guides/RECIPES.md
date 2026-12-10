@@ -750,8 +750,11 @@ async function previewCsv(ctx: ManagerContext, path: string) {
 
 **Notes.** Merge strategies: `skip` (keep existing), `replace`, `merge`, `fail`.
 The result is an `ImportResult` with `entitiesAdded`, `entitiesSkipped`,
-`entitiesUpdated`, `relationsAdded`, `relationsSkipped` and `errors`. Import
-formats are `json`, `csv` and `graphml`.
+`entitiesUpdated`, `relationsAdded`, `relationsSkipped`, `errors` and `warnings`.
+A warning (an ignored field, a repeated header row) does not block the import. Import
+formats are `json`, `csv` and `graphml`. The CSV and GraphML exports start with a
+format marker (`# memoryjs-csv v2`, the GraphML key `memoryjs_format`); the importer
+undoes the list escapes only in a file with the marker.
 
 ### Backup and restore
 

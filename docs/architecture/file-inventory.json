@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1163,
+  "totalFiles": 1168,
   "byDisposition": {
     "reachable": 432,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 694,
+    "test": 699,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 436,
-    "tests": 694,
+    "tests": 699,
     "tools": 10,
     "config": 3
   },
@@ -1922,7 +1922,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 68
+      "loc": 74
     },
     {
       "file": "src/core/PostgreSQLStorage.ts",
@@ -1999,7 +1999,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 763
+      "loc": 766
     },
     {
       "file": "src/core/TransitionLedger.ts",
@@ -2118,7 +2118,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 98
+      "loc": 104
     },
     {
       "file": "src/features/FactExtractor.ts",
@@ -2153,7 +2153,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1680
+      "loc": 1707
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -3105,7 +3105,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 901
+      "loc": 903
     },
     {
       "file": "src/utils/SchemaValidator.ts",
@@ -5460,6 +5460,13 @@
       "loc": 115
     },
     {
+      "file": "tests/unit/core/batch-prospective-fields.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 48
+    },
+    {
       "file": "tests/unit/core/BatchTransaction.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6438,6 +6445,20 @@
       "area": "tests",
       "disposition": "test",
       "loc": 93
+    },
+    {
+      "file": "tests/unit/features/IOManager.formatVersion.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 102
+    },
+    {
+      "file": "tests/unit/features/IOManager.gexfAttributes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 26
     },
     {
       "file": "tests/unit/features/IOManager.graphmlDataValue.test.ts",
@@ -7504,6 +7525,13 @@
       "loc": 672
     },
     {
+      "file": "tests/unit/utils/blankNames.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 50
+    },
+    {
       "file": "tests/unit/utils/boundedTopK.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -7711,7 +7739,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 640
+      "loc": 656
     },
     {
       "file": "tests/unit/utils/helpers/schemaParityFormat.ts",
@@ -7831,6 +7859,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 105
+    },
+    {
+      "file": "tests/unit/utils/prospectiveSchemas.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 25
     },
     {
       "file": "tests/unit/utils/protoKeyCopies.test.ts",
