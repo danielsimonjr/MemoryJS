@@ -110,7 +110,7 @@ export interface SplitResult {
   sessions: Array<{ index: number; messageCount: number; preview: string }>;
 }
 
-/** Options for the HTML graph visualization; without `outputPath` the HTML is only returned. */
+/** Options for the HTML graph visualization; without `outputPath` the HTML is only returned, and a `..` segment in it is refused. */
 export interface VisualizeOptions { maxEntities?: number; projectId?: string; outputPath?: string; title?: string }
 
 /** Optional managers and governance hooks that an `IOManager` uses for writes. */
@@ -1402,8 +1402,13 @@ export class IOManager {
     };
   }
 
-  /** Generate a self-contained D3 HTML page of the graph; `outputPath` is written as given, with no path guard. */
+  /**
+   * Generate a self-contained D3 HTML page of the graph.
+   * `outputPath` gets the check of the export writers: a `..` segment throws a `FileOperationError`
+   * before any work, and the path is not confined to a base directory.
+   */
   async visualizeGraph(options?: VisualizeOptions): Promise<string> {
+    const outputPath = options?.outputPath ? validateFilePath(options.outputPath, undefined, false) : undefined;
     const maxEntities = options?.maxEntities ?? 100;
     const title = options?.title ?? 'Knowledge Graph';
     const escapedTitle = escapeHtml(title);
@@ -1437,7 +1442,7 @@ export class IOManager {
       .map(r => ({ source: r.from, target: r.to, type: r.relationType }));
 
     const html = renderGraphHtml(escapedTitle, stringifyForInlineScript(nodes), stringifyForInlineScript(links));
-    if (options?.outputPath) await durableWriteFile(options.outputPath, html);
+    if (outputPath) await durableWriteFile(outputPath, html);
     return html;
   }
 }
