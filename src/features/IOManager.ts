@@ -359,8 +359,10 @@ function readJsonRelation(raw: unknown, index: number, errors: string[]): Relati
     ? `Relation "${source.from}" -> "${source.to}"` : `Relation ${index + 1}`;
   const known: Record<string, unknown> = {};
   const unknown: string[] = [];
+  let metadata: unknown;
   for (const key of Object.keys(source)) {
-    if (RELATION_KEYS.has(key)) setOwnValue(known, key, source[key]);
+    if (key === 'metadata') metadata = source[key];
+    else if (RELATION_KEYS.has(key)) setOwnValue(known, key, source[key]);
     else unknown.push(key);
   }
   const parsed = RelationSchema.safeParse(known);
@@ -368,8 +370,19 @@ function readJsonRelation(raw: unknown, index: number, errors: string[]): Relati
     errors.push(`${label}: ${formatZodErrors(parsed.error).join('; ')}`);
     return undefined;
   }
+  const relation = parsed.data as Relation;
+  if (metadata !== undefined) {
+    // The record schema leaves out an own `__proto__` key, so a plain record is copied here, key by key, as own data.
+    if (metadata === null || typeof metadata !== 'object' || Array.isArray(metadata)) {
+      errors.push(`${label}: metadata: expected a record`);
+      return undefined;
+    }
+    const copy: Record<string, unknown> = {};
+    for (const key of Object.keys(metadata)) setOwnValue(copy, key, (metadata as Record<string, unknown>)[key]);
+    relation.metadata = copy;
+  }
   for (const key of unknown) errors.push(`${label}: unknown field "${key}" ignored`);
-  return parsed.data as Relation;
+  return relation;
 }
 
 /** Plain write of an export that cannot stream, reported like a stream result. */

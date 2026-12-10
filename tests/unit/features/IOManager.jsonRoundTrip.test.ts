@@ -150,7 +150,9 @@ describe('IOManager JSON import and export', () => {
       expect(Object.getPrototypeOf(metadata)).toBe(Object.prototype);
       expect(metadata.constructor).toBe('m');
       expect(metadata.prototype).toBe('p');
-      // Open: the record schema (`z.record`) leaves out an own `__proto__` key of `metadata`. No prototype changes.
+      expect(Object.hasOwn(metadata, '__proto__')).toBe(true);
+      expect(Object.getPrototypeOf(metadata.__proto__ as object)).toBe(Object.prototype);
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined();
     });
   });
 });
