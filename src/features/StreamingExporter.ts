@@ -150,7 +150,11 @@ export class StreamingExporter {
     };
   }
 
-  /** A fully quoted CSV row; observations and tags join with `'; '`. */
+  /**
+   * A fully quoted CSV row; observations and tags join with `'; '`.
+   *
+   * @private Helper of `streamCSV`; it is not part of the public API.
+   */
   private entityToCSVRow(entity: Entity): string {
     const quote = (s: string) => escapeCsvCell(s, { alwaysQuote: true });
 

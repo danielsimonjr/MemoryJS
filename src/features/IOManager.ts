@@ -18,7 +18,9 @@ import {
 import { escapeCsvCell, escapeRegExp, unescapeCsvFormula } from '../utils/entityUtils.js';
 import { StreamingExporter, type StreamResult } from './StreamingExporter.js';
 import { BackupManager } from './BackupManager.js';
-import { EntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
+import { EntitySchema, CreateEntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
+import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/GraphStorage.js';
+import { setOwnValue } from '../utils/ownValue.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { durableWriteFile } from '../utils/durableWriteFile.js';
 import { SkillManager } from '../agent/skills/SkillManager.js';
@@ -288,7 +290,8 @@ function mergeEntity(
     result.entitiesUpdated++;
     if (dryRun) return;
     if (strategy === 'replace') {
-      Object.assign(existing, sanitizeObject(importedEntity as unknown as Record<string, unknown>));
+      // Own data properties: a key such as `__proto__` inside a stored value stays data and sets no prototype.
+      for (const [key, value] of Object.entries(importedEntity)) setOwnValue(existing as unknown as Record<string, unknown>, key, value);
       return;
     }
     existing.observations = [...new Set([...existing.observations, ...importedEntity.observations])];
@@ -296,6 +299,77 @@ function mergeEntity(
     if (importedEntity.importance !== undefined) existing.importance = importedEntity.importance;
     existing.lastModified = new Date().toISOString();
   }
+}
+
+// The field schemas of an object schema, by field name.
+const shapeOf = (schema: object): Record<string, SafeParseSchema<unknown> | undefined> =>
+  (schema as { def: { shape: Record<string, SafeParseSchema<unknown>> } }).def.shape;
+const ENTITY_CORE_KEYS: ReadonlySet<string> = new Set(Object.keys(shapeOf(EntitySchema)));
+// The fields that the storage backends persist besides the core ones, as the exporter writes them.
+const ENTITY_STORED_KEYS: ReadonlySet<string> = new Set(OPTIONAL_PERSISTED_ENTITY_FIELDS);
+const STORED_FIELD_SCHEMAS = shapeOf(CreateEntitySchema);
+const RELATION_KEYS: ReadonlySet<string> = new Set(Object.keys(shapeOf(RelationSchema)));
+
+/**
+ * Read one JSON entity. The core fields go through `EntitySchema`, a stored extension field through its create
+ * schema (when it has one). A key that no backend persists is ignored and named in `errors`, so is an entity
+ * that fails its schema (it is dropped). A key such as `__proto__` is never copied as an own key of the entity.
+ */
+function readJsonEntity(raw: unknown, index: number, errors: string[]): Entity | undefined {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    errors.push(`Entity ${index + 1}: not an object`);
+    return undefined;
+  }
+  const source = raw as Record<string, unknown>;
+  const label = typeof source.name === 'string' ? `Entity "${source.name}"` : `Entity ${index + 1}`;
+  const core: Record<string, unknown> = {};
+  const stored: string[] = [];
+  const unknown: string[] = [];
+  for (const key of Object.keys(source)) {
+    if (ENTITY_CORE_KEYS.has(key)) setOwnValue(core, key, source[key]);
+    else if (ENTITY_STORED_KEYS.has(key)) stored.push(key);
+    else unknown.push(key);
+  }
+  const parsed = EntitySchema.safeParse(core);
+  if (!parsed.success) {
+    errors.push(`${label}: ${formatZodErrors(parsed.error).join('; ')}`);
+    return undefined;
+  }
+  const entity = parsed.data as Entity;
+  for (const key of stored) {
+    const checked = STORED_FIELD_SCHEMAS[key]?.safeParse(source[key]);
+    if (checked && !checked.success) {
+      errors.push(`${label}: ${key}: ${formatZodErrors(checked.error).join('; ')}`);
+      return undefined;
+    }
+    setOwnValue(entity as unknown as Record<string, unknown>, key, checked ? checked.data : source[key]);
+  }
+  for (const key of unknown) errors.push(`${label}: unknown field "${key}" ignored`);
+  return entity;
+}
+
+/** Read one JSON relation like `readJsonEntity`: a key outside `RelationSchema` is ignored and named in `errors`. */
+function readJsonRelation(raw: unknown, index: number, errors: string[]): Relation | undefined {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    errors.push(`Relation ${index + 1}: not an object`);
+    return undefined;
+  }
+  const source = raw as Record<string, unknown>;
+  const label = typeof source.from === 'string' && typeof source.to === 'string'
+    ? `Relation "${source.from}" -> "${source.to}"` : `Relation ${index + 1}`;
+  const known: Record<string, unknown> = {};
+  const unknown: string[] = [];
+  for (const key of Object.keys(source)) {
+    if (RELATION_KEYS.has(key)) setOwnValue(known, key, source[key]);
+    else unknown.push(key);
+  }
+  const parsed = RelationSchema.safeParse(known);
+  if (!parsed.success) {
+    errors.push(`${label}: ${formatZodErrors(parsed.error).join('; ')}`);
+    return undefined;
+  }
+  for (const key of unknown) errors.push(`${label}: unknown field "${key}" ignored`);
+  return parsed.data as Relation;
 }
 
 /** Plain write of an export that cannot stream, reported like a stream result. */
@@ -1022,16 +1096,18 @@ export class IOManager {
     if (parsed.entities.length > MAX_IMPORT_ITEMS) throw importCountError('JSON', 'entity');
     if (parsed.relations.length > MAX_IMPORT_ITEMS) throw importCountError('JSON', 'relation');
 
-    // Items that fail their schema are dropped silently (best-effort import).
-    const keepValid = <T>(raws: Record<string, unknown>[], schema: SafeParseSchema<unknown>): T[] =>
-      raws.flatMap(raw => {
-        const result = schema.safeParse(sanitizeObject(raw));
-        return result.success ? [result.data as T] : [];
+    // An item that fails its schema is dropped, and an unknown field is ignored; each is named in `errors`.
+    const errors: string[] = [];
+    const keep = <T>(raws: unknown[], read: (raw: unknown, index: number, errors: string[]) => T | undefined): T[] =>
+      raws.flatMap((raw, i) => {
+        const item = read(raw, i, errors);
+        return item === undefined ? [] : [item];
       });
 
     return {
-      entities: keepValid<Entity>(parsed.entities, EntitySchema),
-      relations: keepValid<Relation>(parsed.relations, RelationSchema),
+      entities: keep(parsed.entities, readJsonEntity),
+      relations: keep(parsed.relations, readJsonRelation),
+      errors,
     };
   }
 

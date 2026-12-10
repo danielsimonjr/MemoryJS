@@ -111,7 +111,7 @@ function resolveSegmentStorage(memoryFilePath: string): FileSegmentStorage | nul
 //   src/types/types.ts            Entity
 //   src/types/agent-memory.ts     AgentEntity, SessionEntity
 //   src/types/artifact.ts         ArtifactEntity
-const OPTIONAL_PERSISTED_ENTITY_FIELDS: ReadonlyArray<string> = [
+export const OPTIONAL_PERSISTED_ENTITY_FIELDS: ReadonlyArray<string> = [
   // Core Entity (types/types.ts)
   'id',
   'tags', 'importance', 'parentId', 'projectId',
