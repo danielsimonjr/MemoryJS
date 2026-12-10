@@ -34,6 +34,23 @@ describe('blank names are refused', () => {
     expect((await ctx.storage.loadGraph()).entities).toEqual([]);
   });
 
+  it('an entity that an earlier release stored under a blank name can still be read, changed, linked and deleted', async () => {
+    const file = path.join(tmpDir, `stored-${counter++}.jsonl`);
+    fs.writeFileSync(file, [
+      JSON.stringify({ type: 'entity', name: '   ', entityType: 't', observations: ['o'] }),
+      JSON.stringify({ type: 'entity', name: 'b', entityType: 't', observations: [] }),
+      JSON.stringify({ type: 'relation', from: '   ', to: 'b', relationType: 'r' }),
+    ].join('\n') + '\n');
+    const ctx = new ManagerContext(file);
+    expect(await ctx.entityManager.getEntity('   ')).not.toBeNull();
+    await ctx.observationManager.deleteObservations([{ entityName: '   ', observations: ['o'] }]);
+    await ctx.relationManager.deleteRelations([{ from: '   ', to: 'b', relationType: 'r' }]);
+    await ctx.entityManager.deleteEntities(['   ']);
+    const graph = await ctx.storage.loadGraph();
+    expect(graph.entities.map(e => e.name)).toEqual(['b']);
+    expect(graph.relations).toEqual([]);
+  });
+
   it('each import format refuses a blank name', async () => {
     const json = JSON.stringify({ entities: [{ name: '  ', entityType: 't', observations: [] }], relations: [] });
     const csv = '# ENTITIES\nname,entityType,observations,createdAt,lastModified,tags,importance\n"  ",t,,,,,\n';

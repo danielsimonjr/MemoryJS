@@ -76,6 +76,15 @@ const entityNameSchema = z.string()
   .max(500, 'Entity name cannot exceed 500 characters');
 
 /**
+ * Name of an entity that may already exist: the length check runs before the trim, so an entity that an earlier
+ * release stored under a name of white space only can still be found, linked and deleted.
+ */
+const entityNameRefSchema = z.string()
+  .min(1, 'Entity name cannot be empty')
+  .max(500, 'Entity name cannot exceed 500 characters')
+  .trim();
+
+/**
  * Entity type validation.
  * Must be a non-empty string (e.g., "person", "project", "concept").
  */
@@ -136,7 +145,7 @@ export const EntitySchema = z.object({
   lastModified: isoDateSchema.optional(),
   tags: z.array(tagSchema).optional(),
   importance: importanceSchema.optional(),
-  parentId: entityNameSchema.optional(),
+  parentId: entityNameRefSchema.optional(),
   contentHash: z.string().length(64).optional(),
 }).strict();
 
@@ -153,7 +162,7 @@ export const CreateEntitySchema = z.object({
   observations: z.array(observationSchema),
   tags: z.array(tagSchema).optional(),
   importance: importanceSchema.optional(),
-  parentId: entityNameSchema.optional(),
+  parentId: entityNameRefSchema.optional(),
   projectId: z.string().optional(),
   createdAt: isoDateSchema.optional(),
   lastModified: isoDateSchema.optional(),
@@ -238,7 +247,7 @@ export const UpdateEntitySchema = z.object({
   observations: z.array(observationSchema).optional(),
   tags: z.array(tagSchema).optional(),
   importance: importanceSchema.optional(),
-  parentId: entityNameSchema.optional(),
+  parentId: entityNameRefSchema.optional(),
   // Timestamps (subclass managers pass lastModified explicitly; loose
   // z.string() rather than .datetime() to avoid failing formats that the
   // pre-Sec7 passthrough admitted unvalidated)
@@ -254,8 +263,8 @@ export const UpdateEntitySchema = z.object({
   // v1.8.0: Memory versioning fields
   isLatest: z.boolean().optional(),
   supersededBy: z.string().optional(),
-  rootEntityName: entityNameSchema.optional(),
-  parentEntityName: entityNameSchema.optional(),
+  rootEntityName: entityNameRefSchema.optional(),
+  parentEntityName: entityNameRefSchema.optional(),
   version: z.number().int().min(1).optional(),
   causedByFailureId: z.string().optional(),
   // v1.11.0: Memory Engine dedup
@@ -363,10 +372,14 @@ export const RelationSchema = z.object({
  * Used for validating user input when creating new relations.
  * Timestamps are optional and will be auto-generated if not provided.
  */
-export const CreateRelationSchema = z.object({
-  from: entityNameSchema,
-  to: entityNameSchema,
-  relationType: relationTypeSchema,
+export const CreateRelationSchema = z.object(createRelationFields(entityNameSchema, relationTypeSchema)).strict();
+
+/** Fields of `CreateRelationSchema`, with the given schemas for the endpoints and for the relation type. */
+function createRelationFields<N, T>(name: N, type: T) {
+  return {
+  from: name,
+  to: name,
+  relationType: type,
   createdAt: isoDateSchema.optional(),
   lastModified: isoDateSchema.optional(),
   weight: z.number().min(0).max(1).optional(),
@@ -378,7 +391,8 @@ export const CreateRelationSchema = z.object({
     provenance: z.string().optional(),
   }).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
-}).strict();
+  };
+}
 
 // ==================== Search Schemas ====================
 
@@ -440,14 +454,19 @@ export const BatchCreateRelationsSchema = z.array(CreateRelationSchema)
 /**
  * Entity name array validation for batch deletion.
  */
-export const EntityNamesSchema = z.array(entityNameSchema)
+export const EntityNamesSchema = z.array(entityNameRefSchema)
   .min(1, 'Must specify at least one entity name')
   .max(1000, 'Cannot delete more than 1000 entities in a single batch');
 
 /**
  * Relation array validation for batch deletion.
  */
-export const DeleteRelationsSchema = z.array(CreateRelationSchema)
+// A stored relation can have an endpoint or a type of white space only, so the length check runs before the trim.
+const relationTypeRefSchema = z.string()
+  .min(1, 'Relation type cannot be empty')
+  .max(100, 'Relation type cannot exceed 100 characters')
+  .trim();
+export const DeleteRelationsSchema = z.array(z.object(createRelationFields(entityNameRefSchema, relationTypeRefSchema)).strict())
   .min(1, 'Must specify at least one relation')
   .max(1000, 'Cannot delete more than 1000 relations in a single batch');
 
@@ -458,7 +477,7 @@ export const DeleteRelationsSchema = z.array(CreateRelationSchema)
  * Empty contents array is allowed (no-op).
  */
 export const AddObservationInputSchema = z.object({
-  entityName: entityNameSchema,
+  entityName: entityNameRefSchema,
   contents: z.array(observationSchema),
 }).strict();
 
@@ -475,7 +494,7 @@ export const AddObservationsInputSchema = z.array(AddObservationInputSchema)
  * Non-existent entities are silently skipped by the manager.
  */
 export const DeleteObservationInputSchema = z.object({
-  entityName: entityNameSchema,
+  entityName: entityNameRefSchema,
   observations: z.array(observationSchema),
 }).strict();
 
@@ -571,7 +590,7 @@ export const OptionalTagsSchema = z.array(tagSchema).optional();
 /**
  * Optional entity names array validation.
  */
-export const OptionalEntityNamesSchema = z.array(entityNameSchema).optional();
+export const OptionalEntityNamesSchema = z.array(entityNameRefSchema).optional();
 
 // ==================== Schema Type Exports ====================
 

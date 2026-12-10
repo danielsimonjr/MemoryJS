@@ -155,14 +155,11 @@ describe('Edge Cases', () => {
       ).rejects.toThrow();
     });
 
-    it('should handle entity with whitespace-only name', async () => {
-      // System allows whitespace-only names
-      const entities = await manager.entityManager.createEntities([
+    it('should refuse an entity with a whitespace-only name', async () => {
+      // A name of white space only is empty after the trim, so the create schema refuses it.
+      await expect(manager.entityManager.createEntities([
         { name: '   ', entityType: 'test', observations: ['Test'] }
-      ]);
-
-      expect(entities).toHaveLength(1);
-      expect(entities[0].name).toBe('   ');
+      ])).rejects.toThrow();
     });
 
     it('should handle entity with empty observations array', async () => {
