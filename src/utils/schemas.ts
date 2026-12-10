@@ -27,6 +27,43 @@ const MAX_IMPORTANCE = IMPORTANCE_RANGE.MAX;
  */
 const isoDateSchema = z.string().datetime({ message: 'Must be a valid ISO 8601 date string' });
 
+// ==================== Prospective memory (types/agent-memory.ts) ====================
+
+/** `TriggerCondition`: at least one of the four fields, no other key. */
+const triggerConditionSchema = z.object({
+  text: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  entityType: z.string().optional(),
+  sessionId: z.string().optional(),
+}).strict().refine(condition => Object.values(condition).some(value => value !== undefined), {
+  message: 'A trigger condition needs at least one field',
+});
+
+const fireCountSchema = z.number().int().min(0);
+
+/** `ProspectiveTrigger`: when an intention fires. */
+const prospectiveTriggerSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('time'), at: isoDateSchema }).strict(),
+  z.object({ kind: z.literal('time-window'), from: isoDateSchema, until: isoDateSchema.optional() }).strict(),
+  z.object({ kind: z.literal('event'), condition: triggerConditionSchema }).strict(),
+  z.object({ kind: z.literal('conditional'), predicate: z.string(), checkIntervalMs: z.number().int().min(1).optional() }).strict(),
+]);
+
+/** `ProspectiveAction`: what happens when an intention fires. */
+const prospectiveActionSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('inject-context'), targetSession: z.string().optional(), format: z.enum(['brief', 'full']).optional() }).strict(),
+  z.object({ kind: z.literal('invoke'), procedureId: z.string() }).strict(),
+  z.object({ kind: z.literal('tag-related'), tagsToAdd: z.array(z.string()), relatedEntityFilter: triggerConditionSchema }).strict(),
+]);
+
+/** `ProspectiveLifecycle`: the state machine; each variant has only the fields that are valid for its state. */
+const prospectiveLifecycleSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('pending'), fireCount: fireCountSchema, firedAt: isoDateSchema.optional(), lastCheckedAt: isoDateSchema.optional() }).strict(),
+  z.object({ status: z.literal('fired'), firedAt: isoDateSchema, fireCount: fireCountSchema }).strict(),
+  z.object({ status: z.literal('expired'), firedAt: isoDateSchema.optional(), fireCount: fireCountSchema, expiredAt: isoDateSchema }).strict(),
+  z.object({ status: z.literal('cancelled'), cancelledAt: isoDateSchema, fireCount: fireCountSchema }).strict(),
+]);
+
 /**
  * Entity name validation.
  * Must be a non-empty string with reasonable length constraints.
@@ -159,12 +196,12 @@ export const CreateEntitySchema = z.object({
   confirmationCount: z.number().optional(),
   accessCount: z.number().optional(),
   source: z.unknown().optional(),
-  // ProspectiveEntity (types/agent-memory.ts): the shapes belong to ProspectiveMemoryManager
-  trigger: z.unknown().optional(),
-  action: z.unknown().optional(),
-  lifecycle: z.unknown().optional(),
+  // ProspectiveEntity (types/agent-memory.ts)
+  trigger: prospectiveTriggerSchema.optional(),
+  action: prospectiveActionSchema.optional(),
+  lifecycle: prospectiveLifecycleSchema.optional(),
   maxFireCount: z.number().int().min(1).optional(),
-  cancelOnEvent: z.unknown().optional(),
+  cancelOnEvent: triggerConditionSchema.optional(),
 }).strict();
 
 /**
@@ -279,12 +316,9 @@ export const UpdateEntitySchema = z.object({
   projectContextRecord: z.unknown().optional(),
   toolAffordanceRecord: z.unknown().optional(),
   prospectiveRecord: z.unknown().optional(),
-  // ProspectiveEntity (types/agent-memory.ts): the shapes belong to ProspectiveMemoryManager
-  trigger: z.unknown().optional(),
-  action: z.unknown().optional(),
-  lifecycle: z.unknown().optional(),
-  maxFireCount: z.number().int().min(1).optional(),
-  cancelOnEvent: z.unknown().optional(),
+  // `trigger`, `action`, `lifecycle`, `maxFireCount` and `cancelOnEvent` are not listed on purpose. This schema
+  // strips unknown keys, so a generic update drops them without a message, and ProspectiveMemoryManager stays the only
+  // writer of an intention's state machine.
   failureRecord: z.unknown().optional(),
   planRecord: z.unknown().optional(),
   reflectionRecord: z.unknown().optional(),

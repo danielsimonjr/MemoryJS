@@ -311,7 +311,8 @@ function graphMlField(content: string, id: string, name: string, fallback = ''):
 
 /**
  * Apply the merge strategy to an entity that already exists in the graph. `merge` unions the observations and
- * the tags and takes the importance; every other field of the existing entity stays. `replace` copies every field.
+ * the tags and takes the importance; every other field of the existing entity stays, the lifecycle of a prospective
+ * intention included. `replace` copies every field, so it restores an intention from a backup.
  */
 function mergeEntity(
   existing: Entity, importedEntity: Entity, strategy: MergeStrategy, dryRun: boolean, result: ImportResult,
