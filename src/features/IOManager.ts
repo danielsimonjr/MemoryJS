@@ -839,13 +839,13 @@ export class IOManager {
   }
 
   private exportAsDOT(graph: ReadonlyKnowledgeGraph): string {
-    const escapeDot = (str: string): string =>
-      '"' + str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
+    const escapeText = (str: string): string => str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+    const escapeDot = (str: string): string => '"' + escapeText(str) + '"';
     const lines = ['digraph KnowledgeGraph {', '  rankdir=LR;', '  node [shape=box, style=rounded];', ''];
 
     for (const entity of graph.entities) {
-      // The parts join with a backslash and "n"; escapeDot then doubles that backslash.
-      lines.push(`  ${escapeDot(entity.name)} [label=${escapeDot(entityLabelParts(entity).join('\\n'))}];`);
+      // Each part is escaped alone, then the parts join with `\n`, the DOT line break.
+      lines.push(`  ${escapeDot(entity.name)} [label="${entityLabelParts(entity).map(escapeText).join('\\n')}"];`);
     }
     lines.push('');
     for (const relation of graph.relations) {
