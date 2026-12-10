@@ -375,7 +375,10 @@ function readJsonEntity(raw: unknown, index: number, errors: string[]): Entity |
   return entity;
 }
 
-/** Read one JSON relation like `readJsonEntity`: a key outside `RelationSchema` is ignored and named in `errors`. */
+/**
+ * Read one JSON relation like `readJsonEntity`: a key outside `RelationSchema` is ignored and named in `errors`,
+ * and every nested key of `properties` stays, because the storage backends keep the whole object.
+ */
 function readJsonRelation(raw: unknown, index: number, errors: string[]): Relation | undefined {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
     errors.push(`Relation ${index + 1}: not an object`);
@@ -407,6 +410,15 @@ function readJsonRelation(raw: unknown, index: number, errors: string[]): Relati
     const copy: Record<string, unknown> = {};
     for (const key of Object.keys(metadata)) setOwnValue(copy, key, (metadata as Record<string, unknown>)[key]);
     relation.metadata = copy;
+  }
+  // Both storage backends keep the whole `properties` object, so a nested key that the schema does not list stays,
+  // as own data (the schema checks the keys that it lists).
+  const rawProperties = source.properties;
+  if (relation.properties && rawProperties !== null && typeof rawProperties === 'object') {
+    const kept = relation.properties as Record<string, unknown>;
+    for (const key of Object.keys(rawProperties)) {
+      if (!Object.hasOwn(kept, key)) setOwnValue(kept, key, (rawProperties as Record<string, unknown>)[key]);
+    }
   }
   for (const key of unknown) errors.push(`${label}: unknown field "${key}" ignored`);
   return relation;
