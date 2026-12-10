@@ -52,7 +52,9 @@ export function csvRelationRow(relation: Relation): string {
  * `splitList` can return the items unchanged. An item without these two characters keeps its bytes.
  */
 export function joinList(items: readonly string[]): string {
-  return items.map(item => item.replace(/[\\;]/g, '\\$&')).join('; ');
+  return items
+    .map(item => item.replace(/[\\;]/g, '\\$&').replace(/^\s+|\s+$/g, edge => edge.replace(/\s/g, '\\$&')))
+    .join('; ');
 }
 
 /** The list reader of a file without the format marker: split at every semicolon, trim, drop empty items. */
@@ -67,15 +69,21 @@ export const splitListLegacy = (text: string): string[] => text.split(';').map(i
 export function splitList(text: string): string[] {
   const items: string[] = [];
   let item = '';
+  let escaped = new Set<number>(); // positions in `item` of a white space character that had a backslash in front
   const flush = (): void => {
-    const trimmed = item.trim();
-    if (trimmed) items.push(trimmed);
+    let start = 0;
+    let end = item.length;
+    while (start < end && /\s/.test(item[start]) && !escaped.has(start)) start++;
+    while (end > start && /\s/.test(item[end - 1]) && !escaped.has(end - 1)) end--;
+    if (end > start) items.push(item.slice(start, end));
     item = '';
+    escaped = new Set();
   };
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
     const next = text[i + 1];
-    if (ch === '\\' && (next === '\\' || next === ';')) {
+    if (ch === '\\' && next !== undefined && (next === '\\' || next === ';' || /\s/.test(next))) {
+      if (/\s/.test(next)) escaped.add(item.length);
       item += next;
       i++;
     } else if (ch === ';') {

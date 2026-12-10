@@ -35,6 +35,7 @@ export function mdText(text: string): string {
  */
 export function mdCode(text: string): string {
   const body = text.replace(LINE_BREAKS, ' ');
+  if (body === '') return '` `'; // an empty code span is not Markdown; a span of one space is
   const longest = Math.max(0, ...(body.match(/`+/g) ?? []).map(run => run.length));
   const fence = '`'.repeat(longest + 1);
   const pad = body.startsWith('`') || body.endsWith('`') ? ' ' : '';

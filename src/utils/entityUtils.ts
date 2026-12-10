@@ -759,7 +759,8 @@ export function unescapeCsvFormula(cell: string): string {
  */
 export function escapeCsvCell(value: string | undefined | null, options?: { alwaysQuote?: boolean }): string {
   const s = escapeCsvFormula(value);
-  if (options?.alwaysQuote || s.includes(',') || s.includes('"') || s.includes('\n')) {
+  // A cell with a separator, a quote, a line break or white space at an edge is quoted, so a reader keeps it whole.
+  if (options?.alwaysQuote || s.includes(',') || s.includes('"') || s.includes('\n') || /^\s|\s$/.test(s)) {
     return `"${s.replace(/"/g, '""')}"`;
   }
   return s;

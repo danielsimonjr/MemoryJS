@@ -239,15 +239,26 @@ function importCountError(kind: string, what: 'entity' | 'relation'): FileOperat
   return importLimitError(kind, `exceeds maximum ${what} count of ${MAX_IMPORT_ITEMS}`);
 }
 
+/** True when the text has a line feed outside quotes: then LF is its line end, and a lone CR is data. */
+function hasLineFeedOutsideQuotes(data: string): boolean {
+  let quoted = false;
+  for (let i = 0; i < data.length; i++) {
+    if (data[i] === '"') quoted = !quoted;
+    else if (data[i] === '\n' && !quoted) return true;
+  }
+  return false;
+}
+
 /** One CSV record: its fields, the line where it starts, its trimmed raw text and a read error, if any. */
 interface CsvRecord { fields: string[]; line: number; raw: string; error?: string }
 
 /**
- * Split CSV text into records (RFC 4180). A quoted field can hold commas, line breaks (LF or CRLF) and
- * doubled quotes. A quote opens a quoted field only at the start of a field; elsewhere it is data.
+ * Split CSV text into records (RFC 4180). A quoted field can hold commas, line breaks (CR, LF or CRLF) and
+ * doubled quotes. LF and CRLF end a record outside quotes; a lone CR does too when `crEndsLine` is set (a file
+ * with no LF outside quotes), and is data otherwise, as the released reader read it. A quote opens a quoted field only at the start of a field; elsewhere it is data.
  * Space around a record is dropped. A record that ends inside a quote has `error` set.
  */
-function parseCsvRecords(data: string): CsvRecord[] {
+function parseCsvRecords(data: string, crEndsLine = false): CsvRecord[] {
   const records: CsvRecord[] = [];
   let fields: string[] = [];
   let field = '';
@@ -289,7 +300,8 @@ function parseCsvRecords(data: string): CsvRecord[] {
       field = '';
       fieldStart = true;
       kept = 0;
-    } else if (ch === '\n') {
+    } else if (ch === '\n' || (ch === '\r' && crEndsLine)) {
+      if (ch === '\r' && data[i + 1] === '\n') i++;
       line++;
       endRecord(i);
     } else if (fieldStart && fields.length === 0 && /\s/.test(ch)) {
@@ -1179,13 +1191,14 @@ export class IOManager {
     const entities: Entity[] = [];
     const relations: Relation[] = [];
     const errors: string[] = [];
+    const warnings: string[] = [];
     let section: 'entities' | 'relations' | null = null;
     let awaitingHeader = false;
     // The writer's first line is the format marker. A file without it is read as the released reader read it.
     let version = 1;
     let first = true;
 
-    for (const record of parseCsvRecords(data)) {
+    for (const record of parseCsvRecords(data, !hasLineFeedOutsideQuotes(data))) {
       const { raw } = record;
       if (!raw) continue;
       if (first) {
@@ -1205,6 +1218,10 @@ export class IOManager {
       if (!section || raw.startsWith('#')) continue;
       if (awaitingHeader) {
         awaitingHeader = false;
+        continue;
+      }
+      if (record.fields.join(',') === (section === 'entities' ? CSV_ENTITY_HEADER : CSV_RELATION_HEADER)) {
+        warnings.push(`CSV record at line ${record.line}: repeated header row skipped`);
         continue;
       }
       if (record.error) {
@@ -1247,7 +1264,7 @@ export class IOManager {
       }
     }
 
-    return { entities, relations, errors };
+    return { entities, relations, errors, warnings };
   }
 
   private parseGraphMLImport(data: string): KnowledgeGraph {
