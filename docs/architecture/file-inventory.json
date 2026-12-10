@@ -6374,7 +6374,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 29
+      "loc": 58
     },
     {
       "file": "tests/unit/scripts/clean-dist.edges.test.ts",

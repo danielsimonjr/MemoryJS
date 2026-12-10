@@ -948,7 +948,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/TagManager.test.ts` | tests | test | 330 |
 | `tests/unit/lint-rules/lint-rules.test.ts` | tests | test | 99 |
 | `tests/unit/performance/baselineHelper.test.ts` | tests | test | 21 |
-| `tests/unit/scripts/bench-script.test.ts` | tests | test | 29 |
+| `tests/unit/scripts/bench-script.test.ts` | tests | test | 58 |
 | `tests/unit/scripts/clean-dist.edges.test.ts` | tests | test | 117 |
 | `tests/unit/scripts/clean-dist.test.ts` | tests | test | 24 |
 | `tests/unit/scripts/publish-version-guard.test.ts` | tests | test | 100 |
