@@ -151,6 +151,25 @@ describe('RecursaToolAdapter hardening', () => {
     okOf(await tools.call('recursa.learn.submit', { traceId: leaf, kind: 'judge', payload: good }));
   });
 
+  it('a rubric that repeats a criterion id is invalid_args for learn.start and eval.run', async () => {
+    const tools = createRecursaTools(open());
+    const criterion = { id: 'c1', text: 'states the value', kind: 'fact', expected: 'a-value' };
+    const repeated = { ...TASKS[0], rubric: [criterion, { ...criterion, expected: 'other' }] };
+    expectCode(await tools.call('recursa.learn.start', { tasks: [repeated], budget: { maxRounds: 1 } }), 'invalid_args');
+    expectCode(await tools.call('recursa.eval.run', { tasks: [repeated], answers: {} }), 'invalid_args');
+  });
+
+  it('a judge payload that repeats a criterion id is invalid_args', async () => {
+    const tools = createRecursaTools(open());
+    const leaf = okOf(await tools.call('recursa.learn.start', { tasks: TASKS, budget: { maxRounds: 2 } })).traceId as string;
+    okOf(await tools.call('recursa.learn.next', { traceId: leaf }));
+    const answer = { answer: 'x', traceAddrs: [] };
+    okOf(await tools.call('recursa.learn.submit', { traceId: leaf, kind: 'solve', payload: { a: answer, b: answer } }));
+    okOf(await tools.call('recursa.learn.next', { traceId: leaf }));
+    const repeated = { a: [{ criterionId: 'c1', pass: false }, { criterionId: 'c1', pass: true }] };
+    expectCode(await tools.call('recursa.learn.submit', { traceId: leaf, kind: 'judge', payload: repeated }), 'invalid_args');
+  });
+
   it('S4: extra keys and reserved record keys are invalid_args', async () => {
     const tools = createRecursaTools(open());
     expectCode(await tools.call('recursa.learn.status', { traceId: 't', extra: 1 }), 'invalid_args');

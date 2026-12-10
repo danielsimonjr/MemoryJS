@@ -387,15 +387,27 @@ export class LeafLearner {
 }
 
 /**
- * Reject judge results naming a criterion that is not in the task's rubric.
+ * Reject judge results naming a criterion that is not in the task's rubric, or naming one more
+ * often than the rubric declares it. A rubric that declares an id once accepts one result for it,
+ * so a repeated result cannot override the first. A rubric stored with a repeated id keeps
+ * accepting one result for each criterion.
  *
  * @param task - Task the results are for.
  * @param results - Submitted results (`null` = judge failed).
- * @throws RangeError for an unknown `criterionId`.
+ * @throws RangeError for an unknown or a repeated `criterionId`.
  */
 function assertKnownCriteria(task: TaskRecord | undefined, results: CriterionResult[] | null): void {
   if (!task || results === null) return;
-  const known = new Set(task.rubric.map((c) => c.id));
-  const unknown = results.find((r) => !known.has(r.criterionId));
+  const declared = new Map<string, number>();
+  for (const c of task.rubric) declared.set(c.id, (declared.get(c.id) ?? 0) + 1);
+  const unknown = results.find((r) => !declared.has(r.criterionId));
   if (unknown) throw new RangeError(`LeafLearner: unknown criterionId ${unknown.criterionId} for task ${task.id}`);
+  const seen = new Map<string, number>();
+  for (const r of results) {
+    const count = (seen.get(r.criterionId) ?? 0) + 1;
+    seen.set(r.criterionId, count);
+    if (count > declared.get(r.criterionId)!) {
+      throw new RangeError(`LeafLearner: duplicate criterionId ${r.criterionId} for task ${task.id}`);
+    }
+  }
 }

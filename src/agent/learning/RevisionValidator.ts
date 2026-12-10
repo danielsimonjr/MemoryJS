@@ -20,6 +20,7 @@ import type { CriterionResult, Feedback, TaskRecord } from '../../types/learning
 import type { KnowledgeRepository } from '../knowledge/KnowledgeRepository.js';
 import { sha256Hex } from '../knowledge/knowledgeDigest.js';
 import type { RubricJudge } from '../evaluation/DeterministicJudge.js';
+import { firstResultFor } from '../evaluation/feedbackScoring.js';
 import { AbortError, runAll } from '../harness/ConcurrencyLimiter.js';
 import type { LoadedKnowledge, LearningSolver as Solver } from './types.js';
 
@@ -95,7 +96,8 @@ export interface ValidateOptions extends ValidationPlanOptions {
 
 /**
  * Whether a task passes given its criterion results: at least one criterion, and every
- * criterion passes. Missing or null results fail.
+ * criterion passes. Missing or null results fail. When the results repeat a criterion id,
+ * the first result counts, as in `feedbackFromCriteria`.
  *
  * @param task - Task whose rubric applies.
  * @param criteria - Judge results, or `null` when the judge failed.
@@ -103,7 +105,7 @@ export interface ValidateOptions extends ValidationPlanOptions {
  */
 export function passesRubric(task: TaskRecord, criteria: readonly CriterionResult[] | null | undefined): boolean {
   if (!criteria || task.rubric.length === 0) return false;
-  return task.rubric.every((c) => criteria.some((r) => r.criterionId === c.id && r.pass));
+  return task.rubric.every((c) => firstResultFor(criteria, c.id)?.pass === true);
 }
 
 /**

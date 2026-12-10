@@ -43,7 +43,10 @@ const taskSchema = z
     tools: z.array(z.string().max(200)).max(100).optional(),
     difficulty: z.string().max(100).optional(),
     sources: z.array(z.record(z.string().max(200).refine((k) => !FORBIDDEN_KEYS.has(k), 'reserved key'), z.unknown())).max(100).optional(),
-    rubric: z.array(criterionSchema).max(200),
+    rubric: z
+      .array(criterionSchema)
+      .max(200)
+      .refine((rubric) => new Set(rubric.map((c) => c.id)).size === rubric.length, 'criterion ids must be unique within a rubric'),
   })
   .strict();
 const tasksSchema = z

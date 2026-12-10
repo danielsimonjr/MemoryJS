@@ -1755,7 +1755,7 @@ Reachable from a root: **431** of 431 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Interfaces: `TaskScore`
-- Functions: `failedFeedback`, `feedbackFromCriteria`, `effectiveWeight`, `mean`, `scoreTask`, `aggregate`
+- Functions: `failedFeedback`, `firstResultFor`, `feedbackFromCriteria`, `effectiveWeight`, `mean`, `scoreTask`, `aggregate`
 - Constants: `UNCATEGORIZED`
 
 ---
@@ -2766,6 +2766,7 @@ Reachable from a root: **431** of 431 files. Dormant: **0** (0 orphaned, 0 test-
 | `../knowledge/KnowledgeRepository.js` | `KnowledgeRepository` | Import (type-only) |
 | `../knowledge/knowledgeDigest.js` | `sha256Hex` | Import |
 | `../evaluation/DeterministicJudge.js` | `RubricJudge` | Import (type-only) |
+| `../evaluation/feedbackScoring.js` | `firstResultFor` | Import |
 | `../harness/ConcurrencyLimiter.js` | `AbortError, runAll` | Import |
 | `./types.js` | `LoadedKnowledge, LearningSolver` | Import (type-only) |
 
@@ -8189,12 +8190,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 431 |
 | Total Modules | 12 |
-| Total Lines of Code | 140686 |
-| Total Exports | 3131 |
+| Total Lines of Code | 140725 |
+| Total Exports | 3132 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
 | Total Interfaces | 884 |
-| Total Functions | 742 |
+| Total Functions | 743 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 887 |

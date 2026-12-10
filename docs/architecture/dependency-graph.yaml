@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 431
   totalModules: 12
-  totalExports: 3131
+  totalExports: 3132
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -3768,6 +3768,7 @@ modules:
       exports:
         - UNCATEGORIZED
         - failedFeedback
+        - firstResultFor
         - feedbackFromCriteria
         - effectiveWeight
         - mean
@@ -3777,6 +3778,7 @@ modules:
         - TaskScore
       functions:
         - failedFeedback
+        - firstResultFor
         - feedbackFromCriteria
         - effectiveWeight
         - mean
@@ -7803,6 +7805,9 @@ modules:
           imports:
             - RubricJudge
           typeOnly: true
+        - file: ../evaluation/feedbackScoring.js
+          imports:
+            - firstResultFor
         - file: ../harness/ConcurrencyLimiter.js
           imports:
             - AbortError
@@ -22660,11 +22665,11 @@ reachability:
 statistics:
   totalTypeScriptFiles: 431
   totalModules: 12
-  totalLinesOfCode: 140686
-  totalExports: 3131
+  totalLinesOfCode: 140725
+  totalExports: 3132
   totalClasses: 310
   totalInterfaces: 884
-  totalFunctions: 742
+  totalFunctions: 743
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 208

@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { Evaluator, type Solver } from '../../../../src/agent/evaluation/Evaluator.js';
 import { DeterministicJudge } from '../../../../src/agent/evaluation/DeterministicJudge.js';
 import { failedFeedback, feedbackFromCriteria, summarize } from '../../../../src/agent/learning/LeafLearnerStore.js';
+import { passesRubric } from '../../../../src/agent/learning/RevisionValidator.js';
 import type { Criterion, Feedback, TaskRecord } from '../../../../src/types/learning.js';
 
 const fact = (id: string, expected: string, extra: Partial<Criterion> = {}): Criterion => ({
@@ -198,6 +199,26 @@ describe('a criterion id that repeats in the judge output', () => {
     const { feedback } = await new Evaluator().evaluate([t], echo, judgeReturning(results));
     expect(feedback[0]).toEqual(feedbackFromCriteria(t, results));
     expect(feedback[0]!.allPass).toBe(false);
+  });
+
+  it.each([
+    ['pass first', [true, false]],
+    ['fail first', [false, true]],
+  ])('passesRubric agrees with the feedback allPass (%s)', (_label, passes) => {
+    const t = task('t1', [fact('c', 'x')]);
+    const results = passes.map((pass) => ({ criterionId: 'c', pass }));
+    expect(passesRubric(t, results)).toBe(feedbackFromCriteria(t, results).allPass);
+    expect(passesRubric(t, results)).toBe(passes[0]);
+  });
+
+  it('passesRubric agrees with the feedback allPass for a rubric that repeats an id', () => {
+    const t = task('t1', [fact('c', 'yes'), fact('c', 'no')]);
+    const results = [
+      { criterionId: 'c', pass: false },
+      { criterionId: 'c', pass: true },
+    ];
+    expect(passesRubric(t, results)).toBe(feedbackFromCriteria(t, results).allPass);
+    expect(passesRubric(t, results)).toBe(false);
   });
 
   it('gives Evaluator and the leaf helpers the same feedback for a rubric that repeats an id', async () => {

@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1108,
+  "totalFiles": 1110,
   "byDisposition": {
     "reachable": 427,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 645,
+    "test": 647,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 431,
-    "tests": 645,
+    "tests": 647,
     "tools": 10,
     "config": 2
   },
@@ -228,7 +228,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 143
+      "loc": 146
     },
     {
       "file": "src/adapters/recursaToolSupport.ts",
@@ -487,7 +487,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 143
+      "loc": 158
     },
     {
       "file": "src/agent/evaluation/index.ts",
@@ -613,7 +613,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 339
+      "loc": 343
     },
     {
       "file": "src/agent/ImportanceScorer.ts",
@@ -753,7 +753,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 402
+      "loc": 414
     },
     {
       "file": "src/agent/learning/LeafLearnerContext.ts",
@@ -914,7 +914,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 276
+      "loc": 278
     },
     {
       "file": "src/agent/learning/SplitStrategies.ts",
@@ -1187,7 +1187,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 324
+      "loc": 326
     },
     {
       "file": "src/agent/ProspectiveMemoryManager.ts",
@@ -1425,7 +1425,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 280
+      "loc": 281
     },
     {
       "file": "src/agent/ToolCallObserver.ts",
@@ -3602,7 +3602,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 164
+      "loc": 165
     },
     {
       "file": "tests/unit/adapters/pagination.test.ts",
@@ -3637,7 +3637,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 209
+      "loc": 228
     },
     {
       "file": "tests/unit/adapters/recursaToolBounds.test.ts",
@@ -4036,7 +4036,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 214
+      "loc": 235
     },
     {
       "file": "tests/unit/agent/evaluation/LLMRubricJudge.hardening.test.ts",
@@ -4148,7 +4148,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 326
+      "loc": 327
     },
     {
       "file": "tests/unit/agent/HeuristicManager.test.ts",
@@ -4289,6 +4289,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 233
+    },
+    {
+      "file": "tests/unit/agent/learning/LeafCriterionIds.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 73
     },
     {
       "file": "tests/unit/agent/learning/leafFixtures.ts",
@@ -4443,6 +4450,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 308
+    },
+    {
+      "file": "tests/unit/agent/lookupOnFreshStorage.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 122
     },
     {
       "file": "tests/unit/agent/memoryBackend-wiring.test.ts",
@@ -4981,7 +4995,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 339
+      "loc": 340
     },
     {
       "file": "tests/unit/agent/TrajectoryCompressor.test.ts",

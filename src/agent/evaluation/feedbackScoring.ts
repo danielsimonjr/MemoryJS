@@ -38,6 +38,21 @@ export function failedFeedback(task: TaskRecord, note: string): Feedback {
 }
 
 /**
+ * The result for one criterion id. When the results repeat the id, the first result wins. Every
+ * pass decision reads results through this lookup, so they all give the same answer.
+ *
+ * @param criteria - Judge results
+ * @param criterionId - Criterion id to look up
+ * @returns The first result for the id, or `undefined` when there is none
+ */
+export function firstResultFor<T extends { criterionId: string }>(
+  criteria: readonly T[],
+  criterionId: string,
+): T | undefined {
+  return criteria.find((r) => r.criterionId === criterionId);
+}
+
+/**
  * Feedback for one task from judge results. Criteria missing from `criteria` fail with
  * `no judge result`; `null` (judge failed) fails every criterion. When the results repeat a
  * criterion id, the first result wins, as in {@link scoreTask}.
@@ -49,7 +64,7 @@ export function failedFeedback(task: TaskRecord, note: string): Feedback {
 export function feedbackFromCriteria(task: TaskRecord, criteria: readonly CriterionResult[] | null): Feedback {
   const criteriaOut = task.rubric.map((c): CriterionResult => {
     if (criteria === null) return { criterionId: c.id, pass: false, note: 'judge failed' };
-    return criteria.find((r) => r.criterionId === c.id) ?? { criterionId: c.id, pass: false, note: 'no judge result' };
+    return firstResultFor(criteria, c.id) ?? { criterionId: c.id, pass: false, note: 'no judge result' };
   });
   return {
     taskId: task.id,
@@ -97,7 +112,7 @@ export function scoreTask(task: TaskRecord, feedback: Feedback | undefined): Tas
   for (const criterion of task.rubric) {
     const { weight } = effectiveWeight(criterion.weight);
     total += weight;
-    if (feedback?.criteria.find((r) => r.criterionId === criterion.id)?.pass) {
+    if (feedback && firstResultFor(feedback.criteria, criterion.id)?.pass) {
       passed += weight;
     }
   }
