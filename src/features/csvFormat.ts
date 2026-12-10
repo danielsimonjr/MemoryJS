@@ -17,6 +17,12 @@ export const CSV_FORMAT_MARKER = `# memoryjs-csv v${FORMAT_VERSION}`;
 export const CSV_FORMAT_MARKER_PATTERN = /^# memoryjs-csv v(\d+)$/;
 /** Key id of the GraphML graph-level data element that holds `FORMAT_VERSION`. */
 export const GRAPHML_FORMAT_KEY = 'g0';
+/** `attr.name` of the GraphML key `GRAPHML_FORMAT_KEY`; the reader takes the marker only from a key with this name. */
+export const GRAPHML_FORMAT_NAME = 'memoryjs_format';
+
+/** Warning for a format marker with a version above `FORMAT_VERSION`; the reader then reads the file as `FORMAT_VERSION`. */
+export const newerFormatWarning = (format: 'CSV' | 'GraphML', version: string): string =>
+  `${format} format version ${version} is newer than version ${FORMAT_VERSION}; the file is read as version ${FORMAT_VERSION}`;
 
 /** Header line of the entity section of the importable CSV. */
 export const CSV_ENTITY_HEADER = 'name,entityType,observations,createdAt,lastModified,tags,importance';

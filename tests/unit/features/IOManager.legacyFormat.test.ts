@@ -24,7 +24,7 @@ const project = (g: KnowledgeGraph): Projected => ({
   relations: g.relations.map(r => ({ from: r.from, to: r.to, relationType: r.relationType })),
 });
 
-describe('IOManager: a CSV or GraphML file without the format marker reads as the released reader reads it', () => {
+describe('IOManager: a CSV or GraphML file without the format marker reads as the released reader reads it (a quoted CSV field with a line break excepted: see CHANGELOG)', () => {
   let tmpDir: string;
   let counter = 0;
   const fresh = (): ManagerContext => new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));

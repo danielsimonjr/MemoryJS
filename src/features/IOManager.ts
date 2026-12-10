@@ -22,7 +22,7 @@ import { EntitySchema, CreateEntitySchema, RelationSchema, type SafeParseSchema 
 import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/persistedEntityFields.js';
 import { setOwnValue } from '../utils/ownValue.js';
 import {
-  CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY,
+  CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, newerFormatWarning,
   csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy,
 } from './csvFormat.js';
 import { mdCode, mdText } from './markdownText.js';
@@ -133,7 +133,7 @@ const MAX_IMPORT_ITEMS = 100000;
 const TURTLE_ECHARS: Record<string, string> = { '\n': '\\n', '\r': '\\r', '\t': '\\t', '\b': '\\b', '\f': '\\f' };
 // [id, scope, attr.name, attr.type] of the GraphML <key> elements.
 const GRAPHML_KEYS = [
-  [GRAPHML_FORMAT_KEY, 'graph', 'memoryjs_format', 'int'],
+  [GRAPHML_FORMAT_KEY, 'graph', GRAPHML_FORMAT_NAME, 'int'],
   ['d0', 'node', 'entityType', 'string'], ['d1', 'node', 'observations', 'string'],
   ['d2', 'node', 'createdAt', 'string'], ['d3', 'node', 'lastModified', 'string'],
   ['d4', 'node', 'tags', 'string'], ['d5', 'node', 'importance', 'double'],
@@ -194,6 +194,14 @@ const MERMAID_ENTITY: Record<string, string> = {
 /** Text of a quoted Mermaid label: each line break becomes `<br/>` and each fragile character becomes its entity code. */
 const escapeMermaidLabel = (text: string): string =>
   text.split(/\r\n|[\r\n]/).map(part => part.replace(/["#&;`[\](){}<>]/g, c => `#${MERMAID_ENTITY[c]};`)).join('<br/>');
+
+const XML_ATTR_WHITESPACE: Record<string, string> = { '\t': '&#9;', '\n': '&#10;', '\r': '&#13;' };
+
+/**
+ * Escape an XML attribute value: as `escapeXml`, and a tab, a line feed or a carriage return becomes a character
+ * reference, because an XML parser replaces each of them with a space in an attribute value.
+ */
+const escapeXmlAttr = (str: string): string => escapeXml(str).replace(/[\t\n\r]/g, c => XML_ATTR_WHITESPACE[c]);
 
 /** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`, a number keeps its digits. */
 function escapeXml(str: string | number | undefined | null): string {
@@ -316,6 +324,18 @@ function parseCsvRecords(data: string, crEndsLine = false): CsvRecord[] {
   return records;
 }
 
+/**
+ * Id of the graph-level GraphML key named `memoryjs_format`, in any attribute order and with either quote, so a
+ * tool that saves the file again with other key ids keeps the marker; `undefined` when there is no such key.
+ */
+function graphMlFormatKeyId(head: string): string | undefined {
+  for (const [tag] of head.matchAll(/<key\b[^>]*>/g)) {
+    const attrs = new Map([...tag.matchAll(/([\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(m => [m[1], m[2] ?? m[3]]));
+    if (attrs.get('attr.name') === GRAPHML_FORMAT_NAME && attrs.get('for') === 'graph' && attrs.get('id')) return attrs.get('id');
+  }
+  return undefined;
+}
+
 /** Decoded text of the `<data>` element with key `id` or else `name`; `fallback` when both are empty or absent. */
 function graphMlField(content: string, id: string, name: string, fallback = ''): string {
   return decodeXmlEntities(readGraphMlDataValue(content, id) || readGraphMlDataValue(content, name) || fallback);
@@ -356,8 +376,8 @@ const RELATION_KEYS: ReadonlySet<string> = new Set(Object.keys(RelationSchema.sh
 
 /**
  * Read one JSON entity. The core fields go through `EntitySchema`, a stored extension field through its create
- * schema (when it has one). A key that no backend persists is ignored and named in `warnings`, so is an entity
- * that fails its schema (it is dropped). A key such as `__proto__` is never copied as an own key of the entity.
+ * schema (when it has one). A key that no backend persists is ignored and named in `warnings`. An entity that fails
+ * a schema is dropped and named in `errors`. A key such as `__proto__` is never copied as an own key of the entity.
  */
 function readJsonEntity(raw: unknown, index: number, errors: string[], warnings: string[]): Entity | undefined {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -922,9 +942,10 @@ export class IOManager {
     graph: ReadonlyKnowledgeGraph,
     writeNode: (entity: Entity, id: string) => void,
     writeEdge: (relation: Relation, from: string, to: string) => void,
+    escapeId: (name: string) => string = escapeXml,
   ): void {
-    for (const entity of graph.entities) writeNode(entity, escapeXml(entity.name));
-    for (const relation of graph.relations) writeEdge(relation, escapeXml(relation.from), escapeXml(relation.to));
+    for (const entity of graph.entities) writeNode(entity, escapeId(entity.name));
+    for (const relation of graph.relations) writeEdge(relation, escapeId(relation.from), escapeId(relation.to));
   }
 
   private exportAsGraphML(graph: ReadonlyKnowledgeGraph): string {
@@ -992,15 +1013,16 @@ export class IOManager {
         nodeLines.push(
           `      <node id="${nodeId}" label="${nodeId}">`,
           '        <attvalues>',
-          `          <attvalue for="0" value="${escapeXml(entity.entityType)}"/>`,
-          `          <attvalue for="1" value="${escapeXml(entity.observations.join('; '))}"/>`,
+          `          <attvalue for="0" value="${escapeXmlAttr(entity.entityType)}"/>`,
+          `          <attvalue for="1" value="${escapeXmlAttr(entity.observations.join('; '))}"/>`,
           '        </attvalues>',
           '      </node>',
         );
       },
       (relation, sourceId, targetId) => {
-        edgeLines.push(`      <edge id="${edgeId++}" source="${sourceId}" target="${targetId}" label="${escapeXml(relation.relationType)}"/>`);
+        edgeLines.push(`      <edge id="${edgeId++}" source="${sourceId}" target="${targetId}" label="${escapeXmlAttr(relation.relationType)}"/>`);
       },
+      escapeXmlAttr,
     );
 
     // Array literals spread without a call, so the graph size does not limit the stack.
@@ -1206,6 +1228,7 @@ export class IOManager {
         const marker = CSV_FORMAT_MARKER_PATTERN.exec(raw);
         if (marker) {
           version = Number(marker[1]);
+          if (version > FORMAT_VERSION) warnings.push(newerFormatWarning('CSV', marker[1]));
           continue;
         }
       }
@@ -1267,16 +1290,23 @@ export class IOManager {
     return { entities, relations, errors, warnings };
   }
 
-  private parseGraphMLImport(data: string): KnowledgeGraph {
+  private parseGraphMLImport(data: string): ParsedImport {
     const entities: Entity[] = [];
     const relations: Relation[] = [];
+    const warnings: string[] = [];
     assertImportSize(data, 'GraphML');
 
-    // The writer's graph-level data element is the format marker. A file without it is read as the released reader read it.
+    // The writer's graph-level data element is the format marker, and its key is declared with the name
+    // `memoryjs_format`. A file without both is read as the released reader read it.
     const text = String(data);
     const firstItem = text.search(/<(?:node|edge)[\s>]/);
-    const marker = new RegExp(`<data\\s+key="${GRAPHML_FORMAT_KEY}"\\s*>\\s*(\\d+)\\s*</data>`).exec(firstItem < 0 ? text : text.slice(0, firstItem));
-    const list = marker && Number(marker[1]) >= FORMAT_VERSION ? splitList : splitListLegacy;
+    const head = firstItem < 0 ? text : text.slice(0, firstItem);
+    const keyId = graphMlFormatKeyId(head);
+    const marker = keyId === undefined ? null
+      : new RegExp(`<data\\s+key=["']${escapeRegExp(keyId)}["']\\s*>\\s*(\\d+)\\s*</data>`).exec(head);
+    const version = marker ? Number(marker[1]) : 1;
+    if (marker && version > FORMAT_VERSION) warnings.push(newerFormatWarning('GraphML', marker[1]));
+    const list = version >= FORMAT_VERSION ? splitList : splitListLegacy;
     // `exec` coerces `data` to a string on every call, as a non-string `data` needs; `matchAll` would not.
     const nodeRegex = /<node\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/node>/g;
     let nodeCount = 0;
@@ -1313,7 +1343,7 @@ export class IOManager {
       }, 'GraphML', relations.length + 1));
     }
 
-    return { entities, relations };
+    return { entities, relations, warnings };
   }
 
   private async mergeImportedGraph(
@@ -1345,10 +1375,9 @@ export class IOManager {
         mergeEntity(existing, importedEntity, mergeStrategy, dryRun, result);
       } else {
         result.entitiesAdded++;
-        if (!dryRun) {
-          existingGraph.entities.push(importedEntity);
-          entitiesByName.set(importedEntity.name, importedEntity);
-        }
+        // A dry run records the name as well, so the later items of the import count as in a real run.
+        entitiesByName.set(importedEntity.name, importedEntity);
+        if (!dryRun) existingGraph.entities.push(importedEntity);
       }
       report?.(createProgress(Math.round(20 + ((i + 1) / totalEntities) * 40), 100, 'importing entities'));
     }
@@ -1370,10 +1399,8 @@ export class IOManager {
 
       if (!knownRelations.has(key)) {
         result.relationsAdded++;
-        if (!dryRun) {
-          existingGraph.relations.push(importedRelation);
-          knownRelations.add(key);
-        }
+        knownRelations.add(key);
+        if (!dryRun) existingGraph.relations.push(importedRelation);
       } else if (mergeStrategy === 'fail') {
         result.errors.push(`Relation "${key}" already exists`);
       } else {
