@@ -158,11 +158,16 @@ CREATE INDEX IF NOT EXISTS idx_entities_tags_gin ON entities USING GIN(tags);
 -- A generated column may call only IMMUTABLE functions, and the built-in array_to_string is
 -- STABLE (the server rejects the column with "generation expression is not immutable"). For a
 -- text[] the result never depends on a setting, so this wrapper declares it IMMUTABLE.
+-- A tsvector holds at most 1048575 bytes, and a row whose text needs more is rejected with
+-- "string is too long for tsvector". Without a cap, one large observation (2 MB with many different
+-- words) makes the whole entity unsavable. The wrapper keeps the first 100000 characters of the
+-- observations and of the tags: at most about 2.4 bytes of tsvector per character, so the name
+-- (limited by its index to about 2.7 KB) and both parts always fit. Search ignores the rest.
 DO $$ BEGIN
   IF to_regprocedure('memoryjs_array_to_text(text[])') IS NULL THEN
     CREATE FUNCTION memoryjs_array_to_text(text[]) RETURNS text
       LANGUAGE sql IMMUTABLE PARALLEL SAFE
-      AS $fn$ SELECT array_to_string($1, ' ') $fn$;
+      AS $fn$ SELECT left(array_to_string($1, ' '), 100000) $fn$;
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM information_schema.columns
