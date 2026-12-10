@@ -343,12 +343,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/features/FreshnessManager.ts` | src | reachable | 309 |
 | `src/features/GovernanceManager.ts` | src | reachable | 718 |
 | `src/features/index.ts` | src | reachable | 184 |
-| `src/features/IOManager.ts` | src | reachable | 2165 |
+| `src/features/IOManager.ts` | src | reachable | 1444 |
 | `src/features/KeywordExtractor.ts` | src | reachable | 150 |
 | `src/features/ObservableDataModelAdapter.ts` | src | reachable | 360 |
 | `src/features/ObservationNormalizer.ts` | src | reachable | 274 |
 | `src/features/SemanticForget.ts` | src | reachable | 189 |
-| `src/features/StreamingExporter.ts` | src | reachable | 311 |
+| `src/features/StreamingExporter.ts` | src | reachable | 168 |
 | `src/features/TagManager.ts` | src | reachable | 255 |
 | `src/index.ts` | src | build-entry | 36 |
 | `src/search/BasicSearch.ts` | src | reachable | 169 |

@@ -2139,7 +2139,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2165
+      "loc": 1444
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -2174,7 +2174,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 311
+      "loc": 168
     },
     {
       "file": "src/features/TagManager.ts",

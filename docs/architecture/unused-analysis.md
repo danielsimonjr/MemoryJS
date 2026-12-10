@@ -358,7 +358,7 @@ support exports that ARE used, so they cannot be deleted in isolation.
 - `IngestTokenUsage` (interface) — 2 in-file refs
 - `IngestValidationFeedback` (interface) — 2 in-file refs
 - `IOManagerOptions` (interface) — 1 in-file ref
-- `IngestMode` (type) — 3 in-file refs
+- `IngestMode` (type) — 2 in-file refs
 
 ### `src/features/amr/GitRunner.ts`
 
