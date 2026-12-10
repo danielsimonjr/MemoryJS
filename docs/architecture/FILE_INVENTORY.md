@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1115
+**Total files**: 1116
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 650 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 651 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1115** | |
+| **Total** | **1116** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 2 |
 | `examples` | 15 |
 | `src` | 433 |
-| `tests` | 650 |
+| `tests` | 651 |
 | `tools` | 10 |
 
 ## All files
@@ -70,7 +70,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/adapters/RateLimiter.ts` | src | reachable | 206 |
 | `src/adapters/RecursaToolAdapter.ts` | src | reachable | 302 |
 | `src/adapters/recursaToolBounds.ts` | src | reachable | 141 |
-| `src/adapters/recursaToolSchemas.ts` | src | reachable | 146 |
+| `src/adapters/recursaToolSchemas.ts` | src | reachable | 145 |
 | `src/adapters/recursaToolSupport.ts` | src | reachable | 250 |
 | `src/adapters/RestRouter.ts` | src | reachable | 751 |
 | `src/agent/AccessTracker.ts` | src | reachable | 479 |
@@ -149,7 +149,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/LeafLearner.ts` | src | reachable | 414 |
 | `src/agent/learning/LeafLearnerContext.ts` | src | reachable | 296 |
 | `src/agent/learning/LeafLearnerDeps.ts` | src | reachable | 114 |
-| `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 184 |
+| `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 191 |
 | `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 281 |
 | `src/agent/learning/LeafRound.ts` | src | reachable | 295 |
 | `src/agent/learning/LeafValidation.ts` | src | reachable | 232 |
@@ -470,7 +470,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/mutateMapWithFlushRollback.ts` | src | reachable | 76 |
 | `src/utils/nextMonotonicIsoTimestamp.ts` | src | reachable | 15 |
 | `src/utils/operationUtils.ts` | src | reachable | 224 |
-| `src/utils/ownValue.ts` | src | reachable | 19 |
+| `src/utils/ownValue.ts` | src | reachable | 27 |
 | `src/utils/parallelUtils.ts` | src | reachable | 148 |
 | `src/utils/postingIndex.ts` | src | reachable | 24 |
 | `src/utils/promptData.ts` | src | reachable | 23 |
@@ -582,7 +582,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/bootstrap/BoundaryRecorder.test.ts` | tests | test | 86 |
 | `tests/unit/agent/bootstrap/CorpusMapper.test.ts` | tests | test | 169 |
 | `tests/unit/agent/bootstrap/ExplorationNotes.test.ts` | tests | test | 124 |
-| `tests/unit/agent/bootstrap/PracticeTaskGenerator.test.ts` | tests | test | 130 |
+| `tests/unit/agent/bootstrap/PracticeTaskGenerator.test.ts` | tests | test | 156 |
 | `tests/unit/agent/CausalReasoner.test.ts` | tests | test | 339 |
 | `tests/unit/agent/CognitiveLoadAnalyzer.test.ts` | tests | test | 362 |
 | `tests/unit/agent/CollaborationAuditEnforcer.test.ts` | tests | test | 184 |
@@ -616,9 +616,9 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/evaluation/DeterministicJudge.test.ts` | tests | test | 131 |
 | `tests/unit/agent/evaluation/Evaluator.hardening.test.ts` | tests | test | 94 |
 | `tests/unit/agent/evaluation/Evaluator.test.ts` | tests | test | 197 |
-| `tests/unit/agent/evaluation/feedbackScoring.test.ts` | tests | test | 235 |
+| `tests/unit/agent/evaluation/feedbackScoring.test.ts` | tests | test | 247 |
 | `tests/unit/agent/evaluation/LLMRubricJudge.hardening.test.ts` | tests | test | 78 |
-| `tests/unit/agent/evaluation/LLMRubricJudge.test.ts` | tests | test | 129 |
+| `tests/unit/agent/evaluation/LLMRubricJudge.test.ts` | tests | test | 142 |
 | `tests/unit/agent/evaluation/RubricAudit.hardening.test.ts` | tests | test | 53 |
 | `tests/unit/agent/evaluation/RubricAudit.test.ts` | tests | test | 160 |
 | `tests/unit/agent/EventManager.candidatesVia.test.ts` | tests | test | 74 |
@@ -647,7 +647,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/knowledge/KnowledgeRepository.test.ts` | tests | test | 220 |
 | `tests/unit/agent/knowledgeContext.sections.test.ts` | tests | test | 63 |
 | `tests/unit/agent/learning/ChildKnowledgeOverlay.race.test.ts` | tests | test | 148 |
-| `tests/unit/agent/learning/Diagnoser.test.ts` | tests | test | 254 |
+| `tests/unit/agent/learning/Diagnoser.test.ts` | tests | test | 270 |
 | `tests/unit/agent/learning/DiagnoserBatchDurability.challenger.test.ts` | tests | test | 146 |
 | `tests/unit/agent/learning/InheritedTaskIds.test.ts` | tests | test | 103 |
 | `tests/unit/agent/learning/InProcessLearnHandler.concurrency.test.ts` | tests | test | 61 |
@@ -655,7 +655,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/KnowledgeEditor.test.ts` | tests | test | 308 |
 | `tests/unit/agent/learning/LeafAbortDedup.test.ts` | tests | test | 125 |
 | `tests/unit/agent/learning/LeafApply.test.ts` | tests | test | 233 |
-| `tests/unit/agent/learning/LeafCriterionIds.test.ts` | tests | test | 73 |
+| `tests/unit/agent/learning/LeafCriterionIds.test.ts` | tests | test | 116 |
 | `tests/unit/agent/learning/leafFixtures.ts` | tests | test | 196 |
 | `tests/unit/agent/learning/LeafLearner.test.ts` | tests | test | 210 |
 | `tests/unit/agent/learning/LeafLearnerBounds.test.ts` | tests | test | 113 |
@@ -674,6 +674,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/RecursiveLiveK.test.ts` | tests | test | 122 |
 | `tests/unit/agent/learning/RecursivePlanBudget.test.ts` | tests | test | 66 |
 | `tests/unit/agent/learning/RecursiveWriteBudget.test.ts` | tests | test | 154 |
+| `tests/unit/agent/learning/ReservedTaskIds.test.ts` | tests | test | 61 |
 | `tests/unit/agent/learning/RevisionMerger.test.ts` | tests | test | 298 |
 | `tests/unit/agent/learning/RevisionMergeRules.test.ts` | tests | test | 134 |
 | `tests/unit/agent/learning/RevisionValidator.test.ts` | tests | test | 167 |

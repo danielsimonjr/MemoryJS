@@ -1,9 +1,17 @@
 /**
- * Own-property lookup for plain objects that are keyed by caller-supplied ids.
+ * Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup and the
+ * set of ids that cannot be used as keys.
  *
  * @module utils/ownValue
  * @internal Not re-exported from the utils barrel.
  */
+
+/**
+ * Ids that name `Object.prototype` members. An assignment to `record['__proto__']` sets the prototype
+ * and creates no entry, so a plain object cannot hold data under these ids. Boundaries refuse them
+ * as keys: the Recursa tool schemas and the start of a learning run.
+ */
+export const UNSAFE_RECORD_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
 /**
  * Value stored under `key` as an own property of `record`. A key that names an inherited member,

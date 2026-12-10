@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1115,
+  "totalFiles": 1116,
   "byDisposition": {
     "reachable": 429,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 650,
+    "test": 651,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 433,
-    "tests": 650,
+    "tests": 651,
     "tools": 10,
     "config": 2
   },
@@ -228,7 +228,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 146
+      "loc": 145
     },
     {
       "file": "src/adapters/recursaToolSupport.ts",
@@ -781,7 +781,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 184
+      "loc": 191
     },
     {
       "file": "src/agent/learning/LeafLearnerStore.ts",
@@ -3028,7 +3028,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 19
+      "loc": 27
     },
     {
       "file": "src/utils/parallelUtils.ts",
@@ -3812,7 +3812,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 130
+      "loc": 156
     },
     {
       "file": "tests/unit/agent/CausalReasoner.test.ts",
@@ -4050,7 +4050,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 235
+      "loc": 247
     },
     {
       "file": "tests/unit/agent/evaluation/LLMRubricJudge.hardening.test.ts",
@@ -4064,7 +4064,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 129
+      "loc": 142
     },
     {
       "file": "tests/unit/agent/evaluation/RubricAudit.hardening.test.ts",
@@ -4267,7 +4267,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 254
+      "loc": 270
     },
     {
       "file": "tests/unit/agent/learning/DiagnoserBatchDurability.challenger.test.ts",
@@ -4323,7 +4323,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 73
+      "loc": 116
     },
     {
       "file": "tests/unit/agent/learning/leafFixtures.ts",
@@ -4450,6 +4450,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 154
+    },
+    {
+      "file": "tests/unit/agent/learning/ReservedTaskIds.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 61
     },
     {
       "file": "tests/unit/agent/learning/RevisionMerger.test.ts",

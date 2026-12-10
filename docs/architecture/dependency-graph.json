@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 433,
     "totalModules": 12,
-    "totalExports": 3134
+    "totalExports": 3135
   },
   "entryPoints": [
     {
@@ -688,6 +688,12 @@
             "file": "../agent/harness/InteractionLogFormat.js",
             "imports": [
               "INTERACTION_KINDS"
+            ]
+          },
+          {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "UNSAFE_RECORD_KEYS"
             ]
           }
         ],
@@ -9738,6 +9744,12 @@
               "LeafRunOptions"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "UNSAFE_RECORD_KEYS"
+            ]
           },
           {
             "file": "./Diagnoser.js",
@@ -30829,15 +30841,19 @@
         ]
       },
       "src/utils/ownValue.ts": {
-        "description": "Own-property lookup for plain objects that are keyed by caller-supplied ids.",
+        "description": "Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup and the",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [],
         "exports": [
+          "UNSAFE_RECORD_KEYS",
           "ownValue"
         ],
         "functions": [
           "ownValue"
+        ],
+        "constants": [
+          "UNSAFE_RECORD_KEYS"
         ]
       },
       "src/utils/parallelUtils.ts": {
@@ -32168,14 +32184,14 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 140785,
-    "totalExports": 3134,
+    "totalLinesOfCode": 140799,
+    "totalExports": 3135,
     "totalClasses": 310,
     "totalInterfaces": 884,
     "totalFunctions": 744,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 208,
+    "totalConstants": 209,
     "totalReExports": 1866,
     "totalTypeOnlyImports": 887,
     "runtimeCircularDeps": 0,

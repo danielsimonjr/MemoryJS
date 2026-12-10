@@ -251,6 +251,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../utils/schema.js` | `z` | Import |
 | `../agent/harness/InteractionLogFormat.js` | `INTERACTION_KINDS` | Import |
+| `../utils/ownValue.js` | `UNSAFE_RECORD_KEYS` | Import |
 
 **Exports:**
 - Constants: `knowledgeLoadSchema`, `skillsPublishSchema`, `skillsImportSchema`, `learnStartSchema`, `traceIdSchema`, `learnSubmitSchema`, `submitChildSchema`, `logAppendSchema`, `logSelectSchema`, `evalRunSchema`
@@ -2399,6 +2400,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../knowledge/KnowledgeRepository.js` | `KnowledgeRepository` | Import (type-only) |
 | `./LearningTrace.js` | `LearningTrace` | Import (type-only) |
 | `./LeafLearnerStore.js` | `LeafRunOptions` | Import (type-only) |
+| `../../utils/ownValue.js` | `UNSAFE_RECORD_KEYS` | Import |
 | `./Diagnoser.js` | `FailureDedupStore` | Import (type-only) |
 | `./types.js` | `LoadedKnowledge` | Import (type-only) |
 
@@ -7677,10 +7679,11 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/utils/ownValue.ts` - Own-property lookup for plain objects that are keyed by caller-supplied ids.
+### `src/utils/ownValue.ts` - Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup and the
 
 **Exports:**
 - Functions: `ownValue`
+- Constants: `UNSAFE_RECORD_KEYS`
 
 ---
 
@@ -8211,8 +8214,8 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 140785 |
-| Total Exports | 3134 |
+| Total Lines of Code | 140799 |
+| Total Exports | 3135 |
 | Total Re-exports | 1866 |
 | Total Classes | 310 |
 | Total Interfaces | 884 |

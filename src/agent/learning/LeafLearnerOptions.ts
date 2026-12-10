@@ -18,6 +18,7 @@ import type { InstructionSetRole, KnowledgeRevisionRecord } from '../../types/sk
 import type { KnowledgeRepository } from '../knowledge/KnowledgeRepository.js';
 import type { LearningTrace } from './LearningTrace.js';
 import type { LeafRunOptions } from './LeafLearnerStore.js';
+import { UNSAFE_RECORD_KEYS } from '../../utils/ownValue.js';
 import type { FailureDedupStore } from './Diagnoser.js';
 import type { LoadedKnowledge } from './types.js';
 
@@ -127,7 +128,8 @@ export type LeafStartOptions = LearnOptions & {
  * @param opts - Start options.
  * @returns Run options and the ordered task ids.
  * @throws RangeError for an invalid budget (non-integer rounds; NaN, infinite, zero or negative
- *   tokens or wall-clock), empty or duplicate task ids, or non-integer knobs.
+ *   tokens or wall-clock), empty, duplicate or reserved (`__proto__`, `constructor`, `prototype`)
+ *   task ids, or non-integer knobs.
  */
 export function resolveOptions(opts: LeafStartOptions): { options: LeafRunOptions; taskIds: string[] } {
   const budget: LearningBudget = opts.budget;
@@ -142,6 +144,11 @@ export function resolveOptions(opts: LeafStartOptions): { options: LeafRunOption
   }
   if (opts.taskIds.length === 0) throw new RangeError('LeafLearner: taskIds must not be empty');
   if (new Set(opts.taskIds).size !== opts.taskIds.length) throw new RangeError('LeafLearner: taskIds must be unique');
+  const reserved = opts.taskIds.find((id) => UNSAFE_RECORD_KEYS.has(id));
+  if (reserved !== undefined) {
+    // The run keeps results, feedback and answers in plain objects keyed by task id; `__proto__` has no own entry there.
+    throw new RangeError(`LeafLearner: task id ${reserved} is reserved (${[...UNSAFE_RECORD_KEYS].join(', ')})`);
+  }
   const sample = opts.validationSampleSize ?? DEFAULT_SAMPLE_SIZE;
   const repeats = opts.validationRepeats ?? 1;
   const concurrency = opts.concurrency ?? DEFAULT_CONCURRENCY;
