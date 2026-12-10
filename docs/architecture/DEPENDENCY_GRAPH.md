@@ -4600,114 +4600,54 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/core/ManagerContext.ts` - Manager Context
+### `src/core/ManagerContext.ts` - Central context that owns every manager and delegates the search, agent and governance groups to the facades.
 
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
 | `../features/StreamingExporter.js` | `StreamingExporter` | Import |
-| `../features/AuditLog.js` | `AuditLog` | Import (type-only) |
 | `../utils/logger.js` | `logger` | Import |
-| `../utils/IndexHealthMonitor.js` | `IndexHealthMonitor, IndexHealthReport` | Import |
-| `../utils/Diagnostics.js` | `buildDiagnosticsReport, DiagnosticsOptions, DiagnosticsReport` | Import |
+| `../utils/IndexHealthMonitor.js` | `IndexHealthMonitor` | Import |
+| `../utils/Diagnostics.js` | `buildDiagnosticsReport, DiagnosticsOptions` | Import |
 | `./TransactionManager.js` | `BatchTransaction` | Import |
 | `../features/ContradictionDetector.js` | `ContradictionDetector` | Import |
 | `../utils/index.js` | `validateFilePath` | Import |
 | `../utils/sidecarPath.js` | `sidecarPath` | Import |
-| `../types/index.js` | `BatchResult, BatchOptions, Entity` | Import (type-only) |
+| `../types/index.js` | `BatchOptions` | Import (type-only) |
 | `../utils/CachePressureCoordinator.js` | `CachePressureCoordinator` | Import |
-| `../search/MaterializedViews.js` | `MaterializedViewsManager` | Import (type-only) |
-| `../search/SpellChecker.js` | `SpellChecker` | Import (type-only) |
 | `./ObservationStore.js` | `ObservationStore` | Import |
 | `./GraphStorage.js` | `GraphStorage` | Import |
 | `./StorageFactory.js` | `createStorage, createStorageFromPath` | Import |
 | `./EntityManager.js` | `EntityManager` | Import |
 | `./RelationManager.js` | `RelationManager` | Import |
 | `./ObservationManager.js` | `ObservationManager` | Import |
-| `../search/tiered/TieredIndex.js` | `TieredIndex` | Import (type-only) |
-| `../utils/compression/CompressedMap.js` | `CompressedMap` | Import (type-only) |
-| `./columns/IColumnStore.js` | `IColumnStore, ObservationColumn` | Import (type-only) |
 | `./context/StorageInfraFacade.js` | `StorageInfraFacade` | Import |
 | `./context/SearchFacade.js` | `SearchFacade` | Import |
 | `./context/AgentMemoryFacade.js` | `AgentMemoryFacade` | Import |
 | `./context/AgentCognitionFacade.js` | `AgentCognitionFacade, ProceduralGraphConfig` | Import |
 | `./context/AgentBookkeepingFacade.js` | `AgentBookkeepingFacade` | Import |
 | `./context/KnowledgeGovernanceFacade.js` | `KnowledgeGovernanceFacade` | Import |
-| `./context/LearningFacade.js` | `LearningFacade, LearningLoop, LearningLoopDeps` | Import |
+| `./context/LearningFacade.js` | `LearningFacade, LearningLoopDeps` | Import |
 | `./context/BootstrapFacade.js` | `BootstrapFacade, BootstrapperOptions` | Import |
-| `../agent/bootstrap/Bootstrapper.js` | `Bootstrapper` | Import (type-only) |
 | `../utils/envConfig.js` | `readEnvNumber, EnvNumberBounds` | Import |
 | `./HierarchyManager.js` | `HierarchyManager` | Import |
 | `./GraphTraversal.js` | `GraphTraversal` | Import |
-| `../search/SearchManager.js` | `SearchManager` | Import (type-only) |
-| `../search/RankedSearch.js` | `RankedSearch` | Import (type-only) |
-| `../search/TemporalSearch.js` | `TemporalSearch` | Import (type-only) |
-| `../features/FreshnessManager.js` | `FreshnessManager` | Import (type-only) |
-| `../search/GraphRankPrior.js` | `GraphRankPrior` | Import (type-only) |
-| `../search/HybridSearchManager.js` | `HybridSearchManager` | Import (type-only) |
-| `../search/LLMQueryPlanner.js` | `LLMQueryPlanner, LLMQueryPlannerConfig` | Import (type-only) |
-| `../search/SemanticSearch.js` | `SemanticSearch` | Import (type-only) |
-| `../search/BloomPreScreener.js` | `BloomPreScreener` | Import (type-only) |
+| `../search/LLMQueryPlanner.js` | `LLMQueryPlannerConfig` | Import (type-only) |
 | `../features/IOManager.js` | `IOManager` | Import |
 | `../features/TagManager.js` | `TagManager` | Import |
 | `../features/AnalyticsManager.js` | `AnalyticsManager` | Import |
 | `../features/CompressionManager.js` | `CompressionManager` | Import |
 | `../features/ArchiveManager.js` | `ArchiveManager` | Import |
-| `../features/AutoLinker.js` | `AutoLinker` | Import (type-only) |
-| `../features/FactExtractor.js` | `FactExtractor` | Import (type-only) |
-| `../features/GovernanceManager.js` | `GovernanceManager` | Import (type-only) |
-| `../agent/AccessTracker.js` | `AccessTracker` | Import (type-only) |
-| `../agent/DecayEngine.js` | `DecayEngine` | Import (type-only) |
-| `../agent/DecayScheduler.js` | `DecayScheduler` | Import (type-only) |
-| `../agent/ConsolidationScheduler.js` | `ConsolidationScheduler` | Import (type-only) |
-| `../agent/SalienceEngine.js` | `SalienceEngine` | Import (type-only) |
-| `../agent/ContextWindowManager.js` | `ContextWindowManager` | Import (type-only) |
-| `../agent/MemoryFormatter.js` | `MemoryFormatter` | Import (type-only) |
-| `../agent/AgentMemoryManager.js` | `AgentMemoryManager` | Import (type-only) |
 | `../agent/AgentMemoryConfig.js` | `AgentMemoryConfig` | Import (type-only) |
-| `../agent/ArtifactManager.js` | `ArtifactManager` | Import (type-only) |
-| `../agent/DreamEngine.js` | `DreamEngine, DreamEngineConfig` | Import (type-only) |
+| `../agent/DreamEngine.js` | `DreamEngineConfig` | Import (type-only) |
 | `./RefIndex.js` | `RefIndex` | Import |
-| `../agent/ObserverPipeline.js` | `ObserverPipeline` | Import (type-only) |
-| `../agent/MemoryEngine.js` | `MemoryEngine` | Import (type-only) |
-| `../agent/MemoryBackend.js` | `IMemoryBackend` | Import (type-only) |
-| `../agent/MemoryValidator.js` | `MemoryValidator` | Import (type-only) |
-| `../agent/TrajectoryCompressor.js` | `TrajectoryCompressor` | Import (type-only) |
-| `../agent/ExperienceExtractor.js` | `ExperienceExtractor` | Import (type-only) |
-| `../agent/HeuristicManager.js` | `HeuristicManager` | Import (type-only) |
-| `../agent/ObservationDedupManager.js` | `ObservationDedupManager` | Import (type-only) |
-| `../agent/ExclusionManager.js` | `ExclusionManager` | Import (type-only) |
-| `../agent/DecisionManager.js` | `DecisionManager` | Import (type-only) |
-| `../agent/ProjectContextManager.js` | `ProjectContextManager` | Import (type-only) |
-| `../agent/ToolAffordanceManager.js` | `ToolAffordanceManager` | Import (type-only) |
-| `../agent/ToolCallObserver.js` | `ToolCallObserver` | Import (type-only) |
-| `../agent/PatternDetector.js` | `PatternDetector` | Import (type-only) |
-| `../agent/procedural/ProcedureManager.js` | `ProcedureManager` | Import (type-only) |
-| `../agent/procedural/graph/index.js` | `ProceduralGraphManager` | Import (type-only) |
-| `../agent/events/EventManager.js` | `EventManager` | Import (type-only) |
-| `../agent/ProspectiveMemoryManager.js` | `ProspectiveMemoryManager, PredicateEvaluator` | Import (type-only) |
-| `../agent/FailureManager.js` | `FailureManager` | Import (type-only) |
-| `../agent/PlanManager.js` | `PlanManager` | Import (type-only) |
-| `../agent/AgentReflectionManager.js` | `AgentReflectionManager` | Import (type-only) |
-| `../agent/causal/CausalReasoner.js` | `CausalReasoner` | Import (type-only) |
-| `../agent/rbac/RbacMiddleware.js` | `RbacMiddleware` | Import (type-only) |
-| `../agent/rbac/RoleAssignmentStore.js` | `RoleAssignmentStore` | Import (type-only) |
-| `../agent/world/WorldModelManager.js` | `WorldModelManager` | Import (type-only) |
-| `../agent/retrieval/ActiveRetrievalController.js` | `ActiveRetrievalController` | Import (type-only) |
-| `../agent/reconstruction/index.js` | `ReconstructiveMemory, ReconstructiveMemoryConfig` | Import (type-only) |
-| `../features/SemanticForget.js` | `SemanticForget` | Import (type-only) |
-| `./TransitionLedger.js` | `TransitionLedger` | Import (type-only) |
-| `../agent/skills/SkillManager.js` | `SkillManager` | Import (type-only) |
-| `../agent/skills/SkillPublisher.js` | `SkillPublisher` | Import (type-only) |
-| `../agent/knowledge/InstructionSetManager.js` | `InstructionSetManager` | Import (type-only) |
-| `../agent/knowledge/KnowledgeRepository.js` | `KnowledgeRepository` | Import (type-only) |
+| `../agent/ProspectiveMemoryManager.js` | `PredicateEvaluator` | Import (type-only) |
+| `../agent/reconstruction/index.js` | `ReconstructiveMemoryConfig` | Import (type-only) |
 | `./sqlite-register.js` | `` | Import |
-| `./context/AgentCognitionFacade.js` | `ProceduralGraphConfig` | Re-export (type-only) |
 
 **Exports:**
 - Classes: `ManagerContext`
 - Interfaces: `ManagerContextOptions`
-- Re-exports: `ProceduralGraphConfig`
 
 ---
 
@@ -4925,7 +4865,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/core/context/AgentBookkeepingFacade.ts` - AgentBookkeepingFacade
+### `src/core/context/AgentBookkeepingFacade.ts` - Lazy agent record-keeping managers of the manager context.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -4953,7 +4893,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/core/context/AgentCognitionFacade.ts` - AgentCognitionFacade
+### `src/core/context/AgentCognitionFacade.ts` - Lazy agent reasoning and procedural managers of the manager context.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -4970,7 +4910,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../agent/procedural/ProcedureManager.js` | `ProcedureManager` | Import |
 | `../../agent/procedural/graph/index.js` | `ProceduralGraphManager, createProceduralGraphBacking, IProceduralGraphBacking, PGPolicy, PGCompletionProvider` | Import |
 | `../../agent/events/EventManager.js` | `EventManager` | Import |
-| `../../agent/ProspectiveMemoryManager.js` | `ProspectiveMemoryManager, PredicateEvaluator, ProcedureInvoker` | Import |
+| `../../agent/ProspectiveMemoryManager.js` | `ProspectiveMemoryManager, PredicateEvaluator` | Import |
 | `../../agent/FailureManager.js` | `FailureManager` | Import |
 | `../../agent/PlanManager.js` | `PlanManager` | Import |
 | `../../agent/AgentReflectionManager.js` | `AgentReflectionManager` | Import |
@@ -4986,7 +4926,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/core/context/AgentMemoryFacade.ts` - AgentMemoryFacade
+### `src/core/context/AgentMemoryFacade.ts` - Lazy agent-memory lifecycle and retrieval managers of the manager context.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -5014,7 +4954,6 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../agent/AgentMemoryConfig.js` | `AgentMemoryConfig` | Import (type-only) |
 | `../../agent/ArtifactManager.js` | `ArtifactManager` | Import |
 | `../../agent/ObserverPipeline.js` | `ObserverPipeline` | Import |
-| `../../agent/ObserverPipeline.js` | `ObserverPipelineOptions` | Import (type-only) |
 | `../../agent/MemoryEngine.js` | `MemoryEngine` | Import |
 | `../../agent/ImportanceScorer.js` | `ImportanceScorer` | Import |
 | `../../agent/MemoryBackend.js` | `IMemoryBackend` | Import (type-only) |
@@ -5032,7 +4971,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/core/context/BootstrapFacade.ts` - BootstrapFacade
+### `src/core/context/BootstrapFacade.ts` - Factory for the Recursa bootstrapper of the manager context.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -5044,10 +4983,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../agent/skills/SkillManager.js` | `SkillManager` | Import (type-only) |
 | `../../agent/SummarizationService.js` | `SummarizationService` | Import |
 | `../../agent/procedural/graph/CompletionProvider.js` | `PGCompletionProvider` | Import (type-only) |
-| `../../types/learning.js` | `LearnResult` | Import (type-only) |
 | `../../agent/bootstrap/Bootstrapper.js` | `Bootstrapper, BootstrapLearner` | Import |
-| `../../agent/learning/LeafLearner.js` | `LeafStartOptions` | Import (type-only) |
-| `../../agent/learning/types.js` | `LearningDeps` | Import (type-only) |
 | `../../features/KeywordExtractor.js` | `KeywordExtractor` | Import |
 | `./LearningFacade.js` | `LearningLoop, LearningLoopDeps` | Import (type-only) |
 
@@ -5057,7 +4993,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/core/context/KnowledgeGovernanceFacade.ts` - KnowledgeGovernanceFacade
+### `src/core/context/KnowledgeGovernanceFacade.ts` - Lazy governance, knowledge and RBAC managers of the manager context.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -5084,7 +5020,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/core/context/LearningFacade.ts` - LearningFacade
+### `src/core/context/LearningFacade.ts` - Factory for the Recursa learning loop of the manager context.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -5098,8 +5034,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../agent/FailureManager.js` | `FailureManager` | Import (type-only) |
 | `../../agent/AgentReflectionManager.js` | `AgentReflectionManager` | Import (type-only) |
 | `../../agent/harness/InteractionLog.js` | `InteractionLog` | Import (type-only) |
-| `../../agent/learning/LearningAccountant.js` | `LearningReport` | Import (type-only) |
-| `../../agent/learning/LearningAccountant.js` | `LearningAccountant` | Import |
+| `../../agent/learning/LearningAccountant.js` | `LearningAccountant, LearningReport` | Import |
 | `../../agent/learning/LearningTrace.js` | `LearningTrace` | Import |
 | `../../agent/learning/Diagnoser.js` | `Diagnoser` | Import |
 | `../../agent/learning/KnowledgeEditor.js` | `KnowledgeEditor` | Import |
@@ -5122,7 +5057,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/core/context/SearchFacade.ts` - SearchFacade
+### `src/core/context/SearchFacade.ts` - Lazy search-layer managers of the manager context.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -5131,8 +5066,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../search/RankedSearch.js` | `RankedSearch` | Import |
 | `../../search/GraphRankPrior.js` | `GraphRankPrior` | Import |
 | `../../search/HybridSearchManager.js` | `HybridSearchManager` | Import |
-| `../../search/LLMQueryPlanner.js` | `LLMQueryPlanner` | Import |
-| `../../search/LLMQueryPlanner.js` | `LLMQueryPlannerConfig` | Import (type-only) |
+| `../../search/LLMQueryPlanner.js` | `LLMQueryPlanner, LLMQueryPlannerConfig` | Import |
 | `../../search/LLMSearchExecutor.js` | `LLMSearchExecutor` | Import |
 | `../../search/TemporalSearch.js` | `TemporalSearch` | Import |
 | `../../search/SemanticSearch.js` | `SemanticSearch` | Import |
@@ -5160,7 +5094,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/core/context/StorageInfraFacade.ts` - StorageInfraFacade
+### `src/core/context/StorageInfraFacade.ts` - Lazy, env-gated storage infrastructure of the manager context.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -7971,7 +7905,6 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 | File | Imports From | Exports To |
 |------|--------------|------------|
-| `src/core/ManagerContext` | 97 files | 12 files |
 | `src/types/types` | 1 file | 88 files |
 | `src/types/index` | 13 files | 70 files |
 | `src/types/agent-memory` | 3 files | 73 files |
@@ -7981,36 +7914,37 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/EntityManager` | 13 files | 49 files |
 | `src/search/index` | 51 files | 1 file |
 | `src/utils/errors` | 0 files | 52 files |
+| `src/core/ManagerContext` | 39 files | 12 files |
 | `src/utils/logger` | 0 files | 39 files |
-| `src/types/learning` | 2 files | 35 files |
-| `src/agent/AgentMemoryManager` | 33 files | 3 files |
+| `src/types/learning` | 2 files | 34 files |
+| `src/agent/AgentMemoryManager` | 33 files | 2 files |
 | `src/types/skills` | 1 file | 34 files |
 | `src/core/context/AgentMemoryFacade` | 33 files | 1 file |
 | `src/core/storageCapabilities` | 1 file | 33 files |
-| `src/agent/knowledge/KnowledgeRepository` | 12 files | 19 files |
 | `src/agent/learning/RecursiveLearner` | 24 files | 7 files |
+| `src/agent/knowledge/KnowledgeRepository` | 12 files | 18 files |
 | `src/utils/textSimilarity` | 0 files | 30 files |
-| `src/agent/bootstrap/Bootstrapper` | 26 files | 3 files |
 | `src/cli/commands/helpers` | 5 files | 24 files |
+| `src/agent/bootstrap/Bootstrapper` | 26 files | 2 files |
 | `src/cli/parseArgs` | 0 files | 28 files |
 | `src/cli/commands/index` | 26 files | 1 file |
 | `src/core/RelationManager` | 9 files | 18 files |
 | `src/agent/ConsolidationPipeline` | 19 files | 7 files |
-| `src/agent/learning/types` | 5 files | 21 files |
 | `src/core/context/SearchFacade` | 25 files | 1 file |
-| `src/agent/ContextWindowManager` | 19 files | 6 files |
+| `src/agent/learning/types` | 5 files | 20 files |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
+| `src/agent/ContextWindowManager` | 19 files | 5 files |
 | `src/agent/learning/LearningTrace` | 13 files | 11 files |
 | `src/cli/formatters` | 4 files | 20 files |
-| `src/agent/skills/SkillManager` | 13 files | 10 files |
 | `src/utils/envConfig` | 1 file | 22 files |
+| `src/agent/skills/SkillManager` | 13 files | 9 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
-| `src/search/SearchManager` | 17 files | 5 files |
 | `src/core/ObservationManager` | 13 files | 8 files |
-| `src/search/RankedSearch` | 12 files | 9 files |
+| `src/search/SearchManager` | 17 files | 4 files |
 | `src/utils/entityUtils` | 3 files | 18 files |
 | `src/agent/AgentMemoryConfig` | 16 files | 4 files |
-| `src/agent/DecayEngine` | 9 files | 11 files |
+| `src/features/IOManager` | 16 files | 4 files |
+| `src/search/RankedSearch` | 12 files | 8 files |
 
 ---
 
@@ -8245,13 +8179,13 @@ graph TD
     N37 --> N11
     N38 --> N76
     N38 --> N36
-    N39 --> N46
     N39 --> N90
     N39 --> N87
     N39 --> N50
     N39 --> N76
     N39 --> N86
     N39 --> N41
+    N39 --> N36
 ```
 
 ---
@@ -8263,15 +8197,15 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 139789 |
-| Total Exports | 3143 |
-| Total Re-exports | 1868 |
+| Total Lines of Code | 138665 |
+| Total Exports | 3142 |
+| Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 884 |
 | Total Functions | 748 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
-| Type-only Imports | 887 |
+| Type-only Imports | 822 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |

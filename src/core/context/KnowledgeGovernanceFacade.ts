@@ -1,16 +1,5 @@
 /**
- * KnowledgeGovernanceFacade
- *
- * Owns the governance, audit-ledger, skill, instruction-set, RBAC, and
- * knowledge-repository managers that `ManagerContext` used to hold inline.
- * It also exposes the shared governance hook object that the core mutation
- * managers (entity, relation, observation, IO, compression, archive) receive.
- *
- * Every member is lazy and constructed at most once. Env flags are read on the
- * first access of each member, matching the pre-extraction behaviour. The
- * governance hook object is built only when `MEMORY_GOVERNANCE_ENABLED` is the
- * strict literal `'true'`, and the flag is re-read on every call until a hook
- * object exists.
+ * Lazy governance, knowledge and RBAC managers of the manager context.
  *
  * @module core/context/KnowledgeGovernanceFacade
  * @internal
@@ -32,36 +21,26 @@ import type { GraphStorage } from '../GraphStorage.js';
 import { readEnvLooseFlag } from '../../utils/envConfig.js';
 import { sidecarPath } from '../../utils/sidecarPath.js';
 
-/** Constructor dependencies for {@link KnowledgeGovernanceFacade}. */
+/** Constructor dependencies of {@link KnowledgeGovernanceFacade}. */
 export interface KnowledgeGovernanceFacadeDeps {
-  /** Storage that the governance, ledger, and knowledge managers persist through. */
   storage: GraphStorage;
-  /** Returns the owning context's entity manager (constructed on demand). */
   getEntityManager: () => EntityManager;
-  /** Returns the owning context's failure manager (constructed on demand). */
   getFailureManager: () => FailureManager;
-  /**
-   * Side-effect-free read of the semantic search. Returns `undefined` when it
-   * has not been resolved, so that reading it never forces construction.
-   */
+  /** Reads the semantic search without building it: `undefined` while unresolved. */
   peekSemanticSearch: () => SemanticSearch | null | undefined;
-  /** Confinement root of the skill publisher. Default `process.cwd()`. */
+  /** Confinement root of the skill publisher; absent means `process.cwd()`. */
   skillPublishRoot?: string;
 }
 
-/**
- * Lazy governance, knowledge, and RBAC managers. See the module doc for the
- * resolution rules.
- *
+/** Owns the governance, knowledge and RBAC managers; each member resolves once, on first read.
  * @internal
  */
 export class KnowledgeGovernanceFacade {
   private readonly deps: KnowledgeGovernanceFacadeDeps;
 
   private _governanceManager?: GovernanceManager;
-  /** Shared hooks passed to every context-wired mutation manager. */
   private _governanceHooks?: GovernanceHooks;
-  /** `undefined` = unresolved, `null` = env-gated off. */
+  // `undefined` = unresolved, `null` = gated off.
   private _transitionLedger?: TransitionLedger | null;
   private _skillManager?: SkillManager;
   private _instructionSets?: InstructionSetManager;
@@ -70,52 +49,19 @@ export class KnowledgeGovernanceFacade {
   private _roleAssignmentStore?: RoleAssignmentStore;
   private _rbacMiddleware?: RbacMiddleware;
 
-  /**
-   * @param deps Storage, lazy accessors for sibling managers, and a peek for
-   *   the semantic search that skill blending uses when already initialised.
-   */
   constructor(deps: KnowledgeGovernanceFacadeDeps) {
     this.deps = deps;
   }
 
-  /**
-   * GovernanceManager — policy enforcement, audit logging, and rollback
-   * (v1.6.0 Dynamic Memory Governance).
-   *
-   * The getter always exists for manual use (`withTransaction`, `rollback`,
-   * `setPolicy`). **Enforcement wiring is separate**: when
-   * `MEMORY_GOVERNANCE_ENABLED=true` (strict literal), the context also injects
-   * the shared hooks from {@link KnowledgeGovernanceFacade.getGovernanceHooks}
-   * into the entity, relation, observation, import/restore, archive, and
-   * compression mutation paths. Policy denial throws `GovernanceError`; allowed
-   * entity changes are audited. With the flag unset, this getter still works
-   * but ordinary manager mutations bypass governance (manual opt-in).
-   *
-   * The audit log lives at `MEMORY_AUDIT_LOG_FILE` when set, otherwise at the
-   * `<basename>-audit.jsonl` sidecar next to the storage file (same convention
-   * as `-saved-searches` / `-ref-index`).
-   */
   get governanceManager(): GovernanceManager {
     if (!this._governanceManager) {
-      let auditPath = process.env.MEMORY_AUDIT_LOG_FILE;
-      if (!auditPath) {
-        auditPath = sidecarPath(this.deps.storage.getFilePath(), '-audit');
-      }
+      const auditPath = process.env.MEMORY_AUDIT_LOG_FILE || sidecarPath(this.deps.storage.getFilePath(), '-audit');
       this._governanceManager = new GovernanceManager(this.deps.storage, new AuditLog(auditPath));
     }
     return this._governanceManager;
   }
 
-  /**
-   * Return the one live-policy hook object shared by every context-wired
-   * mutation manager, or `undefined` when `MEMORY_GOVERNANCE_ENABLED` is not
-   * the strict literal `'true'`.
-   *
-   * The env gate is evaluated on each call until a hook object exists, and the
-   * hook object is built once. Each manager receives it at its own first
-   * construction, matching the existing lazy wiring model.
-   *
-   * @returns The shared hooks, or `undefined` when governance enforcement is off.
+  /** Returns the shared hooks, or `undefined` unless `MEMORY_GOVERNANCE_ENABLED` is `'true'`; the flag is re-read on every call.
    * @internal
    */
   getGovernanceHooks(): GovernanceHooks | undefined {
@@ -123,10 +69,10 @@ export class KnowledgeGovernanceFacade {
     if (!this._governanceHooks) {
       const gov = this.governanceManager;
       this._governanceHooks = {
-        canCreate: entity => gov.getPolicy().canCreate?.(entity) ?? true,
+        canCreate: (entity) => gov.getPolicy().canCreate?.(entity) ?? true,
         canUpdate: (entity, updates) => gov.getPolicy().canUpdate?.(entity, updates) ?? true,
-        canDelete: entity => gov.getPolicy().canDelete?.(entity) ?? true,
-        audit: event =>
+        canDelete: (entity) => gov.getPolicy().canDelete?.(entity) ?? true,
+        audit: (event) =>
           gov.appendAudit({
             operation: event.operation,
             entityName: event.entityName,
@@ -139,11 +85,6 @@ export class KnowledgeGovernanceFacade {
     return this._governanceHooks;
   }
 
-  /**
-   * TransitionLedger — append-only audit trail for state changes.
-   * Returns `null` if not enabled via the `MEMORY_TRANSITION_LEDGER` env var.
-   * Auto-attaches to the storage event emitter when created.
-   */
   get transitionLedger(): TransitionLedger | null {
     if (this._transitionLedger === undefined) {
       if (readEnvLooseFlag('MEMORY_TRANSITION_LEDGER', false)) {
@@ -156,12 +97,7 @@ export class KnowledgeGovernanceFacade {
     return this._transitionLedger;
   }
 
-  /**
-   * SkillManager (Recursa RS-2), lazy. Semantic blending is used when the
-   * semantic search has been initialised before the first `skillManager`
-   * access (this getter never constructs it); `MEMORY_EMBEDDING_PROVIDER=none`
-   * disables it.
-   */
+  /** Uses the semantic search only when it is already resolved; never builds it. */
   get skillManager(): SkillManager {
     if (!this._skillManager) {
       const manager = new SkillManager(this.deps.storage, this.deps.getEntityManager());
@@ -172,7 +108,6 @@ export class KnowledgeGovernanceFacade {
     return this._skillManager;
   }
 
-  /** InstructionSetManager (Recursa RS-5), lazy; `history()` uses `transitionLedger`. */
   get instructionSets(): InstructionSetManager {
     return (this._instructionSets ??= new InstructionSetManager(this.deps.storage, {
       ledger: this.transitionLedger,
@@ -180,7 +115,6 @@ export class KnowledgeGovernanceFacade {
     }));
   }
 
-  /** KnowledgeRepository (Recursa RS-5), lazy: snapshots, revisions, `loadForContext`. */
   get knowledgeRepository(): KnowledgeRepository {
     return (this._knowledgeRepository ??= new KnowledgeRepository({
       storage: this.deps.storage,
@@ -191,58 +125,38 @@ export class KnowledgeGovernanceFacade {
     }));
   }
 
-  /** SkillPublisher (Recursa RS-3), lazy: atomic SKILL.md publish and import. */
   get skillPublisher(): SkillPublisher {
-    return (this._skillPublisher ??= new SkillPublisher(this.deps.storage, this.skillManager, {
-      ...(this.deps.skillPublishRoot !== undefined ? { root: this.deps.skillPublishRoot } : {}),
-    }));
+    return (this._skillPublisher ??= new SkillPublisher(
+      this.deps.storage,
+      this.skillManager,
+      this.deps.skillPublishRoot !== undefined ? { root: this.deps.skillPublishRoot } : {},
+    ));
   }
 
-  /**
-   * RoleAssignmentStore (η.6.1) — registry of role grants per agent.
-   * Lazy. In-memory only by default; configure persistence via the direct
-   * constructor if a JSONL sidecar is wanted.
-   */
   get roleAssignmentStore(): RoleAssignmentStore {
     return (this._roleAssignmentStore ??= new RoleAssignmentStore());
   }
 
-  /**
-   * RbacMiddleware (η.6.1) — `RbacPolicy` implementation backed by the lazy
-   * {@link KnowledgeGovernanceFacade.roleAssignmentStore}. Lazy.
-   */
   get rbacMiddleware(): RbacMiddleware {
     return (this._rbacMiddleware ??= new RbacMiddleware(this.roleAssignmentStore));
   }
 
-  /**
-   * Side-effect-free read of the skill manager. Never constructs.
-   * @returns The cached `SkillManager`, or `undefined`.
-   */
+  /** Returns the cached skill manager; never builds. */
   peekSkillManager(): SkillManager | undefined {
     return this._skillManager;
   }
 
-  /**
-   * Side-effect-free read of the instruction sets. Never constructs.
-   * @returns The cached `InstructionSetManager`, or `undefined`.
-   */
+  /** Returns the cached instruction sets; never builds. */
   peekInstructionSets(): InstructionSetManager | undefined {
     return this._instructionSets;
   }
 
-  /**
-   * Side-effect-free read of the knowledge repository. Never constructs.
-   * @returns The cached `KnowledgeRepository`, or `undefined`.
-   */
+  /** Returns the cached knowledge repository; never builds. */
   peekKnowledgeRepository(): KnowledgeRepository | undefined {
     return this._knowledgeRepository;
   }
 
-  /**
-   * Side-effect-free read of the skill publisher. Never constructs.
-   * @returns The cached `SkillPublisher`, or `undefined`.
-   */
+  /** Returns the cached skill publisher; never builds. */
   peekSkillPublisher(): SkillPublisher | undefined {
     return this._skillPublisher;
   }
