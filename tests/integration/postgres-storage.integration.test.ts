@@ -1,27 +1,33 @@
 /**
  * PostgreSQLStorage cold-load tests against a real database.
  *
- * The suite is skipped unless `MEMORYJS_TEST_PG_URL` holds a connection string, for example
- * `MEMORYJS_TEST_PG_URL=postgres://user:password@localhost:5432/scratch npx vitest run tests/integration/postgres-storage.integration.test.ts`.
- * It needs the `pg` package. Each test replaces the contents of the `entities` and `relations`
- * tables, so point it at an empty scratch database, never at data worth keeping.
+ * The suite is skipped unless `MEMORYJS_TEST_PG_URL` holds a connection string. The one command
+ * that runs it is `bun run test:postgres`: it starts a portable PostgreSQL server, sets the
+ * variable for the test process only, and stops the server afterwards. To use your own server,
+ * set the variable (for example `postgres://user:password@localhost:5432/postgres`) and run vitest
+ * on the file. The server needs the `pg` package and a user with the CREATEDB privilege: the suite
+ * makes its own scratch database and drops it, and never touches the database in the string.
  *
  * The unit suite (`tests/unit/core/PostgreSQLStorage.test.ts`) pins the same two behaviours
  * over a mocked `pg` module. These tests pin them over the real driver.
  */
 
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PostgreSQLStorage } from '../../src/core/PostgreSQLStorage.js';
+import { createScratchDatabase, hasDatabase, type ScratchDatabase } from '../helpers/postgresTestDatabase.js';
 
-const URL = process.env.MEMORYJS_TEST_PG_URL ?? '';
-
-describe.skipIf(URL === '')('PostgreSQLStorage cold load (real database)', () => {
+describe.skipIf(!hasDatabase)('PostgreSQLStorage cold load (real database)', () => {
+  let scratch: ScratchDatabase;
   const opened: PostgreSQLStorage[] = [];
   const open = (): PostgreSQLStorage => {
-    const storage = new PostgreSQLStorage(URL);
+    const storage = new PostgreSQLStorage(scratch.url);
     opened.push(storage);
     return storage;
   };
+
+  beforeAll(async () => {
+    scratch = await createScratchDatabase();
+  });
 
   beforeEach(async () => {
     await open().saveGraph({ entities: [], relations: [] });
@@ -30,6 +36,7 @@ describe.skipIf(URL === '')('PostgreSQLStorage cold load (real database)', () =>
 
   afterAll(async () => {
     for (const storage of opened) await storage.close();
+    await scratch?.drop();
   });
 
   it('an index build that throws leaves the storage not loaded, and the next ensureLoaded retries', async () => {
