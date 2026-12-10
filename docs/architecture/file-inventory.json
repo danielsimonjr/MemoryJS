@@ -1768,28 +1768,28 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 190
+      "loc": 109
     },
     {
       "file": "src/core/context/AgentCognitionFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 356
+      "loc": 217
     },
     {
       "file": "src/core/context/AgentMemoryFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 480
+      "loc": 276
     },
     {
       "file": "src/core/context/BootstrapFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 104
+      "loc": 67
     },
     {
       "file": "src/core/context/envBounds.ts",
@@ -1803,28 +1803,28 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 250
+      "loc": 160
     },
     {
       "file": "src/core/context/LearningFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 252
+      "loc": 177
     },
     {
       "file": "src/core/context/SearchFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 317
+      "loc": 195
     },
     {
       "file": "src/core/context/StorageInfraFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 277
+      "loc": 147
     },
     {
       "file": "src/core/EntityManager.ts",
@@ -1880,7 +1880,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 777
+      "loc": 469
     },
     {
       "file": "src/core/mmap/FsReadMmapBackend.ts",
