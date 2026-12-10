@@ -150,7 +150,10 @@ export class ProjectContextManager {
     return merged;
   }
 
-  /** Sync lookup. */
+  /**
+   * Sync lookup. The storage must have loaded its file before the call: on a storage that has not,
+   * the name index is empty and the lookup returns `undefined`. Every async method of this class loads first.
+   */
   get(projectId: string): ProjectContextRecord | undefined {
     const entity = this.storage.getEntityByName(projectContextEntityName(projectId));
     return isProjectContextMemory(entity) ? entity.projectContextRecord : undefined;

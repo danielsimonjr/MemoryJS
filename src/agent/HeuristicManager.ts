@@ -154,7 +154,11 @@ export class HeuristicManager {
     return id;
   }
 
-  /** Look up by id. Synchronous via the storage name-index. */
+  /**
+   * Look up by id. Synchronous via the storage name-index. The storage must have loaded its file
+   * before the call: on a storage that has not, the index is empty and the lookup returns `undefined`.
+   * Every async method of this class loads first.
+   */
   get(id: HeuristicId | string): Heuristic | undefined {
     const entity = this.storage.getEntityByName(id);
     return isHeuristicMemory(entity) ? entity.heuristicRecord : undefined;

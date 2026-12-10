@@ -125,7 +125,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/harness/InteractionLogBlobs.ts` | src | reachable | 133 |
 | `src/agent/harness/InteractionLogFormat.ts` | src | reachable | 390 |
 | `src/agent/harness/InteractionLogRegex.ts` | src | reachable | 180 |
-| `src/agent/HeuristicManager.ts` | src | reachable | 343 |
+| `src/agent/HeuristicManager.ts` | src | reachable | 347 |
 | `src/agent/ImportanceScorer.ts` | src | reachable | 91 |
 | `src/agent/index.ts` | src | reachable | 641 |
 | `src/agent/InMemoryBackend.ts` | src | reachable | 115 |
@@ -207,7 +207,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/procedural/ProcedureStore.ts` | src | reachable | 763 |
 | `src/agent/procedural/StepSequencer.ts` | src | reachable | 86 |
 | `src/agent/ProfileManager.ts` | src | reachable | 241 |
-| `src/agent/ProjectContextManager.ts` | src | reachable | 326 |
+| `src/agent/ProjectContextManager.ts` | src | reachable | 329 |
 | `src/agent/ProspectiveMemoryManager.ts` | src | reachable | 685 |
 | `src/agent/rbac/index.ts` | src | reachable | 32 |
 | `src/agent/rbac/PermissionMatrix.ts` | src | reachable | 58 |
@@ -241,7 +241,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/skills/skillTreeFs.ts` | src | reachable | 132 |
 | `src/agent/SQLiteBackend.ts` | src | reachable | 175 |
 | `src/agent/SummarizationService.ts` | src | reachable | 341 |
-| `src/agent/ToolAffordanceManager.ts` | src | reachable | 281 |
+| `src/agent/ToolAffordanceManager.ts` | src | reachable | 284 |
 | `src/agent/ToolCallObserver.ts` | src | reachable | 180 |
 | `src/agent/TrajectoryCompressor.ts` | src | reachable | 326 |
 | `src/agent/versionedWriteFailure.ts` | src | reachable | 79 |
