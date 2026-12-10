@@ -915,6 +915,11 @@ export class ObjectSchema<S extends SchemaShape = SchemaShape> extends BaseSchem
     super(def, checks);
   }
 
+  /** The field schemas of this object schema, by field name (as `shape` of Zod). Treat it as read-only. */
+  get shape(): S {
+    return (this.def as { shape: SchemaShape }).shape as S;
+  }
+
   /** Reject unknown keys. */
   strict(): this {
     return this._withMode('strict');

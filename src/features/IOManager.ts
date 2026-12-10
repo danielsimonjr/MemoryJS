@@ -301,14 +301,11 @@ function mergeEntity(
   }
 }
 
-// The field schemas of an object schema, by field name.
-const shapeOf = (schema: object): Record<string, SafeParseSchema<unknown> | undefined> =>
-  (schema as { def: { shape: Record<string, SafeParseSchema<unknown>> } }).def.shape;
-const ENTITY_CORE_KEYS: ReadonlySet<string> = new Set(Object.keys(shapeOf(EntitySchema)));
+const ENTITY_CORE_KEYS: ReadonlySet<string> = new Set(Object.keys(EntitySchema.shape));
 // The fields that the storage backends persist besides the core ones, as the exporter writes them.
 const ENTITY_STORED_KEYS: ReadonlySet<string> = new Set(OPTIONAL_PERSISTED_ENTITY_FIELDS);
-const STORED_FIELD_SCHEMAS = shapeOf(CreateEntitySchema);
-const RELATION_KEYS: ReadonlySet<string> = new Set(Object.keys(shapeOf(RelationSchema)));
+const STORED_FIELD_SCHEMAS: Record<string, SafeParseSchema<unknown> | undefined> = CreateEntitySchema.shape;
+const RELATION_KEYS: ReadonlySet<string> = new Set(Object.keys(RelationSchema.shape));
 
 /**
  * Read one JSON entity. The core fields go through `EntitySchema`, a stored extension field through its create
