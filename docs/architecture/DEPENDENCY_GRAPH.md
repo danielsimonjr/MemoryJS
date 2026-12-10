@@ -296,7 +296,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `AgentEntity, AccessContext, AccessPattern` | Import (type-only) |
 | `../utils/halfLife.js` | `clampedHalfLifeScore, halfLifeFactor` | Import |
 | `../utils/fillDefaults.js` | `fillDefaults` | Import |
-| `../core/storageCapabilities.js` | `hasDeltaPrimitives` | Import |
+| `../core/storageCapabilities.js` | `hasDeltaPrimitives, needsLoad` | Import |
 | `../types/agent-memory.js` | `AccessContext` | Re-export (type-only) |
 
 **Exports:**
@@ -444,6 +444,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/errors.js` | `RefConflictError` | Import |
 | `../types/artifact.js` | `ArtifactType, CreateArtifactOptions, ArtifactEntity, ArtifactFilter` | Import (type-only) |
 | `../types/artifact.js` | `isArtifactEntity` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `ArtifactManager`
@@ -475,6 +476,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `compareTrustLevel, inferTrustLevel` | Import |
 | `../core/GraphTraversal.js` | `GraphTraversal` | Import (type-only) |
 | `./SalienceEngine.js` | `SalienceEngine` | Import (type-only) |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `CollaborativeSynthesis`
@@ -523,7 +525,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./workingMemoryGuard.js` | `requireWorkingMemoryEntity` | Import |
 | `./DecayEngine.js` | `DecayEngine` | Import (type-only) |
 | `./DecayEngine.js` | `buildReinforcementUpdates` | Import |
-| `../core/storageCapabilities.js` | `hasDeltaPrimitives, withStorageWriteLock, DeltaCapableStorage` | Import |
+| `../core/storageCapabilities.js` | `hasDeltaPrimitives, withStorageWriteLock, DeltaCapableStorage, needsLoad` | Import |
 | `./SummarizationService.js` | `SummarizationService` | Import |
 | `./PatternDetector.js` | `PatternDetector` | Import |
 | `./RuleEvaluator.js` | `RuleEvaluator` | Import |
@@ -599,6 +601,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/tokenEstimate.js` | `estimateTokensFromText` | Import |
 | `./harness/EvictionIndex.js` | `formatEvictionLine, EvictionIndex` | Import |
 | `./knowledgeContext.js` | `knowledgeLayersForWakeUp, KnowledgeRepositoryLike` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 | `./ProjectContextManager.js` | `ProjectContextManager` | Dynamic import |
 | `../core/EntityManager.js` | `EntityManager` | Dynamic import |
 | `./ProfileManager.js` | `ProfileManager` | Dynamic import |
@@ -625,7 +628,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/textSimilarity.js` | `tokenizeToSet` | Import |
 | `../utils/halfLife.js` | `clampedHalfLifeScore` | Import |
 | `./connectivity.js` | `computeDegreeMap, normalizedDegree, DegreeMap` | Import |
-| `../core/storageCapabilities.js` | `hasDeltaPrimitives` | Import |
+| `../core/storageCapabilities.js` | `hasDeltaPrimitives, needsLoad` | Import |
 | `../core/storageCache.js` | `omitNamedEndpoints` | Import |
 | `../types/agent-memory.js` | `DecayResult, ForgetOptions, ForgetResult` | Re-export (type-only) |
 
@@ -673,6 +676,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/errors.js` | `VersionConflictError, EntityNotFoundError` | Import |
 | `../utils/index.js` | `validateNonEmpty` | Import |
 | `./recordQuery.js` | `loadProjectedRecords, matchesDefined` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `DecisionManager`
@@ -769,6 +773,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/types.js` | `IGraphStorage, Entity, Relation` | Import (type-only) |
 | `../types/agent-memory.js` | `AgentEntity` | Import (type-only) |
 | `../types/agent-memory.js` | `isAgentEntity` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `EpisodicMemoryManager`
@@ -833,6 +838,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `AgentEntity, DistilledLesson` | Import (type-only) |
 | `../types/agent-memory.js` | `isAgentEntity, isSessionEntity` | Import |
 | `./EpisodicMemoryManager.js` | `EpisodicRelations` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `FailureDistillation`
@@ -856,7 +862,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `BLAMED_COMPONENT_KINDS, isFailureMemory, isHeuristicMemory, toIsoDateTime` | Import |
 | `../types/agent-memory.js` | `BlamedComponent, BlamedComponentKind` | Import (type-only) |
 | `../core/EntityManager.js` | `EntityManager` | Import (type-only) |
-| `../core/storageCapabilities.js` | `appendEntitiesWithFallback` | Import |
+| `../core/storageCapabilities.js` | `appendEntitiesWithFallback, needsLoad` | Import |
 | `./versionedWriteFailure.js` | `patchVersionedRecord` | Import |
 | `./recordQuery.js` | `loadProjectedRecords, matchesDefined` | Import |
 | `../utils/index.js` | `validateNonEmpty` | Import |
@@ -893,6 +899,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./procedural/graph/canonical.js` | `graphDigest` | Import |
 | `../utils/schemas.js` | `validateNonEmpty` | Import |
 | `./procedural/ProcedureStore.js` | `PROCEDURE_ENTITY_TYPE, PROCEDURE_STEP_ENTITY_TYPE, PROCEDURE_OBSERVATION_PREFIXES` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `GuardedEditError`
@@ -1038,6 +1045,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ConflictResolver.js` | `ConflictResolver, ResolutionResult` | Import |
 | `./VisibilityResolver.js` | `VisibilityResolver` | Import |
 | `../utils/ids.js` | `uniqueTimeSuffix` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `MultiAgentMemoryManager`
@@ -1108,6 +1116,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `isPlanMemory, toIsoDateTime` | Import |
 | `./recordQuery.js` | `loadProjectedRecords, matchesDefined` | Import |
 | `../utils/index.js` | `validateNonEmpty` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `PlanManager`
@@ -1127,6 +1136,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `isSessionEntity` | Import |
 | `../types/agent-memory.js` | `AgentEntity` | Import (type-only) |
 | `./SalienceEngine.js` | `SalienceEngine` | Import (type-only) |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `ProfileManager`
@@ -1166,6 +1176,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `CancelResult, FiredEvent, IsoDateTime, ObservationContext, ProspectiveAction, ProspectiveEntity, ProspectiveEvaluationContext, ProspectiveLifecycle, ProspectiveTrigger, TriggerCondition` | Import (type-only) |
 | `../types/agent-memory.js` | `isProspectiveMemory, toIsoDateTime, toPositiveInt` | Import |
 | `../utils/logger.js` | `logger` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `ProspectiveMemoryManager`
@@ -1273,6 +1284,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./WorkingMemoryManager.js` | `WorkingMemoryManager` | Import (type-only) |
 | `./DecayEngine.js` | `DecayEngine` | Import (type-only) |
 | `./keyValueLine.js` | `decodeKeyValueBody, encodeKeyValueBody` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `SessionCheckpointManager`
@@ -1298,6 +1310,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./WorkingMemoryManager.js` | `WorkingMemoryManager` | Import |
 | `./EpisodicMemoryManager.js` | `EpisodicMemoryManager` | Import (type-only) |
 | `../utils/fillDefaults.js` | `fillDefaults` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `SessionManager`
@@ -1315,6 +1328,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `isAgentEntity, isSessionEntity` | Import |
 | `../types/types.js` | `IGraphStorage` | Import (type-only) |
 | `./SessionManager.js` | `SessionManager` | Import (type-only) |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `SessionQueryBuilder`
@@ -1438,6 +1452,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/entityUtils.js` | `hash31` | Import |
 | `./ExclusionManager.js` | `ExclusionManager` | Import (type-only) |
 | `./workingMemoryGuard.js` | `requireWorkingMemoryEntity` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `WorkingMemoryManager`
@@ -1475,6 +1490,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ExplorationNotes.js` | `ExplorationNotes` | Import |
 | `./PracticeTaskGenerator.js` | `PracticeTaskGenerator` | Import |
 | `./bootstrapShared.js` | `throwIfAbortedSignal` | Import |
+| `../../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `Bootstrapper`
@@ -1496,6 +1512,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../utils/errors.js` | `ValidationError` | Import |
 | `../../utils/tokenEstimate.js` | `estimateTokensFromText` | Import |
 | `./bootstrapShared.js` | `buildMemoryEntity, scalarText` | Import |
+| `../../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `BoundaryRecorder`
@@ -1525,6 +1542,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../procedural/graph/canonical.js` | `sha256Hex` | Import |
 | `../../utils/errors.js` | `ValidationError` | Import |
 | `./bootstrapShared.js` | `assertDistinctSourceObjects, assertPartition, buildMemoryEntity, chunk, defaultPartitioner, nowIso, shortHash, throwIfAbortedSignal, unwrapResults` | Import |
+| `../../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `CorpusMapper`
@@ -1552,6 +1570,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./CorpusMapper.js` | `NavigationMap` | Import (type-only) |
 | `./BoundaryRecorder.js` | `summarizeCoverage` | Import |
 | `./bootstrapShared.js` | `scalarText, throwIfAbortedSignal` | Import |
+| `../../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `ExplorationNotes`
@@ -1580,6 +1599,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../harness/ConcurrencyLimiter.js` | `AbortError` | Import |
 | `../../utils/logger.js` | `logger` | Import |
 | `./bootstrapShared.js` | `buildMemoryEntity, nowIso, scalarText, shortHash, throwIfAbortedSignal` | Import |
+| `../../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `PracticeTaskGenerator`
@@ -2532,6 +2552,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../WorkThreadManager.js` | `CHILD_OF_RELATION` | Import |
 | `./observationChunks.js` | `decodeChunks, encodeChunks, isTagged` | Import |
 | `./KeyedMutex.js` | `KeyedMutex` | Import |
+| `../../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `LearningTrace`
@@ -3705,6 +3726,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./skillTreeFs.js` | `pathExists, readConfinedSkillFile, recoverPublishedTree, removeBestEffort, resolveConfinedTreeDir` | Import |
 | `./SkillManager.js` | `SkillManager, SkillPatch` | Import |
 | `./SkillFormat.js` | `loadOptionalYaml, parseSkillMarkdown, serializeSkillMarkdown, skillContentHash, ParsedSkillDocument` | Import |
+| `../../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `SkillPublisher`
@@ -3780,6 +3802,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../core/EntityManager.js` | `EntityManager` | Import (type-only) |
 | `../types/agent-memory.js` | `toIsoDateTime` | Import |
 | `../utils/errors.js` | `VersionConflictError, EntityNotFoundError` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Interfaces: `PatchVersionedRecordOptions`
@@ -4468,7 +4491,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../features/GovernanceManager.js` | `GovernanceError, GovernancePolicy` | Import |
 | `../utils/logger.js` | `logger` | Import |
 | `./storageCache.js` | `deleteNamesFromSnapshot` | Import |
-| `./storageCapabilities.js` | `appendEntitiesWithFallback` | Import |
+| `./storageCapabilities.js` | `appendEntitiesWithFallback, needsLoad` | Import |
 | `../utils/index.js` | `BatchCreateEntitiesSchema, UpdateEntitySchema, EntityNamesSchema, checkCancellation, createProgressReporter, createProgress` | Import |
 | `../utils/constants.js` | `GRAPH_LIMITS` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
@@ -4706,6 +4729,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
 | `./columns/IColumnStore.js` | `IColumnStore, ObservationColumn` | Import (type-only) |
 | `../types/types.js` | `EntityCreatedEvent, EntityUpdatedEvent, EntityDeletedEvent, GraphSavedEvent` | Import (type-only) |
+| `./storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `ObservationManager`
@@ -4801,6 +4825,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/indexes.js` | `NameIndex, RelationIndex, TypeIndex, computeLowercase` | Import |
 | `../utils/index.js` | `sanitizeObject, validateFilePath, AsyncMutex` | Import |
 | `../utils/errors.js` | `EntityNotFoundError, DuplicateEntityError, StorageNotLoadedError` | Import |
+| `../utils/ownValue.js` | `setOwnValue` | Import |
 | `../utils/logger.js` | `logger` | Import |
 | `../utils/envConfig.js` | `readEnvPositiveIntOrDefault` | Import |
 | `../search/PartialIndexAdvisor.js` | `PartialIndexAdvisor, FilterObservation` | Import |
@@ -4862,6 +4887,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports | Type |
 |------|---------|------|
 | `./GraphEventEmitter.js` | `GraphEventEmitter` | Import (type-only) |
+| `../utils/errors.js` | `StorageNotLoadedError` | Import |
 | `../types/index.js` | `Entity, EntityCreatedEvent, EntityUpdatedEvent, EntityDeletedEvent, RelationCreatedEvent, RelationDeletedEvent` | Import (type-only) |
 
 **Exports:**
@@ -5324,7 +5350,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Types: `DeltaCapableStorage`, `WriteLockableStorage`
-- Functions: `hasDeltaPrimitives`, `hasWriteLock`, `appendEntitiesWithFallback`, `appendRelationsWithFallback`, `withStorageWriteLock`
+- Functions: `needsLoad`, `hasDeltaPrimitives`, `hasWriteLock`, `appendEntitiesWithFallback`, `appendRelationsWithFallback`, `withStorageWriteLock`
 
 ---
 
@@ -5485,6 +5511,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../types/types.js` | `Entity, IGraphStorage` | Import (type-only) |
 | `../utils/halfLife.js` | `halfLifeFactor` | Import |
+| `../core/storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `FreshnessManager`
@@ -7952,37 +7979,37 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/utils/index` | 37 files | 27 files |
 | `src/core/EntityManager` | 13 files | 49 files |
 | `src/search/index` | 51 files | 1 file |
-| `src/utils/errors` | 0 files | 51 files |
+| `src/utils/errors` | 0 files | 52 files |
 | `src/utils/logger` | 0 files | 39 files |
 | `src/types/learning` | 2 files | 35 files |
 | `src/agent/AgentMemoryManager` | 33 files | 3 files |
 | `src/types/skills` | 1 file | 34 files |
 | `src/core/context/AgentMemoryFacade` | 33 files | 1 file |
+| `src/core/storageCapabilities` | 1 file | 33 files |
 | `src/agent/knowledge/KnowledgeRepository` | 12 files | 19 files |
 | `src/agent/learning/RecursiveLearner` | 24 files | 7 files |
 | `src/utils/textSimilarity` | 0 files | 30 files |
+| `src/agent/bootstrap/Bootstrapper` | 26 files | 3 files |
 | `src/cli/commands/helpers` | 5 files | 24 files |
-| `src/agent/bootstrap/Bootstrapper` | 25 files | 3 files |
 | `src/cli/parseArgs` | 0 files | 28 files |
 | `src/cli/commands/index` | 26 files | 1 file |
 | `src/core/RelationManager` | 9 files | 18 files |
 | `src/agent/ConsolidationPipeline` | 19 files | 7 files |
 | `src/agent/learning/types` | 5 files | 21 files |
 | `src/core/context/SearchFacade` | 25 files | 1 file |
+| `src/agent/ContextWindowManager` | 19 files | 6 files |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
-| `src/agent/ContextWindowManager` | 18 files | 6 files |
+| `src/agent/learning/LearningTrace` | 13 files | 11 files |
 | `src/cli/formatters` | 4 files | 20 files |
-| `src/agent/learning/LearningTrace` | 12 files | 11 files |
 | `src/agent/skills/SkillManager` | 13 files | 10 files |
 | `src/utils/envConfig` | 1 file | 22 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
 | `src/search/SearchManager` | 17 files | 5 files |
+| `src/core/ObservationManager` | 13 files | 8 files |
 | `src/search/RankedSearch` | 12 files | 9 files |
 | `src/utils/entityUtils` | 3 files | 18 files |
 | `src/agent/AgentMemoryConfig` | 16 files | 4 files |
 | `src/agent/DecayEngine` | 9 files | 11 files |
-| `src/agent/learning/LeafLearner` | 10 files | 10 files |
-| `src/core/ObservationManager` | 12 files | 8 files |
 
 ---
 
@@ -8235,12 +8262,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 139519 |
-| Total Exports | 3142 |
+| Total Lines of Code | 139673 |
+| Total Exports | 3143 |
 | Total Re-exports | 1868 |
 | Total Classes | 311 |
 | Total Interfaces | 884 |
-| Total Functions | 747 |
+| Total Functions | 748 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 887 |
