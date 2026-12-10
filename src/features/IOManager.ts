@@ -895,20 +895,34 @@ export class IOManager {
     const escapeLabel = (str: string): string => str.replace(/"/g, '#quot;');
     const lines = ['graph LR', '  %% Knowledge Graph', ''];
 
-    // First pass: one unique id per entity; a repeated name keeps the id of its last occurrence.
-    const nodeIds = new Map<string, string>();
+    // One unique id per entity. The first entity with a sanitised name takes that name as its id, so a graph
+    // without a collision keeps its ids. Every other entity (a repeated name, a name that sanitises alike,
+    // an empty name) takes a numbered suffix that no other id has. An edge refers to the first entity of a name.
+    const ids: string[] = [];
     const usedIds = new Set<string>();
-    for (const entity of graph.entities) {
+    graph.entities.forEach((entity, i) => {
       const base = sanitizeId(entity.name);
+      if (base && !usedIds.has(base)) {
+        usedIds.add(base);
+        ids[i] = base;
+      }
+    });
+    graph.entities.forEach((entity, i) => {
+      if (ids[i] !== undefined) return;
+      const base = sanitizeId(entity.name) || 'node';
       let id = base;
       for (let n = 2; usedIds.has(id); n++) id = `${base}_${n}`;
       usedIds.add(id);
-      nodeIds.set(entity.name, id);
-    }
+      ids[i] = id;
+    });
+    const nodeIds = new Map<string, string>();
+    graph.entities.forEach((entity, i) => {
+      if (!nodeIds.has(entity.name)) nodeIds.set(entity.name, ids[i]);
+    });
 
-    for (const entity of graph.entities) {
-      lines.push(`  ${nodeIds.get(entity.name)}["${escapeLabel(entityLabelParts(entity).join('<br/>'))}"]`);
-    }
+    graph.entities.forEach((entity, i) => {
+      lines.push(`  ${ids[i]}["${escapeLabel(entityLabelParts(entity).join('<br/>'))}"]`);
+    });
     lines.push('');
     for (const relation of graph.relations) {
       const fromId = nodeIds.get(relation.from);
