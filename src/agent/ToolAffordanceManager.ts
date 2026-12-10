@@ -193,13 +193,21 @@ export class ToolAffordanceManager {
   /**
    * Sync lookup. The storage must have loaded its file before the call: on a storage that has not,
    * the name index is empty and the lookup returns `undefined`. Every async method of this class loads first.
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
    */
   get(toolName: string): ToolAffordanceRecord | undefined {
     const entity = this.storage.getEntityByName(entityNameFor(toolName));
     return isToolAffordanceMemory(entity) ? entity.toolAffordanceRecord : undefined;
   }
 
-  /** Flat stats shape suitable for display / CLI / external metrics. */
+  /**
+   * Flat stats shape suitable for display / CLI / external metrics.
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+   */
   rollingStats(toolName: string): ToolAffordanceStats | undefined {
     const rec = this.get(toolName);
     if (!rec) return undefined;

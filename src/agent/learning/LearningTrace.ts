@@ -29,6 +29,7 @@ import { privateRecordEntity } from '../knowledge/privateRecordEntity.js';
 import { CHILD_OF_RELATION } from '../WorkThreadManager.js';
 import { decodeChunks, encodeChunks, isTagged } from './observationChunks.js';
 import { KeyedMutex } from './KeyedMutex.js';
+import { needsLoad } from '../../core/storageCapabilities.js';
 
 /** Serialized-size budget for the trace record payload (the entity envelope adds about 1 KiB). */
 export const TRACE_RECORD_BYTE_BUDGET = 14 * 1024;
@@ -240,6 +241,7 @@ export class LearningTrace {
    * @throws Error when the trace does not exist.
    */
   async appendAction(id: string, action: LearningTraceAction): Promise<LearningTraceRecord> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     return this.appendActions(id, [action]);
   }
 
@@ -257,6 +259,7 @@ export class LearningTrace {
    * @throws Error when the trace does not exist.
    */
   async appendActions(id: string, actions: readonly LearningTraceAction[]): Promise<LearningTraceRecord> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     return this.mutate(id, (record) =>
       foldTraceActions({ ...record, actions: [...record.actions, ...actions] }, this.maxActions),
     );
@@ -271,6 +274,7 @@ export class LearningTrace {
    * @throws Error when the trace does not exist.
    */
   async setMetrics(id: string, metrics: EvalMetrics): Promise<LearningTraceRecord> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     return this.mutate(id, (record) => ({ ...record, metrics }));
   }
 
@@ -283,6 +287,7 @@ export class LearningTrace {
    * @throws Error when the trace does not exist.
    */
   async addRevisionId(id: string, revisionId: string): Promise<LearningTraceRecord> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     return this.mutate(id, (record) =>
       record.revisionIds.includes(revisionId) ? record : { ...record, revisionIds: [...record.revisionIds, revisionId] },
     );

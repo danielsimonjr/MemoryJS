@@ -17,6 +17,7 @@ export enum ErrorCode {
   FILE_OPERATION_ERROR = 'FILE_OPERATION_ERROR',
   REF_CONFLICT = 'REF_CONFLICT',
   REF_NOT_FOUND = 'REF_NOT_FOUND',
+  STORAGE_NOT_LOADED = 'STORAGE_NOT_LOADED',
 
   // Search errors
   SEARCH_FAILED = 'SEARCH_FAILED',
@@ -301,6 +302,21 @@ export class RefNotFoundError extends KnowledgeGraphError {
       ],
     });
     this.name = 'RefNotFoundError';
+  }
+}
+
+/**
+ * Error thrown when a sync index read runs on a storage that cannot load
+ * itself synchronously and has not loaded yet.
+ */
+export class StorageNotLoadedError extends KnowledgeGraphError {
+  constructor(path: string, reason = 'nothing has loaded it', cause?: unknown) {
+    super(`Storage '${path}' is not loaded: ${reason}`, ErrorCode.STORAGE_NOT_LOADED, {
+      context: { path, reason },
+      cause: cause instanceof Error ? cause : undefined,
+      suggestions: ['Call await storage.ensureLoaded() before a sync index read'],
+    });
+    this.name = 'StorageNotLoadedError';
   }
 }
 

@@ -183,6 +183,9 @@ CREATE INDEX IF NOT EXISTS idx_relations_type ON relations(relation_type);
 export class PostgreSQLStorage implements IGraphStorage {
   private readonly connectionString: string;
   private pool: PgPool | null = null;
+
+  /** The cold load in flight, shared by concurrent `ensureLoaded` callers. */
+  private loading: Promise<void> | null = null;
   private cache: KnowledgeGraph | null = null;
   private nameIndex = new Map<string, Entity>();
   private entityPositions = new Map<string, number>();
@@ -371,8 +374,23 @@ export class PostgreSQLStorage implements IGraphStorage {
     return deepCopyPlain(this.cache as KnowledgeGraph);
   }
 
+  /** Report whether the cache is loaded. */
+  isLoaded(): boolean {
+    return this.cache !== null;
+  }
+
   async ensureLoaded(): Promise<void> {
     if (this.cache) return;
+    // Concurrent cold callers share one load. A failed load is not kept, so
+    // the next call tries again.
+    this.loading ??= this.loadFromDatabase().finally(() => {
+      this.loading = null;
+    });
+    await this.loading;
+  }
+
+  /** Read both tables and commit them as the cache, unless a load already did. */
+  private async loadFromDatabase(): Promise<void> {
     await this.initSchema();
     const pool = await this.getPool();
     const [eRes, rRes] = await Promise.all([
@@ -383,8 +401,23 @@ export class PostgreSQLStorage implements IGraphStorage {
       entities: eRes.rows.map((r) => this.rowToEntity(r)),
       relations: rRes.rows.map((r) => this.rowToRelation(r)),
     };
+    if (this.cache) return;
+    this.commitGraph(graph);
+  }
+
+  /**
+   * Build the indexes, then set the cache. When the build throws, the
+   * indexes are emptied and the cache is null, so the next load tries again.
+   */
+  private commitGraph(graph: KnowledgeGraph): void {
+    try {
+      this.rebuildIndexes(graph);
+    } catch (error) {
+      this.cache = null;
+      this.rebuildIndexes({ entities: [], relations: [] });
+      throw error;
+    }
     this.cache = graph;
-    this.rebuildIndexes(graph);
   }
 
   /**
@@ -445,8 +478,7 @@ export class PostgreSQLStorage implements IGraphStorage {
     } finally {
       client?.release();
     }
-    this.cache = graph;
-    this.rebuildIndexes(this.cache);
+    this.commitGraph(graph);
     this.pendingAppends = 0;
   }
 

@@ -29,7 +29,7 @@ import {
   type SqliteDatabase,
   type SqliteStatement,
 } from './nodeSqliteAdapter.js';
-import { chmodSync, statSync } from 'node:fs';
+import { chmodSync, existsSync, statSync } from 'node:fs';
 
 /**
  * The database handle type `SQLiteStorage` holds. Since Sprint 9 the only
@@ -135,9 +135,24 @@ import {
 } from '../utils/searchCache.js';
 import { NameIndex, RelationIndex, TypeIndex, computeLowercase } from '../utils/indexes.js';
 import { sanitizeObject, validateFilePath, AsyncMutex } from '../utils/index.js';
-import { EntityNotFoundError, DuplicateEntityError } from '../utils/errors.js';
+import { EntityNotFoundError, DuplicateEntityError, StorageNotLoadedError } from '../utils/errors.js';
+import { setOwnValue } from '../utils/ownValue.js';
 import { logger } from '../utils/logger.js';
 import { readEnvPositiveIntOrDefault } from '../utils/envConfig.js';
+
+/** Busy timeout of the writer connection, in milliseconds. */
+const OPEN_BUSY_TIMEOUT_MS = 5000;
+
+/**
+ * Default busy timeout, in milliseconds, of an open that a sync read starts.
+ * `MEMORY_SQLITE_SYNC_OPEN_BUSY_TIMEOUT_MS` overrides it.
+ */
+const SYNC_OPEN_BUSY_TIMEOUT_MS = 250;
+
+/** Busy timeout of an open that a sync read starts. */
+function syncReadBusyTimeoutMs(): number {
+  return readEnvPositiveIntOrDefault('MEMORY_SQLITE_SYNC_OPEN_BUSY_TIMEOUT_MS', SYNC_OPEN_BUSY_TIMEOUT_MS);
+}
 import { randomUUID } from 'node:crypto';
 import { PartialIndexAdvisor, type FilterObservation } from '../search/PartialIndexAdvisor.js';
 import { GraphEventEmitter } from './GraphEventEmitter.js';
@@ -240,6 +255,12 @@ export class SQLiteStorage implements IGraphStorage {
    * Whether the database has been initialized.
    */
   private initialized: boolean = false;
+
+  /** True after `close()`. A sync read then serves the retained cache and opens nothing. */
+  private closed = false;
+
+  /** True while `initialize()` runs, so a re-entrant call opens nothing. */
+  private opening = false;
 
   /**
    * In-memory cache for fast read operations.
@@ -437,21 +458,30 @@ export class SQLiteStorage implements IGraphStorage {
   }
 
   /**
-   * Initialize the database connection and schema.
+   * Open the database, create the schema and load the cache when the
+   * database is not open yet.
    */
-  private initialize(): void {
-    if (this.initialized) return;
+  private initialize(busyTimeoutMs = OPEN_BUSY_TIMEOUT_MS): void {
+    if (this.initialized || this.opening) return;
+    this.opening = true;
+    let counts: { entities: number; relations: number };
     try {
-      this.openAndPrepare();
+      counts = this.openAndPrepare(busyTimeoutMs);
     } catch (error) {
       // A failed start must not leave the writer or read pool open.
       // The next call opens a new set. Open handles keep the file locked on Windows.
-      this.close();
+      // The storage is not closed, so the next sync read tries the open again.
+      this.releaseHandles();
       throw error;
+    } finally {
+      this.opening = false;
     }
+    // The storage is fully usable before the event fires, so a listener
+    // that reads the storage opens nothing again.
+    this.eventEmitter.emitGraphLoaded(counts.entities, counts.relations);
   }
 
-  private openAndPrepare(): void {
+  private openAndPrepare(busyTimeoutMs: number): { entities: number; relations: number } {
     // Open database (creates file if it doesn't exist). The native addon is
     // loaded lazily here — see loadDatabaseCtor.
     const Database = loadDatabaseCtor();
@@ -484,7 +514,7 @@ export class SQLiteStorage implements IGraphStorage {
     // - cache_size: 64 MB page cache (negative value = KiB)
     // - temp_store: keep temp tables/indices in memory
     this.db.pragma(`synchronous = ${SQLiteStorage.resolveSynchronousMode()}`);
-    this.db.pragma('busy_timeout = 5000');
+    this.db.pragma(`busy_timeout = ${busyTimeoutMs}`);
     this.db.pragma('cache_size = -64000');
     this.db.pragma('temp_store = MEMORY');
 
@@ -499,9 +529,37 @@ export class SQLiteStorage implements IGraphStorage {
     this.repairFullTextIndex();
 
     // Load cache from database
-    this.loadCache();
+    const counts = this.loadCache();
+    if (busyTimeoutMs !== OPEN_BUSY_TIMEOUT_MS) {
+      this.db.pragma(`busy_timeout = ${OPEN_BUSY_TIMEOUT_MS}`);
+    }
 
     this.initialized = true;
+    this.closed = false;
+    return counts;
+  }
+
+  /**
+   * Open the database for a sync read when the storage was never opened.
+   * Every sync accessor calls this method first, so a sync read on a fresh
+   * storage sees the stored records. The method opens nothing after
+   * `close()`, whatever was called since; only `ensureLoaded()` reopens a
+   * closed storage. It opens nothing while an open runs, and nothing when
+   * the database file does not exist, so a read returns not-found and
+   * creates no file. The open waits at most the sync-read busy timeout for
+   * a lock that another connection holds.
+   *
+   * @throws StorageNotLoadedError with the cause attached when the database
+   *   cannot be opened.
+   */
+  private openForSyncRead(): void {
+    if (this.initialized || this.closed || this.opening) return;
+    if (!existsSync(this.validatedDbFilePath)) return;
+    try {
+      this.initialize(syncReadBusyTimeoutMs());
+    } catch (error) {
+      throw new StorageNotLoadedError(this.validatedDbFilePath, 'the database cannot be opened', error);
+    }
   }
 
   /**
@@ -786,6 +844,8 @@ export class SQLiteStorage implements IGraphStorage {
     'planRecord',
     'decisionRecord', 'exclusionRule', 'projectContextRecord', 'toolAffordanceRecord',
     'prospectiveRecord', 'failureRecord', 'reflectionRecord',
+    // ProspectiveEntity (types/agent-memory.ts)
+    'trigger', 'action', 'lifecycle', 'maxFireCount', 'cancelOnEvent',
     // Recursa record fields (types/skills.ts, types/learning.ts)
     'skillRecord',
     'instructionSetRecord',
@@ -822,7 +882,7 @@ export class SQLiteStorage implements IGraphStorage {
   /**
    * Load all data from SQLite into memory cache.
    */
-  private loadCache(): void {
+  private loadCache(): { entities: number; relations: number } {
     if (!this.db) throw new Error('Database not initialized');
 
     const entities: Entity[] = [];
@@ -849,8 +909,8 @@ export class SQLiteStorage implements IGraphStorage {
     this.typeIndex.build(entities);
     this.rebuildRelationIndexes(relations);
 
-    // Emit graph:loaded (parity with GraphStorage.loadFromDisk)
-    this.eventEmitter.emitGraphLoaded(entities.length, relations.length);
+    // initialize() emits graph:loaded once the storage is fully open.
+    return { entities: entities.length, relations: relations.length };
   }
 
   /**
@@ -905,7 +965,10 @@ export class SQLiteStorage implements IGraphStorage {
     // else round-trips through the agentMetadata JSON blob.
     if (row.contentHash != null) entity.contentHash = row.contentHash;
     const ext = this.parseExtensionFields(row.agentMetadata ?? null);
-    Object.assign(entity, ext);
+    // JSON.parse makes `constructor` and `prototype` safe own keys, and
+    // setOwnValue keeps an own `__proto__` key as data.
+    const target = entity as unknown as Record<string, unknown>;
+    for (const [key, value] of Object.entries(ext)) setOwnValue(target, key, value);
 
     return entity;
   }
@@ -976,6 +1039,11 @@ export class SQLiteStorage implements IGraphStorage {
   async getGraphForMutation(): Promise<KnowledgeGraph> {
     await this.ensureLoaded();
     return deepCopyPlain(this.cache!);
+  }
+
+  /** Report whether the database is open and the cache is loaded. */
+  isLoaded(): boolean {
+    return this.initialized;
   }
 
   /**
@@ -1897,6 +1965,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Entity if found, undefined otherwise
    */
   getEntityByName(name: string): Entity | undefined {
+    this.openForSyncRead();
     return this.nameIndex.get(name);
   }
 
@@ -1907,6 +1976,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns True if entity exists
    */
   hasEntity(name: string): boolean {
+    this.openForSyncRead();
     return this.nameIndex.has(name);
   }
 
@@ -1920,6 +1990,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of entities with the given type
    */
   getEntitiesByType(entityType: string): Entity[] {
+    this.openForSyncRead();
     return entitiesByTypeFromIndexes(this.typeIndex, this.nameIndex, entityType);
   }
 
@@ -1929,6 +2000,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of unique entity types (lowercase)
    */
   getEntityTypes(): string[] {
+    this.openForSyncRead();
     return this.typeIndex.getTypes();
   }
 
@@ -1939,6 +2011,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns LowercaseData if entity exists, undefined otherwise
    */
   getLowercased(entityName: string): LowercaseData | undefined {
+    this.openForSyncRead();
     return this.lowercaseCache.get(entityName);
   }
 
@@ -1946,7 +2019,8 @@ export class SQLiteStorage implements IGraphStorage {
    * Use the native contentHash index for exact MemoryEngine dedup.
    */
   getEntitiesByContentHash(contentHash: string): Entity[] {
-    if (!this.db || !this.initialized) return [];
+    this.openForSyncRead();
+    if (!this.db) return [];
     const reader = this.pickReadConnection();
     const rows = this.prepareCached(
       reader,
@@ -1967,7 +2041,8 @@ export class SQLiteStorage implements IGraphStorage {
       order?: 'asc' | 'desc';
     } = {},
   ): Entity[] {
-    if (!this.db || !this.initialized) return [];
+    this.openForSyncRead();
+    if (!this.db) return [];
     if (options.limit === 0) return [];
 
     const clauses = [`
@@ -2011,7 +2086,8 @@ export class SQLiteStorage implements IGraphStorage {
    * Count session turns without materializing or sorting them.
    */
   countSessionEntities(sessionId: string): number {
-    if (!this.db || !this.initialized) return 0;
+    this.openForSyncRead();
+    if (!this.db) return 0;
     const reader = this.pickReadConnection();
     const row = this.prepareCached(reader, `
       SELECT COUNT(*) AS count
@@ -2045,7 +2121,8 @@ export class SQLiteStorage implements IGraphStorage {
     query: string,
     options: { limit?: number; rank?: boolean } = {},
   ): Array<{ name: string; score: number }> {
-    if (!this.db || !this.initialized) return [];
+    this.openForSyncRead();
+    if (!this.db) return [];
 
     try {
       // Sanitize FTS5 special characters to prevent query injection and resource exhaustion
@@ -2142,7 +2219,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of matching entity names
    */
   simpleSearch(searchTerm: string): string[] {
-    if (!this.db || !this.initialized) return [];
+    this.openForSyncRead();
+    if (!this.db) return [];
 
     // Escape LIKE wildcards to prevent matching manipulation
     const escaped = searchTerm.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
@@ -2203,6 +2281,12 @@ export class SQLiteStorage implements IGraphStorage {
     if (this.db) {
       this.dropLegacyAdvisorIndexes(this.db);
     }
+    this.releaseHandles();
+    this.closed = true;
+  }
+
+  /** Close the read pool and the writer, and mark the storage as not open. */
+  private releaseHandles(): void {
     this.closeReadPool();
     if (this.db) {
       this.db.close();
@@ -2310,6 +2394,7 @@ export class SQLiteStorage implements IGraphStorage {
 
   /** Exact membership against the loaded relation index. */
   hasCachedRelation(relation: Relation): boolean {
+    this.openForSyncRead();
     return this.relationKeyMap.has(relationKeyOf(relation));
   }
 
@@ -2322,6 +2407,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of relations where entity is the source
    */
   getRelationsFrom(entityName: string): Relation[] {
+    this.openForSyncRead();
     return this.relationsFor(entityName, 'from');
   }
 
@@ -2334,6 +2420,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of relations where entity is the target
    */
   getRelationsTo(entityName: string): Relation[] {
+    this.openForSyncRead();
     return this.relationsFor(entityName, 'to');
   }
 
@@ -2346,10 +2433,12 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of all relations involving the entity
    */
   getRelationsFor(entityName: string): Relation[] {
+    this.openForSyncRead();
     return this.relationsFor(entityName, 'either');
   }
 
   getRelationsInGraphOrder(entityName: string): Relation[] {
+    this.openForSyncRead();
     return this.relationsFor(entityName, 'either', true);
   }
 
@@ -2372,7 +2461,8 @@ export class SQLiteStorage implements IGraphStorage {
     }
 
     // Fall back to database query (Phase 1 Sprint 5: SELECT * for metadata)
-    if (!this.db || !this.initialized) return [];
+    this.openForSyncRead();
+    if (!this.db) return [];
     const stmt = this.prepareCached(this.db, SQLiteStorage.RELATION_SELECT_SQL[which]);
     const binds = which === 'either' ? [entityName, entityName] : [entityName];
     const rows = stmt.all(...binds) as RelationRow[];
@@ -2386,12 +2476,13 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns True if entity has any relations
    */
   hasRelations(entityName: string): boolean {
+    this.openForSyncRead();
     if (this.cache) {
       return this.relationIndex.hasRelations(entityName);
     }
 
     // Fall back to database query
-    if (!this.db || !this.initialized) return false;
+    if (!this.db) return false;
     const stmt = this.prepareCached(
       this.db,
       'SELECT 1 FROM relations WHERE fromEntity = ? OR toEntity = ? LIMIT 1'
@@ -2463,7 +2554,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Embedding vector if found, null otherwise
    */
   getEmbedding(entityName: string): number[] | null {
-    if (!this.db || !this.initialized) return null;
+    this.openForSyncRead();
+    if (!this.db) return null;
 
     try {
       this.ensureEmbeddingsTable();
@@ -2487,7 +2579,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of [entityName, vector] pairs
    */
   async loadAllEmbeddings(): Promise<[string, number[]][]> {
-    if (!this.db || !this.initialized) return [];
+    this.openForSyncRead();
+    if (!this.db) return [];
 
     try {
       this.ensureEmbeddingsTable();
@@ -2510,7 +2603,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns One entry per embedding with its entity name, model and content hash (null when none was stored)
    */
   async loadEmbeddingMetadata(): Promise<Array<{ entityName: string; embeddingModel: string; contentHash: string | null }>> {
-    if (!this.db || !this.initialized) return [];
+    this.openForSyncRead();
+    if (!this.db) return [];
 
     try {
       this.ensureEmbeddingsTable();
@@ -2528,7 +2622,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @param entityName - Name of the entity
    */
   removeEmbedding(entityName: string): void {
-    if (!this.db || !this.initialized) return;
+    this.openForSyncRead();
+    if (!this.db) return;
 
     try {
       this.ensureEmbeddingsTable();
@@ -2543,7 +2638,8 @@ export class SQLiteStorage implements IGraphStorage {
    * Phase 4 Sprint 11: Clear all embeddings from storage.
    */
   clearAllEmbeddings(): void {
-    if (!this.db || !this.initialized) return;
+    this.openForSyncRead();
+    if (!this.db) return;
 
     try {
       this.ensureEmbeddingsTable();
@@ -2560,7 +2656,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns True if embedding exists
    */
   hasEmbedding(entityName: string): boolean {
-    if (!this.db || !this.initialized) return false;
+    this.openForSyncRead();
+    if (!this.db) return false;
 
     try {
       this.ensureEmbeddingsTable();
@@ -2578,7 +2675,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Stats about stored embeddings
    */
   getEmbeddingStats(): { count: number; models: string[] } {
-    if (!this.db || !this.initialized) {
+    this.openForSyncRead();
+    if (!this.db) {
       return { count: 0, models: [] };
     }
 

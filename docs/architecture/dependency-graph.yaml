@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 433
   totalModules: 12
-  totalExports: 3139
+  totalExports: 3143
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -581,6 +581,7 @@ modules:
         - file: ../core/storageCapabilities.js
           imports:
             - hasDeltaPrimitives
+            - needsLoad
         - file: ../types/agent-memory.js
           imports:
             - AccessContext
@@ -957,6 +958,9 @@ modules:
         - file: ../types/artifact.js
           imports:
             - isArtifactEntity
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - ArtifactManager
       classes:
@@ -1011,6 +1015,9 @@ modules:
           imports:
             - SalienceEngine
           typeOnly: true
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - CollaborativeSynthesis
       classes:
@@ -1110,6 +1117,7 @@ modules:
             - hasDeltaPrimitives
             - withStorageWriteLock
             - DeltaCapableStorage
+            - needsLoad
         - file: ./SummarizationService.js
           imports:
             - SummarizationService
@@ -1300,6 +1308,9 @@ modules:
           imports:
             - knowledgeLayersForWakeUp
             - KnowledgeRepositoryLike
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
         - file: ./ProjectContextManager.js
           imports:
             - ProjectContextManager
@@ -1376,6 +1387,7 @@ modules:
         - file: ../core/storageCapabilities.js
           imports:
             - hasDeltaPrimitives
+            - needsLoad
         - file: ../core/storageCache.js
           imports:
             - omitNamedEndpoints
@@ -1490,6 +1502,9 @@ modules:
           imports:
             - loadProjectedRecords
             - matchesDefined
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - DecisionManager
       classes:
@@ -1661,6 +1676,9 @@ modules:
         - file: ../types/agent-memory.js
           imports:
             - isAgentEntity
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - EpisodicRelations
         - EpisodicMemoryManager
@@ -1765,6 +1783,9 @@ modules:
         - file: ./EpisodicMemoryManager.js
           imports:
             - EpisodicRelations
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - FailureDistillation
       classes:
@@ -1813,6 +1834,7 @@ modules:
         - file: ../core/storageCapabilities.js
           imports:
             - appendEntitiesWithFallback
+            - needsLoad
         - file: ./versionedWriteFailure.js
           imports:
             - patchVersionedRecord
@@ -1909,6 +1931,9 @@ modules:
             - PROCEDURE_ENTITY_TYPE
             - PROCEDURE_STEP_ENTITY_TYPE
             - PROCEDURE_OBSERVATION_PREFIXES
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - applyGuardedEdit
         - noteHelped
@@ -2178,6 +2203,9 @@ modules:
         - file: ../utils/ids.js
           imports:
             - uniqueTimeSuffix
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - MultiAgentMemoryManager
       classes:
@@ -2290,6 +2318,9 @@ modules:
         - file: ../utils/index.js
           imports:
             - validateNonEmpty
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - PlanManager
       classes:
@@ -2331,6 +2362,9 @@ modules:
           imports:
             - SalienceEngine
           typeOnly: true
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - ProfileManager
       classes:
@@ -2412,6 +2446,9 @@ modules:
         - file: ../utils/logger.js
           imports:
             - logger
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - ProspectiveMemoryManager
       classes:
@@ -2647,6 +2684,9 @@ modules:
           imports:
             - decodeKeyValueBody
             - encodeKeyValueBody
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - SESSION_CHECKPOINT_ENTITY_TYPE
         - HAS_CHECKPOINT_RELATION
@@ -2699,6 +2739,9 @@ modules:
         - file: ../utils/fillDefaults.js
           imports:
             - fillDefaults
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - SessionManager
       classes:
@@ -2736,6 +2779,9 @@ modules:
           imports:
             - SessionManager
           typeOnly: true
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - SessionQueryBuilder
       classes:
@@ -2945,6 +2991,9 @@ modules:
         - file: ./workingMemoryGuard.js
           imports:
             - requireWorkingMemoryEntity
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - WorkingMemoryManager
       classes:
@@ -3057,6 +3106,9 @@ modules:
         - file: ./bootstrapShared.js
           imports:
             - throwIfAbortedSignal
+        - file: ../../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - Bootstrapper
       classes:
@@ -3105,6 +3157,9 @@ modules:
           imports:
             - buildMemoryEntity
             - scalarText
+        - file: ../../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - DEFAULT_COVERAGE_BUDGET_TOKENS
         - coverageEntityName
@@ -3180,6 +3235,9 @@ modules:
             - shortHash
             - throwIfAbortedSignal
             - unwrapResults
+        - file: ../../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - defaultPartitioner
         - LOCATED_AT_RELATION
@@ -3259,6 +3317,9 @@ modules:
           imports:
             - scalarText
             - throwIfAbortedSignal
+        - file: ../../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - skillNameFor
         - ExplorationNotes
@@ -3335,6 +3396,9 @@ modules:
             - scalarText
             - shortHash
             - throwIfAbortedSignal
+        - file: ../../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - DEFAULT_TASK_COUNT
         - PracticeTaskGenerator
@@ -6044,6 +6108,9 @@ modules:
         - file: ../../utils/tokenEstimate.js
           imports:
             - estimateTokensFromText
+        - file: ../../utils/ownValue.js
+          imports:
+            - setOwnValue
         - file: ../../types/skills.js
           imports:
             - InstructionSetRecord
@@ -7142,6 +7209,9 @@ modules:
         - file: ./KeyedMutex.js
           imports:
             - KeyedMutex
+        - file: ../../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - TRACE_RECORD_BYTE_BUDGET
         - DEFAULT_TRACE_MAX_ACTIONS
@@ -7877,6 +7947,7 @@ modules:
         - file: ../evaluation/feedbackScoring.js
           imports:
             - firstResultFor
+            - UNCATEGORIZED
         - file: ../harness/ConcurrencyLimiter.js
           imports:
             - AbortError
@@ -7921,6 +7992,9 @@ modules:
         - file: ../../utils/ownValue.js
           imports:
             - ownValue
+        - file: ../evaluation/feedbackScoring.js
+          imports:
+            - UNCATEGORIZED
       exports:
         - CONCRETE_SPLITS
         - preferredSplitOf
@@ -9164,6 +9238,9 @@ modules:
           imports:
             - PGSnapshot
           typeOnly: true
+        - file: ../../../utils/ownValue.js
+          imports:
+            - setOwnValue
       exports:
         - canonicalJson
         - sha256Hex
@@ -10318,6 +10395,9 @@ modules:
             - serializeSkillMarkdown
             - skillContentHash
             - ParsedSkillDocument
+        - file: ../../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - SKILL_MARKER_FILE
         - SkillPublisher
@@ -10580,6 +10660,9 @@ modules:
           imports:
             - VersionConflictError
             - EntityNotFoundError
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - versionedWriteFailure
         - patchVersionedRecord
@@ -11777,6 +11860,7 @@ modules:
         - file: ./storageCapabilities.js
           imports:
             - appendEntitiesWithFallback
+            - needsLoad
         - file: ../utils/index.js
           imports:
             - BatchCreateEntitiesSchema
@@ -11861,9 +11945,13 @@ modules:
         - module: fs
           imports:
             - promises
+            - readFileSync
+            - readdirSync
+            - statSync
         - module: path
           imports:
             - dirname
+            - join
       internalDependencies:
         - file: ../utils/graphCopy.js
           imports:
@@ -11906,6 +11994,7 @@ modules:
           imports:
             - EntityNotFoundError
             - DuplicateEntityError
+            - StorageNotLoadedError
         - file: ../utils/logger.js
           imports:
             - logger
@@ -12485,6 +12574,9 @@ modules:
             - EntityDeletedEvent
             - GraphSavedEvent
           typeOnly: true
+        - file: ./storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - ObservationManager
       classes:
@@ -12613,6 +12705,7 @@ modules:
         - module: fs
           imports:
             - chmodSync
+            - existsSync
             - statSync
         - module: crypto
           imports:
@@ -12660,6 +12753,10 @@ modules:
           imports:
             - EntityNotFoundError
             - DuplicateEntityError
+            - StorageNotLoadedError
+        - file: ../utils/ownValue.js
+          imports:
+            - setOwnValue
         - file: ../utils/logger.js
           imports:
             - logger
@@ -12783,6 +12880,7 @@ modules:
         - module: fs
           imports:
             - promises
+            - readFileSync
         - module: crypto
           imports:
             - randomBytes
@@ -12794,6 +12892,9 @@ modules:
           imports:
             - GraphEventEmitter
           typeOnly: true
+        - file: ../utils/errors.js
+          imports:
+            - StorageNotLoadedError
         - file: ../types/index.js
           imports:
             - Entity
@@ -13951,12 +14052,14 @@ modules:
             - Relation
           typeOnly: true
       exports:
+        - needsLoad
         - hasDeltaPrimitives
         - hasWriteLock
         - appendEntitiesWithFallback
         - appendRelationsWithFallback
         - withStorageWriteLock
       functions:
+        - needsLoad
         - hasDeltaPrimitives
         - hasWriteLock
         - appendEntitiesWithFallback
@@ -14265,6 +14368,9 @@ modules:
         - file: ../utils/halfLife.js
           imports:
             - halfLifeFactor
+        - file: ../core/storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - FreshnessManager
       classes:
@@ -14281,6 +14387,9 @@ modules:
           imports:
             - Entity
           typeOnly: true
+        - file: ../utils/ownValue.js
+          imports:
+            - setOwnValue
         - file: ../core/GraphStorage.js
           imports:
             - GraphStorage
@@ -14710,6 +14819,9 @@ modules:
           imports:
             - promises
       internalDependencies:
+        - file: ../../utils/ownValue.js
+          imports:
+            - setOwnValue
         - file: ../../core/ManagerContext.js
           imports:
             - ManagerContext
@@ -20363,6 +20475,7 @@ modules:
         - InsufficientEntitiesError
         - RefConflictError
         - RefNotFoundError
+        - StorageNotLoadedError
         - AttributionRequiredError
         - VersionConflictError
         - LowEntropyContentError
@@ -20383,6 +20496,7 @@ modules:
         - InsufficientEntitiesError
         - RefConflictError
         - RefNotFoundError
+        - StorageNotLoadedError
         - AttributionRequiredError
         - VersionConflictError
         - LowEntropyContentError
@@ -20442,7 +20556,10 @@ modules:
       description: Graph copy and ownership helpers.
       externalDependencies: []
       nodeDependencies: []
-      internalDependencies: []
+      internalDependencies:
+        - file: ./ownValue.js
+          imports:
+            - setOwnValue
       exports:
         - deepCopyPlain
         - deepFreeze
@@ -20498,6 +20615,7 @@ modules:
             - OperationCancelledError
             - RefConflictError
             - RefNotFoundError
+            - StorageNotLoadedError
             - AttributionRequiredError
             - VersionConflictError
             - ErrorOptions
@@ -20920,6 +21038,7 @@ modules:
         - OperationCancelledError
         - RefConflictError
         - RefNotFoundError
+        - StorageNotLoadedError
         - AttributionRequiredError
         - VersionConflictError
         - ErrorOptions
@@ -21232,6 +21351,7 @@ modules:
         - OperationCancelledError
         - RefConflictError
         - RefNotFoundError
+        - StorageNotLoadedError
         - AttributionRequiredError
         - VersionConflictError
         - ErrorOptions
@@ -21656,8 +21776,10 @@ modules:
       internalDependencies: []
       exports:
         - UNSAFE_RECORD_KEYS
+        - setOwnValue
         - ownValue
       functions:
+        - setOwnValue
         - ownValue
       constants:
         - UNSAFE_RECORD_KEYS
@@ -22753,15 +22875,15 @@ reachability:
 statistics:
   totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 139175
-  totalExports: 3139
-  totalClasses: 310
+  totalLinesOfCode: 139738
+  totalExports: 3143
+  totalClasses: 311
   totalInterfaces: 884
-  totalFunctions: 746
+  totalFunctions: 748
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 210
-  totalReExports: 1867
+  totalReExports: 1868
   totalTypeOnlyImports: 887
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16

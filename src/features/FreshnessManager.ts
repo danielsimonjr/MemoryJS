@@ -10,6 +10,7 @@
 
 import type { Entity, IGraphStorage } from '../types/types.js';
 import { halfLifeFactor } from '../utils/halfLife.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 // ==================== Report Types ====================
 
@@ -216,6 +217,7 @@ export class FreshnessManager {
    * @throws Error if entity not found
    */
   async refreshEntity(entityName: string, storage: IGraphStorage): Promise<Entity> {
+    if (needsLoad(storage)) await storage.ensureLoaded();
     const entity = storage.getEntityByName(entityName);
     if (!entity) {
       throw new Error(`Entity not found: ${entityName}`);

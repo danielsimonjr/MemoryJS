@@ -167,6 +167,9 @@ export class InstructionSetManager {
   /**
    * Look up one instruction set by id (synchronous name-index read).
    *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+   *
    * @param id - Instruction-set id.
    * @returns The record, or `undefined` when absent.
    */

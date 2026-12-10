@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 433,
     "totalModules": 12,
-    "totalExports": 3139
+    "totalExports": 3143
   },
   "entryPoints": [
     {
@@ -847,7 +847,8 @@
           {
             "file": "../core/storageCapabilities.js",
             "imports": [
-              "hasDeltaPrimitives"
+              "hasDeltaPrimitives",
+              "needsLoad"
             ]
           },
           {
@@ -1473,6 +1474,12 @@
             "imports": [
               "isArtifactEntity"
             ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -1560,6 +1567,12 @@
               "SalienceEngine"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -1717,7 +1730,8 @@
             "imports": [
               "hasDeltaPrimitives",
               "withStorageWriteLock",
-              "DeltaCapableStorage"
+              "DeltaCapableStorage",
+              "needsLoad"
             ]
           },
           {
@@ -2032,6 +2046,12 @@
             ]
           },
           {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
+          },
+          {
             "file": "./ProjectContextManager.js",
             "imports": [
               "ProjectContextManager"
@@ -2151,7 +2171,8 @@
           {
             "file": "../core/storageCapabilities.js",
             "imports": [
-              "hasDeltaPrimitives"
+              "hasDeltaPrimitives",
+              "needsLoad"
             ]
           },
           {
@@ -2328,6 +2349,12 @@
             "imports": [
               "loadProjectedRecords",
               "matchesDefined"
+            ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
             ]
           }
         ],
@@ -2604,6 +2631,12 @@
             "imports": [
               "isAgentEntity"
             ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -2769,6 +2802,12 @@
             "imports": [
               "EpisodicRelations"
             ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -2845,7 +2884,8 @@
           {
             "file": "../core/storageCapabilities.js",
             "imports": [
-              "appendEntitiesWithFallback"
+              "appendEntitiesWithFallback",
+              "needsLoad"
             ]
           },
           {
@@ -3005,6 +3045,12 @@
               "PROCEDURE_ENTITY_TYPE",
               "PROCEDURE_STEP_ENTITY_TYPE",
               "PROCEDURE_OBSERVATION_PREFIXES"
+            ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
             ]
           }
         ],
@@ -3428,6 +3474,12 @@
             "imports": [
               "uniqueTimeSuffix"
             ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -3602,6 +3654,12 @@
             "imports": [
               "validateNonEmpty"
             ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -3669,6 +3727,12 @@
               "SalienceEngine"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -3791,6 +3855,12 @@
             "file": "../utils/logger.js",
             "imports": [
               "logger"
+            ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
             ]
           }
         ],
@@ -4161,6 +4231,12 @@
               "decodeKeyValueBody",
               "encodeKeyValueBody"
             ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -4242,6 +4318,12 @@
             "imports": [
               "fillDefaults"
             ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -4299,6 +4381,12 @@
               "SessionManager"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -4626,6 +4714,12 @@
             "imports": [
               "requireWorkingMemoryEntity"
             ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -4818,6 +4912,12 @@
             "imports": [
               "throwIfAbortedSignal"
             ]
+          },
+          {
+            "file": "../../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -4897,6 +4997,12 @@
             "imports": [
               "buildMemoryEntity",
               "scalarText"
+            ]
+          },
+          {
+            "file": "../../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
             ]
           }
         ],
@@ -5022,6 +5128,12 @@
               "throwIfAbortedSignal",
               "unwrapResults"
             ]
+          },
+          {
+            "file": "../../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -5143,6 +5255,12 @@
             "imports": [
               "scalarText",
               "throwIfAbortedSignal"
+            ]
+          },
+          {
+            "file": "../../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
             ]
           }
         ],
@@ -5267,6 +5385,12 @@
               "scalarText",
               "shortHash",
               "throwIfAbortedSignal"
+            ]
+          },
+          {
+            "file": "../../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
             ]
           }
         ],
@@ -8686,6 +8810,12 @@
             ]
           },
           {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
+          },
+          {
             "file": "../../types/skills.js",
             "imports": [
               "InstructionSetRecord",
@@ -10322,6 +10452,12 @@
             "imports": [
               "KeyedMutex"
             ]
+          },
+          {
+            "file": "../../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -11460,7 +11596,8 @@
           {
             "file": "../evaluation/feedbackScoring.js",
             "imports": [
-              "firstResultFor"
+              "firstResultFor",
+              "UNCATEGORIZED"
             ]
           },
           {
@@ -11524,6 +11661,12 @@
             "file": "../../utils/ownValue.js",
             "imports": [
               "ownValue"
+            ]
+          },
+          {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "UNCATEGORIZED"
             ]
           }
         ],
@@ -13342,6 +13485,12 @@
               "PGSnapshot"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../../../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
           }
         ],
         "exports": [
@@ -14942,6 +15091,12 @@
               "skillContentHash",
               "ParsedSkillDocument"
             ]
+          },
+          {
+            "file": "../../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -15279,6 +15434,12 @@
             "imports": [
               "VersionConflictError",
               "EntityNotFoundError"
+            ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
             ]
           }
         ],
@@ -17232,7 +17393,8 @@
           {
             "file": "./storageCapabilities.js",
             "imports": [
-              "appendEntitiesWithFallback"
+              "appendEntitiesWithFallback",
+              "needsLoad"
             ]
           },
           {
@@ -17353,13 +17515,17 @@
           {
             "module": "fs",
             "imports": [
-              "promises"
+              "promises",
+              "readFileSync",
+              "readdirSync",
+              "statSync"
             ]
           },
           {
             "module": "path",
             "imports": [
-              "dirname"
+              "dirname",
+              "join"
             ]
           }
         ],
@@ -17426,7 +17592,8 @@
             "file": "../utils/errors.js",
             "imports": [
               "EntityNotFoundError",
-              "DuplicateEntityError"
+              "DuplicateEntityError",
+              "StorageNotLoadedError"
             ]
           },
           {
@@ -18422,6 +18589,12 @@
               "GraphSavedEvent"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -18635,6 +18808,7 @@
             "module": "fs",
             "imports": [
               "chmodSync",
+              "existsSync",
               "statSync"
             ]
           },
@@ -18709,7 +18883,14 @@
             "file": "../utils/errors.js",
             "imports": [
               "EntityNotFoundError",
-              "DuplicateEntityError"
+              "DuplicateEntityError",
+              "StorageNotLoadedError"
+            ]
+          },
+          {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
             ]
           },
           {
@@ -18894,7 +19075,8 @@
           {
             "module": "fs",
             "imports": [
-              "promises"
+              "promises",
+              "readFileSync"
             ]
           },
           {
@@ -18917,6 +19099,12 @@
               "GraphEventEmitter"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../utils/errors.js",
+            "imports": [
+              "StorageNotLoadedError"
+            ]
           },
           {
             "file": "../types/index.js",
@@ -20810,6 +20998,7 @@
           }
         ],
         "exports": [
+          "needsLoad",
           "hasDeltaPrimitives",
           "hasWriteLock",
           "appendEntitiesWithFallback",
@@ -20817,6 +21006,7 @@
           "withStorageWriteLock"
         ],
         "functions": [
+          "needsLoad",
           "hasDeltaPrimitives",
           "hasWriteLock",
           "appendEntitiesWithFallback",
@@ -21300,6 +21490,12 @@
             "imports": [
               "halfLifeFactor"
             ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "needsLoad"
+            ]
           }
         ],
         "exports": [
@@ -21324,6 +21520,12 @@
               "Entity"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
           },
           {
             "file": "../core/GraphStorage.js",
@@ -21978,6 +22180,12 @@
           }
         ],
         "internalDependencies": [
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
+          },
           {
             "file": "../../core/ManagerContext.js",
             "imports": [
@@ -29427,6 +29635,7 @@
           "InsufficientEntitiesError",
           "RefConflictError",
           "RefNotFoundError",
+          "StorageNotLoadedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "LowEntropyContentError",
@@ -29448,6 +29657,7 @@
           "InsufficientEntitiesError",
           "RefConflictError",
           "RefNotFoundError",
+          "StorageNotLoadedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "LowEntropyContentError",
@@ -29525,7 +29735,14 @@
         "description": "Graph copy and ownership helpers.",
         "externalDependencies": [],
         "nodeDependencies": [],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
+          }
+        ],
         "exports": [
           "deepCopyPlain",
           "deepFreeze",
@@ -29595,6 +29812,7 @@
               "OperationCancelledError",
               "RefConflictError",
               "RefNotFoundError",
+              "StorageNotLoadedError",
               "AttributionRequiredError",
               "VersionConflictError",
               "ErrorOptions"
@@ -30128,6 +30346,7 @@
           "OperationCancelledError",
           "RefConflictError",
           "RefNotFoundError",
+          "StorageNotLoadedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "ErrorOptions",
@@ -30441,6 +30660,7 @@
           "OperationCancelledError",
           "RefConflictError",
           "RefNotFoundError",
+          "StorageNotLoadedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "ErrorOptions",
@@ -30913,9 +31133,11 @@
         "internalDependencies": [],
         "exports": [
           "UNSAFE_RECORD_KEYS",
+          "setOwnValue",
           "ownValue"
         ],
         "functions": [
+          "setOwnValue",
           "ownValue"
         ],
         "constants": [
@@ -32250,15 +32472,15 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 139175,
-    "totalExports": 3139,
-    "totalClasses": 310,
+    "totalLinesOfCode": 139738,
+    "totalExports": 3143,
+    "totalClasses": 311,
     "totalInterfaces": 884,
-    "totalFunctions": 746,
+    "totalFunctions": 748,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 210,
-    "totalReExports": 1867,
+    "totalReExports": 1868,
     "totalTypeOnlyImports": 887,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,

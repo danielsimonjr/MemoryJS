@@ -23,6 +23,7 @@ import { AbortError } from '../harness/ConcurrencyLimiter.js';
 import type { NavigationMap } from './CorpusMapper.js';
 import { summarizeCoverage } from './BoundaryRecorder.js';
 import { scalarText, throwIfAbortedSignal } from './bootstrapShared.js';
+import { needsLoad } from '../../core/storageCapabilities.js';
 
 /** Maximum length of a skill name. */
 const MAX_NAME = 80;
@@ -120,6 +121,7 @@ export class ExplorationNotes {
    * @throws AbortError when the signal aborts.
    */
   async write(input: WriteNotesInput): Promise<SkillId> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     throwIfAbortedSignal(input.signal);
     const nodes = input.nodes ?? [];
     const coverage = input.coverage ?? [];

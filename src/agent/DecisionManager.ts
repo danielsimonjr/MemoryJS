@@ -28,6 +28,7 @@ import type { EntityManager } from '../core/EntityManager.js';
 import { VersionConflictError, EntityNotFoundError } from '../utils/errors.js';
 import { validateNonEmpty } from '../utils/index.js';
 import { loadProjectedRecords, matchesDefined } from './recordQuery.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 /** Input shape for `propose()`. */
 export interface DecisionInput {
@@ -160,7 +161,12 @@ export class DecisionManager {
     return record;
   }
 
-  /** Sync lookup by id. */
+  /**
+   * Sync lookup by id.
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+   */
   get(id: DecisionId | string): DecisionRecord | undefined {
     const entity = this.storage.getEntityByName(id);
     return isDecisionMemory(entity) ? entity.decisionRecord : undefined;
@@ -205,6 +211,7 @@ export class DecisionManager {
    * decision has no predecessor.
    */
   async getChain(id: DecisionId | string): Promise<DecisionRecord[]> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const chain: DecisionRecord[] = [];
     let cursor: DecisionId | string | undefined = id;
     const seen = new Set<string>(); // cycle protection
@@ -253,6 +260,7 @@ export class DecisionManager {
     success: 'accepted' | 'rejected',
     buildLifecycle: (now: IsoDateTime) => DecisionLifecycle,
   ): Promise<AcceptDecisionResult | RejectDecisionResult> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(id);
     if (!isDecisionMemory(entity)) return 'not-found';
     const cur = entity.decisionRecord;
@@ -269,6 +277,7 @@ export class DecisionManager {
     id: DecisionId | string,
     by: DecisionId,
   ): Promise<SupersedeDecisionResult> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(id);
     if (!isDecisionMemory(entity)) return 'not-found';
     const replacement = this.storage.getEntityByName(by);

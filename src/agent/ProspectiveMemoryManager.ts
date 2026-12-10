@@ -40,6 +40,7 @@ import type {
 } from '../types/agent-memory.js';
 import { isProspectiveMemory, toIsoDateTime, toPositiveInt } from '../types/agent-memory.js';
 import { logger } from '../utils/logger.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 // ==================== Configuration ====================
 
@@ -301,6 +302,7 @@ export class ProspectiveMemoryManager {
    * distinguish typo / already-fired / already-cancelled / actual cancel.
    */
   async cancel(entityName: string): Promise<CancelResult> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(entityName);
     if (!entity || !isProspectiveMemory(entity)) return 'not-found';
     switch (entity.lifecycle.status) {

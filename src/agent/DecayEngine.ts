@@ -16,7 +16,7 @@ import { FreshnessManager } from '../features/FreshnessManager.js';
 import { tokenizeToSet } from '../utils/textSimilarity.js';
 import { clampedHalfLifeScore } from '../utils/halfLife.js';
 import { computeDegreeMap, normalizedDegree, type DegreeMap } from './connectivity.js';
-import { hasDeltaPrimitives } from '../core/storageCapabilities.js';
+import { hasDeltaPrimitives, needsLoad } from '../core/storageCapabilities.js';
 import { omitNamedEndpoints } from '../core/storageCache.js';
 
 // Re-export for convenience
@@ -580,6 +580,7 @@ export class DecayEngine {
     entityName: string,
     options?: ReinforcementOptions
   ): Promise<void> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(entityName);
     if (!entity) {
       throw new Error(`Entity not found: ${entityName}`);
@@ -615,6 +616,7 @@ export class DecayEngine {
     entityNames: readonly string[],
     options?: BatchReinforcementOptions
   ): Promise<void> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     if (entityNames.length === 0) return;
 
     const entities = entityNames.map((name) => {

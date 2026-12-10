@@ -19,6 +19,7 @@ import { isSessionEntity } from '../types/agent-memory.js';
 import { WorkingMemoryManager } from './WorkingMemoryManager.js';
 import type { EpisodicMemoryManager } from './EpisodicMemoryManager.js';
 import { fillDefaults } from '../utils/fillDefaults.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 /**
  * Configuration for SessionManager.
@@ -188,6 +189,7 @@ export class SessionManager {
    * ```
    */
   async startSession(options?: StartSessionOptions): Promise<SessionEntity> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const now = new Date().toISOString();
     const sessionId = options?.sessionId ?? this.generateSessionId();
 
@@ -296,6 +298,7 @@ export class SessionManager {
     status: 'completed' | 'abandoned' = 'completed',
     outcome?: SessionOutcome
   ): Promise<EndSessionResult> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     // Try to get from active sessions first, then storage
     let session = this.activeSessions.get(sessionId);
     if (!session) {
@@ -571,6 +574,7 @@ export class SessionManager {
    * ```
    */
   async linkSessions(sessionIds: string[]): Promise<void> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     if (sessionIds.length < 2) {
       throw new Error('At least 2 sessions required for linking');
     }
@@ -625,6 +629,7 @@ export class SessionManager {
    * ```
    */
   async getSessionChain(sessionId: string): Promise<SessionEntity[]> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const visited = new Set<string>();
     const chain: SessionEntity[] = [];
 

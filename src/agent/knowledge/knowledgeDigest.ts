@@ -13,6 +13,7 @@
 import { randomUUID } from 'crypto';
 import { canonicalJson, sha256Hex } from '../procedural/graph/canonical.js';
 import { estimateTokensFromText } from '../../utils/tokenEstimate.js';
+import { setOwnValue } from '../../utils/ownValue.js';
 import type {
   InstructionSetRecord,
   KnowledgeSnapshotRecord,
@@ -45,7 +46,7 @@ function canonicalValue(value: unknown): unknown {
     for (const key of Object.keys(source).sort(compareIds)) {
       const member = source[key];
       if (member === undefined) continue;
-      out[key] = canonicalValue(member);
+      setOwnValue(out, key, canonicalValue(member));
     }
     return out;
   }

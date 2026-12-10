@@ -7,6 +7,7 @@
  * @experimental
  */
 import { promises as fs } from 'node:fs';
+import { setOwnValue } from '../../utils/ownValue.js';
 import type { ManagerContext } from '../../core/ManagerContext.js';
 import type { Entity, Relation } from '../../types/types.js';
 import { ValidationError } from '../../utils/errors.js';
@@ -395,7 +396,7 @@ function encodableMeta(meta: Record<string, string[]>, warn: (w: string) => void
   for (const key of Object.keys(meta)) {
     try {
       formatEntryText('x', { [key]: meta[key] });
-      out[key] = meta[key];
+      setOwnValue(out, key, meta[key]);
     } catch {
       warn(`${where}: metadata key ${key} dropped, it cannot be written`);
     }
@@ -414,7 +415,7 @@ function encodableMeta(meta: Record<string, string[]>, warn: (w: string) => void
 function bulletFor(o: ExportObservation, stamp: string | undefined, where: string, warn: (w: string) => void): string {
   const meta: Record<string, string[]> = {};
   if (stamp !== undefined) meta.added = [stamp];
-  Object.assign(meta, encodableMeta(o.meta, warn, where));
+  for (const [key, value] of Object.entries(encodableMeta(o.meta, warn, where))) setOwnValue(meta, key, value);
   try {
     return `- ${formatEntryText(o.text, meta)}`;
   } catch {
@@ -573,7 +574,7 @@ function mergeExisting(
     const meta: Record<string, string[]> = { ...existing };
     const stamp = stampWanted ?? existing.added?.[0] ?? utcDate(entity.createdAt);
     if (stamp !== undefined) meta.added = [stamp];
-    Object.assign(meta, wanted);
+    for (const [key, value] of Object.entries(wanted)) setOwnValue(meta, key, value);
     try {
       formatEntryText(o.text, meta);
       rewrites.push({ index: idx, text: o.text, meta });

@@ -158,6 +158,9 @@ export class HeuristicManager {
    * Look up by id. Synchronous via the storage name-index. The storage must have loaded its file
    * before the call: on a storage that has not, the index is empty and the lookup returns `undefined`.
    * Every async method of this class loads first.
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
    */
   get(id: HeuristicId | string): Heuristic | undefined {
     const entity = this.storage.getEntityByName(id);

@@ -36,6 +36,8 @@ function createMockStorage(initialEntities: Entity[] = []): IGraphStorage {
       entities.push(entity);
     }),
     loadGraph: vi.fn(async () => ({ entities, relations: [] })),
+    ensureLoaded: vi.fn(async () => undefined),
+    isLoaded: () => true,
     getEntityByName: vi.fn((name: string) => entities.find((e) => e.name === name)),
     updateEntity: vi.fn(async (name: string, updates: Partial<Entity>) => {
       const idx = entities.findIndex((e) => e.name === name);
@@ -160,6 +162,8 @@ describe('FailureManager', () => {
           throw new Error('fsync failed after write');
         }),
         loadGraph: vi.fn(async () => ({ entities, relations: [] })),
+        ensureLoaded: vi.fn(async () => undefined),
+        isLoaded: () => true,
         getEntityByName: vi.fn((name: string) => entities.find((e) => e.name === name)),
         updateEntity: vi.fn(async () => true),
       } as unknown as IGraphStorage;

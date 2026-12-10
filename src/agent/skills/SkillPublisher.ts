@@ -38,6 +38,7 @@ import {
   skillContentHash,
   type ParsedSkillDocument,
 } from './SkillFormat.js';
+import { needsLoad } from '../../core/storageCapabilities.js';
 
 /** Name of the change marker written at the root of a published tree. */
 export const SKILL_MARKER_FILE = '.memoryjs-skills.json';
@@ -200,6 +201,7 @@ export class SkillPublisher {
    * @throws ValidationError when `dir` is not confined to the root.
    */
   async importSkills(dir: string): Promise<ImportReport> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const root = await resolveConfinedTreeDir(dir, this.root);
     const report: ImportReport = { absorbed: [], unchanged: [], conflicts: [], parseErrors: [], unmatched: [] };
     await recoverPublishedTree(root);

@@ -677,6 +677,16 @@ describe('GovernanceManager', () => {
       ]);
     });
 
+    it('a redacted snapshot keeps an own __proto__ key as redacted data', async () => {
+      const redacting = new GovernanceManager(storage, auditLog, { redactAuditSnapshots: true });
+      const after = JSON.parse('{"name":"Alice","entityType":"person","observations":[],"__proto__":{"note":"plain"}}');
+      const entry = await redacting.appendAudit({ operation: 'create', entityName: 'Alice', before: undefined, after });
+      const stored = entry.after as Record<string, unknown>;
+      expect(Object.getPrototypeOf(stored)).toBe(Object.prototype);
+      expect(Object.hasOwn(stored, '__proto__')).toBe(true);
+      expect(JSON.stringify(stored)).toContain('"__proto__":{"note":"plain"}');
+    });
+
     it('recordMerge and recordArchive redact before and after when redactAuditSnapshots is on', async () => {
       const redacting = new GovernanceManager(storage, auditLog, { redactAuditSnapshots: true });
 

@@ -1232,6 +1232,13 @@ export interface IGraphStorage {
   ensureLoaded(): Promise<void>;
 
   /**
+   * Report whether the storage has loaded, so a caller can skip the
+   * `ensureLoaded()` await on a warm storage. Optional: a storage without it
+   * is treated as not loaded, and the caller awaits `ensureLoaded()`.
+   */
+  isLoaded?(): boolean;
+
+  /**
    * In-memory cached graph if one is currently loaded, else null.
    * Side-effect-free getter — does NOT trigger a load. Used by
    * `Diagnostics` and similar observability surfaces that want a cheap
@@ -1379,6 +1386,15 @@ export interface IGraphStorage {
   clearCache(): void;
 
   // ==================== Index Operations ====================
+  //
+  // Contract of every sync index read below. On JSONL and SQLite the read
+  // answers from the loaded graph, or it throws: a storage that has not loaded
+  // yet loads itself synchronously first, and when a sync load is not possible
+  // (JSONL segment mode with segment files, a JSONL file read by mmap, a file
+  // that cannot be read) the read throws `StorageNotLoadedError`. PostgreSQL
+  // answers from its loaded index only: a caller must `await ensureLoaded()`
+  // first, and a cold read returns not-found. The async manager methods await
+  // `ensureLoaded()` before their first sync read on every backend.
 
   /**
    * Get an entity by name in O(1) time.

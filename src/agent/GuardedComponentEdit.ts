@@ -38,6 +38,7 @@ import {
   PROCEDURE_STEP_ENTITY_TYPE,
   PROCEDURE_OBSERVATION_PREFIXES,
 } from './procedural/ProcedureStore.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 /** Error codes returned by {@link applyGuardedEdit}. */
 export type GuardedEditErrorCode =
@@ -147,6 +148,7 @@ export async function applyGuardedEdit(
   change: GuardedChange,
   deps: GuardedEditContext,
 ): Promise<GuardedEditResult> {
+  if (needsLoad(deps.storage)) await deps.storage.ensureLoaded();
   const failureEntity = deps.storage.getEntityByName(failureId);
   if (failureEntity === undefined || !isFailureMemory(failureEntity)) {
     throw new GuardedEditError('failure-not-found', `Failure '${failureId}' was not found`);
@@ -629,6 +631,7 @@ export async function noteHelped(
   taskId: string,
   deps: GuardedEditContext,
 ): Promise<Entity> {
+  if (needsLoad(deps.storage)) await deps.storage.ensureLoaded();
   const entity = loadVersionEntity(deps.storage, versionName);
   assertTaskEntity(deps.storage, taskId);
 
@@ -678,6 +681,7 @@ export async function retire(
   reason: string,
   deps: GuardedEditContext,
 ): Promise<Entity> {
+  if (needsLoad(deps.storage)) await deps.storage.ensureLoaded();
   validateNonEmpty(reason, 'reason', 'retire');
   const entity = loadVersionEntity(deps.storage, versionName);
   assertTaskEntity(deps.storage, taskId);

@@ -19,6 +19,7 @@ import { fillDefaults } from '../utils/fillDefaults.js';
 import { hash31 } from '../utils/entityUtils.js';
 import type { ExclusionManager } from './ExclusionManager.js';
 import { requireWorkingMemoryEntity } from './workingMemoryGuard.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 /**
  * Configuration for WorkingMemoryManager.
@@ -374,6 +375,7 @@ export class WorkingMemoryManager {
     sessionId: string,
     filter?: SessionMemoryFilter
   ): Promise<AgentEntity[]> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     let memoryNames = this.sessionIndex.get(sessionId);
 
     if (!memoryNames || memoryNames.size === 0) {
@@ -614,6 +616,7 @@ export class WorkingMemoryManager {
     sessionId: string,
     criteria?: PromotionCriteria
   ): Promise<AgentEntity[]> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const effectiveCriteria = {
       includeMarked: criteria?.includeMarked ?? true,
       minConfidence:

@@ -34,6 +34,8 @@ function createMockStorage(): IGraphStorage & { _entities: Map<string, Entity> }
       entities.set(name, { ...cur, ...updates });
       return true;
     },
+    async ensureLoaded(): Promise<void> {},
+    isLoaded(): boolean { return true; },
     getEntityByName(name: string): Entity | undefined {
       return entities.get(name);
     },

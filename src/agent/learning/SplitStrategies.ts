@@ -18,6 +18,7 @@ import type {
   TaskRecord,
 } from '../../types/learning.js';
 import { ownValue } from '../../utils/ownValue.js';
+import { UNCATEGORIZED } from '../evaluation/feedbackScoring.js';
 
 /** One subset of a partition. */
 export interface TaskSubset {
@@ -43,8 +44,6 @@ export interface SplitContext {
   keyInsights?: string[];
 }
 
-/** Label of the subset holding tasks without a category, tag, skill or tool. */
-const UNCATEGORIZED = 'uncategorized';
 
 /** Concrete (non-`auto`) strategies in tie-break order. */
 export const CONCRETE_SPLITS: readonly Exclude<SplitStrategyName, 'auto'>[] = ['byCategory', 'byFailureMode', 'bySkill', 'byTool'];

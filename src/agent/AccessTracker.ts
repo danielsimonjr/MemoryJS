@@ -12,7 +12,7 @@ import type { IGraphStorage, Entity } from '../types/types.js';
 import type { AgentEntity, AccessContext, AccessPattern } from '../types/agent-memory.js';
 import { clampedHalfLifeScore, halfLifeFactor } from '../utils/halfLife.js';
 import { fillDefaults } from '../utils/fillDefaults.js';
-import { hasDeltaPrimitives } from '../core/storageCapabilities.js';
+import { hasDeltaPrimitives, needsLoad } from '../core/storageCapabilities.js';
 
 // Re-export AccessContext for convenience
 export type { AccessContext } from '../types/agent-memory.js';
@@ -114,6 +114,7 @@ export class AccessTracker {
    * @param context - Optional context about the access
    */
   async recordAccess(entityName: string, context?: AccessContext): Promise<void> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const now = new Date().toISOString();
     const record = this.applyAccess(entityName, context, now);
 
@@ -130,6 +131,7 @@ export class AccessTracker {
    * recorded in parallel with `recordAccess`.
    */
   async recordAccessBatch(names: readonly string[], context: AccessContext): Promise<void> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     if (!hasDeltaPrimitives(this.storage)) {
       await Promise.all(names.map(name => this.recordAccess(name, context)));
       return;
@@ -284,6 +286,7 @@ export class AccessTracker {
     limit: number,
     timeWindowHours?: number
   ): Promise<AgentEntity[]> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const now = Date.now();
     const windowStart = timeWindowHours
       ? now - timeWindowHours * 60 * 60 * 1000
@@ -324,6 +327,7 @@ export class AccessTracker {
     limit: number,
     withinHours?: number
   ): Promise<AgentEntity[]> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const now = Date.now();
     const windowStart = withinHours ? now - withinHours * 60 * 60 * 1000 : 0;
 

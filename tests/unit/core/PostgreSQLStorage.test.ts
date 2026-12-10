@@ -620,3 +620,41 @@ describe('PostgreSQLStorage', () => {
     });
   });
 });
+
+describe('PostgreSQLStorage cold load faults', () => {
+  const URL = 'postgres://test:test@localhost:5432/test';
+  beforeEach(() => {
+    memEntities.clear();
+    memRelations.length = 0;
+  });
+
+  it('an index build that throws leaves the storage not loaded, and the next load succeeds', async () => {
+    await new PostgreSQLStorage(URL).appendEntity({ name: 'Alpha', entityType: 'note', observations: ['x'] });
+    const fresh = new PostgreSQLStorage(URL);
+    const internals = fresh as unknown as { rebuildIndexes: (g: unknown) => void };
+    const real = internals.rebuildIndexes.bind(fresh);
+    let calls = 0;
+    internals.rebuildIndexes = (g: unknown) => {
+      calls++;
+      if (calls === 1) throw new Error('index build failed');
+      real(g);
+    };
+    await expect(fresh.ensureLoaded()).rejects.toThrow('index build failed');
+    expect(fresh.isLoaded()).toBe(false);
+    await fresh.ensureLoaded();
+    expect(fresh.getEntityByName('Alpha')?.entityType).toBe('note');
+  });
+
+  it('concurrent cold loads share one load', async () => {
+    await new PostgreSQLStorage(URL).appendEntity({ name: 'Alpha', entityType: 'note', observations: ['x'] });
+    const countPoolCalls = async (run: (s: InstanceType<typeof PostgreSQLStorage>) => Promise<unknown>) => {
+      const s = new PostgreSQLStorage(URL);
+      const spy = vi.spyOn(s as unknown as { getPool: () => Promise<unknown> }, 'getPool');
+      await run(s);
+      return spy.mock.calls.length;
+    };
+    const single = await countPoolCalls((s) => s.ensureLoaded());
+    const twice = await countPoolCalls((s) => Promise.all([s.ensureLoaded(), s.ensureLoaded()]));
+    expect(twice).toBe(single);
+  });
+});

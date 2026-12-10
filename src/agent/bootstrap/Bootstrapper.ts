@@ -37,6 +37,7 @@ import { BoundaryRecorder } from './BoundaryRecorder.js';
 import { ExplorationNotes } from './ExplorationNotes.js';
 import { PracticeTaskGenerator } from './PracticeTaskGenerator.js';
 import { throwIfAbortedSignal } from './bootstrapShared.js';
+import { needsLoad } from '../../core/storageCapabilities.js';
 
 /** Anything with the `learn` method of {@link LeafLearner}. */
 export interface BootstrapLearner {
@@ -138,6 +139,7 @@ export class Bootstrapper {
    * @throws AbortError when the signal aborts.
    */
   async run(input: BootstrapRunInput): Promise<BootstrapResult> {
+    if (needsLoad(this.deps.storage)) await this.deps.storage.ensureLoaded();
     const signal = input.signal;
     throwIfAbortedSignal(signal);
     const label = input.corpusLabel ?? 'corpus';

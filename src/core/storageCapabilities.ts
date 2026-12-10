@@ -35,6 +35,16 @@ const DELTA_METHODS = [
 ] as const;
 
 /**
+ * Report whether `storage` must load before a sync index read. A storage
+ * without `isLoaded` always needs the `ensureLoaded()` await. A caller uses
+ * `if (needsLoad(storage)) await storage.ensureLoaded();` so a warm storage
+ * costs no extra microtask turn.
+ */
+export function needsLoad(storage: Pick<IGraphStorage, 'isLoaded'>): boolean {
+  return typeof storage.isLoaded !== 'function' || !storage.isLoaded();
+}
+
+/**
  * True when the storage implements all five batch delta primitives.
  * Both first-party backends do; minimal fakes typically do not.
  */

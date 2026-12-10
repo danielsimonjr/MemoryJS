@@ -40,7 +40,7 @@ import {
 } from '../types/agent-memory.js';
 import type { BlamedComponent, BlamedComponentKind } from '../types/agent-memory.js';
 import type { EntityManager } from '../core/EntityManager.js';
-import { appendEntitiesWithFallback } from '../core/storageCapabilities.js';
+import { appendEntitiesWithFallback, needsLoad } from '../core/storageCapabilities.js';
 import { patchVersionedRecord } from './versionedWriteFailure.js';
 import { loadProjectedRecords, matchesDefined } from './recordQuery.js';
 import { validateNonEmpty } from '../utils/index.js';
@@ -176,6 +176,7 @@ export class FailureManager {
   async recordMany(
     items: ReadonlyArray<{ input: FailureInput; options?: FailureEntityOptions }>,
   ): Promise<Array<FailureRecord | undefined>> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     if (items.length === 0) return [];
     const built: Array<{ record: FailureRecord; entity: FailureEntity }> = [];
     for (const { input, options = {} } of items) built.push(await this.buildFailure(input, options));

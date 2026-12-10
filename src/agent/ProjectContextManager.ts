@@ -153,6 +153,9 @@ export class ProjectContextManager {
   /**
    * Sync lookup. The storage must have loaded its file before the call: on a storage that has not,
    * the name index is empty and the lookup returns `undefined`. Every async method of this class loads first.
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
    */
   get(projectId: string): ProjectContextRecord | undefined {
     const entity = this.storage.getEntityByName(projectContextEntityName(projectId));

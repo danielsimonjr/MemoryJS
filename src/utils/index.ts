@@ -24,6 +24,7 @@ export {
   OperationCancelledError,
   RefConflictError,
   RefNotFoundError,
+  StorageNotLoadedError,
   AttributionRequiredError,
   VersionConflictError,
   type ErrorOptions,

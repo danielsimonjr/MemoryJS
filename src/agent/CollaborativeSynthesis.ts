@@ -12,6 +12,7 @@ import type { AgentEntity, SalienceContext, ScoredEntity } from '../types/agent-
 import { compareTrustLevel, inferTrustLevel } from '../types/agent-memory.js';
 import type { GraphTraversal } from '../core/GraphTraversal.js';
 import type { SalienceEngine } from './SalienceEngine.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 /**
  * Configuration for CollaborativeSynthesis.
@@ -143,6 +144,7 @@ export class CollaborativeSynthesis {
    * @returns SynthesisResult with scored neighbors and synthesized observations
    */
   async synthesize(seedEntityName: string, context: SalienceContext = {}): Promise<SynthesisResult> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     // 1. BFS traversal to collect all reachable neighbors within maxDepth
     const traversalResult = this.traversal.bfs(seedEntityName, {
       maxDepth: this.config.maxDepth,

@@ -40,6 +40,7 @@ import type {
 import { isPlanMemory, toIsoDateTime } from '../types/agent-memory.js';
 import { loadProjectedRecords, matchesDefined } from './recordQuery.js';
 import { validateNonEmpty } from '../utils/index.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 /** Configuration for `PlanManager`. */
 export interface PlanManagerConfig {
@@ -182,6 +183,7 @@ export class PlanManager {
     description: string,
     options: PushSubGoalOptions = {}
   ): Promise<GoalNode> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     validateNonEmpty(description, 'description', 'PlanManager');
 
     const plan = this.loadPlanMutable(planId);
@@ -238,6 +240,7 @@ export class PlanManager {
     nodeId: GoalNodeId | string,
     transition: GoalNodeTransition
   ): Promise<void> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const plan = this.loadPlanMutable(planId);
     if (!plan) throw new Error(`PlanManager.transitionNode: plan '${planId}' not found`);
 
@@ -317,6 +320,7 @@ export class PlanManager {
     status: 'complete' | 'abandoned',
     note: string | undefined
   ): Promise<MarkResolvedResult> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const plan = this.loadPlanMutable(planId);
     if (!plan) return 'not-found';
     if (plan.lifecycle.status === status) return 'already-resolved';
@@ -335,6 +339,7 @@ export class PlanManager {
 
   /** Find a plan by id. Returns a deep-readonly view. */
   async findPlan(planId: PlanId | string): Promise<Readonly<PlanRecord> | null> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     return this.loadPlanReadonly(planId);
   }
 
@@ -343,6 +348,7 @@ export class PlanManager {
     planId: PlanId | string,
     nodeId: GoalNodeId | string
   ): Promise<Readonly<GoalNode> | null> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const plan = this.loadPlanReadonly(planId);
     if (!plan) return null;
     return findNodeInTree(plan.rootGoal as GoalNode, nodeId as GoalNodeId);
@@ -364,6 +370,7 @@ export class PlanManager {
 
   /** Return the root → currentNode path. */
   async getCurrentPath(planId: PlanId | string): Promise<Readonly<GoalNode>[]> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const plan = this.loadPlanReadonly(planId);
     if (!plan) return [];
     const path: GoalNode[] = [];

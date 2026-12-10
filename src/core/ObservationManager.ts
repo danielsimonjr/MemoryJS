@@ -31,6 +31,7 @@ import type {
   EntityDeletedEvent,
   GraphSavedEvent,
 } from '../types/types.js';
+import { needsLoad } from './storageCapabilities.js';
 
 /**
  * Default deduplication options used when dedup is enabled without explicit config.
@@ -228,6 +229,7 @@ export class ObservationManager {
    * Phase 8 task 66.
    */
   async getObservationsFor(name: string): Promise<string[]> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     if (this.columnStore !== null) {
       // Settle the mirror first. The column store is written asynchronously from
       // event listeners, so reading it without draining can return state from before
