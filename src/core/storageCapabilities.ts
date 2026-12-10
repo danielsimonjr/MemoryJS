@@ -38,6 +38,16 @@ const DELTA_METHODS = [
  * True when the storage implements all five batch delta primitives.
  * Both first-party backends do; minimal fakes typically do not.
  */
+/**
+ * Report whether `storage` must load before a sync index read. A storage
+ * without `isLoaded` always needs the `ensureLoaded()` await. A caller uses
+ * `if (needsLoad(storage)) await storage.ensureLoaded();` so a warm storage
+ * costs no extra microtask turn.
+ */
+export function needsLoad(storage: Pick<IGraphStorage, 'isLoaded'>): boolean {
+  return typeof storage.isLoaded !== 'function' || !storage.isLoaded();
+}
+
 export function hasDeltaPrimitives(storage: IGraphStorage): storage is DeltaCapableStorage {
   return DELTA_METHODS.every(name => typeof storage[name] === 'function');
 }

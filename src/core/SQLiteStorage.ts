@@ -136,6 +136,7 @@ import {
 import { NameIndex, RelationIndex, TypeIndex, computeLowercase } from '../utils/indexes.js';
 import { sanitizeObject, validateFilePath, AsyncMutex } from '../utils/index.js';
 import { EntityNotFoundError, DuplicateEntityError, StorageNotLoadedError } from '../utils/errors.js';
+import { setOwnValue } from '../utils/ownValue.js';
 import { logger } from '../utils/logger.js';
 import { readEnvPositiveIntOrDefault } from '../utils/envConfig.js';
 import { randomUUID } from 'node:crypto';
@@ -450,7 +451,8 @@ export class SQLiteStorage implements IGraphStorage {
     } catch (error) {
       // A failed start must not leave the writer or read pool open.
       // The next call opens a new set. Open handles keep the file locked on Windows.
-      this.close();
+      // The storage is not closed, so the next sync read tries the open again.
+      this.releaseHandles();
       throw error;
     }
   }
@@ -933,7 +935,10 @@ export class SQLiteStorage implements IGraphStorage {
     // else round-trips through the agentMetadata JSON blob.
     if (row.contentHash != null) entity.contentHash = row.contentHash;
     const ext = this.parseExtensionFields(row.agentMetadata ?? null);
-    Object.assign(entity, sanitizeObject(ext));
+    // JSON.parse makes `constructor` and `prototype` safe own keys, and
+    // setOwnValue keeps an own `__proto__` key as data.
+    const target = entity as unknown as Record<string, unknown>;
+    for (const [key, value] of Object.entries(ext)) setOwnValue(target, key, value);
 
     return entity;
   }
@@ -1011,6 +1016,11 @@ export class SQLiteStorage implements IGraphStorage {
    *
    * @returns Promise resolving when ready
    */
+  /** Report whether the database is open and the cache is loaded. */
+  isLoaded(): boolean {
+    return this.initialized;
+  }
+
   async ensureLoaded(): Promise<void> {
     if (!this.initialized) {
       this.initialize();
@@ -2242,13 +2252,18 @@ export class SQLiteStorage implements IGraphStorage {
     if (this.db) {
       this.dropLegacyAdvisorIndexes(this.db);
     }
+    this.releaseHandles();
+    this.closed = true;
+  }
+
+  /** Close the read pool and the writer, and mark the storage as not open. */
+  private releaseHandles(): void {
     this.closeReadPool();
     if (this.db) {
       this.db.close();
       this.db = null;
     }
     this.initialized = false;
-    this.closed = true;
   }
 
   /**

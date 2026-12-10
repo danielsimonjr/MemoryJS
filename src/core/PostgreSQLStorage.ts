@@ -371,6 +371,11 @@ export class PostgreSQLStorage implements IGraphStorage {
     return deepCopyPlain(this.cache as KnowledgeGraph);
   }
 
+  /** Report whether the cache is loaded. */
+  isLoaded(): boolean {
+    return this.cache !== null;
+  }
+
   async ensureLoaded(): Promise<void> {
     if (this.cache) return;
     await this.initSchema();

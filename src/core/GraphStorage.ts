@@ -568,6 +568,11 @@ export class GraphStorage implements IGraphStorage {
    * per cold-cache window. On error, the in-flight promise is
    * cleared (not the cache) so the next caller retries from disk.
    */
+  /** Report whether the cache is loaded. */
+  isLoaded(): boolean {
+    return this.cache !== null;
+  }
+
   async ensureLoaded(): Promise<void> {
     if (this.cache !== null) return;
     if (this.loadingPromise !== null) {
@@ -708,9 +713,15 @@ export class GraphStorage implements IGraphStorage {
   private async loadFromSegments(): Promise<void> {
     const graph = await this.segmentStorage!.loadAll();
     if (this.cache !== null) return;
+    // Build the indexes before the cache is set, as commitLoadedGraph does.
+    try {
+      this.buildEntityIndexes(graph.entities);
+      this.buildRelationIndex(graph.relations);
+    } catch (error) {
+      this.clearIndexes();
+      throw error;
+    }
     this.cache = graph;
-    this.buildEntityIndexes(graph.entities);
-    this.buildRelationIndex(graph.relations);
     this.eventEmitter.emitGraphLoaded(graph.entities.length, graph.relations.length);
   }
 
@@ -1994,6 +2005,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Object with wordCount and entityCount
    */
   getObservationIndexStats(): { wordCount: number; entityCount: number } {
+    this.loadSyncIfCold();
     return this.observationIndex.getStats();
   }
 

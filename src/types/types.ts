@@ -1232,6 +1232,13 @@ export interface IGraphStorage {
   ensureLoaded(): Promise<void>;
 
   /**
+   * Report whether the storage has loaded, so a caller can skip the
+   * `ensureLoaded()` await on a warm storage. Optional: a storage without it
+   * is treated as not loaded, and the caller awaits `ensureLoaded()`.
+   */
+  isLoaded?(): boolean;
+
+  /**
    * In-memory cached graph if one is currently loaded, else null.
    * Side-effect-free getter — does NOT trigger a load. Used by
    * `Diagnostics` and similar observability surfaces that want a cheap
