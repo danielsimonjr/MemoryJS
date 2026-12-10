@@ -1834,8 +1834,8 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1129 | repo-tools map |
-| reachableFiles | 432 | repo-tools map |
+| totalSourceFiles | 1131 | repo-tools map |
+| reachableFiles | 433 | repo-tools map |
 | dormantFiles | 0 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |
 | typeOnlyCircularDeps | 41 | repo-tools map |
