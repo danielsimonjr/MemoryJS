@@ -21115,7 +21115,7 @@
         ]
       },
       "src/features/IOManager.ts": {
-        "description": "Sec6 — opt-in PII redaction for export/backup surfaces.",
+        "description": "Raw text of the first GraphML `<data key=\"...\">` element in one node or edge body (no entity decoding).",
         "externalDependencies": [],
         "nodeDependencies": [
           {
@@ -21295,7 +21295,6 @@
           "BackupInfo",
           "SplitOptions",
           "SplitResult",
-          "VisualizeOptions",
           "VisualizeOptions",
           "IOManagerOptions"
         ],
@@ -32015,10 +32014,10 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 138788,
+    "totalLinesOfCode": 137924,
     "totalExports": 3142,
     "totalClasses": 311,
-    "totalInterfaces": 884,
+    "totalInterfaces": 883,
     "totalFunctions": 748,
     "totalTypeGuards": 52,
     "totalEnums": 4,

@@ -5473,7 +5473,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/features/IOManager.ts` - Sec6 — opt-in PII redaction for export/backup surfaces.
+### `src/features/IOManager.ts` - Raw text of the first GraphML `<data key="...">` element in one node or edge body (no entity decoding).
 
 **Node.js Built-in Dependencies:**
 | Module | Import |
@@ -5503,7 +5503,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Classes: `IOManager`
-- Interfaces: `PiiRedactionOption`, `IngestInput`, `IngestTokenUsage`, `IngestProduced`, `IngestValidationFeedback`, `IngestOptions`, `IngestResult`, `BackupMetadata`, `BackupInfo`, `SplitOptions`, `SplitResult`, `VisualizeOptions`, `VisualizeOptions`, `IOManagerOptions`
+- Interfaces: `PiiRedactionOption`, `IngestInput`, `IngestTokenUsage`, `IngestProduced`, `IngestValidationFeedback`, `IngestOptions`, `IngestResult`, `BackupMetadata`, `BackupInfo`, `SplitOptions`, `SplitResult`, `VisualizeOptions`, `IOManagerOptions`
 - Types: `ExportFormat`, `ImportFormat`, `MergeStrategy`, `IngestMode`
 - Functions: `readGraphMlDataValue`
 - Constants: `INGEST_DERIVED_FROM_RELATION`, `INGEST_MANIFEST_ENTITY_TYPE`, `INGEST_CHUNK_PREFIX`
@@ -8198,11 +8198,11 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 138788 |
+| Total Lines of Code | 137924 |
 | Total Exports | 3142 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
-| Total Interfaces | 884 |
+| Total Interfaces | 883 |
 | Total Functions | 748 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
