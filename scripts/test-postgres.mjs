@@ -20,9 +20,11 @@
 //   --port <n>                   server port, 0 = free   MEMORYJS_PG_PORT             default 0
 //   --mirror <url>               Maven repository root   MEMORYJS_PG_MIRROR           default https://repo1.maven.org/maven2
 //   --pg-client-version <x.y.z>  `pg` version to install MEMORYJS_PG_CLIENT_VERSION   default 8.23.1
-//   --start-timeout <seconds>    server start deadline   MEMORYJS_PG_START_TIMEOUT    default 60
+//   --start-timeout <seconds>    server start deadline   MEMORYJS_PG_START_TIMEOUT    default 120
+//   --init-timeout <seconds>     initdb deadline         MEMORYJS_PG_INIT_TIMEOUT     default 300
 //   MEMORYJS_PG_TAR              tar program that reads .txz (default: system tar)
-// Arguments after `--` go to vitest in place of the default test filter.
+// Other arguments (a test file, a -t name filter, and anything after `--`) go to vitest in place
+// of the default test filter.
 //
 // Exit code: the vitest exit code, 130 after Ctrl-C, 1 after a script error.
 import { spawn, spawnSync } from 'node:child_process';
@@ -44,7 +46,8 @@ const DEFAULTS = {
   pgClientVersion: '8.23.1',
   mirror: 'https://repo1.maven.org/maven2',
   port: 0,
-  startTimeoutSeconds: 60,
+  startTimeoutSeconds: 120,
+  initTimeoutSeconds: 300,
   filter: 'tests/integration/postgres-',
 };
 
@@ -67,7 +70,11 @@ export function parseArgs(argv) {
       vitestArgs.push(...argv.slice(i + 1));
       break;
     }
-    if (!arg.startsWith('--')) throw new Error(`unexpected argument "${arg}" (vitest arguments go after --)`);
+    if (!arg.startsWith('--')) {
+      // bun run strips the "--" before the script sees it, so a plain argument is a vitest argument too.
+      vitestArgs.push(arg);
+      continue;
+    }
     const eq = arg.indexOf('=');
     const name = eq === -1 ? arg.slice(2) : arg.slice(2, eq);
     const value = eq === -1 ? argv[++i] : arg.slice(eq + 1);
@@ -108,6 +115,7 @@ export function resolveConfig(argv, env, platform, arch, home) {
     mirror: pick('mirror', 'MEMORYJS_PG_MIRROR', DEFAULTS.mirror).replace(/\/+$/, ''),
     pgClientVersion: pick('pg-client-version', 'MEMORYJS_PG_CLIENT_VERSION', DEFAULTS.pgClientVersion),
     startTimeoutSeconds: number(pick('start-timeout', 'MEMORYJS_PG_START_TIMEOUT', DEFAULTS.startTimeoutSeconds), 'start timeout'),
+    initTimeoutSeconds: number(pick('init-timeout', 'MEMORYJS_PG_INIT_TIMEOUT', DEFAULTS.initTimeoutSeconds), 'init timeout'),
     tar: env.MEMORYJS_PG_TAR || undefined,
     vitestArgs: vitestArgs.length > 0 ? vitestArgs : [DEFAULTS.filter],
   };
@@ -347,10 +355,12 @@ function initServer(config, binaries, password, user) {
   const passwordFile = join(run.runDir, 'password.txt');
   writeFileSync(passwordFile, `${password}\n`, { mode: 0o600 });
   try {
+    const began = Date.now();
     const initdb = runTool(join(binaries, 'bin', exe('initdb')),
       ['-D', run.dataDir, '-U', user, `--pwfile=${passwordFile}`, '--auth=scram-sha-256', '-E', 'UTF8', '--no-locale', '--no-sync'],
-      run.ctlLog, 120000);
+      run.ctlLog, config.initTimeoutSeconds * 1000);
     if (initdb.error || initdb.status !== 0) throw new Error(`initdb failed (${initdb.error?.message ?? `exit ${initdb.status}`}):\n${tailOf(run.ctlLog)}`);
+    log(`initdb: ${((Date.now() - began) / 1000).toFixed(1)} s`);
   } finally {
     rmSync(passwordFile, { force: true });
   }

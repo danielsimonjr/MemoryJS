@@ -52,8 +52,8 @@ describe('test-postgres script: options', () => {
     expect(vitestArgs).toEqual(['tests/x.test.ts', '-t', 'name']);
   });
 
-  it('refuses a stray argument and an option without a value', () => {
-    expect(() => parseArgs(['tests/x.test.ts'])).toThrow(/unexpected argument/);
+  it('passes a plain argument to vitest and refuses an option without a value', () => {
+    expect(parseArgs(['tests/x.test.ts', '--port', '1'])).toEqual({ options: { port: '1' }, vitestArgs: ['tests/x.test.ts'] });
     expect(() => parseArgs(['--port'])).toThrow(/needs a value/);
     expect(() => parseArgs(['--port='])).toThrow(/needs a value/);
   });
