@@ -19,7 +19,7 @@ import { escapeCsvCell, escapeRegExp, unescapeCsvFormula } from '../utils/entity
 import { StreamingExporter, type StreamResult } from './StreamingExporter.js';
 import { BackupManager } from './BackupManager.js';
 import { EntitySchema, CreateEntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
-import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/GraphStorage.js';
+import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/persistedEntityFields.js';
 import { setOwnValue } from '../utils/ownValue.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { durableWriteFile } from '../utils/durableWriteFile.js';

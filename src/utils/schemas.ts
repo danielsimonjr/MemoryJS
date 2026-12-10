@@ -178,7 +178,7 @@ export const CreateEntitySchema = z.object({
  * **Maintenance contract:** when adding a new persisted Entity /
  * AgentEntity / SessionEntity / ArtifactEntity / subclass-record field,
  * add it BOTH to `OPTIONAL_PERSISTED_ENTITY_FIELDS` in
- * `src/core/GraphStorage.ts` (persistence allow-list) AND here (update
+ * `src/core/persistedEntityFields.ts` (persistence allow-list) AND here (update
  * allow-list) — otherwise updates carrying the new field are silently
  * stripped before they reach storage. The two lists intentionally mirror
  * each other; this one additionally admits `createdAt` / `lastModified`

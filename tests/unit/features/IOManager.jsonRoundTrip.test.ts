@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
-import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../../../src/core/GraphStorage.js';
+import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../../../src/core/persistedEntityFields.js';
 import type { Entity, KnowledgeGraph, Relation } from '../../../src/types/index.js';
 
 const ISO = '2026-01-02T03:04:05.000Z';
