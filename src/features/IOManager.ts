@@ -15,13 +15,13 @@ import {
   compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress,
   validateFilePath, sanitizeObject, formatZodErrors,
 } from '../utils/index.js';
-import { escapeCsvCell, escapeRegExp, unescapeCsvFormula } from '../utils/entityUtils.js';
+import { escapeRegExp, unescapeCsvFormula } from '../utils/entityUtils.js';
 import { StreamingExporter, type StreamResult } from './StreamingExporter.js';
 import { BackupManager } from './BackupManager.js';
 import { EntitySchema, CreateEntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
 import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/persistedEntityFields.js';
 import { setOwnValue } from '../utils/ownValue.js';
-import { joinList, splitList } from './csvFormat.js';
+import { CSV_ENTITY_HEADER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow, joinList, splitList } from './csvFormat.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { durableWriteFile } from '../utils/durableWriteFile.js';
 import { SkillManager } from '../agent/skills/SkillManager.js';
@@ -842,7 +842,7 @@ export class IOManager {
     const { redactPii } = options;
 
     const stats = format === 'json' ? await exporter.streamJSONL(graph, { redactPii })
-      : format === 'csv' ? await exporter.streamCSV(graph, { redactPii })
+      : format === 'csv' ? await exporter.streamCSV(graph, { redactPii, importable: true })
       : await writeWhole(path, this.exportGraph(graph, format, { redactPii }), graph);
 
     return {
@@ -865,30 +865,10 @@ export class IOManager {
   }
 
   private exportAsCsv(graph: ReadonlyKnowledgeGraph): string {
-    // Each value is read and escaped in turn, so a throwing getter or `toString` hits at the same step as before.
-    const cell = (value: string | undefined): string => escapeCsvCell(value);
-    // The importer reads a record that starts with `#` as a comment, so a first cell like that is quoted.
-    const firstCell = (value: string): string => escapeCsvCell(value, { alwaysQuote: String(value).startsWith('#') });
-    const lines = ['# ENTITIES', 'name,entityType,observations,createdAt,lastModified,tags,importance'];
-
-    for (const entity of graph.entities) {
-      const observationsStr = joinList(entity.observations);
-      const tagsStr = entity.tags ? joinList(entity.tags) : '';
-      const importanceStr = entity.importance !== undefined ? String(entity.importance) : '';
-      lines.push([
-        firstCell(entity.name), cell(entity.entityType), cell(observationsStr), cell(entity.createdAt),
-        cell(entity.lastModified), cell(tagsStr), cell(importanceStr),
-      ].join(','));
-    }
-
-    lines.push('', '# RELATIONS', 'from,to,relationType,createdAt,lastModified');
-    for (const relation of graph.relations) {
-      lines.push([
-        firstCell(relation.from), cell(relation.to), cell(relation.relationType),
-        cell(relation.createdAt), cell(relation.lastModified),
-      ].join(','));
-    }
-    return lines.join('\n');
+    return [
+      '# ENTITIES', CSV_ENTITY_HEADER, ...graph.entities.map(csvEntityRow),
+      '', '# RELATIONS', CSV_RELATION_HEADER, ...graph.relations.map(csvRelationRow),
+    ].join('\n');
   }
 
   // Entities first, then relations; ids are escaped here, the edge id counters stay with the writers.
