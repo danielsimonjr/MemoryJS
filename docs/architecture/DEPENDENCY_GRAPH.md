@@ -4512,7 +4512,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
-| `fs` | `promises, readFileSync, readdirSync` |
+| `fs` | `promises, readFileSync, readdirSync, statSync` |
 | `path` | `dirname, join` |
 
 **Internal Dependencies:**
@@ -4787,7 +4787,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
-| `fs` | `chmodSync, statSync` |
+| `fs` | `chmodSync, existsSync, statSync` |
 | `crypto` | `randomUUID` |
 
 **Internal Dependencies:**
@@ -4800,7 +4800,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/searchCache.js` | `clearAllSearchCaches, bumpEntityGeneration, bumpRelationGeneration` | Import |
 | `../utils/indexes.js` | `NameIndex, RelationIndex, TypeIndex, computeLowercase` | Import |
 | `../utils/index.js` | `sanitizeObject, validateFilePath, AsyncMutex` | Import |
-| `../utils/errors.js` | `EntityNotFoundError, DuplicateEntityError` | Import |
+| `../utils/errors.js` | `EntityNotFoundError, DuplicateEntityError, StorageNotLoadedError` | Import |
 | `../utils/logger.js` | `logger` | Import |
 | `../utils/envConfig.js` | `readEnvPositiveIntOrDefault` | Import |
 | `../search/PartialIndexAdvisor.js` | `PartialIndexAdvisor, FilterObservation` | Import |
@@ -4854,7 +4854,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
-| `fs` | `promises` |
+| `fs` | `promises, readFileSync` |
 | `crypto` | `randomBytes` |
 | `path` | `* as path` |
 
@@ -5498,6 +5498,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports | Type |
 |------|---------|------|
 | `../types/index.js` | `Entity` | Import (type-only) |
+| `../utils/ownValue.js` | `setOwnValue` | Import |
 | `../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./AuditLog.js` | `AuditLog, AuditEntry, AuditOperation` | Import |
 | `../utils/errors.js` | `KnowledgeGraphError` | Import |
@@ -5710,6 +5711,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../../utils/ownValue.js` | `setOwnValue` | Import |
 | `../../core/ManagerContext.js` | `ManagerContext` | Import (type-only) |
 | `../../types/types.js` | `Entity, Relation` | Import (type-only) |
 | `../../utils/errors.js` | `ValidationError` | Import |
@@ -8233,7 +8235,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 139317 |
+| Total Lines of Code | 139519 |
 | Total Exports | 3142 |
 | Total Re-exports | 1868 |
 | Total Classes | 311 |

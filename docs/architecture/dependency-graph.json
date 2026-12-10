@@ -17374,7 +17374,8 @@
             "imports": [
               "promises",
               "readFileSync",
-              "readdirSync"
+              "readdirSync",
+              "statSync"
             ]
           },
           {
@@ -18658,6 +18659,7 @@
             "module": "fs",
             "imports": [
               "chmodSync",
+              "existsSync",
               "statSync"
             ]
           },
@@ -18732,7 +18734,8 @@
             "file": "../utils/errors.js",
             "imports": [
               "EntityNotFoundError",
-              "DuplicateEntityError"
+              "DuplicateEntityError",
+              "StorageNotLoadedError"
             ]
           },
           {
@@ -18917,7 +18920,8 @@
           {
             "module": "fs",
             "imports": [
-              "promises"
+              "promises",
+              "readFileSync"
             ]
           },
           {
@@ -21349,6 +21353,12 @@
             "typeOnly": true
           },
           {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
+          },
+          {
             "file": "../core/GraphStorage.js",
             "imports": [
               "GraphStorage"
@@ -22001,6 +22011,12 @@
           }
         ],
         "internalDependencies": [
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
+          },
           {
             "file": "../../core/ManagerContext.js",
             "imports": [
@@ -32287,7 +32303,7 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 139317,
+    "totalLinesOfCode": 139519,
     "totalExports": 3142,
     "totalClasses": 311,
     "totalInterfaces": 884,

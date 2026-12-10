@@ -11873,6 +11873,7 @@ modules:
             - promises
             - readFileSync
             - readdirSync
+            - statSync
         - module: path
           imports:
             - dirname
@@ -12627,6 +12628,7 @@ modules:
         - module: fs
           imports:
             - chmodSync
+            - existsSync
             - statSync
         - module: crypto
           imports:
@@ -12674,6 +12676,7 @@ modules:
           imports:
             - EntityNotFoundError
             - DuplicateEntityError
+            - StorageNotLoadedError
         - file: ../utils/logger.js
           imports:
             - logger
@@ -12797,6 +12800,7 @@ modules:
         - module: fs
           imports:
             - promises
+            - readFileSync
         - module: crypto
           imports:
             - randomBytes
@@ -14295,6 +14299,9 @@ modules:
           imports:
             - Entity
           typeOnly: true
+        - file: ../utils/ownValue.js
+          imports:
+            - setOwnValue
         - file: ../core/GraphStorage.js
           imports:
             - GraphStorage
@@ -14724,6 +14731,9 @@ modules:
           imports:
             - promises
       internalDependencies:
+        - file: ../../utils/ownValue.js
+          imports:
+            - setOwnValue
         - file: ../../core/ManagerContext.js
           imports:
             - ManagerContext
@@ -22777,7 +22787,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 139317
+  totalLinesOfCode: 139519
   totalExports: 3142
   totalClasses: 311
   totalInterfaces: 884
