@@ -6,9 +6,15 @@
  * Run with `bun run test:postgres` (see postgres-storage.integration.test.ts).
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PostgreSQLStorage } from '../../src/core/PostgreSQLStorage.js';
-import { hasDatabase, query, withScratchDatabase } from '../helpers/postgresTestDatabase.js';
+import {
+  createScratchDatabase,
+  hasDatabase,
+  query,
+  withScratchDatabase,
+  type ScratchDatabase,
+} from '../helpers/postgresTestDatabase.js';
 
 /** The schema as release v2.6.0 created it: no full-text column, and a relations table with fewer columns. */
 const SCHEMA_V2_6_0 = `
@@ -91,6 +97,25 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage schema (real database)', () => 
     });
   });
 
+  it('creates the full-text column in each schema of one database', async () => {
+    await withScratchDatabase(async (url) => {
+      await query(url, 'CREATE SCHEMA tenant_a; CREATE SCHEMA tenant_b');
+      const inSchema = (schema: string): string =>
+        `${url}${url.includes('?') ? '&' : '?'}options=${encodeURIComponent(`-c search_path=${schema}`)}`;
+      const a = new PostgreSQLStorage(inSchema('tenant_a'));
+      const b = new PostgreSQLStorage(inSchema('tenant_b'));
+      try {
+        await a.appendEntity({ name: 'InA', entityType: 'note', observations: ['alpha text'] });
+        await b.appendEntity({ name: 'InB', entityType: 'note', observations: ['beta text'] });
+        expect((await a.fullTextSearch('alpha')).map((hit) => hit.name)).toEqual(['InA']);
+        expect((await b.fullTextSearch('beta')).map((hit) => hit.name)).toEqual(['InB']);
+        expect(await b.fullTextSearch('alpha')).toEqual([]);
+      } finally {
+        await Promise.all([a.close(), b.close()]);
+      }
+    });
+  });
+
   it('upgrades a database that release v2.6.0 created', async () => {
     await withScratchDatabase(async (url) => {
       await query(url, SCHEMA_V2_6_0);
@@ -120,6 +145,14 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage schema (real database)', () => 
 });
 
 describe.skipIf(!hasDatabase)('PostgreSQLStorage full-text search (real database)', () => {
+  let scratch: ScratchDatabase;
+  beforeAll(async () => {
+    scratch = await createScratchDatabase();
+  });
+  afterAll(async () => {
+    await scratch?.drop();
+  });
+
   const seeded = async (url: string): Promise<PostgreSQLStorage> => {
     const storage = new PostgreSQLStorage(url);
     await storage.saveGraph({
@@ -135,8 +168,8 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage full-text search (real database
   };
 
   it('ranks a name match above an observation match, and matches stemmed words', async () => {
-    await withScratchDatabase(async (url) => {
-      const storage = await seeded(url);
+    {
+      const storage = await seeded(scratch.url);
       try {
         const byName = await storage.fullTextSearch('authservice');
         expect(byName.map((hit) => hit.name)).toEqual(['AuthService']);
@@ -157,23 +190,23 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage full-text search (real database
       } finally {
         await storage.close();
       }
-    });
+    }
   });
 
   it('treats query text as words, never as SQL or tsquery syntax', async () => {
-    await withScratchDatabase(async (url) => {
-      const storage = await seeded(url);
+    {
+      const storage = await seeded(scratch.url);
       try {
         const hostile = [`'; DROP TABLE entities; --`, `flow & !(login | invoice):*`, `\\ ' " ) (`, '%_', 'a:b <-> c'];
         for (const text of hostile) {
           await expect(storage.fullTextSearch(text)).resolves.toBeInstanceOf(Array);
         }
         expect((await storage.fullTextSearch('flow & login')).map((hit) => hit.name)).toEqual(['AuthService']);
-        const rows = await query(url, 'SELECT count(*)::int AS n FROM entities');
+        const rows = await query(scratch.url, 'SELECT count(*)::int AS n FROM entities');
         expect(rows).toEqual([{ n: 4 }]);
       } finally {
         await storage.close();
       }
-    });
+    }
   });
 });
