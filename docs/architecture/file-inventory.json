@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1112,
+  "totalFiles": 1113,
   "byDisposition": {
     "reachable": 428,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 648,
+    "test": 649,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 432,
-    "tests": 648,
+    "tests": 649,
     "tools": 10,
     "config": 2
   },
@@ -6347,6 +6347,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 21
+    },
+    {
+      "file": "tests/unit/scripts/bench-script.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 29
     },
     {
       "file": "tests/unit/scripts/clean-dist.edges.test.ts",
