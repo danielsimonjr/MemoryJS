@@ -1922,7 +1922,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 962
+      "loc": 965
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -3371,7 +3371,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 302
+      "loc": 309
     },
     {
       "file": "tests/integration/postgres-storage.integration.test.ts",

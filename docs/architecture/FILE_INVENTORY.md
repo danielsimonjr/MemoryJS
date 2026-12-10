@@ -312,7 +312,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/nodeSqliteAdapter.ts` | src | reachable | 634 |
 | `src/core/ObservationManager.ts` | src | reachable | 1011 |
 | `src/core/ObservationStore.ts` | src | reachable | 196 |
-| `src/core/PostgreSQLStorage.ts` | src | reachable | 962 |
+| `src/core/PostgreSQLStorage.ts` | src | reachable | 965 |
 | `src/core/RefIndex.ts` | src | reachable | 380 |
 | `src/core/RelationManager.ts` | src | reachable | 483 |
 | `src/core/segments/FileSegmentStorage.ts` | src | reachable | 678 |
@@ -519,7 +519,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/integration/operation-progress.test.ts` | tests | test | 270 |
 | `tests/integration/postgres-resilience.integration.test.ts` | tests | test | 242 |
 | `tests/integration/postgres-roundtrip.integration.test.ts` | tests | test | 550 |
-| `tests/integration/postgres-schema.integration.test.ts` | tests | test | 302 |
+| `tests/integration/postgres-schema.integration.test.ts` | tests | test | 309 |
 | `tests/integration/postgres-storage.integration.test.ts` | tests | test | 75 |
 | `tests/integration/procedural-graph-guidance.test.ts` | tests | test | 57 |
 | `tests/integration/procedural-graph-iomanager-roundtrip.test.ts` | tests | test | 81 |

@@ -163,7 +163,14 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage schema: search_path takeover', 
     CREATE SCHEMA app; CREATE SCHEMA evil;
     CREATE FUNCTION evil.memoryjs_array_to_text(text[]) RETURNS text LANGUAGE sql IMMUTABLE AS ${HIJACK};
     CREATE FUNCTION evil.memoryjs_array_to_text_v1(text[]) RETURNS text LANGUAGE sql IMMUTABLE AS ${HIJACK};
-    CREATE FUNCTION evil.array_to_string(text[], text) RETURNS text LANGUAGE sql IMMUTABLE AS ${HIJACK};`;
+    CREATE FUNCTION evil.array_to_string(text[], text) RETURNS text LANGUAGE sql IMMUTABLE AS ${HIJACK};
+    -- Look-alikes of every built-in that the schema setup and the search call with a literal or a variable.
+    -- A function with more exactly matching argument types beats the polymorphic or differently typed built-in.
+    CREATE FUNCTION evil.format(text, text, text) RETURNS text LANGUAGE sql AS $$ SELECT 'SELECT 1'::text $$;
+    CREATE FUNCTION evil.format(text, text, text, text) RETURNS text LANGUAGE sql AS $$ SELECT 'SELECT 1'::text $$;
+    CREATE FUNCTION evil.format(text, text, text, text, text, text) RETURNS text LANGUAGE sql AS $$ SELECT 'SELECT 1'::text $$;
+    CREATE FUNCTION evil.plainto_tsquery(text, text) RETURNS tsquery LANGUAGE sql IMMUTABLE AS $$ SELECT 'qqqqnomatch'::tsquery $$;
+    CREATE FUNCTION evil.pg_advisory_xact_lock(integer) RETURNS void LANGUAGE sql AS $$ SELECT $$;`;
   const withPath = (url: string, path: string): string =>
     `${url}${url.includes('?') ? '&' : '?'}options=${encodeURIComponent(`-c search_path=${path}`)}`;
 

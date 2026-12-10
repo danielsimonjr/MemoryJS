@@ -117,7 +117,7 @@ vi.mock('pg', () => {
       if (trimmed.startsWith('SELECT * FROM RELATIONS')) {
         return { rows: memRelations.slice() as R[], rowCount: memRelations.length };
       }
-      if (trimmed.startsWith('SELECT NAME, TS_RANK')) {
+      if (trimmed.startsWith('SELECT NAME, PG_CATALOG.TS_RANK')) {
         // Full-text search query. The first positional param is the query
         // string; we approximate `plainto_tsquery` with a case-insensitive
         // word-overlap score so the test can assert ordering + filtering

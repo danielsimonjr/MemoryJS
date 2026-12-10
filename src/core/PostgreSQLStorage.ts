@@ -115,7 +115,7 @@ const FTS_FUNCTION_BODY = `SELECT pg_catalog.left(pg_catalog.array_to_string($1,
 const SCHEMA_DDL = `
 -- One schema writer at a time. Concurrent CREATE ... IF NOT EXISTS statements race inside
 -- PostgreSQL and can fail on a catalog unique index. The lock ends with this implicit transaction.
-SELECT pg_advisory_xact_lock(hashtext('memoryjs:postgres-schema'));
+SELECT pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('memoryjs:postgres-schema'));
 
 CREATE TABLE IF NOT EXISTS entities (
   name TEXT PRIMARY KEY,
@@ -146,15 +146,15 @@ CREATE TABLE IF NOT EXISTS entities (
 -- round 7.123 to 7.12, and ttl as INTEGER, which overflows at 24.8 days (ttl is in milliseconds).
 -- The type of an existing column changes once; a column of the new type is not touched.
 DO $$ BEGIN
-  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = pg_catalog.current_schema()
              AND table_name = 'entities' AND column_name = 'importance' AND data_type = 'numeric') THEN
     ALTER TABLE entities ALTER COLUMN importance TYPE DOUBLE PRECISION;
   END IF;
-  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = pg_catalog.current_schema()
              AND table_name = 'entities' AND column_name = 'confidence' AND data_type = 'numeric') THEN
     ALTER TABLE entities ALTER COLUMN confidence TYPE DOUBLE PRECISION;
   END IF;
-  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = pg_catalog.current_schema()
              AND table_name = 'entities' AND column_name = 'ttl' AND data_type = 'integer') THEN
     ALTER TABLE entities ALTER COLUMN ttl TYPE BIGINT;
   END IF;
@@ -184,21 +184,24 @@ CREATE INDEX IF NOT EXISTS idx_entities_tags_gin ON entities USING GIN(tags);
 -- schema-qualified, quoted name. The wrapper pins its own search_path and names every built-in
 -- with its schema, so a look-alike function in another schema (for example a function
 -- array_to_string(text[], text), which beats the polymorphic built-in) is never called.
+-- The same rule holds for every call in this setup and in fullTextSearch: a function in a later
+-- schema with more exactly matching argument types (format, plainto_tsquery,
+-- pg_advisory_xact_lock) wins over the built-in unless the call names pg_catalog.
 -- The name carries a version. A generated column stores values that the function computed, and
 -- CREATE OR REPLACE would change the function without recomputing them. A later release that
 -- changes the cap creates a new name and rebuilds the column. An existing function with this name
 -- must have the expected body, volatility and settings, or the schema setup stops with an error.
 DO $$
 DECLARE
-  schema_name text := current_schema();
+  schema_name text := pg_catalog.current_schema();
   fn_name constant text := '${FTS_FUNCTION}';
   fn_body constant text := $body$${FTS_FUNCTION_BODY}$body$;
   fn_settings constant text[] := ARRAY['search_path=pg_catalog, pg_temp'];
   existing regprocedure;
 BEGIN
-  existing := to_regprocedure(format('%I.%I(text[])', schema_name, fn_name));
+  existing := pg_catalog.to_regprocedure(pg_catalog.format('%I.%I(text[])', schema_name, fn_name));
   IF existing IS NULL THEN
-    EXECUTE format(
+    EXECUTE pg_catalog.format(
       'CREATE FUNCTION %I.%I(text[]) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog, pg_temp AS %L',
       schema_name, fn_name, fn_body);
   ELSIF NOT EXISTS (
@@ -211,7 +214,7 @@ BEGIN
     SELECT 1 FROM information_schema.columns
     WHERE table_schema = schema_name AND table_name = 'entities' AND column_name = 'fts_vector'
   ) THEN
-    EXECUTE format($ddl$
+    EXECUTE pg_catalog.format($ddl$
       ALTER TABLE %I.entities ADD COLUMN fts_vector tsvector
         GENERATED ALWAYS AS (
           pg_catalog.setweight(pg_catalog.to_tsvector('pg_catalog.english'::regconfig, name), 'A') OPERATOR(pg_catalog.||)
@@ -800,9 +803,9 @@ export class PostgreSQLStorage implements IGraphStorage {
     const pool = await this.getPool();
     const limit = options.limit ?? 50;
     const res = await pool.query<{ name: string; score: number }>(
-      `SELECT name, ts_rank(fts_vector, plainto_tsquery('english', $1))::float AS score
+      `SELECT name, pg_catalog.ts_rank(fts_vector, pg_catalog.plainto_tsquery('pg_catalog.english'::regconfig, $1))::float AS score
        FROM entities
-       WHERE fts_vector @@ plainto_tsquery('english', $1)
+       WHERE fts_vector OPERATOR(pg_catalog.@@) pg_catalog.plainto_tsquery('pg_catalog.english'::regconfig, $1)
        ORDER BY score DESC
        LIMIT $2`,
       [trimmed, limit],
