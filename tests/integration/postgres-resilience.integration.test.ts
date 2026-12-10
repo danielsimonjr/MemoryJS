@@ -162,11 +162,24 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage concurrency and faults (real da
   });
 
   describe('lost connections', () => {
-    it('keeps working after the server closes its idle connections', async () => {
+    it('keeps working after the server closes its idle connections, with no uncaught exception', async () => {
       const storage = open();
       await storage.appendEntity(entity('One'));
-      expect(await terminateConnections(scratch.url)).toBeGreaterThan(0);
-      await sleep(300);
+      // The pool has an error listener. Without one, pg's "error" event is thrown by the event emitter.
+      const pool = (storage as unknown as { pool: { listenerCount(event: string): number } | null }).pool;
+      expect(pool?.listenerCount('error')).toBeGreaterThan(0);
+      // Record what would end the process. (Vitest reports such an error for the run, not for this test,
+      // so this test would stay green without the listener if it did not look at it itself.)
+      const uncaught: Error[] = [];
+      const record = (error: Error): void => { uncaught.push(error); };
+      process.on('uncaughtException', record);
+      try {
+        expect(await terminateConnections(scratch.url)).toBeGreaterThan(0);
+        await sleep(300);
+      } finally {
+        process.off('uncaughtException', record);
+      }
+      expect(uncaught.map((error) => error.message)).toEqual([]);
       await storage.appendEntity(entity('Two'));
       expect(names(await stored())).toEqual(['One', 'Two']);
     });

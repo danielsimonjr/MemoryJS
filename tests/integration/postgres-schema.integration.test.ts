@@ -86,15 +86,19 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage schema (real database)', () => 
   });
 
   it('survives several storages that create the schema at the same moment', async () => {
-    await withScratchDatabase(async (url) => {
-      const storages = Array.from({ length: 8 }, () => new PostgreSQLStorage(url));
-      try {
-        await Promise.all(storages.map((storage) => storage.ensureLoaded()));
-        expect(storages.every((storage) => storage.isLoaded())).toBe(true);
-      } finally {
-        await Promise.all(storages.map((storage) => storage.close()));
-      }
-    });
+    // A race inside CREATE ... IF NOT EXISTS does not show on every try. Three empty databases make a
+    // run without the advisory lock fail with "duplicate key ... pg_type_typname_nsp_index" every time.
+    for (let round = 0; round < 3; round++) {
+      await withScratchDatabase(async (url) => {
+        const storages = Array.from({ length: 12 }, () => new PostgreSQLStorage(url));
+        try {
+          await Promise.all(storages.map((storage) => storage.ensureLoaded()));
+          expect(storages.every((storage) => storage.isLoaded())).toBe(true);
+        } finally {
+          await Promise.all(storages.map((storage) => storage.close()));
+        }
+      });
+    }
   });
 
   it('creates the full-text column in each schema of one database', async () => {
