@@ -433,7 +433,7 @@ export function summarizeChild(
  * @returns The entries present for those ids.
  */
 function pickCriteria(criteria: CriteriaMap, ids: readonly string[]): CriteriaMap {
-  return Object.fromEntries(ids.filter((id) => criteria[id] !== undefined).map((id) => [id, criteria[id]!]));
+  return Object.fromEntries(ids.filter((id) => Object.hasOwn(criteria, id)).map((id) => [id, criteria[id]!]));
 }
 
 /**

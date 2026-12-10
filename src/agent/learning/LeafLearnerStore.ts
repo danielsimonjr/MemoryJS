@@ -43,6 +43,7 @@ import type {
 import type { KnowledgeRevisionRecord } from '../../types/skills.js';
 import type { IsoDateTime } from '../../types/agent-memory.js';
 import { aggregate, failedFeedback, feedbackFromCriteria, scoreTask } from '../evaluation/feedbackScoring.js';
+import { ownValue } from '../../utils/ownValue.js';
 import type { LearningTrace } from './LearningTrace.js';
 import { LearningAccountant, type AccountantState } from './LearningAccountant.js';
 import type { LoadedKnowledge } from './types.js';
@@ -188,7 +189,7 @@ export { feedbackFromCriteria, failedFeedback };
  * @returns Aggregate metrics, overall and per category.
  */
 export function summarize(tasks: readonly TaskRecord[], feedback: Readonly<Record<string, Feedback>>): EvalMetrics {
-  return aggregate(tasks, tasks.map((task) => scoreTask(task, feedback[task.id])));
+  return aggregate(tasks, tasks.map((task) => scoreTask(task, ownValue(feedback, task.id))));
 }
 
 /**

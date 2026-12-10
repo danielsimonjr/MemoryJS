@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 431
+  totalFiles: 432
   totalModules: 12
-  totalExports: 3132
+  totalExports: 3133
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -6795,6 +6795,9 @@ modules:
             - failedFeedback
             - feedbackFromCriteria
             - scoreTask
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
         - file: ./LearningTrace.js
           imports:
             - LearningTrace
@@ -7459,6 +7462,9 @@ modules:
             - loadRun
             - loadTasksByIds
             - summarize
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
       exports:
         - DEFAULT_MAX_DEPTH
         - DEFAULT_LEAF_THRESHOLD
@@ -7849,6 +7855,9 @@ modules:
             - SplitStrategyName
             - TaskRecord
           typeOnly: true
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
       exports:
         - CONCRETE_SPLITS
         - preferredSplitOf
@@ -21575,6 +21584,15 @@ modules:
         - createProgress
         - executeWithPhases
         - processBatchesWithProgress
+    src/utils/ownValue.ts:
+      description: Own-property lookup for plain objects that are keyed by caller-supplied ids.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - ownValue
+      functions:
+        - ownValue
     src/utils/parallelUtils.ts:
       description: Parallel Utilities
       externalDependencies: []
@@ -22631,6 +22649,7 @@ dependencyGraph:
         - src/utils/mutateMapWithFlushRollback.ts
         - src/utils/nextMonotonicIsoTimestamp.ts
         - src/utils/operationUtils.ts
+        - src/utils/ownValue.ts
         - src/utils/parallelUtils.ts
         - src/utils/postingIndex.ts
         - src/utils/promptData.ts
@@ -22658,18 +22677,18 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 431
+  reachableCount: 432
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 431
+  totalTypeScriptFiles: 432
   totalModules: 12
-  totalLinesOfCode: 140725
-  totalExports: 3132
+  totalLinesOfCode: 140749
+  totalExports: 3133
   totalClasses: 310
   totalInterfaces: 884
-  totalFunctions: 743
+  totalFunctions: 744
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 208
@@ -22678,7 +22697,7 @@ statistics:
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
   entryRoots: 4
-  reachableFiles: 431
+  reachableFiles: 432
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0

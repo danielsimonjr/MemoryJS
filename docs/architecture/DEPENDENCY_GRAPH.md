@@ -46,7 +46,7 @@ The codebase is organized into the following modules:
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 58 files
+- **utils**: 59 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **431** of 431 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **432** of 432 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -2411,6 +2411,7 @@ Reachable from a root: **431** of 431 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../types/skills.js` | `KnowledgeRevisionRecord` | Import (type-only) |
 | `../../types/agent-memory.js` | `IsoDateTime` | Import (type-only) |
 | `../evaluation/feedbackScoring.js` | `aggregate, failedFeedback, feedbackFromCriteria, scoreTask` | Import |
+| `../../utils/ownValue.js` | `ownValue` | Import |
 | `./LearningTrace.js` | `LearningTrace` | Import (type-only) |
 | `./LearningAccountant.js` | `LearningAccountant, AccountantState` | Import |
 | `./types.js` | `LoadedKnowledge` | Import (type-only) |
@@ -2637,6 +2638,7 @@ Reachable from a root: **431** of 431 files. Dormant: **0** (0 orphaned, 0 test-
 | `./LearningAccountant.js` | `AccountantState` | Import (type-only) |
 | `./types.js` | `LeafPhase` | Import (type-only) |
 | `./LeafLearnerStore.js` | `loadRun, loadTasksByIds, summarize` | Import |
+| `../../utils/ownValue.js` | `ownValue` | Import |
 
 **Exports:**
 - Interfaces: `SubsetRecord`, `SplitEvidence`, `ChildSummary`, `RecursiveOptions`, `MergeRecord`, `RecursiveState`, `LoadedRecursive`, `ChildResult`
@@ -2785,6 +2787,7 @@ Reachable from a root: **431** of 431 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports | Type |
 |------|---------|------|
 | `../../types/learning.js` | `Diagnosis, SplitStrategyName, TaskRecord` | Import (type-only) |
+| `../../utils/ownValue.js` | `ownValue` | Import |
 
 **Exports:**
 - Interfaces: `TaskSubset`, `SplitContext`
@@ -7663,6 +7666,13 @@ Reachable from a root: **431** of 431 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/ownValue.ts` - Own-property lookup for plain objects that are keyed by caller-supplied ids.
+
+**Exports:**
+- Functions: `ownValue`
+
+---
+
 ### `src/utils/parallelUtils.ts` - Parallel Utilities
 
 **Node.js Built-in Dependencies:**
@@ -8097,7 +8107,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...48 more]
+        N94[...49 more]
     end
 
     subgraph Workers
@@ -8188,21 +8198,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 431 |
+| Total TypeScript Files | 432 |
 | Total Modules | 12 |
-| Total Lines of Code | 140725 |
-| Total Exports | 3132 |
+| Total Lines of Code | 140749 |
+| Total Exports | 3133 |
 | Total Re-exports | 1865 |
 | Total Classes | 310 |
 | Total Interfaces | 884 |
-| Total Functions | 743 |
+| Total Functions | 744 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 887 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 431 |
+| Reachable Files | 432 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

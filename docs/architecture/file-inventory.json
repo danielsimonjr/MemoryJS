@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1110,
+  "totalFiles": 1112,
   "byDisposition": {
-    "reachable": 427,
+    "reachable": 428,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 647,
+    "test": 648,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 431,
-    "tests": 647,
+    "src": 432,
+    "tests": 648,
     "tools": 10,
     "config": 2
   },
@@ -781,7 +781,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 280
+      "loc": 281
     },
     {
       "file": "src/agent/learning/LeafRound.ts",
@@ -865,7 +865,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 427
+      "loc": 430
     },
     {
       "file": "src/agent/learning/RecursiveMerge.ts",
@@ -921,7 +921,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 346
+      "loc": 347
     },
     {
       "file": "src/agent/learning/types.ts",
@@ -3017,6 +3017,13 @@
       "loc": 224
     },
     {
+      "file": "src/utils/ownValue.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 19
+    },
+    {
       "file": "src/utils/parallelUtils.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
@@ -4261,6 +4268,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 146
+    },
+    {
+      "file": "tests/unit/agent/learning/InheritedTaskIds.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 82
     },
     {
       "file": "tests/unit/agent/learning/InProcessLearnHandler.concurrency.test.ts",
