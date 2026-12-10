@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1116
+**Total files**: 1117
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 651 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 652 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1116** | |
+| **Total** | **1117** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 2 |
 | `examples` | 15 |
 | `src` | 433 |
-| `tests` | 651 |
+| `tests` | 652 |
 | `tools` | 10 |
 
 ## All files
@@ -149,7 +149,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/LeafLearner.ts` | src | reachable | 414 |
 | `src/agent/learning/LeafLearnerContext.ts` | src | reachable | 296 |
 | `src/agent/learning/LeafLearnerDeps.ts` | src | reachable | 115 |
-| `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 199 |
+| `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 217 |
 | `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 281 |
 | `src/agent/learning/LeafRound.ts` | src | reachable | 295 |
 | `src/agent/learning/LeafValidation.ts` | src | reachable | 232 |
@@ -158,7 +158,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/LearningTrace.ts` | src | reachable | 671 |
 | `src/agent/learning/llmJson.ts` | src | reachable | 163 |
 | `src/agent/learning/observationChunks.ts` | src | reachable | 85 |
-| `src/agent/learning/RecursiveChildren.ts` | src | reachable | 117 |
+| `src/agent/learning/RecursiveChildren.ts` | src | reachable | 120 |
 | `src/agent/learning/RecursiveDrive.ts` | src | reachable | 421 |
 | `src/agent/learning/RecursiveEvaluate.ts` | src | reachable | 82 |
 | `src/agent/learning/RecursiveLearner.ts` | src | reachable | 489 |
@@ -669,7 +669,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/llmJson.raceAbort.test.ts` | tests | test | 68 |
 | `tests/unit/agent/learning/loadTasksByIds.test.ts` | tests | test | 141 |
 | `tests/unit/agent/learning/RecursiveCriteria.test.ts` | tests | test | 46 |
-| `tests/unit/agent/learning/recursiveFixtures.ts` | tests | test | 162 |
+| `tests/unit/agent/learning/recursiveFixtures.ts` | tests | test | 187 |
 | `tests/unit/agent/learning/RecursiveLearner.test.ts` | tests | test | 209 |
 | `tests/unit/agent/learning/RecursiveLiveK.test.ts` | tests | test | 122 |
 | `tests/unit/agent/learning/RecursivePlanBudget.test.ts` | tests | test | 66 |
@@ -679,6 +679,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/RevisionMergeRules.test.ts` | tests | test | 134 |
 | `tests/unit/agent/learning/RevisionValidator.test.ts` | tests | test | 167 |
 | `tests/unit/agent/learning/SplitStrategies.test.ts` | tests | test | 308 |
+| `tests/unit/agent/learning/StoredRunCompat.test.ts` | tests | test | 63 |
 | `tests/unit/agent/lookupOnFreshStorage.test.ts` | tests | test | 122 |
 | `tests/unit/agent/memoryBackend-wiring.test.ts` | tests | test | 71 |
 | `tests/unit/agent/MemoryEngine.test.ts` | tests | test | 858 |

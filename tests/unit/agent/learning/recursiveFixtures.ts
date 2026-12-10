@@ -10,7 +10,9 @@ import type { TaskSubset } from '../../../../src/agent/learning/SplitStrategies.
 import type { SplitFn } from '../../../../src/agent/learning/RecursiveLearner.js';
 import type { RevisionOp } from '../../../../src/types/skills.js';
 import { makeRevision, skillInput } from '../knowledge/knowledgeFixtures.js';
-import { makeRepo, makeTraces, stubDiagnoser, taskFor, TASK_INPUT } from './leafFixtures.js';
+import type { LeafLearner } from '../../../../src/agent/learning/LeafLearner.js';
+import type { LearningSolver } from '../../../../src/agent/learning/types.js';
+import { judge, makeRepo, makeTraces, stubDiagnoser, taskFor, TASK_INPUT } from './leafFixtures.js';
 
 /** Split that cuts the tasks into consecutive chunks of `size`. */
 export function splitBySize(size: number): SplitFn {
@@ -158,4 +160,27 @@ export function buildRecursive(
     ...(overrides.repository ? { repository: overrides.repository } : {}),
   };
   return { learner: new RecursiveLearner(options), traces, reflections };
+}
+
+/**
+ * Drive one leaf child by hand: answer each solve and judge request in turn.
+ *
+ * @param leaf - Leaf learner of the child.
+ * @param childId - Child trace id.
+ * @param solver - Solver answering each request.
+ */
+export async function stepLeafChild(leaf: LeafLearner, childId: string, solver: LearningSolver): Promise<void> {
+  for (;;) {
+    const step = await leaf.next(childId);
+    if (step.kind === 'done') return;
+    if (step.kind === 'solve') {
+      for (const entry of step.tasks) {
+        await leaf.submit(childId, 'solve', { [entry.task.id]: await solver.solve(entry.task, entry.knowledge) });
+      }
+    } else {
+      for (const entry of step.answers) {
+        await leaf.submit(childId, 'judge', { [entry.task.id]: await judge.judge(entry.task, entry.answer) });
+      }
+    }
+  }
 }

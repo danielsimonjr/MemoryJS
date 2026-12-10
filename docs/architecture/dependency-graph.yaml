@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 433
   totalModules: 12
-  totalExports: 3136
+  totalExports: 3137
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -6791,6 +6791,7 @@ modules:
             - LoadedKnowledge
           typeOnly: true
       exports:
+        - DERIVED_START
         - resolveOptions
         - assertPayload
       interfaces:
@@ -6801,6 +6802,8 @@ modules:
       functions:
         - resolveOptions
         - assertPayload
+      constants:
+        - DERIVED_START
     src/agent/learning/LeafLearnerStore.ts:
       description: Persisted run record and pure helpers for {@link LeafLearner} (Recursa RS-18).
       externalDependencies: []
@@ -7171,6 +7174,9 @@ modules:
         - file: ./ChildKnowledgeOverlay.js
           imports:
             - ChildKnowledgeOverlay
+        - file: ./LeafLearnerOptions.js
+          imports:
+            - DERIVED_START
         - file: ./RecursiveLearner.js
           imports:
             - RecursiveLearner
@@ -22736,14 +22742,14 @@ reachability:
 statistics:
   totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 140848
-  totalExports: 3136
+  totalLinesOfCode: 140869
+  totalExports: 3137
   totalClasses: 310
   totalInterfaces: 884
   totalFunctions: 745
   totalTypeGuards: 52
   totalEnums: 4
-  totalConstants: 209
+  totalConstants: 210
   totalReExports: 1866
   totalTypeOnlyImports: 887
   runtimeCircularDeps: 0

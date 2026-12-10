@@ -2414,6 +2414,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 - Interfaces: `LeafCallContext`, `DiagnoserLike`, `KnowledgeEditorLike`, `LeafLearnerOptions`
 - Types: `LeafStartOptions`
 - Functions: `resolveOptions`, `assertPayload`
+- Constants: `DERIVED_START`
 
 ---
 
@@ -2547,6 +2548,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./LeafLearner.js` | `LeafStartOptions` | Import (type-only) |
 | `./LeafLearner.js` | `LeafLearner` | Import |
 | `./ChildKnowledgeOverlay.js` | `ChildKnowledgeOverlay` | Import |
+| `./LeafLearnerOptions.js` | `DERIVED_START` | Import |
 | `./RecursiveLearner.js` | `RecursiveLearner, RecursiveLearnerOptions` | Import (type-only) |
 | `./RecursiveLearnerState.js` | `RecursiveState, SubsetRecord` | Import (type-only) |
 | `./RevisionValidator.js` | `RevisionValidator` | Import (type-only) |
@@ -8220,8 +8222,8 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 140848 |
-| Total Exports | 3136 |
+| Total Lines of Code | 140869 |
+| Total Exports | 3137 |
 | Total Re-exports | 1866 |
 | Total Classes | 310 |
 | Total Interfaces | 884 |

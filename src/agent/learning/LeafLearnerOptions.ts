@@ -124,6 +124,14 @@ export type LeafStartOptions = LearnOptions & {
 };
 
 /**
+ * Mark on start options that the learner derives from a stored run (a child start). The start
+ * rules for a reserved task id and a repeated criterion id apply to a start that the caller
+ * supplies, not to a child of a run that was stored before the rules. The mark is a symbol key
+ * of this internal module, so it is no part of the public start options.
+ */
+export const DERIVED_START: unique symbol = Symbol('learning.derivedStart');
+
+/**
  * Validate and normalize start options.
  *
  * @param opts - Start options.
@@ -145,16 +153,26 @@ export function resolveOptions(opts: LeafStartOptions): { options: LeafRunOption
   }
   if (opts.taskIds.length === 0) throw new RangeError('LeafLearner: taskIds must not be empty');
   if (new Set(opts.taskIds).size !== opts.taskIds.length) throw new RangeError('LeafLearner: taskIds must be unique');
+  const derived = (opts as { [DERIVED_START]?: true })[DERIVED_START] === true;
   const reserved = opts.taskIds.find((id) => UNSAFE_RECORD_KEYS.has(id));
-  if (reserved !== undefined) {
+  if (reserved !== undefined && !derived) {
     // The run keeps results, feedback and answers in plain objects keyed by task id; `__proto__` has no own entry there.
     throw new RangeError(`LeafLearner: task id ${reserved} is reserved (${[...UNSAFE_RECORD_KEYS].join(', ')})`);
   }
-  const selected = new Set(opts.taskIds);
-  for (const task of opts.tasks) {
-    const repeated = selected.has(task.id) ? firstDuplicateCriterionId(task.rubric) : undefined;
-    if (repeated !== undefined) {
-      throw new RangeError(`LeafLearner: duplicate criterion id ${repeated} in the rubric of task ${task.id}`);
+  if (reserved === '__proto__') {
+    // A stored run only: an assignment to this key sets the prototype, so the run cannot score the task.
+    throw new RangeError(
+      `LeafLearner: the stored run ${opts.parentTraceId ?? '(unknown)'} has the task id __proto__, which a run cannot score. ` +
+        'Abort that run and start it again without the id.',
+    );
+  }
+  if (!derived) {
+    const selected = new Set(opts.taskIds);
+    for (const task of opts.tasks) {
+      const repeated = selected.has(task.id) ? firstDuplicateCriterionId(task.rubric) : undefined;
+      if (repeated !== undefined) {
+        throw new RangeError(`LeafLearner: duplicate criterion id ${repeated} in the rubric of task ${task.id}`);
+      }
     }
   }
   const sample = opts.validationSampleSize ?? DEFAULT_SAMPLE_SIZE;

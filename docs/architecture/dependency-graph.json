@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 433,
     "totalModules": 12,
-    "totalExports": 3136
+    "totalExports": 3137
   },
   "entryPoints": [
     {
@@ -9805,6 +9805,7 @@
           }
         ],
         "exports": [
+          "DERIVED_START",
           "resolveOptions",
           "assertPayload"
         ],
@@ -9817,6 +9818,9 @@
         "functions": [
           "resolveOptions",
           "assertPayload"
+        ],
+        "constants": [
+          "DERIVED_START"
         ]
       },
       "src/agent/learning/LeafLearnerStore.ts": {
@@ -10365,6 +10369,12 @@
             "file": "./ChildKnowledgeOverlay.js",
             "imports": [
               "ChildKnowledgeOverlay"
+            ]
+          },
+          {
+            "file": "./LeafLearnerOptions.js",
+            "imports": [
+              "DERIVED_START"
             ]
           },
           {
@@ -32222,14 +32232,14 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 140848,
-    "totalExports": 3136,
+    "totalLinesOfCode": 140869,
+    "totalExports": 3137,
     "totalClasses": 310,
     "totalInterfaces": 884,
     "totalFunctions": 745,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 209,
+    "totalConstants": 210,
     "totalReExports": 1866,
     "totalTypeOnlyImports": 887,
     "runtimeCircularDeps": 0,
