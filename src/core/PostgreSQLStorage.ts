@@ -54,12 +54,17 @@ interface PgQueryable {
   query<R = unknown>(text: string, params?: unknown[]): Promise<PgQueryResult<R>>;
 }
 interface PgPoolClient extends PgQueryable {
-  release(): void;
+  /** `true` drops the connection instead of returning it to the pool. */
+  release(discard?: boolean): void;
+  on?(event: 'error', listener: (error: Error) => void): unknown;
+  off?(event: 'error', listener: (error: Error) => void): unknown;
 }
 interface PgPool extends PgQueryable {
   end(): Promise<void>;
   /** Checks out one connection; needed for a multi-statement transaction. */
   connect?(): Promise<PgPoolClient>;
+  /** The pool is an EventEmitter; a custom shim may lack it. */
+  on?(event: 'error', listener: (error: Error) => void): unknown;
 }
 interface PgPoolConstructor {
   new (config: { connectionString: string }): PgPool;
@@ -266,8 +271,15 @@ export class PostgreSQLStorage implements IGraphStorage {
         "Run: npm install pg @types/pg",
       );
     }
-    this.pool = new pgModule.Pool({ connectionString: this.connectionString });
-    return this.pool;
+    const pool = new pgModule.Pool({ connectionString: this.connectionString });
+    // pg emits "error" on the pool when the server closes an idle connection (a restart, an admin
+    // command, a network fault). With no listener Node throws it as an uncaught exception and ends
+    // the process. The pool has already dropped that connection, and the next query opens a new one.
+    pool.on?.('error', (error: Error) => {
+      logger.warn(`PostgreSQLStorage: an idle connection failed and was dropped: ${error.message}`);
+    });
+    this.pool = pool;
+    return pool;
   }
 
   /**
@@ -275,11 +287,17 @@ export class PostgreSQLStorage implements IGraphStorage {
    */
   private async initSchema(): Promise<void> {
     if (this.schemaInitPromise) return this.schemaInitPromise;
-    this.schemaInitPromise = (async () => {
+    const attempt = (async () => {
       const pool = await this.getPool();
       await pool.query(SCHEMA_DDL);
     })();
-    return this.schemaInitPromise;
+    this.schemaInitPromise = attempt;
+    // A failed attempt is not kept. Otherwise a server that was down, or a database that did not
+    // exist yet, would fail every later call with the old error, also after it is back.
+    attempt.catch(() => {
+      if (this.schemaInitPromise === attempt) this.schemaInitPromise = null;
+    });
+    return attempt;
   }
 
   // ==================== Row ⇄ Entity / Relation mapping ====================
@@ -501,6 +519,13 @@ export class PostgreSQLStorage implements IGraphStorage {
     // without `connect()` (a custom shim) keeps the non-transactional path.
     const client = pool.connect ? await pool.connect() : undefined;
     const db: PgQueryable = client ?? pool;
+    // A checked-out connection that fails between two statements emits "error" on the client, and
+    // without a listener Node throws it as an uncaught exception. The failing statement still rejects.
+    const onClientError = (error: Error): void => {
+      logger.warn(`PostgreSQLStorage: the connection failed during saveGraph: ${error.message}`);
+    };
+    client?.on?.('error', onClientError);
+    let discardConnection = false;
     try {
       if (client) await client.query('BEGIN');
       await db.query('TRUNCATE entities, relations');
@@ -512,12 +537,14 @@ export class PostgreSQLStorage implements IGraphStorage {
         try {
           await client.query('ROLLBACK');
         } catch {
-          // Keep the original failure; the connection is released below.
+          // Keep the original failure. A connection that cannot roll back is broken: the pool drops it.
+          discardConnection = true;
         }
       }
       throw error;
     } finally {
-      client?.release();
+      client?.off?.('error', onClientError);
+      client?.release(discardConnection);
     }
     this.commitGraph(graph);
     this.pendingAppends = 0;
