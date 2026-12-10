@@ -14,6 +14,22 @@
 export const UNSAFE_RECORD_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
 /**
+ * Store `value` under `key` as an own data property of `record`. A `__proto__` key becomes an own
+ * entry, as `JSON.parse` makes it, and does not change the prototype.
+ *
+ * @param record - Plain object to write
+ * @param key - Key to write
+ * @param value - Value to store
+ */
+export function setOwnValue<T>(record: Record<string, T>, key: string, value: T): void {
+  if (key === '__proto__') {
+    Object.defineProperty(record, key, { value, writable: true, enumerable: true, configurable: true });
+  } else {
+    record[key] = value;
+  }
+}
+
+/**
  * Value stored under `key` as an own property of `record`. A key that names an inherited member,
  * such as `constructor` or `__proto__`, reads as absent.
  *

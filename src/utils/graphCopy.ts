@@ -16,6 +16,7 @@
  *
  * @module utils/graphCopy
  */
+import { setOwnValue } from './ownValue.js';
 
 /**
  * Deep-copy plain JSON-shaped data.
@@ -48,7 +49,7 @@ export function deepCopyPlain<T>(value: T): T {
   }
   const out: Record<string, unknown> = {};
   for (const key of Object.keys(value)) {
-    out[key] = deepCopyPlain((value as Record<string, unknown>)[key]);
+    setOwnValue(out, key, deepCopyPlain((value as Record<string, unknown>)[key]));
   }
   return out as T;
 }

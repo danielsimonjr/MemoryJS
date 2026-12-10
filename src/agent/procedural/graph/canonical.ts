@@ -10,6 +10,7 @@
 
 import { createHash } from 'node:crypto';
 import type { PGSnapshot } from '../../../types/proceduralGraph.js';
+import { setOwnValue } from '../../../utils/ownValue.js';
 
 /**
  * Recursively sort object keys and stringify with no whitespace.
@@ -85,7 +86,7 @@ function sortKeys(value: unknown): unknown {
   const obj = value as Record<string, unknown>;
   const sorted: Record<string, unknown> = {};
   for (const key of Object.keys(obj).sort(compareString)) {
-    sorted[key] = sortKeys(obj[key]);
+    setOwnValue(sorted, key, sortKeys(obj[key]));
   }
   return sorted;
 }
