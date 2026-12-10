@@ -439,6 +439,11 @@ export class SQLiteStorage implements IGraphStorage {
   /**
    * Initialize the database connection and schema.
    */
+  /**
+   * Open the database and load the cache when it is not open yet.
+   * Every sync index accessor calls this method first, so a sync read on a
+   * fresh storage sees the stored records.
+   */
   private initialize(): void {
     if (this.initialized) return;
     try {
@@ -1897,6 +1902,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Entity if found, undefined otherwise
    */
   getEntityByName(name: string): Entity | undefined {
+    this.initialize();
     return this.nameIndex.get(name);
   }
 
@@ -1907,6 +1913,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns True if entity exists
    */
   hasEntity(name: string): boolean {
+    this.initialize();
     return this.nameIndex.has(name);
   }
 
@@ -1920,6 +1927,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of entities with the given type
    */
   getEntitiesByType(entityType: string): Entity[] {
+    this.initialize();
     return entitiesByTypeFromIndexes(this.typeIndex, this.nameIndex, entityType);
   }
 
@@ -1929,6 +1937,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of unique entity types (lowercase)
    */
   getEntityTypes(): string[] {
+    this.initialize();
     return this.typeIndex.getTypes();
   }
 
@@ -1939,6 +1948,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns LowercaseData if entity exists, undefined otherwise
    */
   getLowercased(entityName: string): LowercaseData | undefined {
+    this.initialize();
     return this.lowercaseCache.get(entityName);
   }
 
@@ -1946,7 +1956,8 @@ export class SQLiteStorage implements IGraphStorage {
    * Use the native contentHash index for exact MemoryEngine dedup.
    */
   getEntitiesByContentHash(contentHash: string): Entity[] {
-    if (!this.db || !this.initialized) return [];
+    this.initialize();
+    if (!this.db) return [];
     const reader = this.pickReadConnection();
     const rows = this.prepareCached(
       reader,
@@ -1967,7 +1978,8 @@ export class SQLiteStorage implements IGraphStorage {
       order?: 'asc' | 'desc';
     } = {},
   ): Entity[] {
-    if (!this.db || !this.initialized) return [];
+    this.initialize();
+    if (!this.db) return [];
     if (options.limit === 0) return [];
 
     const clauses = [`
@@ -2011,7 +2023,8 @@ export class SQLiteStorage implements IGraphStorage {
    * Count session turns without materializing or sorting them.
    */
   countSessionEntities(sessionId: string): number {
-    if (!this.db || !this.initialized) return 0;
+    this.initialize();
+    if (!this.db) return 0;
     const reader = this.pickReadConnection();
     const row = this.prepareCached(reader, `
       SELECT COUNT(*) AS count
@@ -2045,7 +2058,8 @@ export class SQLiteStorage implements IGraphStorage {
     query: string,
     options: { limit?: number; rank?: boolean } = {},
   ): Array<{ name: string; score: number }> {
-    if (!this.db || !this.initialized) return [];
+    this.initialize();
+    if (!this.db) return [];
 
     try {
       // Sanitize FTS5 special characters to prevent query injection and resource exhaustion
@@ -2142,7 +2156,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of matching entity names
    */
   simpleSearch(searchTerm: string): string[] {
-    if (!this.db || !this.initialized) return [];
+    this.initialize();
+    if (!this.db) return [];
 
     // Escape LIKE wildcards to prevent matching manipulation
     const escaped = searchTerm.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
@@ -2310,6 +2325,7 @@ export class SQLiteStorage implements IGraphStorage {
 
   /** Exact membership against the loaded relation index. */
   hasCachedRelation(relation: Relation): boolean {
+    this.initialize();
     return this.relationKeyMap.has(relationKeyOf(relation));
   }
 
@@ -2322,6 +2338,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of relations where entity is the source
    */
   getRelationsFrom(entityName: string): Relation[] {
+    this.initialize();
     return this.relationsFor(entityName, 'from');
   }
 
@@ -2334,6 +2351,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of relations where entity is the target
    */
   getRelationsTo(entityName: string): Relation[] {
+    this.initialize();
     return this.relationsFor(entityName, 'to');
   }
 
@@ -2346,10 +2364,12 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of all relations involving the entity
    */
   getRelationsFor(entityName: string): Relation[] {
+    this.initialize();
     return this.relationsFor(entityName, 'either');
   }
 
   getRelationsInGraphOrder(entityName: string): Relation[] {
+    this.initialize();
     return this.relationsFor(entityName, 'either', true);
   }
 
@@ -2372,7 +2392,8 @@ export class SQLiteStorage implements IGraphStorage {
     }
 
     // Fall back to database query (Phase 1 Sprint 5: SELECT * for metadata)
-    if (!this.db || !this.initialized) return [];
+    this.initialize();
+    if (!this.db) return [];
     const stmt = this.prepareCached(this.db, SQLiteStorage.RELATION_SELECT_SQL[which]);
     const binds = which === 'either' ? [entityName, entityName] : [entityName];
     const rows = stmt.all(...binds) as RelationRow[];
@@ -2386,12 +2407,14 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns True if entity has any relations
    */
   hasRelations(entityName: string): boolean {
+    this.initialize();
     if (this.cache) {
       return this.relationIndex.hasRelations(entityName);
     }
 
     // Fall back to database query
-    if (!this.db || !this.initialized) return false;
+    this.initialize();
+    if (!this.db) return false;
     const stmt = this.prepareCached(
       this.db,
       'SELECT 1 FROM relations WHERE fromEntity = ? OR toEntity = ? LIMIT 1'
@@ -2463,7 +2486,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Embedding vector if found, null otherwise
    */
   getEmbedding(entityName: string): number[] | null {
-    if (!this.db || !this.initialized) return null;
+    this.initialize();
+    if (!this.db) return null;
 
     try {
       this.ensureEmbeddingsTable();
@@ -2487,7 +2511,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Array of [entityName, vector] pairs
    */
   async loadAllEmbeddings(): Promise<[string, number[]][]> {
-    if (!this.db || !this.initialized) return [];
+    this.initialize();
+    if (!this.db) return [];
 
     try {
       this.ensureEmbeddingsTable();
@@ -2510,7 +2535,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns One entry per embedding with its entity name, model and content hash (null when none was stored)
    */
   async loadEmbeddingMetadata(): Promise<Array<{ entityName: string; embeddingModel: string; contentHash: string | null }>> {
-    if (!this.db || !this.initialized) return [];
+    this.initialize();
+    if (!this.db) return [];
 
     try {
       this.ensureEmbeddingsTable();
@@ -2528,7 +2554,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @param entityName - Name of the entity
    */
   removeEmbedding(entityName: string): void {
-    if (!this.db || !this.initialized) return;
+    this.initialize();
+    if (!this.db) return;
 
     try {
       this.ensureEmbeddingsTable();
@@ -2543,7 +2570,8 @@ export class SQLiteStorage implements IGraphStorage {
    * Phase 4 Sprint 11: Clear all embeddings from storage.
    */
   clearAllEmbeddings(): void {
-    if (!this.db || !this.initialized) return;
+    this.initialize();
+    if (!this.db) return;
 
     try {
       this.ensureEmbeddingsTable();
@@ -2560,7 +2588,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns True if embedding exists
    */
   hasEmbedding(entityName: string): boolean {
-    if (!this.db || !this.initialized) return false;
+    this.initialize();
+    if (!this.db) return false;
 
     try {
       this.ensureEmbeddingsTable();
@@ -2578,7 +2607,8 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Stats about stored embeddings
    */
   getEmbeddingStats(): { count: number; models: string[] } {
-    if (!this.db || !this.initialized) {
+    this.initialize();
+    if (!this.db) {
       return { count: 0, models: [] };
     }
 

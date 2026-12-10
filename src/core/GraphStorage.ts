@@ -8,7 +8,7 @@
  */
 
 import { borrowGraphView, deepCopyPlain } from '../utils/graphCopy.js';
-import { promises as fs } from 'fs';
+import { promises as fs, readFileSync, readdirSync } from 'fs';
 import {
   durableWriteFile as durableWriteFileShared,
   restrictModeFromStat,
@@ -22,7 +22,7 @@ import {
 } from '../utils/searchCache.js';
 import { NameIndex, TypeIndex, LowercaseCache, RelationIndex, ObservationIndex } from '../utils/indexes.js';
 import { sanitizeObject, validateFilePath, AsyncMutex } from '../utils/index.js';
-import { EntityNotFoundError, DuplicateEntityError } from '../utils/errors.js';
+import { EntityNotFoundError, DuplicateEntityError, StorageNotLoadedError } from '../utils/errors.js';
 import { logger } from '../utils/logger.js';
 import {
   parseSegmentCount,
@@ -31,7 +31,7 @@ import {
 } from '../utils/envConfig.js';
 import { BatchTransaction } from './TransactionManager.js';
 import { GraphEventEmitter } from './GraphEventEmitter.js';
-import { dirname } from 'path';
+import { dirname, join } from 'path';
 import { FileSegmentStorage } from './segments/FileSegmentStorage.js';
 import { FnvSegmentRouter } from './segments/ISegmentStorage.js';
 import { FsReadMmapBackend } from './mmap/FsReadMmapBackend.js';
@@ -71,6 +71,21 @@ import {
 // Strict decimal parsing (rejects floats, exponents, hex, leading zeros,
 // signs, whitespace) and the `[2, 1024]` range live in `parseSegmentCount`
 // (shared with JsonlProceduralGraphBacking).
+/** Report whether an error is a missing-file error. */
+function isMissingFile(error: unknown): boolean {
+  return error instanceof Error && (error as NodeJS.ErrnoException).code === 'ENOENT';
+}
+
+/** Report whether the segment directory holds a file. */
+function hasSegmentFiles(segmentsDir: string): boolean {
+  try {
+    return readdirSync(segmentsDir).length > 0;
+  } catch (error) {
+    if (isMissingFile(error)) return false;
+    throw error;
+  }
+}
+
 function resolveSegmentStorage(memoryFilePath: string): FileSegmentStorage | null {
   const count = parseSegmentCount(process.env.MEMORY_STORAGE_SEGMENT_COUNT);
   if (count === null) return null;
@@ -569,44 +584,88 @@ export class GraphStorage implements IGraphStorage {
       await this.loadViaMmap();
       return;
     }
+    let data: string;
     try {
-      const data = await fs.readFile(this.memoryFilePath, 'utf-8');
-      const lines = data.split('\n');
-
-      // Use Maps to deduplicate - later entries override earlier ones
-      // This supports append-only updates where new versions are appended
-      const entityMap = new Map<string, Entity>();
-      const relationMap = new Map<string, Relation>();
-
-      let malformedCount = 0;
-      let firstMalformed: { lineNumber: number; cause: string } | null = null;
-      for (let index = 0; index < lines.length; index++) {
-        const line = lines[index];
-        if (line.trim() === '') continue;
-        const rec = this.parseJsonlLine(line);
-        if (rec instanceof MalformedJsonlLine) {
-          malformedCount++;
-          if (firstMalformed === null) firstMalformed = { lineNumber: index + 1, cause: rec.cause };
-          continue;
-        }
-        if (rec === null) continue;
-        this.ingestRecord(rec, entityMap, relationMap);
-      }
-
-      this.commitLoadedGraph(entityMap, relationMap, malformedCount);
-      this.logFirstMalformed(firstMalformed);
+      data = await fs.readFile(this.memoryFilePath, 'utf-8');
     } catch (error) {
-      // File doesn't exist - create empty graph
-      if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
-        this.cache = { entities: [], relations: [] };
-        this.clearIndexes();
-
-        // Phase 10 Sprint 2: Emit graph:loaded event for empty graph
-        this.eventEmitter.emitGraphLoaded(0, 0);
+      if (isMissingFile(error)) {
+        this.commitEmptyGraph();
         return;
       }
       throw error;
     }
+    this.commitJsonlText(data);
+  }
+
+  /**
+   * Load the single JSONL file synchronously when the cache is cold.
+   *
+   * Every sync index accessor calls this method first, so a sync read on a
+   * fresh storage sees the stored records. The method builds the same cache,
+   * indexes and `graph:loaded` event as `ensureLoaded`. It always reads the
+   * whole file, because the mmap path is only a speed option for large files.
+   *
+   * @throws StorageNotLoadedError in segment mode when segment files exist,
+   *   because segment recovery is asynchronous. Call `ensureLoaded()` first.
+   */
+  private loadSyncIfCold(): void {
+    if (this.cache !== null) return;
+    if (this.segmentStorage !== null) {
+      if (hasSegmentFiles(join(dirname(this.memoryFilePath), 'segments'))) {
+        throw new StorageNotLoadedError(this.memoryFilePath);
+      }
+      return;
+    }
+    let data: string;
+    try {
+      data = readFileSync(this.memoryFilePath, 'utf-8');
+    } catch (error) {
+      if (isMissingFile(error)) {
+        this.commitEmptyGraph();
+        return;
+      }
+      throw error;
+    }
+    this.commitJsonlText(data);
+  }
+
+  /**
+   * Parse the full text of a JSONL file and commit it as the loaded graph.
+   * A later line with the same key replaces an earlier line, which supports
+   * append-only updates.
+   */
+  private commitJsonlText(data: string): void {
+    const lines = data.split('\n');
+    const entityMap = new Map<string, Entity>();
+    const relationMap = new Map<string, Relation>();
+    let malformedCount = 0;
+    let firstMalformed: { lineNumber: number; cause: string } | null = null;
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index];
+      if (line.trim() === '') continue;
+      const rec = this.parseJsonlLine(line);
+      if (rec instanceof MalformedJsonlLine) {
+        malformedCount++;
+        if (firstMalformed === null) firstMalformed = { lineNumber: index + 1, cause: rec.cause };
+        continue;
+      }
+      if (rec === null) continue;
+      this.ingestRecord(rec, entityMap, relationMap);
+    }
+    if (this.commitLoadedGraph(entityMap, relationMap, malformedCount)) {
+      this.logFirstMalformed(firstMalformed);
+    }
+  }
+
+  /**
+   * Commit an empty graph for a missing file. The method does nothing when
+   * a sync read loaded the cache while an async load was in flight.
+   */
+  private commitEmptyGraph(): void {
+    if (this.cache !== null) return;
+    this.cache = { entities: [], relations: [] };
+    this.clearIndexes();
+    this.eventEmitter.emitGraphLoaded(0, 0);
   }
 
   /**
@@ -617,6 +676,7 @@ export class GraphStorage implements IGraphStorage {
    */
   private async loadFromSegments(): Promise<void> {
     const graph = await this.segmentStorage!.loadAll();
+    if (this.cache !== null) return;
     this.cache = graph;
     this.buildEntityIndexes(graph.entities);
     this.buildRelationIndex(graph.relations);
@@ -742,8 +802,9 @@ export class GraphStorage implements IGraphStorage {
         this.ingestRecord(rec, entityMap, relationMap);
       }
 
-      this.commitLoadedGraph(entityMap, relationMap, malformedCount);
-      this.logFirstMalformed(firstMalformed);
+      if (this.commitLoadedGraph(entityMap, relationMap, malformedCount)) {
+        this.logFirstMalformed(firstMalformed);
+      }
     } finally {
       await backend.close(handle);
     }
@@ -816,12 +877,16 @@ export class GraphStorage implements IGraphStorage {
   /**
    * Store the loaded graph in the cache, build its indexes and emit
    * `graph:loaded`. Writes one warning when the load skipped lines.
+   * Returns false, and changes nothing, when the cache is already loaded:
+   * a sync read can load the file while an async load is in flight, and a
+   * write after that sync load must not be replaced by the older read.
    */
   private commitLoadedGraph(
     entityMap: Map<string, Entity>,
     relationMap: Map<string, Relation>,
     malformedCount: number,
-  ): void {
+  ): boolean {
+    if (this.cache !== null) return false;
     // Convert maps to arrays
     const graph: KnowledgeGraph = {
       entities: Array.from(entityMap.values()),
@@ -834,6 +899,7 @@ export class GraphStorage implements IGraphStorage {
     if (malformedCount > 0) {
       logger.warn(`[GraphStorage] ${this.memoryFilePath}: skipped ${malformedCount} malformed line(s)`);
     }
+    return true;
   }
 
   /**
@@ -1728,6 +1794,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Entity if found, undefined otherwise
    */
   getEntityByName(name: string): Entity | undefined {
+    this.loadSyncIfCold();
     return this.nameIndex.get(name);
   }
 
@@ -1738,6 +1805,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns True if entity exists
    */
   hasEntity(name: string): boolean {
+    this.loadSyncIfCold();
     return this.nameIndex.has(name);
   }
 
@@ -1751,6 +1819,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Array of entities with the given type
    */
   getEntitiesByType(entityType: string): Entity[] {
+    this.loadSyncIfCold();
     return entitiesByTypeFromIndexes(this.typeIndex, this.nameIndex, entityType);
   }
 
@@ -1763,6 +1832,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns LowercaseData if entity exists, undefined otherwise
    */
   getLowercased(entityName: string): LowercaseData | undefined {
+    this.loadSyncIfCold();
     return this.lowercaseCache.get(entityName);
   }
 
@@ -1772,6 +1842,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Array of unique entity types (lowercase)
    */
   getEntityTypes(): string[] {
+    this.loadSyncIfCold();
     return this.typeIndex.getTypes();
   }
 
@@ -1779,6 +1850,7 @@ export class GraphStorage implements IGraphStorage {
 
   /** Exact membership against the loaded relation index. */
   hasCachedRelation(relation: Relation): boolean {
+    this.loadSyncIfCold();
     return this.relationKeyMap.has(relationKeyOf(relation));
   }
 
@@ -1791,6 +1863,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Array of relations where entity is the source
    */
   getRelationsFrom(entityName: string): Relation[] {
+    this.loadSyncIfCold();
     return this.relationIndex.getRelationsFrom(entityName);
   }
 
@@ -1803,6 +1876,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Array of relations where entity is the target
    */
   getRelationsTo(entityName: string): Relation[] {
+    this.loadSyncIfCold();
     return this.relationIndex.getRelationsTo(entityName);
   }
 
@@ -1815,10 +1889,12 @@ export class GraphStorage implements IGraphStorage {
    * @returns Array of all relations involving the entity
    */
   getRelationsFor(entityName: string): Relation[] {
+    this.loadSyncIfCold();
     return this.relationIndex.getRelationsFor(entityName);
   }
 
   getRelationsInGraphOrder(entityName: string): Relation[] {
+    this.loadSyncIfCold();
     return this.relationIndex.getRelationsFor(entityName, true);
   }
 
@@ -1829,6 +1905,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns True if entity has any relations
    */
   hasRelations(entityName: string): boolean {
+    this.loadSyncIfCold();
     return this.relationIndex.hasRelations(entityName);
   }
 
@@ -1845,6 +1922,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Set of entity names
    */
   getEntitiesByObservationWord(word: string): Set<string> {
+    this.loadSyncIfCold();
     return this.observationIndex.getEntitiesWithWord(word);
   }
 
@@ -1858,6 +1936,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Set of entity names containing any of the words
    */
   getEntitiesByAnyObservationWord(words: string[]): Set<string> {
+    this.loadSyncIfCold();
     return this.observationIndex.getEntitiesWithAnyWord(words);
   }
 
@@ -1871,6 +1950,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Set of entity names containing all of the words
    */
   getEntitiesByAllObservationWords(words: string[]): Set<string> {
+    this.loadSyncIfCold();
     return this.observationIndex.getEntitiesWithAllWords(words);
   }
 
