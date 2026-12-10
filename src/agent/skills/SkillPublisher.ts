@@ -200,6 +200,7 @@ export class SkillPublisher {
    * @throws ValidationError when `dir` is not confined to the root.
    */
   async importSkills(dir: string): Promise<ImportReport> {
+    await this.storage.ensureLoaded();
     const root = await resolveConfinedTreeDir(dir, this.root);
     const report: ImportReport = { absorbed: [], unchanged: [], conflicts: [], parseErrors: [], unmatched: [] };
     await recoverPublishedTree(root);

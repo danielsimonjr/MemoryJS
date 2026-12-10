@@ -147,6 +147,7 @@ export async function applyGuardedEdit(
   change: GuardedChange,
   deps: GuardedEditContext,
 ): Promise<GuardedEditResult> {
+  await deps.storage.ensureLoaded();
   const failureEntity = deps.storage.getEntityByName(failureId);
   if (failureEntity === undefined || !isFailureMemory(failureEntity)) {
     throw new GuardedEditError('failure-not-found', `Failure '${failureId}' was not found`);
@@ -629,6 +630,7 @@ export async function noteHelped(
   taskId: string,
   deps: GuardedEditContext,
 ): Promise<Entity> {
+  await deps.storage.ensureLoaded();
   const entity = loadVersionEntity(deps.storage, versionName);
   assertTaskEntity(deps.storage, taskId);
 
@@ -678,6 +680,7 @@ export async function retire(
   reason: string,
   deps: GuardedEditContext,
 ): Promise<Entity> {
+  await deps.storage.ensureLoaded();
   validateNonEmpty(reason, 'reason', 'retire');
   const entity = loadVersionEntity(deps.storage, versionName);
   assertTaskEntity(deps.storage, taskId);

@@ -301,6 +301,7 @@ export class ProspectiveMemoryManager {
    * distinguish typo / already-fired / already-cancelled / actual cancel.
    */
   async cancel(entityName: string): Promise<CancelResult> {
+    await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(entityName);
     if (!entity || !isProspectiveMemory(entity)) return 'not-found';
     switch (entity.lifecycle.status) {

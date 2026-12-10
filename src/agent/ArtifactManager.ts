@@ -115,6 +115,7 @@ export class ArtifactManager {
    * @throws Error If a unique name cannot be found after 10 attempts
    */
   async createArtifact(options: CreateArtifactOptions): Promise<ArtifactEntity> {
+    await this.storage.ensureLoaded();
     const { content, toolName, artifactType, description, sessionId, taskId } = options;
     const now = new Date();
 

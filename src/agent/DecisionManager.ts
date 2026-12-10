@@ -253,6 +253,7 @@ export class DecisionManager {
     success: 'accepted' | 'rejected',
     buildLifecycle: (now: IsoDateTime) => DecisionLifecycle,
   ): Promise<AcceptDecisionResult | RejectDecisionResult> {
+    await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(id);
     if (!isDecisionMemory(entity)) return 'not-found';
     const cur = entity.decisionRecord;
@@ -269,6 +270,7 @@ export class DecisionManager {
     id: DecisionId | string,
     by: DecisionId,
   ): Promise<SupersedeDecisionResult> {
+    await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(id);
     if (!isDecisionMemory(entity)) return 'not-found';
     const replacement = this.storage.getEntityByName(by);

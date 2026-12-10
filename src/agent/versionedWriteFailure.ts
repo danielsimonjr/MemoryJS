@@ -35,7 +35,7 @@ export type VersionedPatchFailure = 'not-found' | 'conflict' | 'vanished-mid-upd
 /** Arguments for {@link patchVersionedRecord}. */
 export interface PatchVersionedRecordOptions<E extends Entity, R> {
   /** Storage consulted for the current entity (a synchronous in-memory lookup). */
-  storage: { getEntityByName(name: string): Entity | undefined };
+  storage: { getEntityByName(name: string): Entity | undefined; ensureLoaded(): Promise<void> };
   /** Manager that performs the versioned write. */
   entityManager: EntityManager;
   /** Entity name to patch. */
@@ -62,6 +62,7 @@ export interface PatchVersionedRecordOptions<E extends Entity, R> {
 export async function patchVersionedRecord<E extends Entity, R>(
   options: PatchVersionedRecordOptions<E, R>,
 ): Promise<R | VersionedPatchFailure> {
+  await options.storage.ensureLoaded();
   const entity = options.storage.getEntityByName(options.id);
   if (!entity || !options.asTarget(entity)) return 'not-found';
   const done = options.already(entity);

@@ -145,6 +145,7 @@ export class PracticeTaskGenerator {
    * @throws AbortError when the signal aborts.
    */
   async generate(input: GenerateTasksInput): Promise<GeneratedTasks> {
+    await this.storage.ensureLoaded();
     throwIfAbortedSignal(input.signal);
     const count = input.count ?? DEFAULT_TASK_COUNT;
     const leaves = input.nodes.filter((n) => n.level === 0);

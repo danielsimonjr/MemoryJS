@@ -176,6 +176,7 @@ export class FailureManager {
   async recordMany(
     items: ReadonlyArray<{ input: FailureInput; options?: FailureEntityOptions }>,
   ): Promise<Array<FailureRecord | undefined>> {
+    await this.storage.ensureLoaded();
     if (items.length === 0) return [];
     const built: Array<{ record: FailureRecord; entity: FailureEntity }> = [];
     for (const { input, options = {} } of items) built.push(await this.buildFailure(input, options));

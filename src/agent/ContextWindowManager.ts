@@ -856,6 +856,7 @@ export class ContextWindowManager {
   async retrieveWithBudgetAllocation(
     options: ContextRetrievalOptions
   ): Promise<ContextPackage> {
+    await this.storage.ensureLoaded();
     // Apply profile settings if specified
     const resolvedOptions = options.profile
       ? this.applyProfile(options)

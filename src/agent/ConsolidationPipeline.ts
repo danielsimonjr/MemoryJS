@@ -330,6 +330,7 @@ export class ConsolidationPipeline {
     entityName: string,
     targetType: MemoryType
   ): Promise<AgentEntity> {
+    await this.storage.ensureLoaded();
     const agentEntity = requireWorkingMemoryEntity(this.storage, entityName);
 
     const now = new Date().toISOString();
@@ -611,6 +612,7 @@ export class ConsolidationPipeline {
     entityName: string,
     threshold?: number
   ): Promise<SummarizationResult> {
+    await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(entityName);
     if (!entity || !isAgentEntity(entity)) {
       return {
@@ -872,6 +874,7 @@ export class ConsolidationPipeline {
     entityNames: string[],
     strategy: MemoryMergeStrategy
   ): Promise<MergeResult> {
+    await this.storage.ensureLoaded();
     if (entityNames.length < 2) {
       throw new Error('Need at least 2 entities to merge');
     }

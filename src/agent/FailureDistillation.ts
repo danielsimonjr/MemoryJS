@@ -85,6 +85,7 @@ export class FailureDistillation {
    * @returns Distillation result with lessons and created entity names
    */
   async distillFromSession(sessionId: string): Promise<FailureDistillationResult> {
+    await this.storage.ensureLoaded();
     const emptyResult: FailureDistillationResult = {
       sessionId,
       lessons: [],

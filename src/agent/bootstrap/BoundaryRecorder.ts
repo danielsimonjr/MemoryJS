@@ -121,6 +121,7 @@ export class BoundaryRecorder {
    * @throws ValidationError when another region with the same slug is already recorded.
    */
   async record(input: RecordCoverageInput): Promise<CoverageRecord> {
+    await this.storage.ensureLoaded();
     const record: CoverageRecord = {
       region: input.region,
       status: input.status,

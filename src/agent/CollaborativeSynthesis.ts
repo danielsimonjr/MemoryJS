@@ -143,6 +143,7 @@ export class CollaborativeSynthesis {
    * @returns SynthesisResult with scored neighbors and synthesized observations
    */
   async synthesize(seedEntityName: string, context: SalienceContext = {}): Promise<SynthesisResult> {
+    await this.storage.ensureLoaded();
     // 1. BFS traversal to collect all reachable neighbors within maxDepth
     const traversalResult = this.traversal.bfs(seedEntityName, {
       maxDepth: this.config.maxDepth,

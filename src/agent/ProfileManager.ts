@@ -162,6 +162,7 @@ export class ProfileManager {
    * @returns Array of newly added facts (without prefix)
    */
   async extractFromSession(sessionId: string): Promise<string[]> {
+    await this.storage.ensureLoaded();
     if (!this.sessionManager || !this.salienceEngine) {
       return [];
     }

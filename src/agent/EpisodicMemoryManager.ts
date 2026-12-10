@@ -363,6 +363,7 @@ export class EpisodicMemoryManager {
     entityName: string,
     relationType: string,
   ): Promise<AgentEntity | undefined> {
+    await this.storage.ensureLoaded();
     const relations = this.storage.getRelationsFrom(entityName);
 
     for (const rel of relations) {
@@ -389,6 +390,7 @@ export class EpisodicMemoryManager {
     causeEntity: string,
     effectEntity: string
   ): Promise<void> {
+    await this.storage.ensureLoaded();
     // Verify both entities exist
     const cause = this.storage.getEntityByName(causeEntity);
     const effect = this.storage.getEntityByName(effectEntity);
@@ -415,6 +417,7 @@ export class EpisodicMemoryManager {
     entityName: string,
     direction: 'causes' | 'caused_by'
   ): Promise<AgentEntity[]> {
+    await this.storage.ensureLoaded();
     const visited = new Set<string>();
     const chain: AgentEntity[] = [];
 
@@ -452,6 +455,7 @@ export class EpisodicMemoryManager {
    * @returns Events that directly caused this event
    */
   async getDirectCauses(entityName: string): Promise<AgentEntity[]> {
+    await this.storage.ensureLoaded();
     return this.directCausalNeighbours(entityName, 'causes');
   }
 
@@ -462,6 +466,7 @@ export class EpisodicMemoryManager {
    * @returns Events that were directly caused by this event
    */
   async getDirectEffects(entityName: string): Promise<AgentEntity[]> {
+    await this.storage.ensureLoaded();
     return this.directCausalNeighbours(entityName, 'effects');
   }
 

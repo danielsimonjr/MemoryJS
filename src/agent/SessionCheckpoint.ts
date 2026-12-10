@@ -162,6 +162,7 @@ export class SessionCheckpointManager {
    * @throws Error if session not found or not active/suspended
    */
   async checkpoint(sessionId: string, name?: string): Promise<SessionCheckpointData> {
+    await this.storage.ensureLoaded();
     const session = this.getSessionEntity(sessionId);
     if (session.status !== 'active' && session.status !== 'suspended') {
       throw new Error(`Cannot checkpoint session with status '${session.status}': ${sessionId}`);
@@ -230,6 +231,7 @@ export class SessionCheckpointManager {
    * @throws Error if checkpoint not found
    */
   async restore(checkpointId: string): Promise<void> {
+    await this.storage.ensureLoaded();
     const checkpoint = await this.findCheckpointById(checkpointId);
     if (!checkpoint) {
       throw new Error(`Checkpoint not found: ${checkpointId}`);
@@ -267,6 +269,7 @@ export class SessionCheckpointManager {
    * @throws Error if session not found
    */
   async listCheckpoints(sessionId: string): Promise<SessionCheckpointData[]> {
+    await this.storage.ensureLoaded();
     const session = this.getSessionEntity(sessionId);
     await this.migrateSessionLegacyCheckpoints(session);
     return this.collectCheckpoints(sessionId);
@@ -318,6 +321,7 @@ export class SessionCheckpointManager {
    * @throws Error if session not found or not active
    */
   async sleep(sessionId: string): Promise<string> {
+    await this.storage.ensureLoaded();
     const session = this.getSessionEntity(sessionId);
     if (session.status !== 'active') {
       throw new Error(`Cannot sleep session with status '${session.status}': ${sessionId}`);
@@ -353,6 +357,7 @@ export class SessionCheckpointManager {
    *         or specified checkpoint not found
    */
   async wake(sessionId: string, checkpointId?: string): Promise<void> {
+    await this.storage.ensureLoaded();
     const session = this.getSessionEntity(sessionId);
     if (session.status !== 'suspended') {
       throw new Error(`Cannot wake session with status '${session.status}': ${sessionId}`);

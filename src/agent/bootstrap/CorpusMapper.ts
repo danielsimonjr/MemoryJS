@@ -197,6 +197,7 @@ export class CorpusMapper {
    * @throws AbortError when the signal aborts.
    */
   async map(sources: CorpusSource[], options: CorpusMapOptions = {}): Promise<NavigationMap> {
+    await this.storage.ensureLoaded();
     if (sources.length === 0) return { rootId: undefined, levels: 0, nodeCount: 0, conflicts: [] };
     const shardSize = options.shardSize ?? DEFAULT_SHARD_SIZE;
     if (!Number.isInteger(shardSize) || shardSize < 2) {

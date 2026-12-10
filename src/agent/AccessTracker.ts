@@ -114,6 +114,7 @@ export class AccessTracker {
    * @param context - Optional context about the access
    */
   async recordAccess(entityName: string, context?: AccessContext): Promise<void> {
+    await this.storage.ensureLoaded();
     const now = new Date().toISOString();
     const record = this.applyAccess(entityName, context, now);
 
@@ -130,6 +131,7 @@ export class AccessTracker {
    * recorded in parallel with `recordAccess`.
    */
   async recordAccessBatch(names: readonly string[], context: AccessContext): Promise<void> {
+    await this.storage.ensureLoaded();
     if (!hasDeltaPrimitives(this.storage)) {
       await Promise.all(names.map(name => this.recordAccess(name, context)));
       return;
@@ -284,6 +286,7 @@ export class AccessTracker {
     limit: number,
     timeWindowHours?: number
   ): Promise<AgentEntity[]> {
+    await this.storage.ensureLoaded();
     const now = Date.now();
     const windowStart = timeWindowHours
       ? now - timeWindowHours * 60 * 60 * 1000
@@ -324,6 +327,7 @@ export class AccessTracker {
     limit: number,
     withinHours?: number
   ): Promise<AgentEntity[]> {
+    await this.storage.ensureLoaded();
     const now = Date.now();
     const windowStart = withinHours ? now - withinHours * 60 * 60 * 1000 : 0;
 

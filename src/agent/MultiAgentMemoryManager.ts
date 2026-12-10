@@ -350,6 +350,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
     fromAgentId: string,
     toAgentId: string
   ): Promise<AgentEntity | undefined> {
+    await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(memoryName);
     if (!entity || !isAgentEntity(entity)) {
       return undefined;
@@ -396,6 +397,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
     agentId: string,
     visibility: MemoryVisibility
   ): Promise<AgentEntity | null> {
+    await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(memoryName);
     if (!entity || !isAgentEntity(entity)) {
       return null;
@@ -756,6 +758,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
       visibility?: MemoryVisibility;
     }
   ): Promise<AgentEntity | undefined> {
+    await this.storage.ensureLoaded();
     // Check if memory is visible to requesting agent
     if (!this.isMemoryVisible(memoryName, requestingAgentId)) {
       return undefined;
@@ -942,6 +945,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
     requestingAgentId: string,
     strategy?: ConflictStrategy
   ): Promise<ResolutionResult> {
+    await this.storage.ensureLoaded();
     const resolver = this.getConflictResolver();
 
     // Get all memories involved in the conflict
@@ -980,6 +984,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
       conflictStrategy?: ConflictStrategy;
     }
   ): Promise<AgentEntity | undefined> {
+    await this.storage.ensureLoaded();
     if (memoryNames.length < 2) {
       return undefined;
     }

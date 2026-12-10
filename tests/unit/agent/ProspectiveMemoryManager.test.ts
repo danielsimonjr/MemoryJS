@@ -39,6 +39,7 @@ function createMockStorage(
       relations.push(relation);
     }),
     loadGraph: vi.fn(async () => ({ entities, relations })),
+    ensureLoaded: vi.fn(async () => undefined),
     getEntityByName: vi.fn((name: string) => entities.find((e) => e.name === name)),
     getRelationsFrom: vi.fn((name: string) => relations.filter((r) => r.from === name)),
     getRelationsTo: vi.fn((name: string) => relations.filter((r) => r.to === name)),

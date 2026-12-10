@@ -188,6 +188,7 @@ export class SessionManager {
    * ```
    */
   async startSession(options?: StartSessionOptions): Promise<SessionEntity> {
+    await this.storage.ensureLoaded();
     const now = new Date().toISOString();
     const sessionId = options?.sessionId ?? this.generateSessionId();
 
@@ -296,6 +297,7 @@ export class SessionManager {
     status: 'completed' | 'abandoned' = 'completed',
     outcome?: SessionOutcome
   ): Promise<EndSessionResult> {
+    await this.storage.ensureLoaded();
     // Try to get from active sessions first, then storage
     let session = this.activeSessions.get(sessionId);
     if (!session) {
@@ -571,6 +573,7 @@ export class SessionManager {
    * ```
    */
   async linkSessions(sessionIds: string[]): Promise<void> {
+    await this.storage.ensureLoaded();
     if (sessionIds.length < 2) {
       throw new Error('At least 2 sessions required for linking');
     }
@@ -625,6 +628,7 @@ export class SessionManager {
    * ```
    */
   async getSessionChain(sessionId: string): Promise<SessionEntity[]> {
+    await this.storage.ensureLoaded();
     const visited = new Set<string>();
     const chain: SessionEntity[] = [];
 

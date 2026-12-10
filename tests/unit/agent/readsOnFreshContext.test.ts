@@ -4,12 +4,18 @@
  * A first context writes the records through the real writers and closes. A second context opens the
  * same file and calls one public method before anything else. The method must see the stored records.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import { cleanupTempDirs, makeTempJsonlPath, makeTempSqlitePath } from '../../helpers/tempStorage.js';
 
-type Backend = 'jsonl' | 'sqlite';
-const BACKENDS: readonly Backend[] = ['jsonl', 'sqlite'];
+/** `segments` is JSONL with `MEMORY_STORAGE_SEGMENT_COUNT=2`, where a sync read cannot load the file. */
+type Backend = 'jsonl' | 'sqlite' | 'segments';
+const BACKENDS: readonly Backend[] = ['jsonl', 'sqlite', 'segments'];
+
+/** A fresh storage path for `backend`. */
+function pathFor(backend: Backend): string {
+  return backend === 'sqlite' ? makeTempSqlitePath() : makeTempJsonlPath();
+}
 
 const open: ManagerContext[] = [];
 
@@ -20,7 +26,7 @@ afterEach(() => {
 
 /** Open a context of `backend` over `path`. */
 function openContext(backend: Backend, path: string): ManagerContext {
-  const ctx = new ManagerContext({ storagePath: path, storageType: backend });
+  const ctx = new ManagerContext({ storagePath: path, storageType: backend === 'sqlite' ? 'sqlite' : 'jsonl' });
   open.push(ctx);
   return ctx;
 }
@@ -30,7 +36,7 @@ async function reopen<T>(
   backend: Backend,
   setup: (ctx: ManagerContext) => Promise<T>,
 ): Promise<{ ctx: ManagerContext; data: T }> {
-  const path = backend === 'jsonl' ? makeTempJsonlPath() : makeTempSqlitePath();
+  const path = pathFor(backend);
   const first = openContext(backend, path);
   const data = await setup(first);
   first.close();
@@ -48,6 +54,15 @@ const failureInput = {
 
 for (const backend of BACKENDS) {
   describe(`agent managers on a fresh context [${backend}]`, () => {
+    const savedSegments = process.env.MEMORY_STORAGE_SEGMENT_COUNT;
+    beforeEach(() => {
+      if (backend === 'segments') process.env.MEMORY_STORAGE_SEGMENT_COUNT = '2';
+    });
+    afterEach(() => {
+      if (savedSegments === undefined) delete process.env.MEMORY_STORAGE_SEGMENT_COUNT;
+      else process.env.MEMORY_STORAGE_SEGMENT_COUNT = savedSegments;
+    });
+
     it('SessionManager.startSession refuses a stored session id', async () => {
       const { ctx } = await reopen(backend, async (c) => {
         await c.agentMemory().sessionManager.startSession({ sessionId: 's1' });
@@ -145,18 +160,14 @@ for (const backend of BACKENDS) {
       expect(updated?.visibility).toBe('public');
     });
 
-    it('a sync name lookup finds a stored intention', async () => {
+    it('ProspectiveMemoryManager.cancel finds a stored intention', async () => {
       const { ctx, data } = await reopen(backend, async (c) =>
         (await c.prospectiveMemory.scheduleAt('remind', new Date(Date.now() + 3_600_000))).name);
-      expect(ctx.storage.getEntityByName(data)?.name).toBe(data);
+      expect(await ctx.prospectiveMemory.cancel(data)).toBe('cancelled');
     });
 
-    // The persistence allowlists do not hold `trigger`, `action` and `lifecycle`, so a stored intention
-    // is not a prospective memory after a restart and `cancel` returns 'not-found'.
-    it.todo('ProspectiveMemoryManager.cancel finds a stored intention after a restart');
-
     it('AccessTracker.recordAccess persists the count of a stored memory', async () => {
-      const path = backend === 'jsonl' ? makeTempJsonlPath() : makeTempSqlitePath();
+      const path = pathFor(backend);
       const first = openContext(backend, path);
       await first.agentMemory().multiAgentManager.createAgentMemory('default', { name: 'm1', observations: ['x'] });
       first.close();

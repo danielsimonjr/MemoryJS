@@ -580,6 +580,7 @@ export class DecayEngine {
     entityName: string,
     options?: ReinforcementOptions
   ): Promise<void> {
+    await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(entityName);
     if (!entity) {
       throw new Error(`Entity not found: ${entityName}`);
@@ -615,6 +616,7 @@ export class DecayEngine {
     entityNames: readonly string[],
     options?: BatchReinforcementOptions
   ): Promise<void> {
+    await this.storage.ensureLoaded();
     if (entityNames.length === 0) return;
 
     const entities = entityNames.map((name) => {
