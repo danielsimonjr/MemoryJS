@@ -2307,6 +2307,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../types/agent-memory.js` | `toIsoDateTime` | Import |
 | `./types.js` | `LoadedKnowledge` | Import (type-only) |
 | `../../utils/logger.js` | `logger` | Import |
+| `../../utils/ownValue.js` | `ownValue` | Import |
 | `../../utils/textSimilarity.js` | `ENGLISH_STOPWORDS_SMALL, tokenSetWithoutStopwords` | Import |
 | `./llmJson.js` | `ABORTED, describeError, escapeProse, extractJsonObject, fencedText, inlineSafe, raceAbort` | Import |
 
@@ -2386,6 +2387,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./LeafLearner.js` | `DiagnoserLike, KnowledgeEditorLike, LeafCallContext` | Import (type-only) |
 | `./types.js` | `LoadedKnowledge` | Import (type-only) |
 | `../../types/skills.js` | `KnowledgeRevisionRecord` | Import (type-only) |
+| `../../utils/ownValue.js` | `ownValue` | Import |
 
 **Exports:**
 - Interfaces: `LeafDepsParts`, `LeafLearnerDeps`
@@ -8218,7 +8220,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 140840 |
+| Total Lines of Code | 140842 |
 | Total Exports | 3136 |
 | Total Re-exports | 1866 |
 | Total Classes | 310 |

@@ -9336,6 +9336,12 @@
             ]
           },
           {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
+            ]
+          },
+          {
             "file": "../../utils/textSimilarity.js",
             "imports": [
               "ENGLISH_STOPWORDS_SMALL",
@@ -9706,6 +9712,12 @@
               "KnowledgeRevisionRecord"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
+            ]
           }
         ],
         "exports": [
@@ -32210,7 +32222,7 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 140840,
+    "totalLinesOfCode": 140842,
     "totalExports": 3136,
     "totalClasses": 310,
     "totalInterfaces": 884,

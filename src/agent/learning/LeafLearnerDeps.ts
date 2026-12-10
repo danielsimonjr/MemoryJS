@@ -16,6 +16,7 @@ import type { KnowledgeEditContext, KnowledgeEditor } from './KnowledgeEditor.js
 import type { DiagnoserLike, KnowledgeEditorLike, LeafCallContext } from './LeafLearner.js';
 import type { LoadedKnowledge } from './types.js';
 import type { KnowledgeRevisionRecord } from '../../types/skills.js';
+import { ownValue } from '../../utils/ownValue.js';
 
 /** Parts needed to build the leaf learner's diagnoser and editor adapters. */
 export interface LeafDepsParts {
@@ -78,7 +79,7 @@ export function createLeafLearnerDeps(parts: LeafDepsParts): LeafLearnerDeps {
       const items: DiagnoseItem[] = failed.map(({ task, feedback, answer }) => ({
         task,
         feedback,
-        result: answer ?? c.results[task.id] ?? NO_ANSWER,
+        result: answer ?? ownValue(c.results, task.id) ?? NO_ANSWER,
       }));
       return parts.diagnoser.diagnose(c.round, items, knowledge, {
         ...(parts.sessionId !== undefined ? { sessionId: parts.sessionId } : {}),

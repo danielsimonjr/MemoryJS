@@ -4,7 +4,10 @@
  * The learning code keeps per-task data in plain objects keyed by task id. A lookup for a task
  * without an entry must read as "absent" and must not return `Object.prototype` members.
  */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { KnowledgeEditor } from '../../../../src/agent/learning/KnowledgeEditor.js';
+import { createLeafLearnerDeps } from '../../../../src/agent/learning/LeafLearnerDeps.js';
+import { decideValidation, type ValidationPlan } from '../../../../src/agent/learning/RevisionValidator.js';
 import { summarize } from '../../../../src/agent/learning/LeafLearnerStore.js';
 import { split } from '../../../../src/agent/learning/SplitStrategies.js';
 import {
@@ -17,7 +20,7 @@ import {
 import { summarizeChild } from '../../../../src/agent/learning/RecursiveDrive.js';
 import { LeafLearner } from '../../../../src/agent/learning/LeafLearner.js';
 import { GraphStorage } from '../../../../src/core/GraphStorage.js';
-import type { Feedback, TaskRecord } from '../../../../src/types/learning.js';
+import type { Diagnosis, Feedback, TaskRecord } from '../../../../src/types/learning.js';
 import { cleanupTempDirs, makeTempJsonlPath } from '../../../helpers/tempStorage.js';
 import { makeRepo, makeTraces, scriptedEditor, stubDiagnoser, taskFor } from './leafFixtures.js';
 
@@ -98,5 +101,67 @@ describe('task ids that name an inherited object member', () => {
     await learner.submit(traceId, 'solve', { toString: null });
     const step = await learner.next(traceId);
     expect(step.kind).not.toBe('judge');
+  });
+});
+
+describe('inherited task ids in the editor, the leaf adapters and the validator', () => {
+  const knowledge = { markdown: '', skillIds: [], instructionSetIds: [], failureIds: [], tokens: 0 };
+  const diagnosisFor = (taskId: string): Diagnosis => ({
+    taskId,
+    kind: 'missing-knowledge',
+    summary: 's',
+    evidenceAddrs: [],
+    relatedSkillIds: [],
+    confidence: 0.5,
+  });
+
+  it('KnowledgeEditor reports a diagnosis whose id is only inherited as task not found', async () => {
+    const rev = await new KnowledgeEditor({}).edit([diagnosisFor('constructor')], {
+      tasks: {},
+      results: {},
+      knowledge,
+      round: 0,
+      baseSnapshotId: 'K-0',
+    });
+    expect(rev.ops).toEqual([]);
+    expect(rev.rationale).toContain('constructor: task not found, no op');
+  });
+
+  it('KnowledgeEditor drafts from "no solver answer" when only the inherited member exists for the result', async () => {
+    const rev = await new KnowledgeEditor({}).edit([diagnosisFor('toString')], {
+      tasks: Object.fromEntries([['toString', task('toString')]]),
+      results: {},
+      knowledge,
+      round: 0,
+      baseSnapshotId: 'K-0',
+    });
+    const op = rev.ops[0];
+    if (op?.op !== 'skill.add') throw new Error('expected skill.add');
+    expect(op.skill.body).toContain('(none)');
+  });
+
+  it('the leaf diagnoser adapter gives a failed task without an answer the empty answer', async () => {
+    const diagnose = vi.fn(async () => []);
+    const deps = createLeafLearnerDeps({
+      diagnoser: { diagnose } as never,
+      editor: {} as never,
+      round: () => 0,
+      tasks: () => ({}),
+      results: () => ({}),
+      feedback: () => ({}),
+      baseSnapshotId: () => 'K-0',
+    });
+    const feedback: Feedback = { taskId: 'constructor', criteria: [], allPass: false, source: 'judge' };
+    await deps.diagnoser.diagnose([{ task: task('constructor'), feedback }], knowledge);
+    const items = diagnose.mock.calls[0]![1] as Array<{ result: unknown }>;
+    expect(items[0]!.result).toEqual({ answer: '', traceAddrs: [] });
+  });
+
+  it('decideValidation treats a task id that only inherits a member name as failing when passes has no entry', () => {
+    const plan = { affected: ['toString'], sample: ['constructor'] } as unknown as ValidationPlan;
+    const verdict = decideValidation(plan, {});
+    expect(verdict.verdict).toBe('reject');
+    expect(verdict.fixed).toEqual([]);
+    expect(verdict.regressed).toEqual(['constructor']);
   });
 });

@@ -6473,6 +6473,9 @@ modules:
         - file: ../../utils/logger.js
           imports:
             - logger
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
         - file: ../../utils/textSimilarity.js
           imports:
             - ENGLISH_STOPWORDS_SMALL
@@ -6732,6 +6735,9 @@ modules:
           imports:
             - KnowledgeRevisionRecord
           typeOnly: true
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
       exports:
         - createLeafLearnerDeps
       interfaces:
@@ -22730,7 +22736,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 140840
+  totalLinesOfCode: 140842
   totalExports: 3136
   totalClasses: 310
   totalInterfaces: 884

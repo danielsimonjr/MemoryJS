@@ -746,7 +746,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 375
+      "loc": 376
     },
     {
       "file": "src/agent/learning/LeafApply.ts",
@@ -774,7 +774,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 114
+      "loc": 115
     },
     {
       "file": "src/agent/learning/LeafLearnerOptions.ts",
@@ -4281,7 +4281,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 103
+      "loc": 168
     },
     {
       "file": "tests/unit/agent/learning/InProcessLearnHandler.concurrency.test.ts",

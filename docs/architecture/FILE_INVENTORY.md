@@ -144,11 +144,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/index.ts` | src | reachable | 63 |
 | `src/agent/learning/InProcessLearnHandler.ts` | src | reachable | 76 |
 | `src/agent/learning/KeyedMutex.ts` | src | reachable | 41 |
-| `src/agent/learning/KnowledgeEditor.ts` | src | reachable | 375 |
+| `src/agent/learning/KnowledgeEditor.ts` | src | reachable | 376 |
 | `src/agent/learning/LeafApply.ts` | src | reachable | 93 |
 | `src/agent/learning/LeafLearner.ts` | src | reachable | 414 |
 | `src/agent/learning/LeafLearnerContext.ts` | src | reachable | 296 |
-| `src/agent/learning/LeafLearnerDeps.ts` | src | reachable | 114 |
+| `src/agent/learning/LeafLearnerDeps.ts` | src | reachable | 115 |
 | `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 199 |
 | `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 281 |
 | `src/agent/learning/LeafRound.ts` | src | reachable | 295 |
@@ -649,7 +649,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/ChildKnowledgeOverlay.race.test.ts` | tests | test | 148 |
 | `tests/unit/agent/learning/Diagnoser.test.ts` | tests | test | 270 |
 | `tests/unit/agent/learning/DiagnoserBatchDurability.challenger.test.ts` | tests | test | 146 |
-| `tests/unit/agent/learning/InheritedTaskIds.test.ts` | tests | test | 103 |
+| `tests/unit/agent/learning/InheritedTaskIds.test.ts` | tests | test | 168 |
 | `tests/unit/agent/learning/InProcessLearnHandler.concurrency.test.ts` | tests | test | 61 |
 | `tests/unit/agent/learning/KeyedMutex.test.ts` | tests | test | 64 |
 | `tests/unit/agent/learning/KnowledgeEditor.test.ts` | tests | test | 308 |
