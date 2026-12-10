@@ -1,10 +1,5 @@
 /**
- * Query Logger
- *
- * Provides structured logging for search operations.
- * Supports console, file, and callback outputs.
- * Phase 1 Sprint 6: Query Logging and Tracing.
- *
+ * Structured logging for search operations to the console, a JSON-lines file and a callback.
  * @module search/QueryLogger
  */
 
@@ -14,48 +9,24 @@ import type { LogLevel, QueryLogEntry } from '../types/search.js';
 import { readEnvStrictFlag } from '../utils/envConfig.js';
 import { definedOnly } from '../utils/definedOnly.js';
 
-/**
- * Configuration for QueryLogger.
- */
+/** Configuration of a QueryLogger; unset fields read the MEMORY_QUERY_LOG* environment variables. */
 export interface QueryLoggerConfig {
-  /** Minimum log level to output */
   level?: LogLevel;
-  /** Log to console */
   console?: boolean;
-  /** Log to file path */
   filePath?: string;
-  /** Custom callback for log entries */
   callback?: (entry: QueryLogEntry) => void;
-  /** Include timestamps in console output */
   timestamps?: boolean;
 }
 
-const LOG_LEVELS: Record<LogLevel, number> = {
-  debug: 0,
-  info: 1,
-  warn: 2,
-  error: 3,
-};
+const LOG_LEVELS: Record<LogLevel, number> = { debug: 0, info: 1, warn: 2, error: 3 };
 
-/**
- * Query logger for search operations.
- *
- * @example
- * ```typescript
- * const logger = new QueryLogger({ level: 'debug', console: true });
- * logger.logQueryStart('q123', 'hello world', 'ranked');
- * // ... search executes ...
- * logger.logQueryEnd('q123', 150, 10);
- * ```
- */
+/** Query logger that drops events below its level and never lets an output failure reach the search. */
 export class QueryLogger {
-  private readonly config: Required<Omit<QueryLoggerConfig, 'callback'>> & {
-    callback?: (entry: QueryLogEntry) => void;
-  };
+  private readonly config: Required<Omit<QueryLoggerConfig, 'callback'>> & Pick<QueryLoggerConfig, 'callback'>;
 
   constructor(config: QueryLoggerConfig = {}) {
     this.config = {
-      level: config.level ?? (process.env.MEMORY_QUERY_LOG_LEVEL as LogLevel) ?? 'info',
+      level: config.level ?? (process.env.MEMORY_QUERY_LOG_LEVEL as LogLevel | undefined) ?? 'info',
       console: config.console ?? readEnvStrictFlag('MEMORY_QUERY_LOGGING'),
       filePath: config.filePath ?? process.env.MEMORY_QUERY_LOG_FILE ?? '',
       callback: config.callback,
@@ -63,75 +34,34 @@ export class QueryLogger {
     };
   }
 
-  /**
-   * Check if logging is enabled (any output configured).
-   */
   isEnabled(): boolean {
     return this.config.console || !!this.config.filePath || !!this.config.callback;
   }
 
-  /**
-   * Log the start of a query.
-   */
   logQueryStart(queryId: string, queryText: string, queryType: string): void {
-    this.log('info', 'query_start', {
-      queryId,
-      queryText,
-      queryType,
-    });
+    this.log('info', 'query_start', { queryId, queryText, queryType });
   }
 
-  /**
-   * Log the end of a query.
-   */
   logQueryEnd(queryId: string, durationMs: number, resultCount: number): void {
-    this.log('info', 'query_end', {
-      queryId,
-      duration: durationMs,
-      resultCount,
-    });
+    this.log('info', 'query_end', { queryId, duration: durationMs, resultCount });
   }
 
-  /**
-   * Log a query stage.
-   */
-  logStage(
-    queryId: string,
-    stage: string,
-    durationMs: number,
-    metadata?: Record<string, unknown>
-  ): void {
-    this.log('debug', `stage_${stage}`, {
-      queryId,
-      duration: durationMs,
-      metadata,
-    });
+  logStage(queryId: string, stage: string, durationMs: number, metadata?: Record<string, unknown>): void {
+    this.log('debug', `stage_${stage}`, { queryId, duration: durationMs, metadata });
   }
 
-  /**
-   * Log a debug message.
-   */
   debug(queryId: string, message: string, metadata?: Record<string, unknown>): void {
     this.log('debug', message, { queryId, metadata });
   }
 
-  /**
-   * Log an info message.
-   */
   info(queryId: string, message: string, metadata?: Record<string, unknown>): void {
     this.log('info', message, { queryId, metadata });
   }
 
-  /**
-   * Log a warning.
-   */
   warn(queryId: string, message: string, metadata?: Record<string, unknown>): void {
     this.log('warn', message, { queryId, metadata });
   }
 
-  /**
-   * Log an error.
-   */
   error(queryId: string, message: string, error?: Error): void {
     this.log('error', message, {
       queryId,
@@ -140,9 +70,8 @@ export class QueryLogger {
   }
 
   private log(level: LogLevel, event: string, data: Partial<QueryLogEntry>): void {
-    if (LOG_LEVELS[level] < LOG_LEVELS[this.config.level]) {
-      return;
-    }
+    const { config } = this;
+    if (LOG_LEVELS[level] < LOG_LEVELS[config.level]) return;
 
     const entry: QueryLogEntry = {
       timestamp: new Date().toISOString(),
@@ -152,48 +81,39 @@ export class QueryLogger {
       ...data,
     };
 
-    // Console output
-    if (this.config.console) {
-      const prefix = this.config.timestamps ? `[${entry.timestamp}] ` : '';
-      const msg = `${prefix}[${level.toUpperCase()}] ${event} - ${JSON.stringify(definedOnly(data))}`;
+    if (config.console) {
+      const prefix = config.timestamps ? `[${entry.timestamp}] ` : '';
+      const message = `${prefix}[${level.toUpperCase()}] ${event} - ${JSON.stringify(definedOnly(data))}`;
       switch (level) {
         case 'debug':
-          console.debug(msg);
+          console.debug(message);
           break;
         case 'info':
-          console.info(msg);
+          console.info(message);
           break;
         case 'warn':
-          console.warn(msg);
+          console.warn(message);
           break;
         case 'error':
-          console.error(msg);
+          console.error(message);
           break;
       }
     }
-
-    // File output
-    if (this.config.filePath) {
+    if (config.filePath) {
       try {
-        appendFileSync(this.config.filePath, JSON.stringify(entry) + '\n');
+        appendFileSync(config.filePath, JSON.stringify(entry) + '\n');
       } catch {
-        // Silently fail file writes to not disrupt search operations
+        // A failed file write must not disrupt the search.
       }
     }
-
-    // Callback
-    if (this.config.callback) {
-      try {
-        this.config.callback(entry);
-      } catch {
-        // Silently fail callbacks to not disrupt search operations
-      }
+    try {
+      config.callback?.(entry);
+    } catch {
+      // A failing callback must not disrupt the search.
     }
   }
 
-  /**
-   * Generate a unique query ID.
-   */
+  /** Returns a unique query id of the form q_<time>_<12 hex characters>. */
   static generateQueryId(): string {
     return `q_${Date.now()}_${randomBytes(6).toString('hex')}`;
   }

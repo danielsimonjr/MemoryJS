@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 433
   totalModules: 12
-  totalExports: 3138
+  totalExports: 3139
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -15789,7 +15789,7 @@ modules:
       classes:
         - BooleanSearch
     src/search/EarlyTerminationManager.ts:
-      description: Early Termination Manager
+      description: Layered hybrid search that stops once the collected results are adequate.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
@@ -15805,11 +15805,8 @@ modules:
           typeOnly: true
         - file: ./QueryCostEstimator.js
           imports:
-            - SearchLayer
-          typeOnly: true
-        - file: ./QueryCostEstimator.js
-          imports:
             - QueryCostEstimator
+            - SearchLayer
       exports:
         - EarlyTerminationManager
       classes:
@@ -16152,7 +16149,7 @@ modules:
       constants:
         - DEFAULT_INDEXER_OPTIONS
     src/search/LLMQueryPlanner.ts:
-      description: LLM Query Planner
+      description: Turns natural language queries into structured query objects, with an LLM or a keyword fallback.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
@@ -16168,7 +16165,7 @@ modules:
         - StructuredQuery
         - LLMQueryPlannerConfig
     src/search/LLMSearchExecutor.ts:
-      description: LLM Search Executor
+      description: Executes a StructuredQuery against the search manager, merging results by entity name.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
@@ -16286,7 +16283,7 @@ modules:
         - IndexMemoryUsage
         - PostingListResult
     src/search/ParallelSearchExecutor.ts:
-      description: Parallel Search Executor
+      description: Runs the semantic, lexical and symbolic search layers concurrently with per-layer timing and failure isolation.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
@@ -16378,7 +16375,7 @@ modules:
         - QuantizedSearchResult
         - QuantizedVectorStoreOptions
     src/search/QueryAnalyzer.ts:
-      description: Query Analyzer
+      description: Rule-based extraction of entities, time, question type and complexity from a query.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
@@ -16414,7 +16411,7 @@ modules:
         - TokenEstimationOptions
         - AdaptiveDepthConfig
     src/search/QueryLogger.ts:
-      description: Query Logger
+      description: Structured logging for search operations to the console, a JSON-lines file and a callback.
       externalDependencies: []
       nodeDependencies:
         - module: fs
@@ -16442,14 +16439,13 @@ modules:
       interfaces:
         - QueryLoggerConfig
     src/search/QueryParser.ts:
-      description: Query Parser
+      description: Query parser for phrase, wildcard, proximity, field and boolean search syntax.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
         - file: ../types/search.js
           imports:
             - QueryNode
-            - BooleanOpNode
           typeOnly: true
       exports:
         - matchesPhrase
@@ -16463,7 +16459,7 @@ modules:
         - isPrefixPattern
         - matchesPrefix
     src/search/QueryPlanCache.ts:
-      description: Query Plan Cache
+      description: Cache for query analysis and plan results with TTL expiry and LRU eviction.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
@@ -16485,23 +16481,30 @@ modules:
         - QueryPlanCacheStats
         - QueryPlanCacheOptions
     src/search/QueryPlanFormatter.ts:
-      description: Query Plan Formatter
+      description: Renders a query plan as an ASCII tree.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
         - file: ../types/index.js
           imports:
             - QueryPlan
+          typeOnly: true
+        - file: ../types/index.js
+          imports:
             - SubQuery
+          reExport: true
           typeOnly: true
       exports:
         - formatQueryPlanAscii
+        - SubQuery
+      reExported:
+        - SubQuery
       interfaces:
         - ExplainPlanResult
       functions:
         - formatQueryPlanAscii
     src/search/QueryPlanner.ts:
-      description: Query Planner - generates execution plans for queries based on analysis.
+      description: Query planner that turns a query analysis into an execution plan.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
@@ -16510,7 +16513,6 @@ modules:
             - QueryAnalysis
             - QueryPlan
             - SubQuery
-            - SymbolicFilters
           typeOnly: true
       exports:
         - QueryPlanner
@@ -16577,7 +16579,7 @@ modules:
       classes:
         - RankedSearch
     src/search/ReflectionManager.ts:
-      description: Reflection Manager
+      description: Reflection-based iterative retrieval that refines the query until the results are adequate.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
@@ -22751,15 +22753,15 @@ reachability:
 statistics:
   totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 140911
-  totalExports: 3138
+  totalLinesOfCode: 139175
+  totalExports: 3139
   totalClasses: 310
   totalInterfaces: 884
   totalFunctions: 746
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 210
-  totalReExports: 1866
+  totalReExports: 1867
   totalTypeOnlyImports: 887
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16

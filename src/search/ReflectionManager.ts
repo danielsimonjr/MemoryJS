@@ -1,9 +1,5 @@
 /**
- * Reflection Manager
- *
- * Phase 11: Implements reflection-based iterative retrieval
- * that refines results until adequate.
- *
+ * Reflection-based iterative retrieval that refines the query until the results are adequate.
  * @module search/ReflectionManager
  */
 
@@ -16,98 +12,111 @@ import type {
 import type { HybridSearchManager } from './HybridSearchManager.js';
 import type { QueryAnalyzer } from './QueryAnalyzer.js';
 
-/**
- * Options for reflection-based retrieval.
- */
+/** Options of reflection-based retrieval; an unset field takes its default. */
 export interface ReflectionOptions {
-  /** Maximum number of reflection iterations (default: 3) */
   maxIterations?: number;
-  /** Adequacy threshold 0-1 (default: 0.7) */
   adequacyThreshold?: number;
-  /** Minimum results required (default: 3) */
   minResults?: number;
-  /** Hybrid search options */
   searchOptions?: Partial<HybridSearchOptions>;
-  /** Phase 12 Sprint 4: Progressive limit increase factor (default: 1.5) */
   limitIncreaseFactor?: number;
-  /** Phase 12 Sprint 4: Initial search limit (default: 10) */
   initialLimit?: number;
-  /** Phase 12 Sprint 4: Focus on specific missing info types */
   focusMissingTypes?: boolean;
 }
 
-/**
- * Phase 12 Sprint 4: Refinement history entry.
- */
+/** One iteration of the refinement history. */
 export interface RefinementHistoryEntry {
-  /** Iteration number (1-based) */
   iteration: number;
-  /** Query used in this iteration */
   query: string;
-  /** Search limit used */
   limit: number;
-  /** Results found in this iteration */
   resultsFound: number;
-  /** Adequacy score after this iteration */
   adequacyScore: number;
-  /** Reason for refinement (if not final) */
   refinementReason?: string;
-  /** Missing info types that triggered refinement */
   missingInfoTypes?: string[];
 }
 
-/**
- * Result of reflection-based retrieval.
- */
+/** The outcome of reflection-based retrieval. */
 export interface ReflectionResult {
   results: HybridSearchResult[];
   iterations: number;
   adequate: boolean;
   refinements: string[];
   adequacyScore: number;
-  /** Phase 12 Sprint 4: Detailed refinement history */
   refinementHistory: RefinementHistoryEntry[];
-  /** Phase 12 Sprint 4: Final search limit used */
   finalLimit: number;
 }
 
-/**
- * Reflection Manager for iterative retrieval refinement.
- *
- * Implements the SimpleMem-inspired reflection loop:
- * 1. Execute initial search
- * 2. Check result adequacy
- * 3. If inadequate, refine query and repeat
- * 4. Combine results from all iterations
- *
- * @example
- * ```typescript
- * const reflection = new ReflectionManager(hybridSearch, analyzer);
- * const result = await reflection.retrieveWithReflection(
- *   graph,
- *   'What projects did Alice work on?',
- *   { maxIterations: 3 }
- * );
- * ```
- */
+const PERSON_TYPES = ['person', 'people', 'user', 'employee'];
+const LOCATION_TYPES = ['location', 'place', 'city', 'country', 'address'];
+const MISSING_TYPE_KEYWORDS = new Map([
+  ['person', 'person people who'],
+  ['location', 'location place where'],
+  ['temporal', 'when date time'],
+  ['quantity', 'count number how many'],
+  ['reason', 'reason why because'],
+]);
+
+function findMissingInfoTypes(results: HybridSearchResult[], analysis: QueryAnalysis): string[] {
+  const covered = new Set<string>();
+  for (const { entity } of results) {
+    const type = entity.entityType.toLowerCase();
+    covered.add(type);
+    covered.add('entity');
+    if (PERSON_TYPES.includes(type)) covered.add('person');
+    if (LOCATION_TYPES.includes(type)) covered.add('location');
+    if (entity.createdAt || entity.lastModified) covered.add('temporal');
+  }
+  return analysis.requiredInfoTypes.filter(type => !covered.has(type));
+}
+
+function refineQuery(query: string, results: HybridSearchResult[], analysis: QueryAnalysis): string {
+  const wantsPerson = analysis.requiredInfoTypes.includes('person');
+  if (wantsPerson && !results.some(r => r.entity.entityType.toLowerCase() === 'person')) {
+    return `${query} person people`;
+  }
+  if (analysis.temporalRange && results.length < 3) return `${query} recent history timeline`;
+  const broader = query.replace(/\b(only|just|exactly|specific)\b/gi, '');
+  return broader !== query ? broader.trim() : query;
+}
+
+function refineQueryFocused(
+  query: string,
+  results: HybridSearchResult[],
+  analysis: QueryAnalysis,
+  missing: string[],
+): string {
+  const additions = missing.flatMap(type => MISSING_TYPE_KEYWORDS.get(type) ?? []);
+  return additions.length > 0
+    ? `${query} ${additions.slice(0, 2).join(' ')}`
+    : refineQuery(query, results, analysis);
+}
+
+function refinementReason(refined: string, missing: string[]): string {
+  if (missing.length > 0) return `Added keywords for missing info types: ${missing.join(', ')}`;
+  if (refined.includes('person people')) return 'Expanded query to find person-related entities';
+  if (refined.includes('recent history timeline')) return 'Added temporal context to query';
+  return 'Broadened query by removing constraints';
+}
+
+function adequacyOf(results: HybridSearchResult[], minResults: number): number {
+  const types = new Set(results.map(r => r.entity.entityType));
+  const average = results.length > 0 ? results.reduce((sum, r) => sum + r.scores.combined, 0) / results.length : 0;
+  return (
+    Math.min(results.length / minResults, 1) * 0.4 + Math.min(types.size / 3, 1) * 0.3 + average * 0.3
+  );
+}
+
+/** Retrieves results iteratively, refining the query and raising the limit until the results are adequate. */
 export class ReflectionManager {
   constructor(
-    private hybridSearch: HybridSearchManager,
-    private analyzer: QueryAnalyzer
+    private readonly hybridSearch: HybridSearchManager,
+    private readonly analyzer: QueryAnalyzer,
   ) {}
 
-  /**
-   * Perform retrieval with reflection-based refinement.
-   *
-   * Phase 12 Sprint 4 enhancements:
-   * - Progressive limit increase per round
-   * - Focused query refinement based on missing information
-   * - Detailed refinement history tracking
-   */
+  /** Runs the search, adequacy check and refinement loop and returns the merged results with the history. */
   async retrieveWithReflection(
     graph: ReadonlyKnowledgeGraph,
     query: string,
-    options: ReflectionOptions = {}
+    options: ReflectionOptions = {},
   ): Promise<ReflectionResult> {
     const {
       maxIterations = 3,
@@ -120,85 +129,50 @@ export class ReflectionManager {
     } = options;
 
     const allResults: HybridSearchResult[] = [];
+    const seen = new Set<string>();
     const refinements: string[] = [];
     const refinementHistory: RefinementHistoryEntry[] = [];
+    const analysis = this.analyzer.analyze(query);
     let currentQuery = query;
     let iteration = 0;
     let adequacyScore = 0;
-    let currentLimit = initialLimit;
-
-    // Get initial analysis for tracking
-    const analysis = this.analyzer.analyze(query);
+    let limit = initialLimit;
 
     while (iteration < maxIterations) {
       iteration++;
+      limit = Math.round(initialLimit * Math.pow(limitIncreaseFactor, iteration - 1));
+      const results = await this.hybridSearch.searchWithEntities(graph, currentQuery, { ...searchOptions, limit });
 
-      // Calculate current limit with progressive increase
-      currentLimit = Math.round(initialLimit * Math.pow(limitIncreaseFactor, iteration - 1));
-
-      // Execute search with current limit
-      const results = await this.hybridSearch.searchWithEntities(
-        graph,
-        currentQuery,
-        { ...searchOptions, limit: currentLimit }
-      );
-
-      // Track results found this iteration (before deduplication)
-      const newResultsCount = results.filter(
-        r => !allResults.some(existing => existing.entity.name === r.entity.name)
-      ).length;
-
-      // Add new results (deduplicated)
+      const resultsFound = results.filter(r => !seen.has(r.entity.name)).length;
       for (const result of results) {
-        if (!allResults.some(r => r.entity.name === result.entity.name)) {
+        if (!seen.has(result.entity.name)) {
+          seen.add(result.entity.name);
           allResults.push(result);
         }
       }
 
-      // Check adequacy
-      const iterAnalysis = this.analyzer.analyze(currentQuery);
-      adequacyScore = this.calculateAdequacy(allResults, iterAnalysis, minResults);
+      // The analysis of the current query is unused, but the analyzer call stays observable.
+      this.analyzer.analyze(currentQuery);
+      adequacyScore = adequacyOf(allResults, minResults);
+      const missing = findMissingInfoTypes(allResults, analysis);
 
-      // Determine missing info types
-      const missingInfoTypes = this.findMissingInfoTypes(allResults, analysis);
+      const entry: RefinementHistoryEntry = { iteration, query: currentQuery, limit, resultsFound, adequacyScore };
+      refinementHistory.push(entry);
+      if (adequacyScore >= adequacyThreshold) break;
 
-      // Record history entry
-      const historyEntry: RefinementHistoryEntry = {
-        iteration,
-        query: currentQuery,
-        limit: currentLimit,
-        resultsFound: newResultsCount,
-        adequacyScore,
-      };
-
-      if (adequacyScore >= adequacyThreshold) {
-        refinementHistory.push(historyEntry);
+      const refined =
+        focusMissingTypes && missing.length > 0
+          ? refineQueryFocused(currentQuery, allResults, analysis, missing)
+          : refineQuery(currentQuery, allResults, analysis);
+      if (refined === currentQuery) {
+        entry.refinementReason = 'No further refinement possible';
         break;
       }
 
-      // Refine query if not adequate
-      const refinedQuery = focusMissingTypes && missingInfoTypes.length > 0
-        ? this.refineQueryFocused(currentQuery, allResults, analysis, missingInfoTypes)
-        : this.refineQuery(currentQuery, allResults, analysis);
-
-      if (refinedQuery === currentQuery) {
-        // No refinement possible
-        historyEntry.refinementReason = 'No further refinement possible';
-        refinementHistory.push(historyEntry);
-        break;
-      }
-
-      // Record refinement details in history
-      historyEntry.refinementReason = this.getRefinementReason(
-        currentQuery,
-        refinedQuery,
-        missingInfoTypes
-      );
-      historyEntry.missingInfoTypes = missingInfoTypes;
-      refinementHistory.push(historyEntry);
-
-      refinements.push(refinedQuery);
-      currentQuery = refinedQuery;
+      entry.refinementReason = refinementReason(refined, missing);
+      entry.missingInfoTypes = missing;
+      refinements.push(refined);
+      currentQuery = refined;
     }
 
     return {
@@ -208,166 +182,7 @@ export class ReflectionManager {
       refinements,
       adequacyScore,
       refinementHistory,
-      finalLimit: currentLimit,
+      finalLimit: limit,
     };
-  }
-
-  /**
-   * Find missing information types based on analysis requirements.
-   * @private
-   */
-  private findMissingInfoTypes(
-    results: HybridSearchResult[],
-    analysis: QueryAnalysis
-  ): string[] {
-    const coveredTypes = new Set<string>();
-
-    for (const result of results) {
-      const entityType = result.entity.entityType.toLowerCase();
-      coveredTypes.add(entityType);
-
-      // Map entity types to info types
-      if (['person', 'people', 'user', 'employee'].includes(entityType)) {
-        coveredTypes.add('person');
-      }
-      if (['location', 'place', 'city', 'country', 'address'].includes(entityType)) {
-        coveredTypes.add('location');
-      }
-      if (result.entity.createdAt || result.entity.lastModified) {
-        coveredTypes.add('temporal');
-      }
-      // Entity type covers 'entity' requirement
-      coveredTypes.add('entity');
-    }
-
-    // Find which required types are missing
-    return analysis.requiredInfoTypes.filter(type => !coveredTypes.has(type));
-  }
-
-  /**
-   * Refine query with focus on missing information types.
-   * @private
-   */
-  private refineQueryFocused(
-    query: string,
-    results: HybridSearchResult[],
-    analysis: QueryAnalysis,
-    missingInfoTypes: string[]
-  ): string {
-    const additions: string[] = [];
-
-    for (const missingType of missingInfoTypes) {
-      switch (missingType) {
-        case 'person':
-          additions.push('person people who');
-          break;
-        case 'location':
-          additions.push('location place where');
-          break;
-        case 'temporal':
-          additions.push('when date time');
-          break;
-        case 'quantity':
-          additions.push('count number how many');
-          break;
-        case 'reason':
-          additions.push('reason why because');
-          break;
-      }
-    }
-
-    if (additions.length > 0) {
-      // Add relevant keywords to query
-      return `${query} ${additions.slice(0, 2).join(' ')}`;
-    }
-
-    // Fallback to standard refinement
-    return this.refineQuery(query, results, analysis);
-  }
-
-  /**
-   * Get human-readable reason for refinement.
-   * @private
-   */
-  private getRefinementReason(
-    _originalQuery: string,
-    refinedQuery: string,
-    missingInfoTypes: string[]
-  ): string {
-    if (missingInfoTypes.length > 0) {
-      return `Added keywords for missing info types: ${missingInfoTypes.join(', ')}`;
-    }
-
-    if (refinedQuery.includes('person people')) {
-      return 'Expanded query to find person-related entities';
-    }
-
-    if (refinedQuery.includes('recent history timeline')) {
-      return 'Added temporal context to query';
-    }
-
-    return 'Broadened query by removing constraints';
-  }
-
-  /**
-   * Calculate result adequacy score.
-   */
-  private calculateAdequacy(
-    results: HybridSearchResult[],
-    _analysis: QueryAnalysis,
-    minResults: number
-  ): number {
-    let score = 0;
-    const weights = { quantity: 0.4, diversity: 0.3, relevance: 0.3 };
-
-    // Quantity: Do we have enough results?
-    const quantityScore = Math.min(results.length / minResults, 1);
-    score += quantityScore * weights.quantity;
-
-    // Diversity: Do results cover different entity types?
-    const types = new Set(results.map(r => r.entity.entityType));
-    const diversityScore = Math.min(types.size / 3, 1);
-    score += diversityScore * weights.diversity;
-
-    // Relevance: Average combined score
-    const avgScore = results.length > 0
-      ? results.reduce((sum, r) => sum + r.scores.combined, 0) / results.length
-      : 0;
-    score += avgScore * weights.relevance;
-
-    return score;
-  }
-
-  /**
-   * Refine query based on current results and analysis.
-   */
-  private refineQuery(
-    query: string,
-    results: HybridSearchResult[],
-    analysis: QueryAnalysis
-  ): string {
-    // Check what information types are missing
-    const coveredTypes = new Set<string>();
-    for (const result of results) {
-      coveredTypes.add(result.entity.entityType.toLowerCase());
-    }
-
-    // If looking for persons but no person results, refine
-    if (analysis.requiredInfoTypes.includes('person') && !coveredTypes.has('person')) {
-      return `${query} person people`;
-    }
-
-    // If temporal query but no temporal context, add time hint
-    if (analysis.temporalRange && results.length < 3) {
-      return `${query} recent history timeline`;
-    }
-
-    // Broaden query by removing constraints
-    const broader = query.replace(/\b(only|just|exactly|specific)\b/gi, '');
-    if (broader !== query) {
-      return broader.trim();
-    }
-
-    return query;
   }
 }
