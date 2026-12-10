@@ -1,17 +1,9 @@
 /**
- * Parallel Search Executor
- *
- * Phase 12 Sprint 2: Executes search layers (semantic, lexical, symbolic)
- * concurrently using Promise.all with graceful fallback on failures.
- *
+ * Runs the semantic, lexical and symbolic search layers concurrently with per-layer timing and failure isolation.
  * @module search/ParallelSearchExecutor
  */
 
-import type {
-  Entity,
-  ReadonlyKnowledgeGraph,
-  SymbolicFilters,
-} from '../types/index.js';
+import type { Entity, ReadonlyKnowledgeGraph, SymbolicFilters } from '../types/index.js';
 import type { SemanticSearch } from './SemanticSearch.js';
 import type { RankedSearch } from './RankedSearch.js';
 import { SymbolicSearch } from './SymbolicSearch.js';
@@ -19,542 +11,272 @@ import { addNormalizedLexicalScores, addSimilarityScores, addSymbolicScores } fr
 import { SEMANTIC_SEARCH_LIMITS } from '../utils/constants.js';
 import { createTimeout } from '../utils/timing.js';
 
-/**
- * Timing information for a search layer.
- */
+/** Timing and outcome of one search layer. */
 export interface LayerTiming {
-  /** Layer identifier */
   layer: 'semantic' | 'lexical' | 'symbolic';
-  /** Start timestamp */
   startTime: number;
-  /** End timestamp */
   endTime: number;
-  /** Duration in milliseconds */
   durationMs: number;
-  /** Whether the layer succeeded */
   success: boolean;
-  /** Error message if failed */
   error?: string;
-  /** Number of results returned */
   resultCount: number;
 }
 
-/**
- * Result from parallel search execution with timing metadata.
- */
+/** The results of all layers with their timings. */
 export interface ParallelSearchResult {
-  /** Semantic search results: entity name -> similarity score */
   semanticResults: Map<string, number>;
-  /** Lexical search results: entity name -> normalized score */
   lexicalResults: Map<string, number>;
-  /** Symbolic search results: entity name -> filter match score */
   symbolicResults: Map<string, number>;
-  /** Timing information for each layer */
   timings: LayerTiming[];
-  /** Total execution time in milliseconds */
   totalTimeMs: number;
-  /** Whether all layers succeeded */
   allSucceeded: boolean;
-  /** Summary of failed layers */
   failedLayers: string[];
 }
 
-/**
- * Options for parallel search execution.
- */
+/** Options of a parallel search; `signal` stops the wait on a layer, not the layer's own work. */
 export interface ParallelSearchOptions {
-  /** Semantic search options */
-  semantic?: {
-    minSimilarity?: number;
-    topK?: number;
-  };
-  /** Lexical search options */
-  lexical?: {
-    useStopwords?: boolean;
-    useStemming?: boolean;
-  };
-  /** Symbolic filter criteria */
+  semantic?: { minSimilarity?: number; topK?: number };
+  lexical?: { useStopwords?: boolean; useStemming?: boolean };
   symbolic?: SymbolicFilters;
-  /** Maximum results per layer */
   limit?: number;
-  /** Timeout per layer in milliseconds (default: 30000) */
   timeoutMs?: number;
-  /**
-   * Cooperative cancellation. If aborted before a layer starts, the layer
-   * is skipped and reported as `success: true, resultCount: 0` with an
-   * `error: 'aborted'` annotation. If aborted while a layer is in flight,
-   * the executor stops waiting on that layer once the abort fires; the
-   * layer's underlying work may still complete in the background but its
-   * results are dropped.
-   */
   signal?: AbortSignal;
 }
 
-/**
- * ParallelSearchExecutor - Execute search layers concurrently
- *
- * Orchestrates parallel execution of semantic, lexical, and symbolic search
- * layers using Promise.all. Provides:
- * - Concurrent execution for improved latency
- * - Per-layer timing metadata
- * - Graceful fallback on individual layer failures
- * - Layer-specific error isolation
- *
- * @example
- * ```typescript
- * const executor = new ParallelSearchExecutor(semanticSearch, rankedSearch);
- *
- * const result = await executor.execute(graph, 'machine learning', {
- *   semantic: { minSimilarity: 0.5 },
- *   symbolic: { tags: ['ai'] }
- * });
- *
- * console.log(`Total time: ${result.totalTimeMs}ms`);
- * for (const timing of result.timings) {
- *   console.log(`${timing.layer}: ${timing.durationMs}ms, ${timing.resultCount} results`);
- * }
- * ```
- */
+type LayerName = LayerTiming['layer'];
+interface LayerOutcome {
+  results: Map<string, number>;
+  timing: LayerTiming;
+}
+
+interface ResolvedOptions {
+  semantic: NonNullable<ParallelSearchOptions['semantic']>;
+  symbolic?: SymbolicFilters;
+  limit: number;
+  timeoutMs: number;
+}
+
+const DEFAULT_TIMEOUT_MS = 30000;
+
+const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+
+// The `error` key is always present, so a successful timed layer reports `error: undefined`.
+function timingOf(
+  layer: LayerName,
+  startTime: number,
+  endTime: number,
+  resultCount: number,
+  success = true,
+  error?: string,
+): LayerTiming {
+  return { layer, startTime, endTime, durationMs: endTime - startTime, success, error, resultCount };
+}
+
+function emptyOutcome(layer: LayerName, success: boolean, error?: string): LayerOutcome {
+  const now = Date.now();
+  return { results: new Map(), timing: timingOf(layer, now, now, 0, success, error) };
+}
+
+/** Executes search layers concurrently; a failing layer never fails the others. */
 export class ParallelSearchExecutor {
-  private symbolicSearch: SymbolicSearch;
+  private readonly symbolicSearch = new SymbolicSearch();
 
   constructor(
-    private semanticSearch: SemanticSearch | null,
-    private rankedSearch: RankedSearch
-  ) {
-    this.symbolicSearch = new SymbolicSearch();
-  }
+    private readonly semanticSearch: SemanticSearch | null,
+    private readonly rankedSearch: RankedSearch,
+  ) {}
 
-  /**
-   * Execute all search layers in parallel.
-   *
-   * @param graph - Knowledge graph to search
-   * @param query - Search query text
-   * @param options - Search options for each layer
-   * @returns Parallel search results with timing metadata
-   */
+  /** Executes all three layers at once and returns their results in the fixed order semantic, lexical, symbolic. */
   async execute(
     graph: ReadonlyKnowledgeGraph,
     query: string,
-    options: ParallelSearchOptions = {}
+    options: ParallelSearchOptions = {},
   ): Promise<ParallelSearchResult> {
-    const {
-      semantic = {},
-      lexical = {},
-      symbolic = {},
-      limit = SEMANTIC_SEARCH_LIMITS.DEFAULT_LIMIT,
-      timeoutMs = 30000,
-      signal,
-    } = options;
-
-    const overallStart = Date.now();
-    const timings: LayerTiming[] = [];
-    const failedLayers: string[] = [];
-
-    // Wrap each layer with cooperative cancellation. When `signal` aborts,
-    // the layer's promise resolves immediately with an empty/aborted shape;
-    // any in-flight work continues in the background but its results are
-    // dropped. This gives the caller a fast no-wait path without forcing
-    // every underlying search method to grow AbortSignal support today.
-    const semanticP = this.withCancel(
-      signal,
-      'semantic',
-      () => this.executeSemanticLayer(graph, query, semantic, limit * 2, timeoutMs),
-    );
-    const lexicalP = this.withCancel(
-      signal,
-      'lexical',
-      () => this.executeLexicalLayer(query, lexical, limit * 2, timeoutMs),
-    );
-    const symbolicP = this.withCancel(
-      signal,
-      'symbolic',
-      () => this.executeSymbolicLayer(graph.entities, symbolic, timeoutMs),
-    );
-
-    const [semanticResult, lexicalResult, symbolicResult] = await Promise.all([
-      semanticP,
-      lexicalP,
-      symbolicP,
+    // Destructuring defaults, unlike `??` in `executeLayer`, keep an explicit null.
+    const { semantic = {}, symbolic, limit = SEMANTIC_SEARCH_LIMITS.DEFAULT_LIMIT, timeoutMs = DEFAULT_TIMEOUT_MS, signal } = options;
+    const startTime = Date.now();
+    const run = (layer: LayerName): Promise<LayerOutcome> =>
+      this.withCancel(signal, layer, () => this.runLayer(layer, graph, query, { semantic, symbolic, limit, timeoutMs }));
+    const [semanticOutcome, lexicalOutcome, symbolicOutcome] = await Promise.all([
+      run('semantic'),
+      run('lexical'),
+      run('symbolic'),
     ]);
 
-    // Collect timing information
-    timings.push(semanticResult.timing);
-    timings.push(lexicalResult.timing);
-    timings.push(symbolicResult.timing);
-
-    // Track failed layers
-    if (!semanticResult.timing.success) failedLayers.push('semantic');
-    if (!lexicalResult.timing.success) failedLayers.push('lexical');
-    if (!symbolicResult.timing.success) failedLayers.push('symbolic');
-
-    const totalTimeMs = Date.now() - overallStart;
-
+    const timings = [semanticOutcome.timing, lexicalOutcome.timing, symbolicOutcome.timing];
+    const failedLayers = timings.filter(timing => !timing.success).map(timing => timing.layer);
     return {
-      semanticResults: semanticResult.results,
-      lexicalResults: lexicalResult.results,
-      symbolicResults: symbolicResult.results,
+      semanticResults: semanticOutcome.results,
+      lexicalResults: lexicalOutcome.results,
+      symbolicResults: symbolicOutcome.results,
       timings,
-      totalTimeMs,
+      totalTimeMs: Date.now() - startTime,
       allSucceeded: failedLayers.length === 0,
       failedLayers,
     };
   }
 
-  /**
-   * Execute semantic search layer with timing.
-   */
+  /** Executes one layer; unlike `execute`, it takes no abort signal into account. */
+  async executeLayer(
+    layer: LayerName,
+    graph: ReadonlyKnowledgeGraph,
+    query: string,
+    options: ParallelSearchOptions = {},
+  ): Promise<LayerOutcome> {
+    const limit = options.limit ?? SEMANTIC_SEARCH_LIMITS.DEFAULT_LIMIT;
+    const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    return this.runLayer(layer, graph, query, { semantic: options.semantic ?? {}, symbolic: options.symbolic, limit, timeoutMs });
+  }
+
+  /** Executes the given layers at once and returns their results and timings in the order requested. */
+  async executeSelectedLayers(
+    layers: LayerName[],
+    graph: ReadonlyKnowledgeGraph,
+    query: string,
+    options: ParallelSearchOptions = {},
+  ): Promise<{ results: Map<LayerName, Map<string, number>>; timings: LayerTiming[]; totalTimeMs: number }> {
+    const startTime = Date.now();
+    const outcomes = await Promise.all(layers.map(layer => this.executeLayer(layer, graph, query, options)));
+    return {
+      results: new Map(layers.map((layer, i) => [layer, outcomes[i].results])),
+      timings: outcomes.map(outcome => outcome.timing),
+      totalTimeMs: Date.now() - startTime,
+    };
+  }
+
+  /** Formats the timings; an empty list or a zero maximum prints NaN as the speedup. */
+  static formatTimingSummary(timings: LayerTiming[]): string {
+    const total = timings.reduce((sum, t) => sum + t.durationMs, 0);
+    const max = Math.max(0, ...timings.map(t => t.durationMs));
+    return [
+      'Search Layer Timings:',
+      ...timings.map(
+        t => `  ${t.layer}: ${t.durationMs}ms (${t.resultCount} results) [${t.success ? 'OK' : `FAILED: ${t.error}`}]`,
+      ),
+      `  Total (sequential): ${total}ms`,
+      `  Max (parallel bottleneck): ${max}ms`,
+      `  Speedup: ${(total / max).toFixed(2)}x`,
+    ].join('\n');
+  }
+
+  /** Returns the summed and the longest duration and their ratio; an empty list gives -Infinity as the longest. */
+  static calculateSpeedup(timings: LayerTiming[]): { sequentialTime: number; parallelTime: number; speedup: number } {
+    const sequentialTime = timings.reduce((sum, t) => sum + t.durationMs, 0);
+    const parallelTime = Math.max(...timings.map(t => t.durationMs));
+    return { sequentialTime, parallelTime, speedup: sequentialTime / parallelTime };
+  }
+
+  private runLayer(
+    layer: LayerName,
+    graph: ReadonlyKnowledgeGraph,
+    query: string,
+    { semantic, symbolic, limit, timeoutMs }: ResolvedOptions,
+  ): LayerOutcome | Promise<LayerOutcome> {
+    switch (layer) {
+      case 'semantic':
+        return this.executeSemanticLayer(graph, query, semantic, limit * 2, timeoutMs);
+      case 'lexical':
+        return this.executeLexicalLayer(query, limit * 2, timeoutMs);
+      case 'symbolic':
+        return this.executeSymbolicLayer(graph.entities, symbolic);
+    }
+  }
+
   private async executeSemanticLayer(
     graph: ReadonlyKnowledgeGraph,
     query: string,
     options: { minSimilarity?: number; topK?: number },
     limit: number,
-    _timeoutMs: number
-  ): Promise<{ results: Map<string, number>; timing: LayerTiming }> {
-    const results = new Map<string, number>();
-
+    timeoutMs: number,
+  ): Promise<LayerOutcome> {
     if (!this.semanticSearch) {
-      const now = Date.now();
-      return {
-        results,
-        timing: {
-          layer: 'semantic',
-          startTime: now,
-          endTime: now,
-          durationMs: 0,
-          success: true,
-          resultCount: 0,
-        },
-      };
+      const outcome = emptyOutcome('semantic', true);
+      delete outcome.timing.error;
+      return outcome;
     }
-
-    return this.timeLayer('semantic', _timeoutMs, 'Semantic search timeout', results, async res => {
-      const semanticResults = await this.semanticSearch!.search(
-        graph,
-        query,
-        options.topK ?? limit,
-        options.minSimilarity ?? 0,
+    return this.timeLayer('semantic', timeoutMs, 'Semantic search timeout', async scratch => {
+      addSimilarityScores(
+        scratch,
+        await this.semanticSearch!.search(graph, query, options.topK ?? limit, options.minSimilarity ?? 0),
       );
-      addSimilarityScores(res, semanticResults);
     });
   }
 
+  private async executeLexicalLayer(query: string, limit: number, timeoutMs: number): Promise<LayerOutcome> {
+    return this.timeLayer('lexical', timeoutMs, 'Lexical search timeout', async scratch => {
+      addNormalizedLexicalScores(
+        scratch,
+        await this.rankedSearch.searchNodesRanked(query, undefined, undefined, undefined, limit),
+      );
+    });
+  }
+
+  private executeSymbolicLayer(entities: readonly Entity[], filters: SymbolicFilters | undefined): LayerOutcome {
+    const startTime = Date.now();
+    const results = new Map<string, number>();
+    let success = true;
+    let error: string | undefined;
+    try {
+      if (filters && Object.keys(filters).length > 0) {
+        addSymbolicScores(results, this.symbolicSearch.search(entities, filters));
+      }
+    } catch (err) {
+      success = false;
+      error = errorMessage(err);
+    }
+    return { results, timing: timingOf('symbolic', startTime, Date.now(), results.size, success, error) };
+  }
+
+  // The work fills a scratch map: a timed-out race does not cancel the work, so a late result must not reach the caller.
   private async timeLayer(
     layer: 'semantic' | 'lexical',
     timeoutMs: number,
     timeoutMessage: string,
-    results: Map<string, number>,
-    run: (results: Map<string, number>) => Promise<void>,
-  ): Promise<{ results: Map<string, number>; timing: LayerTiming }> {
+    work: (scratch: Map<string, number>) => Promise<void>,
+  ): Promise<LayerOutcome> {
+    const results = new Map<string, number>();
+    const scratch = new Map<string, number>();
     const startTime = Date.now();
     let success = true;
     let error: string | undefined;
     const timeout = createTimeout<never>(timeoutMs, timeoutMessage);
-    // Race the search+score work on a scratch map. Promise.race does not cancel
-    // `run`, so writing the live `results` inside `run` would let a timed-out
-    // layer still populate the map the caller already returned.
-    const pending = new Map<string, number>();
     try {
-      await Promise.race([run(pending), timeout.promise]);
-      for (const [name, score] of pending) {
-        results.set(name, score);
-      }
+      await Promise.race([work(scratch), timeout.promise]);
+      for (const [name, score] of scratch) results.set(name, score);
     } catch (err) {
       success = false;
-      error = err instanceof Error ? err.message : String(err);
+      error = errorMessage(err);
     } finally {
       timeout.clear();
     }
-    const endTime = Date.now();
-    return {
-      results,
-      timing: {
-        layer,
-        startTime,
-        endTime,
-        durationMs: endTime - startTime,
-        success,
-        error,
-        resultCount: results.size,
-      },
-    };
+    return { results, timing: timingOf(layer, startTime, Date.now(), results.size, success, error) };
   }
 
-  /**
-   * Execute lexical search layer (TF-IDF/BM25) with timing.
-   */
-  private async executeLexicalLayer(
-    query: string,
-    _options: { useStopwords?: boolean; useStemming?: boolean },
-    limit: number,
-    _timeoutMs: number
-  ): Promise<{ results: Map<string, number>; timing: LayerTiming }> {
-    const results = new Map<string, number>();
-    return this.timeLayer('lexical', _timeoutMs, 'Lexical search timeout', results, async res => {
-      const lexicalResults = await this.rankedSearch.searchNodesRanked(
-        query,
-        undefined,
-        undefined,
-        undefined,
-        limit,
-      );
-      addNormalizedLexicalScores(res, lexicalResults);
-    });
-  }
-
-  /**
-   * Execute symbolic search layer with timing.
-   */
-  private executeSymbolicLayer(
-    entities: readonly Entity[],
-    filters: SymbolicFilters | undefined,
-    _timeoutMs: number
-  ): { results: Map<string, number>; timing: LayerTiming } {
-    const startTime = Date.now();
-    const results = new Map<string, number>();
-
-    let success = true;
-    let error: string | undefined;
-
-    try {
-      // Symbolic search is synchronous but wrap for consistency
-      if (!filters || Object.keys(filters).length === 0) {
-        // No filters - return empty (no symbolic signal)
-      } else {
-        const symbolicResults = this.symbolicSearch.search(entities, filters);
-        addSymbolicScores(results, symbolicResults);
-      }
-    } catch (err) {
-      success = false;
-      error = err instanceof Error ? err.message : String(err);
-    }
-
-    const endTime = Date.now();
-    return {
-      results,
-      timing: {
-        layer: 'symbolic',
-        startTime,
-        endTime,
-        durationMs: endTime - startTime,
-        success,
-        error,
-        resultCount: results.size,
-      },
-    };
-  }
-
-  /**
-   * Execute a single layer independently.
-   *
-   * @param layer - Layer to execute
-   * @param graph - Knowledge graph
-   * @param query - Search query
-   * @param options - Layer-specific options
-   * @returns Layer results with timing
-   */
-  async executeLayer(
-    layer: 'semantic' | 'lexical' | 'symbolic',
-    graph: ReadonlyKnowledgeGraph,
-    query: string,
-    options: ParallelSearchOptions = {}
-  ): Promise<{ results: Map<string, number>; timing: LayerTiming }> {
-    const limit = options.limit ?? SEMANTIC_SEARCH_LIMITS.DEFAULT_LIMIT;
-    const timeoutMs = options.timeoutMs ?? 30000;
-
-    switch (layer) {
-      case 'semantic':
-        return this.executeSemanticLayer(
-          graph,
-          query,
-          options.semantic ?? {},
-          limit * 2,
-          timeoutMs
-        );
-      case 'lexical':
-        return this.executeLexicalLayer(
-          query,
-          options.lexical ?? {},
-          limit * 2,
-          timeoutMs
-        );
-      case 'symbolic':
-        return this.executeSymbolicLayer(
-          graph.entities,
-          options.symbolic,
-          timeoutMs
-        );
-    }
-  }
-
-  /**
-   * Execute only specific layers in parallel.
-   *
-   * @param layers - Layers to execute
-   * @param graph - Knowledge graph
-   * @param query - Search query
-   * @param options - Search options
-   * @returns Partial results for requested layers
-   */
-  async executeSelectedLayers(
-    layers: Array<'semantic' | 'lexical' | 'symbolic'>,
-    graph: ReadonlyKnowledgeGraph,
-    query: string,
-    options: ParallelSearchOptions = {}
-  ): Promise<{
-    results: Map<'semantic' | 'lexical' | 'symbolic', Map<string, number>>;
-    timings: LayerTiming[];
-    totalTimeMs: number;
-  }> {
-    const overallStart = Date.now();
-    const results = new Map<'semantic' | 'lexical' | 'symbolic', Map<string, number>>();
-    const timings: LayerTiming[] = [];
-
-    const layerPromises = layers.map(layer =>
-      this.executeLayer(layer, graph, query, options).then(result => ({
-        layer,
-        ...result,
-      }))
-    );
-
-    const layerExecutionResults = await Promise.all(layerPromises);
-
-    for (const { layer, results: layerData, timing } of layerExecutionResults) {
-      results.set(layer, layerData);
-      timings.push(timing);
-    }
-
-    return {
-      results,
-      timings,
-      totalTimeMs: Date.now() - overallStart,
-    };
-  }
-
-  /**
-   * Get timing summary from results.
-   *
-   * @param timings - Array of layer timings
-   * @returns Formatted timing summary
-   */
-  static formatTimingSummary(timings: LayerTiming[]): string {
-    const lines: string[] = [];
-    let totalTime = 0;
-    let maxTime = 0;
-
-    for (const timing of timings) {
-      const status = timing.success ? 'OK' : `FAILED: ${timing.error}`;
-      lines.push(
-        `  ${timing.layer}: ${timing.durationMs}ms (${timing.resultCount} results) [${status}]`
-      );
-      totalTime += timing.durationMs;
-      maxTime = Math.max(maxTime, timing.durationMs);
-    }
-
-    lines.unshift('Search Layer Timings:');
-    lines.push(`  Total (sequential): ${totalTime}ms`);
-    lines.push(`  Max (parallel bottleneck): ${maxTime}ms`);
-    lines.push(`  Speedup: ${(totalTime / maxTime).toFixed(2)}x`);
-
-    return lines.join('\n');
-  }
-
-  /**
-   * Calculate potential speedup from parallel execution.
-   *
-   * @param timings - Array of layer timings
-   * @returns Speedup metrics
-   */
-  static calculateSpeedup(timings: LayerTiming[]): {
-    sequentialTime: number;
-    parallelTime: number;
-    speedup: number;
-  } {
-    const sequentialTime = timings.reduce((sum, t) => sum + t.durationMs, 0);
-    const parallelTime = Math.max(...timings.map(t => t.durationMs));
-    const speedup = sequentialTime / parallelTime;
-
-    return { sequentialTime, parallelTime, speedup };
-  }
-
-  /**
-   * Race a layer's work against an `AbortSignal`. If the signal is already
-   * aborted when called, the layer is skipped synchronously. If it aborts
-   * while the layer is in flight, the returned promise resolves with an
-   * empty/aborted shape — the underlying work may still complete in the
-   * background but its results are not awaited.
-   */
-  private async withCancel<R extends { results: Map<string, number>; timing: LayerTiming }>(
+  // With a signal, an abort resolves the layer at once while its work continues and its late result is dropped.
+  private async withCancel(
     signal: AbortSignal | undefined,
-    layer: 'semantic' | 'lexical' | 'symbolic',
-    work: () => R | Promise<R>,
-  ): Promise<R> {
-    if (signal?.aborted) {
-      const now = Date.now();
-      return {
-        results: new Map(),
-        timing: {
-          layer,
-          startTime: now,
-          endTime: now,
-          durationMs: 0,
-          success: true,
-          error: 'aborted',
-          resultCount: 0,
-        },
-      } as R;
-    }
-
-    if (!signal) {
-      return work();
-    }
-
-    return await new Promise<R>((resolve) => {
+    layer: LayerName,
+    work: () => LayerOutcome | Promise<LayerOutcome>,
+  ): Promise<LayerOutcome> {
+    if (signal?.aborted) return emptyOutcome(layer, true, 'aborted');
+    if (!signal) return work();
+    return new Promise<LayerOutcome>(resolve => {
       let settled = false;
-      const onAbort = () => {
+      const settle = (outcome: () => LayerOutcome): void => {
         if (settled) return;
         settled = true;
-        const now = Date.now();
-        resolve({
-          results: new Map(),
-          timing: {
-            layer,
-            startTime: now,
-            endTime: now,
-            durationMs: 0,
-            success: true,
-            error: 'aborted',
-            resultCount: 0,
-          },
-        } as R);
+        resolve(outcome());
       };
+      const onAbort = (): void => settle(() => emptyOutcome(layer, true, 'aborted'));
       signal.addEventListener('abort', onAbort, { once: true });
       Promise.resolve(work()).then(
-        (value) => {
-          if (settled) return;
-          settled = true;
-          signal.removeEventListener('abort', onAbort);
-          resolve(value);
+        outcome => {
+          if (!settled) signal.removeEventListener('abort', onAbort);
+          settle(() => outcome);
         },
-        (err) => {
-          if (settled) return;
-          settled = true;
-          signal.removeEventListener('abort', onAbort);
-          // Propagate by resolving with a failed-layer shape — matches the
-          // existing graceful-degradation contract in this executor.
-          const now = Date.now();
-          resolve({
-            results: new Map(),
-            timing: {
-              layer,
-              startTime: now,
-              endTime: now,
-              durationMs: 0,
-              success: false,
-              error: err instanceof Error ? err.message : String(err),
-              resultCount: 0,
-            },
-          } as R);
+        (err: unknown) => {
+          if (!settled) signal.removeEventListener('abort', onAbort);
+          settle(() => emptyOutcome(layer, false, errorMessage(err)));
         },
       );
     });

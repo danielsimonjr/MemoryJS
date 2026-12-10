@@ -1,123 +1,56 @@
 /**
- * Query Planner - generates execution plans for queries based on analysis.
+ * Query planner that turns a query analysis into an execution plan.
  * @module search/QueryPlanner
  */
 
-import type { QueryAnalysis, QueryPlan, SubQuery, SymbolicFilters } from '../types/index.js';
+import type { QueryAnalysis, QueryPlan, SubQuery } from '../types/index.js';
 
-/** Generates execution plans from query analysis, selecting layers and strategies. */
+function selectLayer(analysis: QueryAnalysis): SubQuery['targetLayer'] {
+  if (analysis.temporalRange || analysis.requiredInfoTypes.includes('temporal')) return 'symbolic';
+  if (analysis.complexity === 'high' || analysis.questionType === 'comparative') return 'semantic';
+  return 'hybrid';
+}
+
+function createSubQueries(query: string, analysis: QueryAnalysis): SubQuery[] {
+  const targetLayer = selectLayer(analysis);
+  if (analysis.subQueries && analysis.subQueries.length > 1) {
+    return analysis.subQueries.map((text, k) => ({
+      id: `sq_${k}`,
+      query: text,
+      targetLayer,
+      priority: k === 0 ? 1 : 2,
+      dependsOn: k > 0 ? [`sq_${k - 1}`] : undefined,
+    }));
+  }
+  const range = analysis.temporalRange;
+  return [{
+    id: 'sq_0',
+    query,
+    targetLayer,
+    priority: 1,
+    filters: range ? { dateRange: { start: range.start || '', end: range.end || '' } } : undefined,
+  }];
+}
+
+/** Generates execution plans from query analysis by selecting layers and strategies. */
 export class QueryPlanner {
-  /** Create an execution plan from query analysis. */
+  /** Creates the plan: sub-queries, execution and merge strategy, and a complexity score capped at 10. */
   createPlan(query: string, analysis: QueryAnalysis): QueryPlan {
-    const subQueries = this.createSubQueries(query, analysis);
-    const executionStrategy = this.selectExecutionStrategy(subQueries);
-    const mergeStrategy = this.selectMergeStrategy(analysis);
-
+    const subQueries = createSubQueries(query, analysis);
+    const sequential = subQueries.some(sq => sq.dependsOn && sq.dependsOn.length > 0);
+    const complexity = subQueries.reduce(
+      (sum, sq) => sum + (sq.dependsOn ? sq.dependsOn.length * 0.5 : 0) + (sq.filters ? 0.5 : 0),
+      subQueries.length,
+    );
     return {
       originalQuery: query,
       subQueries,
-      executionStrategy,
-      mergeStrategy,
-      estimatedComplexity: this.calculateComplexity(subQueries),
+      executionStrategy: sequential ? 'sequential' : subQueries.length > 1 ? 'parallel' : 'iterative',
+      mergeStrategy:
+        analysis.questionType === 'aggregation' ? 'union'
+          : analysis.questionType === 'comparative' ? 'intersection'
+            : 'weighted',
+      estimatedComplexity: Math.min(complexity, 10),
     };
-  }
-
-  /**
-   * Create sub-queries from analysis.
-   */
-  private createSubQueries(query: string, analysis: QueryAnalysis): SubQuery[] {
-    const subQueries: SubQuery[] = [];
-    let id = 0;
-
-    // If query was decomposed, create sub-query for each part
-    if (analysis.subQueries && analysis.subQueries.length > 1) {
-      for (const sq of analysis.subQueries) {
-        subQueries.push({
-          id: `sq_${id++}`,
-          query: sq,
-          targetLayer: this.selectLayer(analysis),
-          priority: id === 1 ? 1 : 2,
-          dependsOn: id > 1 ? [`sq_${id - 2}`] : undefined,
-        });
-      }
-    } else {
-      // Single query
-      subQueries.push({
-        id: `sq_${id}`,
-        query,
-        targetLayer: this.selectLayer(analysis),
-        priority: 1,
-        filters: this.buildFilters(analysis),
-      });
-    }
-
-    return subQueries;
-  }
-
-  /**
-   * Select the most appropriate search layer.
-   */
-  private selectLayer(analysis: QueryAnalysis): SubQuery['targetLayer'] {
-    // Use symbolic for tag/type/date filtered queries
-    if (analysis.temporalRange || analysis.requiredInfoTypes.includes('temporal')) {
-      return 'symbolic';
-    }
-    // Use semantic for complex concept queries
-    if (analysis.complexity === 'high' || analysis.questionType === 'comparative') {
-      return 'semantic';
-    }
-    // Use hybrid for balanced approach
-    return 'hybrid';
-  }
-
-  /**
-   * Select execution strategy based on sub-queries.
-   */
-  private selectExecutionStrategy(subQueries: SubQuery[]): QueryPlan['executionStrategy'] {
-    const hasDependencies = subQueries.some(sq => sq.dependsOn && sq.dependsOn.length > 0);
-    if (hasDependencies) return 'sequential';
-    if (subQueries.length > 1) return 'parallel';
-    return 'iterative';
-  }
-
-  /**
-   * Select merge strategy based on question type.
-   */
-  private selectMergeStrategy(analysis: QueryAnalysis): QueryPlan['mergeStrategy'] {
-    switch (analysis.questionType) {
-      case 'aggregation': return 'union';
-      case 'comparative': return 'intersection';
-      default: return 'weighted';
-    }
-  }
-
-  /**
-   * Build symbolic filters from analysis.
-   */
-  private buildFilters(analysis: QueryAnalysis): SymbolicFilters | undefined {
-    const filters: SymbolicFilters = {};
-    let hasFilters = false;
-
-    if (analysis.temporalRange) {
-      filters.dateRange = {
-        start: analysis.temporalRange.start || '',
-        end: analysis.temporalRange.end || '',
-      };
-      hasFilters = true;
-    }
-
-    return hasFilters ? filters : undefined;
-  }
-
-  /**
-   * Calculate plan complexity score.
-   */
-  private calculateComplexity(subQueries: SubQuery[]): number {
-    let complexity = subQueries.length;
-    for (const sq of subQueries) {
-      if (sq.dependsOn) complexity += sq.dependsOn.length * 0.5;
-      if (sq.filters) complexity += 0.5;
-    }
-    return Math.min(complexity, 10);
   }
 }

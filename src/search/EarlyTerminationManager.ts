@@ -1,74 +1,40 @@
 /**
- * Early Termination Manager
- *
- * Phase 12 Sprint 4: Manages early termination of hybrid search when
- * results are adequate, executing layers in cost-order for efficiency.
- *
+ * Layered hybrid search that stops once the collected results are adequate.
  * @module search/EarlyTerminationManager
  */
 
-import type {
-  HybridSearchResult,
-  QueryAnalysis,
-  ReadonlyKnowledgeGraph,
-} from '../types/index.js';
+import type { HybridSearchResult, QueryAnalysis, ReadonlyKnowledgeGraph } from '../types/index.js';
 import type { HybridSearchManager } from './HybridSearchManager.js';
-import type { SearchLayer } from './QueryCostEstimator.js';
-import { QueryCostEstimator } from './QueryCostEstimator.js';
+import { QueryCostEstimator, type SearchLayer } from './QueryCostEstimator.js';
 
-/**
- * Adequacy check result for a set of search results.
- */
+/** The adequacy verdict for a set of results. */
 export interface AdequacyCheck {
-  /** Whether results are adequate */
   adequate: boolean;
-  /** Adequacy score (0-1) */
   score: number;
-  /** Reasons for the adequacy determination */
   reasons: string[];
-  /** Layers that contributed to results */
   contributingLayers: SearchLayer[];
 }
 
-/**
- * Options for early termination.
- */
+/** Options of early termination; an unset field takes its default. */
 export interface EarlyTerminationOptions {
-  /** Adequacy threshold (0-1, default: 0.7) */
   adequacyThreshold?: number;
-  /** Minimum results required (default: 3) */
   minResults?: number;
-  /** Maximum results to collect (default: 20) */
   maxResults?: number;
-  /** Whether semantic search is available (default: true) */
   semanticAvailable?: boolean;
-  /** Query analysis for smarter adequacy checking */
   analysis?: QueryAnalysis;
-  /** Minimum diversity score (0-1, default: 0.3) */
   minDiversity?: number;
-  /** Minimum average relevance score (0-1, default: 0.4) */
   minRelevance?: number;
 }
 
-/**
- * Result from early termination search.
- */
+/** The outcome of a search with early termination. */
 export interface EarlyTerminationResult {
-  /** Final search results */
   results: HybridSearchResult[];
-  /** Layers that were executed (in order) */
   executedLayers: SearchLayer[];
-  /** Adequacy check details */
   adequacy: AdequacyCheck;
-  /** Whether early termination occurred */
   earlyTerminated: boolean;
-  /** Total time in milliseconds */
   executionTimeMs: number;
 }
 
-/**
- * Default options for early termination.
- */
 const DEFAULT_OPTIONS: Required<Omit<EarlyTerminationOptions, 'analysis'>> = {
   adequacyThreshold: 0.7,
   minResults: 3,
@@ -78,315 +44,137 @@ const DEFAULT_OPTIONS: Required<Omit<EarlyTerminationOptions, 'analysis'>> = {
   minRelevance: 0.4,
 };
 
-/**
- * Early Termination Manager
- *
- * Executes search layers in cost-order (fastest first) and terminates
- * early when results are adequate, saving computation time.
- *
- * @example
- * ```typescript
- * const manager = new EarlyTerminationManager(hybridSearch);
- * const result = await manager.searchWithEarlyTermination(
- *   graph,
- *   'machine learning',
- *   { adequacyThreshold: 0.8, minResults: 5 }
- * );
- *
- * if (result.earlyTerminated) {
- *   console.log(`Terminated after ${result.executedLayers.length} layers`);
- * }
- * ```
- */
+const ALL_LAYERS: HybridSearchResult['matchedLayers'] = ['semantic', 'lexical', 'symbolic', 'graph'];
+
+function diversityScore(results: HybridSearchResult[]): number {
+  if (results.length === 0) return 0;
+  const typeDiversity = Math.min(new Set(results.map(r => r.entity.entityType)).size / 3, 1);
+  const activeLayers = ALL_LAYERS.filter(layer => results.some(r => r.matchedLayers.includes(layer))).length;
+  return (typeDiversity + Math.min(activeLayers / 3, 1)) / 2;
+}
+
+/** Runs search layers cheapest first and stops as soon as the results are adequate. */
 export class EarlyTerminationManager {
-  private costEstimator: QueryCostEstimator;
+  private readonly costEstimator: QueryCostEstimator;
 
   constructor(
-    private hybridSearch: HybridSearchManager,
-    costEstimator?: QueryCostEstimator
+    private readonly hybridSearch: HybridSearchManager,
+    costEstimator?: QueryCostEstimator,
   ) {
     this.costEstimator = costEstimator ?? new QueryCostEstimator();
   }
 
-  /**
-   * Execute search with early termination support.
-   *
-   * Executes layers in cost-order and terminates early when results
-   * meet the adequacy threshold.
-   *
-   * @param graph - Knowledge graph to search
-   * @param query - Search query
-   * @param options - Early termination options
-   * @returns Search results with termination details
-   */
+  /** Executes the layers in cost order, merging results by entity name, until the results are adequate. */
   async searchWithEarlyTermination(
     graph: ReadonlyKnowledgeGraph,
     query: string,
-    options: EarlyTerminationOptions = {}
+    options: EarlyTerminationOptions = {},
   ): Promise<EarlyTerminationResult> {
     const startTime = Date.now();
     const opts = { ...DEFAULT_OPTIONS, ...options };
-    const { semanticAvailable, maxResults } = opts;
-
-    // Get layers sorted by cost (fastest first)
-    const orderedLayers = this.costEstimator.getLayersByCost(
-      query,
-      graph.entities.length,
-      semanticAvailable
-    );
+    const { maxResults } = opts;
+    const orderedLayers = this.costEstimator.getLayersByCost(query, graph.entities.length, opts.semanticAvailable);
 
     const allResults: HybridSearchResult[] = [];
+    const byName = new Map<string, HybridSearchResult>();
     const executedLayers: SearchLayer[] = [];
     let earlyTerminated = false;
 
-    // Execute layers in cost order
     for (const { layer } of orderedLayers) {
       executedLayers.push(layer);
+      let found: HybridSearchResult[];
+      try {
+        found = await this.hybridSearch.searchLayer(graph, query, layer, { limit: maxResults * 2 });
+      } catch {
+        found = [];
+      }
 
-      // Execute single layer search
-      const layerResults = await this.executeLayerSearch(
-        graph,
-        query,
-        layer,
-        maxResults
-      );
-
-      // Merge results (deduplicate by entity name)
-      for (const result of layerResults) {
-        const existing = allResults.find(r => r.entity.name === result.entity.name);
+      for (const result of found) {
+        const existing = byName.get(result.entity.name);
         if (existing) {
-          // Update scores if this layer has higher score
-          if (result.scores.combined > existing.scores.combined) {
-            Object.assign(existing, result);
-          }
-          // Add to matched layers
-          if (!existing.matchedLayers.includes(layer)) {
-            existing.matchedLayers.push(layer);
-          }
+          if (result.scores.combined > existing.scores.combined) Object.assign(existing, result);
+          if (!existing.matchedLayers.includes(layer)) existing.matchedLayers.push(layer);
         } else {
-          // Ensure matchedLayers includes current layer
-          if (!result.matchedLayers.includes(layer)) {
-            result.matchedLayers = [...result.matchedLayers, layer];
-          }
+          if (!result.matchedLayers.includes(layer)) result.matchedLayers = [...result.matchedLayers, layer];
+          byName.set(result.entity.name, result);
           allResults.push(result);
         }
       }
 
-      // Check adequacy
-      const adequacy = this.checkAdequacy(allResults, opts, executedLayers);
-
-      if (adequacy.adequate) {
+      if (this.checkAdequacy(allResults, opts, executedLayers).adequate) {
         earlyTerminated = executedLayers.length < orderedLayers.length;
         break;
       }
     }
 
-    // Final sort by combined score
-    const sortedResults = allResults
-      .sort((a, b) => b.scores.combined - a.scores.combined)
-      .slice(0, maxResults);
-
-    const finalAdequacy = this.checkAdequacy(sortedResults, opts, executedLayers);
-
+    const results = allResults.sort((a, b) => b.scores.combined - a.scores.combined).slice(0, maxResults);
     return {
-      results: sortedResults,
+      results,
       executedLayers,
-      adequacy: finalAdequacy,
+      adequacy: this.checkAdequacy(results, opts, executedLayers),
       earlyTerminated,
       executionTimeMs: Date.now() - startTime,
     };
   }
 
-  /**
-   * Execute a single layer search.
-   * @private
-   */
-  private async executeLayerSearch(
-    graph: ReadonlyKnowledgeGraph,
-    query: string,
-    layer: SearchLayer,
-    limit: number
-  ): Promise<HybridSearchResult[]> {
-    try {
-      return await this.hybridSearch.searchLayer(graph, query, layer, {
-        limit: limit * 2, // Over-fetch for better merging
-      });
-    } catch {
-      // Layer failed, return empty results
-      return [];
-    }
-  }
-
-  /**
-   * Check if results are adequate based on configured thresholds.
-   *
-   * @param results - Current search results
-   * @param options - Adequacy options
-   * @param executedLayers - Layers that have been executed
-   * @returns Adequacy check result
-   */
+  /** Scores quantity, diversity, relevance, layer coverage and info-type coverage against the thresholds. */
   checkAdequacy(
     results: HybridSearchResult[],
     options: EarlyTerminationOptions,
-    executedLayers: SearchLayer[]
+    executedLayers: SearchLayer[],
   ): AdequacyCheck {
-    const opts = { ...DEFAULT_OPTIONS, ...options };
-    const {
-      adequacyThreshold,
-      minResults,
-      minDiversity,
-      minRelevance,
-      analysis,
-    } = opts;
-
+    const { adequacyThreshold, minResults, minDiversity, minRelevance, analysis } = { ...DEFAULT_OPTIONS, ...options };
     const reasons: string[] = [];
-    let score = 0;
 
-    // Weight components
-    const weights = {
-      quantity: 0.35,
-      diversity: 0.25,
-      relevance: 0.25,
-      coverage: 0.15,
-    };
+    const quantity = Math.min(results.length / minResults, 1);
+    reasons.push(
+      quantity < 1 ? `Insufficient results: ${results.length}/${minResults}` : `Sufficient results: ${results.length}`,
+    );
 
-    // 1. Quantity score (do we have enough results?)
-    const quantityScore = Math.min(results.length / minResults, 1);
-    score += quantityScore * weights.quantity;
+    const diversity = diversityScore(results);
+    reasons.push(
+      diversity < minDiversity
+        ? `Low diversity: ${diversity.toFixed(2)}/${minDiversity}`
+        : `Good diversity: ${diversity.toFixed(2)}`,
+    );
 
-    if (quantityScore < 1) {
-      reasons.push(`Insufficient results: ${results.length}/${minResults}`);
-    } else {
-      reasons.push(`Sufficient results: ${results.length}`);
-    }
+    const relevance = results.length > 0 ? results.reduce((sum, r) => sum + r.scores.combined, 0) / results.length : 0;
+    reasons.push(
+      relevance < minRelevance
+        ? `Low relevance: ${relevance.toFixed(2)}/${minRelevance}`
+        : `Good relevance: ${relevance.toFixed(2)}`,
+    );
 
-    // 2. Diversity score (variety of entity types and layers)
-    const diversityScore = this.calculateDiversityScore(results);
-    score += Math.min(diversityScore / minDiversity, 1) * weights.diversity;
+    const contributingLayers = [
+      ...new Set(results.flatMap(r => r.matchedLayers).filter((layer): layer is SearchLayer => layer !== 'graph')),
+    ];
+    const coverage = contributingLayers.length / executedLayers.length;
+    const coverageText = `${contributingLayers.length}/${executedLayers.length}`;
+    reasons.push(coverage < 0.5 ? `Low layer coverage: ${coverageText}` : `Good layer coverage: ${coverageText}`);
 
-    if (diversityScore < minDiversity) {
-      reasons.push(`Low diversity: ${diversityScore.toFixed(2)}/${minDiversity}`);
-    } else {
-      reasons.push(`Good diversity: ${diversityScore.toFixed(2)}`);
-    }
+    let score =
+      quantity * 0.35 +
+      Math.min(diversity / minDiversity, 1) * 0.25 +
+      Math.min(relevance / minRelevance, 1) * 0.25 +
+      coverage * 0.15;
 
-    // 3. Relevance score (average combined score)
-    const avgRelevance = results.length > 0
-      ? results.reduce((sum, r) => sum + r.scores.combined, 0) / results.length
-      : 0;
-    const relevanceScore = Math.min(avgRelevance / minRelevance, 1);
-    score += relevanceScore * weights.relevance;
-
-    if (avgRelevance < minRelevance) {
-      reasons.push(`Low relevance: ${avgRelevance.toFixed(2)}/${minRelevance}`);
-    } else {
-      reasons.push(`Good relevance: ${avgRelevance.toFixed(2)}`);
-    }
-
-    // 4. Coverage score (how many layers contributed)
-    const contributingLayers = this.getContributingLayers(results);
-    const coverageScore = contributingLayers.length / executedLayers.length;
-    score += coverageScore * weights.coverage;
-
-    if (coverageScore < 0.5) {
-      reasons.push(`Low layer coverage: ${contributingLayers.length}/${executedLayers.length}`);
-    } else {
-      reasons.push(`Good layer coverage: ${contributingLayers.length}/${executedLayers.length}`);
-    }
-
-    // Bonus for matching required info types (if analysis provided)
     if (analysis && analysis.requiredInfoTypes.length > 0) {
-      const entityTypes = new Set(results.map(r => r.entity.entityType.toLowerCase()));
-      const matchedTypes = analysis.requiredInfoTypes.filter(t =>
-        entityTypes.has(t) ||
-        (t === 'person' && entityTypes.has('person')) ||
-        (t === 'entity' && entityTypes.size > 0)
-      );
-      const typeMatchScore = matchedTypes.length / analysis.requiredInfoTypes.length;
-      score += typeMatchScore * 0.1; // Bonus weight
-      reasons.push(`Info type coverage: ${matchedTypes.length}/${analysis.requiredInfoTypes.length}`);
+      const required = analysis.requiredInfoTypes;
+      const types = new Set(results.map(r => r.entity.entityType.toLowerCase()));
+      const matched = required.filter(type => types.has(type) || (type === 'entity' && types.size > 0)).length;
+      score += (matched / required.length) * 0.1;
+      reasons.push(`Info type coverage: ${matched}/${required.length}`);
     }
 
-    // Normalize score
     score = Math.min(score, 1);
-
-    return {
-      adequate: score >= adequacyThreshold,
-      score,
-      reasons,
-      contributingLayers,
-    };
+    return { adequate: score >= adequacyThreshold, score, reasons, contributingLayers };
   }
 
-  /**
-   * Calculate diversity score from results.
-   * @private
-   */
-  private calculateDiversityScore(results: HybridSearchResult[]): number {
-    if (results.length === 0) return 0;
-
-    // Type diversity
-    const entityTypes = new Set(results.map(r => r.entity.entityType));
-    const typeDiversity = Math.min(entityTypes.size / 3, 1);
-
-    // Layer diversity. 'graph' results (neighbor expansion / graph channel)
-    // count as an active layer, but the denominator stays the three
-    // executable text layers — clamp so diversity never exceeds 1.
-    const layerCounts: Record<HybridSearchResult['matchedLayers'][number], number> = {
-      semantic: 0,
-      lexical: 0,
-      symbolic: 0,
-      graph: 0,
-    };
-    for (const result of results) {
-      for (const layer of result.matchedLayers) {
-        layerCounts[layer]++;
-      }
-    }
-    const activeLayers = Object.values(layerCounts).filter(c => c > 0).length;
-    const layerDiversity = Math.min(activeLayers / 3, 1);
-
-    // Combined diversity
-    return (typeDiversity + layerDiversity) / 2;
+  /** Returns the adequacy score of results as if all three text layers had run. */
+  calculateAdequacyScore(results: HybridSearchResult[], options: EarlyTerminationOptions = {}): number {
+    return this.checkAdequacy(results, options, ['semantic', 'lexical', 'symbolic']).score;
   }
 
-  /**
-   * Get layers that contributed to results.
-   * @private
-   */
-  private getContributingLayers(results: HybridSearchResult[]): SearchLayer[] {
-    const layers = new Set<SearchLayer>();
-    for (const result of results) {
-      for (const layer of result.matchedLayers) {
-        // 'graph' is a scoring channel, not an executable search layer here.
-        if (layer !== 'graph') {
-          layers.add(layer);
-        }
-      }
-    }
-    return Array.from(layers);
-  }
-
-  /**
-   * Calculate adequacy score for a set of results.
-   *
-   * Standalone method for checking result adequacy without full search.
-   *
-   * @param results - Results to evaluate
-   * @param options - Adequacy options
-   * @returns Adequacy score (0-1)
-   */
-  calculateAdequacyScore(
-    results: HybridSearchResult[],
-    options: EarlyTerminationOptions = {}
-  ): number {
-    const allLayers: SearchLayer[] = ['semantic', 'lexical', 'symbolic'];
-    return this.checkAdequacy(results, options, allLayers).score;
-  }
-
-  /**
-   * Get the cost estimator for external use.
-   */
   getCostEstimator(): QueryCostEstimator {
     return this.costEstimator;
   }

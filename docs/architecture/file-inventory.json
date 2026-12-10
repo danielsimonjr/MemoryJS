@@ -2230,7 +2230,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 394
+      "loc": 182
     },
     {
       "file": "src/search/EmbeddingCache.ts",
@@ -2377,14 +2377,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 376
+      "loc": 195
     },
     {
       "file": "src/search/LLMSearchExecutor.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 226
+      "loc": 106
     },
     {
       "file": "src/search/LSHVectorStore.ts",
@@ -2419,7 +2419,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 563
+      "loc": 285
     },
     {
       "file": "src/search/PartialIndexAdvisor.ts",
@@ -2447,7 +2447,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 270
+      "loc": 138
     },
     {
       "file": "src/search/QueryCostEstimator.ts",
@@ -2461,35 +2461,35 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 201
+      "loc": 121
     },
     {
       "file": "src/search/QueryParser.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 381
+      "loc": 169
     },
     {
       "file": "src/search/QueryPlanCache.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 493
+      "loc": 256
     },
     {
       "file": "src/search/QueryPlanFormatter.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 76
+      "loc": 44
     },
     {
       "file": "src/search/QueryPlanner.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 124
+      "loc": 57
     },
     {
       "file": "src/search/RankedSearch.ts",
@@ -2503,7 +2503,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 374
+      "loc": 189
     },
     {
       "file": "src/search/SavedSearchManager.ts",

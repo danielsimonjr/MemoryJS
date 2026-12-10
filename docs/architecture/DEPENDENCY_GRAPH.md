@@ -5948,15 +5948,14 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/EarlyTerminationManager.ts` - Early Termination Manager
+### `src/search/EarlyTerminationManager.ts` - Layered hybrid search that stops once the collected results are adequate.
 
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
 | `../types/index.js` | `HybridSearchResult, QueryAnalysis, ReadonlyKnowledgeGraph` | Import (type-only) |
 | `./HybridSearchManager.js` | `HybridSearchManager` | Import (type-only) |
-| `./QueryCostEstimator.js` | `SearchLayer` | Import (type-only) |
-| `./QueryCostEstimator.js` | `QueryCostEstimator` | Import |
+| `./QueryCostEstimator.js` | `QueryCostEstimator, SearchLayer` | Import |
 
 **Exports:**
 - Classes: `EarlyTerminationManager`
@@ -6128,7 +6127,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/LLMQueryPlanner.ts` - LLM Query Planner
+### `src/search/LLMQueryPlanner.ts` - Turns natural language queries into structured query objects, with an LLM or a keyword fallback.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -6141,7 +6140,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/LLMSearchExecutor.ts` - LLM Search Executor
+### `src/search/LLMSearchExecutor.ts` - Executes a StructuredQuery against the search manager, merging results by entity name.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -6215,7 +6214,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/ParallelSearchExecutor.ts` - Parallel Search Executor
+### `src/search/ParallelSearchExecutor.ts` - Runs the semantic, lexical and symbolic search layers concurrently with per-layer timing and failure isolation.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -6269,7 +6268,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/QueryAnalyzer.ts` - Query Analyzer
+### `src/search/QueryAnalyzer.ts` - Rule-based extraction of entities, time, question type and complexity from a query.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -6295,7 +6294,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/QueryLogger.ts` - Query Logger
+### `src/search/QueryLogger.ts` - Structured logging for search operations to the console, a JSON-lines file and a callback.
 
 **Node.js Built-in Dependencies:**
 | Module | Import |
@@ -6316,12 +6315,12 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/QueryParser.ts` - Query Parser
+### `src/search/QueryParser.ts` - Query parser for phrase, wildcard, proximity, field and boolean search syntax.
 
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../types/search.js` | `QueryNode, BooleanOpNode` | Import (type-only) |
+| `../types/search.js` | `QueryNode` | Import (type-only) |
 
 **Exports:**
 - Classes: `QueryParser`
@@ -6329,7 +6328,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/QueryPlanCache.ts` - Query Plan Cache
+### `src/search/QueryPlanCache.ts` - Cache for query analysis and plan results with TTL expiry and LRU eviction.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -6343,25 +6342,27 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/QueryPlanFormatter.ts` - Query Plan Formatter
+### `src/search/QueryPlanFormatter.ts` - Renders a query plan as an ASCII tree.
 
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../types/index.js` | `QueryPlan, SubQuery` | Import (type-only) |
+| `../types/index.js` | `QueryPlan` | Import (type-only) |
+| `../types/index.js` | `SubQuery` | Re-export (type-only) |
 
 **Exports:**
 - Interfaces: `ExplainPlanResult`
 - Functions: `formatQueryPlanAscii`
+- Re-exports: `SubQuery`
 
 ---
 
-### `src/search/QueryPlanner.ts` - Query Planner - generates execution plans for queries based on analysis.
+### `src/search/QueryPlanner.ts` - Query planner that turns a query analysis into an execution plan.
 
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../types/index.js` | `QueryAnalysis, QueryPlan, SubQuery, SymbolicFilters` | Import (type-only) |
+| `../types/index.js` | `QueryAnalysis, QueryPlan, SubQuery` | Import (type-only) |
 
 **Exports:**
 - Classes: `QueryPlanner`
@@ -6391,7 +6392,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/search/ReflectionManager.ts` - Reflection Manager
+### `src/search/ReflectionManager.ts` - Reflection-based iterative retrieval that refines the query until the results are adequate.
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -8224,9 +8225,9 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 140911 |
-| Total Exports | 3138 |
-| Total Re-exports | 1866 |
+| Total Lines of Code | 139175 |
+| Total Exports | 3139 |
+| Total Re-exports | 1867 |
 | Total Classes | 310 |
 | Total Interfaces | 884 |
 | Total Functions | 746 |
