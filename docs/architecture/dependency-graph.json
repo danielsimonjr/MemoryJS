@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 433,
     "totalModules": 12,
-    "totalExports": 3143
+    "totalExports": 3142
   },
   "entryPoints": [
     {
@@ -17800,7 +17800,7 @@
         ]
       },
       "src/core/ManagerContext.ts": {
-        "description": "Manager Context",
+        "description": "Central context that owns every manager and delegates the search, agent and governance groups to the facades.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -17811,13 +17811,6 @@
             ]
           },
           {
-            "file": "../features/AuditLog.js",
-            "imports": [
-              "AuditLog"
-            ],
-            "typeOnly": true
-          },
-          {
             "file": "../utils/logger.js",
             "imports": [
               "logger"
@@ -17826,16 +17819,14 @@
           {
             "file": "../utils/IndexHealthMonitor.js",
             "imports": [
-              "IndexHealthMonitor",
-              "IndexHealthReport"
+              "IndexHealthMonitor"
             ]
           },
           {
             "file": "../utils/Diagnostics.js",
             "imports": [
               "buildDiagnosticsReport",
-              "DiagnosticsOptions",
-              "DiagnosticsReport"
+              "DiagnosticsOptions"
             ]
           },
           {
@@ -17865,9 +17856,7 @@
           {
             "file": "../types/index.js",
             "imports": [
-              "BatchResult",
-              "BatchOptions",
-              "Entity"
+              "BatchOptions"
             ],
             "typeOnly": true
           },
@@ -17876,20 +17865,6 @@
             "imports": [
               "CachePressureCoordinator"
             ]
-          },
-          {
-            "file": "../search/MaterializedViews.js",
-            "imports": [
-              "MaterializedViewsManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../search/SpellChecker.js",
-            "imports": [
-              "SpellChecker"
-            ],
-            "typeOnly": true
           },
           {
             "file": "./ObservationStore.js",
@@ -17927,28 +17902,6 @@
             "imports": [
               "ObservationManager"
             ]
-          },
-          {
-            "file": "../search/tiered/TieredIndex.js",
-            "imports": [
-              "TieredIndex"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../utils/compression/CompressedMap.js",
-            "imports": [
-              "CompressedMap"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "./columns/IColumnStore.js",
-            "imports": [
-              "IColumnStore",
-              "ObservationColumn"
-            ],
-            "typeOnly": true
           },
           {
             "file": "./context/StorageInfraFacade.js",
@@ -17991,7 +17944,6 @@
             "file": "./context/LearningFacade.js",
             "imports": [
               "LearningFacade",
-              "LearningLoop",
               "LearningLoopDeps"
             ]
           },
@@ -18001,13 +17953,6 @@
               "BootstrapFacade",
               "BootstrapperOptions"
             ]
-          },
-          {
-            "file": "../agent/bootstrap/Bootstrapper.js",
-            "imports": [
-              "Bootstrapper"
-            ],
-            "typeOnly": true
           },
           {
             "file": "../utils/envConfig.js",
@@ -18029,66 +17974,9 @@
             ]
           },
           {
-            "file": "../search/SearchManager.js",
-            "imports": [
-              "SearchManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../search/RankedSearch.js",
-            "imports": [
-              "RankedSearch"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../search/TemporalSearch.js",
-            "imports": [
-              "TemporalSearch"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../features/FreshnessManager.js",
-            "imports": [
-              "FreshnessManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../search/GraphRankPrior.js",
-            "imports": [
-              "GraphRankPrior"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../search/HybridSearchManager.js",
-            "imports": [
-              "HybridSearchManager"
-            ],
-            "typeOnly": true
-          },
-          {
             "file": "../search/LLMQueryPlanner.js",
             "imports": [
-              "LLMQueryPlanner",
               "LLMQueryPlannerConfig"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../search/SemanticSearch.js",
-            "imports": [
-              "SemanticSearch"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../search/BloomPreScreener.js",
-            "imports": [
-              "BloomPreScreener"
             ],
             "typeOnly": true
           },
@@ -18123,83 +18011,6 @@
             ]
           },
           {
-            "file": "../features/AutoLinker.js",
-            "imports": [
-              "AutoLinker"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../features/FactExtractor.js",
-            "imports": [
-              "FactExtractor"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../features/GovernanceManager.js",
-            "imports": [
-              "GovernanceManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/AccessTracker.js",
-            "imports": [
-              "AccessTracker"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/DecayEngine.js",
-            "imports": [
-              "DecayEngine"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/DecayScheduler.js",
-            "imports": [
-              "DecayScheduler"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/ConsolidationScheduler.js",
-            "imports": [
-              "ConsolidationScheduler"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/SalienceEngine.js",
-            "imports": [
-              "SalienceEngine"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/ContextWindowManager.js",
-            "imports": [
-              "ContextWindowManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/MemoryFormatter.js",
-            "imports": [
-              "MemoryFormatter"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/AgentMemoryManager.js",
-            "imports": [
-              "AgentMemoryManager"
-            ],
-            "typeOnly": true
-          },
-          {
             "file": "../agent/AgentMemoryConfig.js",
             "imports": [
               "AgentMemoryConfig"
@@ -18207,16 +18018,8 @@
             "typeOnly": true
           },
           {
-            "file": "../agent/ArtifactManager.js",
-            "imports": [
-              "ArtifactManager"
-            ],
-            "typeOnly": true
-          },
-          {
             "file": "../agent/DreamEngine.js",
             "imports": [
-              "DreamEngine",
               "DreamEngineConfig"
             ],
             "typeOnly": true
@@ -18228,257 +18031,26 @@
             ]
           },
           {
-            "file": "../agent/ObserverPipeline.js",
-            "imports": [
-              "ObserverPipeline"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/MemoryEngine.js",
-            "imports": [
-              "MemoryEngine"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/MemoryBackend.js",
-            "imports": [
-              "IMemoryBackend"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/MemoryValidator.js",
-            "imports": [
-              "MemoryValidator"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/TrajectoryCompressor.js",
-            "imports": [
-              "TrajectoryCompressor"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/ExperienceExtractor.js",
-            "imports": [
-              "ExperienceExtractor"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/HeuristicManager.js",
-            "imports": [
-              "HeuristicManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/ObservationDedupManager.js",
-            "imports": [
-              "ObservationDedupManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/ExclusionManager.js",
-            "imports": [
-              "ExclusionManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/DecisionManager.js",
-            "imports": [
-              "DecisionManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/ProjectContextManager.js",
-            "imports": [
-              "ProjectContextManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/ToolAffordanceManager.js",
-            "imports": [
-              "ToolAffordanceManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/ToolCallObserver.js",
-            "imports": [
-              "ToolCallObserver"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/PatternDetector.js",
-            "imports": [
-              "PatternDetector"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/procedural/ProcedureManager.js",
-            "imports": [
-              "ProcedureManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/procedural/graph/index.js",
-            "imports": [
-              "ProceduralGraphManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/events/EventManager.js",
-            "imports": [
-              "EventManager"
-            ],
-            "typeOnly": true
-          },
-          {
             "file": "../agent/ProspectiveMemoryManager.js",
             "imports": [
-              "ProspectiveMemoryManager",
               "PredicateEvaluator"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/FailureManager.js",
-            "imports": [
-              "FailureManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/PlanManager.js",
-            "imports": [
-              "PlanManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/AgentReflectionManager.js",
-            "imports": [
-              "AgentReflectionManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/causal/CausalReasoner.js",
-            "imports": [
-              "CausalReasoner"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/rbac/RbacMiddleware.js",
-            "imports": [
-              "RbacMiddleware"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/rbac/RoleAssignmentStore.js",
-            "imports": [
-              "RoleAssignmentStore"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/world/WorldModelManager.js",
-            "imports": [
-              "WorldModelManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/retrieval/ActiveRetrievalController.js",
-            "imports": [
-              "ActiveRetrievalController"
             ],
             "typeOnly": true
           },
           {
             "file": "../agent/reconstruction/index.js",
             "imports": [
-              "ReconstructiveMemory",
               "ReconstructiveMemoryConfig"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../features/SemanticForget.js",
-            "imports": [
-              "SemanticForget"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "./TransitionLedger.js",
-            "imports": [
-              "TransitionLedger"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/skills/SkillManager.js",
-            "imports": [
-              "SkillManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/skills/SkillPublisher.js",
-            "imports": [
-              "SkillPublisher"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/knowledge/InstructionSetManager.js",
-            "imports": [
-              "InstructionSetManager"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../agent/knowledge/KnowledgeRepository.js",
-            "imports": [
-              "KnowledgeRepository"
             ],
             "typeOnly": true
           },
           {
             "file": "./sqlite-register.js",
             "imports": []
-          },
-          {
-            "file": "./context/AgentCognitionFacade.js",
-            "imports": [
-              "ProceduralGraphConfig"
-            ],
-            "reExport": true,
-            "typeOnly": true
           }
         ],
         "exports": [
-          "ManagerContext",
-          "ProceduralGraphConfig"
-        ],
-        "reExported": [
-          "ProceduralGraphConfig"
+          "ManagerContext"
         ],
         "classes": [
           "ManagerContext"
@@ -18654,6 +18226,12 @@
             "file": "../utils/logger.js",
             "imports": [
               "logger"
+            ]
+          },
+          {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
             ]
           },
           {
@@ -19192,7 +18770,7 @@
         ]
       },
       "src/core/context/AgentBookkeepingFacade.ts": {
-        "description": "AgentBookkeepingFacade",
+        "description": "Lazy agent record-keeping managers of the manager context.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -19308,7 +18886,7 @@
         ]
       },
       "src/core/context/AgentCognitionFacade.ts": {
-        "description": "AgentCognitionFacade",
+        "description": "Lazy agent reasoning and procedural managers of the manager context.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -19399,8 +18977,7 @@
             "file": "../../agent/ProspectiveMemoryManager.js",
             "imports": [
               "ProspectiveMemoryManager",
-              "PredicateEvaluator",
-              "ProcedureInvoker"
+              "PredicateEvaluator"
             ]
           },
           {
@@ -19466,7 +19043,7 @@
         ]
       },
       "src/core/context/AgentMemoryFacade.ts": {
-        "description": "AgentMemoryFacade",
+        "description": "Lazy agent-memory lifecycle and retrieval managers of the manager context.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -19620,13 +19197,6 @@
             ]
           },
           {
-            "file": "../../agent/ObserverPipeline.js",
-            "imports": [
-              "ObserverPipelineOptions"
-            ],
-            "typeOnly": true
-          },
-          {
             "file": "../../agent/MemoryEngine.js",
             "imports": [
               "MemoryEngine"
@@ -19701,7 +19271,7 @@
         ]
       },
       "src/core/context/BootstrapFacade.ts": {
-        "description": "BootstrapFacade",
+        "description": "Factory for the Recursa bootstrapper of the manager context.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -19754,32 +19324,11 @@
             "typeOnly": true
           },
           {
-            "file": "../../types/learning.js",
-            "imports": [
-              "LearnResult"
-            ],
-            "typeOnly": true
-          },
-          {
             "file": "../../agent/bootstrap/Bootstrapper.js",
             "imports": [
               "Bootstrapper",
               "BootstrapLearner"
             ]
-          },
-          {
-            "file": "../../agent/learning/LeafLearner.js",
-            "imports": [
-              "LeafStartOptions"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../../agent/learning/types.js",
-            "imports": [
-              "LearningDeps"
-            ],
-            "typeOnly": true
           },
           {
             "file": "../../features/KeywordExtractor.js",
@@ -19808,7 +19357,7 @@
         ]
       },
       "src/core/context/KnowledgeGovernanceFacade.ts": {
-        "description": "KnowledgeGovernanceFacade",
+        "description": "Lazy governance, knowledge and RBAC managers of the manager context.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -19919,7 +19468,7 @@
         ]
       },
       "src/core/context/LearningFacade.ts": {
-        "description": "LearningFacade",
+        "description": "Factory for the Recursa learning loop of the manager context.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -19989,14 +19538,8 @@
           {
             "file": "../../agent/learning/LearningAccountant.js",
             "imports": [
+              "LearningAccountant",
               "LearningReport"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../../agent/learning/LearningAccountant.js",
-            "imports": [
-              "LearningAccountant"
             ]
           },
           {
@@ -20108,7 +19651,7 @@
         ]
       },
       "src/core/context/SearchFacade.ts": {
-        "description": "SearchFacade",
+        "description": "Lazy search-layer managers of the manager context.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -20139,15 +19682,9 @@
           {
             "file": "../../search/LLMQueryPlanner.js",
             "imports": [
-              "LLMQueryPlanner"
-            ]
-          },
-          {
-            "file": "../../search/LLMQueryPlanner.js",
-            "imports": [
+              "LLMQueryPlanner",
               "LLMQueryPlannerConfig"
-            ],
-            "typeOnly": true
+            ]
           },
           {
             "file": "../../search/LLMSearchExecutor.js",
@@ -20291,7 +19828,7 @@
         ]
       },
       "src/core/context/StorageInfraFacade.ts": {
-        "description": "StorageInfraFacade",
+        "description": "Lazy, env-gated storage infrastructure of the manager context.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -32478,16 +32015,16 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 139868,
-    "totalExports": 3143,
+    "totalLinesOfCode": 138785,
+    "totalExports": 3142,
     "totalClasses": 311,
     "totalInterfaces": 884,
     "totalFunctions": 748,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 210,
-    "totalReExports": 1868,
-    "totalTypeOnlyImports": 887,
+    "totalReExports": 1867,
+    "totalTypeOnlyImports": 822,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
     "entryRoots": 4,

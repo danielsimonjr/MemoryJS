@@ -1,16 +1,5 @@
 /**
- * AgentBookkeepingFacade
- *
- * Owns the agent record-keeping managers that `ManagerContext` used to hold
- * inline: heuristic guidelines, observation de-duplication, `do_not_remember`
- * exclusion rules, decision records, project context, spelling suggestions,
- * per-tool outcome statistics, the pre-storage memory validator, and semantic
- * forget.
- *
- * Every member is lazy and constructed at most once. Nothing is constructed by
- * the constructor. The memory validator is also reached through
- * {@link AgentBookkeepingFacade.memoryValidator} by the context's observation
- * manager thunk, which is why it is resolved lazily.
+ * Lazy agent record-keeping managers of the manager context.
  *
  * @module core/context/AgentBookkeepingFacade
  * @internal
@@ -33,22 +22,15 @@ import { ToolAffordanceManager } from '../../agent/ToolAffordanceManager.js';
 import { ToolCallObserver } from '../../agent/ToolCallObserver.js';
 import { SpellChecker } from '../../search/SpellChecker.js';
 
-/** Constructor dependencies for {@link AgentBookkeepingFacade}. */
+/** Constructor dependencies of {@link AgentBookkeepingFacade}. */
 export interface AgentBookkeepingFacadeDeps {
-  /** Storage the bookkeeping managers persist through. */
   storage: GraphStorage;
-  /** Returns the owning context's entity manager (constructed on demand). */
   getEntityManager: () => EntityManager;
-  /** Returns the owning context's observation manager (constructed on demand). */
   getObservationManager: () => ObservationManager;
-  /** Returns the owning context's semantic search, or `null` when no provider is configured. */
   getSemanticSearch: () => SemanticSearch | null;
 }
 
-/**
- * Lazy agent record-keeping managers. See the module doc for the resolution
- * rules.
- *
+/** Owns the agent record-keeping managers; each member resolves once, on first read.
  * @internal
  */
 export class AgentBookkeepingFacade {
@@ -66,124 +48,63 @@ export class AgentBookkeepingFacade {
   private _semanticForget?: SemanticForget;
   private _freshnessManager?: FreshnessManager;
 
-  /**
-   * @param deps Storage and lazy accessors for the sibling managers this
-   *   facade wires into.
-   */
   constructor(deps: AgentBookkeepingFacadeDeps) {
     this.deps = deps;
   }
 
-  /**
-   * FreshnessManager - TTL and confidence based freshness reporting over
-   * `Entity.ttl` / `Entity.confidence`. Lazy; constructed on first access.
-   */
   get freshnessManager(): FreshnessManager {
     return (this._freshnessManager ??= new FreshnessManager(this.deps.storage));
   }
 
-  /**
-   * HeuristicManager (Phase 3B.8a) — storage-backed registry of `condition → action`
-   * heuristic guidelines. `@experimental` match algorithm. Lazy.
-   */
   get heuristicManager(): HeuristicManager {
     return (this._heuristicManager ??= new HeuristicManager(this.deps.storage, this.deps.getEntityManager()));
   }
-  /**
-   * ObservationDedupManager — read-only cross-entity duplicate-observation finder.
-   * Complementary to `MemoryEngine` (turn-level) and `CompressionManager.findDuplicates`
-   * (entity-level); surfaces observation strings that appear verbatim or
-   * near-verbatim across distinct entities. Lazy.
-   */
+
   get observationDedupManager(): ObservationDedupManager {
     return (this._observationDedupManager ??= new ObservationDedupManager(this.deps.storage));
   }
-  /**
-   * ExclusionManager (Phase 3) — user-supplied content-pattern exclusion rules
-   * (`do_not_remember`). Hard-deletes existing matches on `add` and write-blocks
-   * future matches at the memory engine's hot path. v1 ships `substring` matching
-   * only. Lazy.
-   */
+
   get exclusionManager(): ExclusionManager {
     return (this._exclusionManager ??= new ExclusionManager(this.deps.storage, this.deps.getEntityManager()));
   }
-  /**
-   * DecisionManager (Phase 3 Decision Rationale) — runtime-queryable
-   * architecture-decision-record memory. Lifecycle: proposed → accepted | rejected;
-   * accepted → superseded. OCC-protected via `EntityManager.updateEntity({expectedVersion})`. Lazy.
-   */
+
   get decisionManager(): DecisionManager {
     return (this._decisionManager ??= new DecisionManager(this.deps.storage, this.deps.getEntityManager()));
   }
-  /**
-   * ProjectContextManager (Phase 3 Project Context) — structured project knowledge
-   * (facts / conventions / commands / glossary), one record per `projectId`.
-   * `forContext(projectId)` formats the record as prose for the wake-up L0 layer. Lazy.
-   */
+
   get projectContextManager(): ProjectContextManager {
-    return (this._projectContextManager ??= new ProjectContextManager(
-      this.deps.storage,
-      this.deps.getEntityManager(),
-    ));
+    return (this._projectContextManager ??= new ProjectContextManager(this.deps.storage, this.deps.getEntityManager()));
   }
-  /**
-   * SpellChecker — spell-correction layer over the existing `NGramIndex`.
-   * Vocabulary auto-builds from entity names and tag values. `suggest(query, opts?)`
-   * returns ranked corrections filtered by score and Levenshtein distance. Lazy.
-   */
+
   get spellChecker(): SpellChecker {
     return (this._spellChecker ??= new SpellChecker(this.deps.storage));
   }
-  /**
-   * ToolAffordanceManager (catalog Type 8, Phase Tool A) — per-tool rolling outcome
-   * statistics for adaptive tool selection. The canonical producer is
-   * {@link AgentCognitionFacade.toolCallObserver}; direct `recordOutcome` use is supported. Lazy.
-   */
+
   get toolAffordanceManager(): ToolAffordanceManager {
     return (this._toolAffordanceManager ??= new ToolAffordanceManager(this.deps.storage, this.deps.getEntityManager()));
   }
-  /**
-   * ToolCallObserver (Phase Tool B) — canonical producer pipeline for
-   * `ToolAffordanceManager`. External systems call `observeStart(toolName)` before
-   * running a tool and `observeComplete` / `observeError` / `observePartial` after.
-   * Lazy; auto-wires `toolAffordanceManager`.
-   */
+
   get toolCallObserver(): ToolCallObserver {
     return (this._toolCallObserver ??= new ToolCallObserver(this.toolAffordanceManager));
   }
-  /**
-   * MemoryValidator (ROADMAP §3B.1, Phase δ.1) — reflection-stage service that
-   * prevents hallucinations and logical errors from contaminating memory through
-   * self-critique before storage. Wraps `ContradictionDetector`. Lazy.
-   *
-   * When no semantic-search backend is configured, a no-op detector is
-   * synthesised so the validator's other methods still work and the detection
-   * method returns no contradictions.
-   */
+
+  /** Without a semantic search the detector gets a stub that scores every pair `0`; the threshold is fixed at `0.85`. */
   get memoryValidator(): MemoryValidator {
-    if (!this._memoryValidator) {
-      const ss = this.deps.getSemanticSearch();
-      const detector = ss
-        ? new ContradictionDetector(ss, 0.85)
-        : new ContradictionDetector(
-            { calculateSimilarity: async () => 0 } as never,
-            0.85,
-          );
-      this._memoryValidator = new MemoryValidator(detector);
-    }
-    return this._memoryValidator;
+    return (this._memoryValidator ??= new MemoryValidator(
+      new ContradictionDetector(
+        this.deps.getSemanticSearch() || ({ calculateSimilarity: async () => 0 } as never),
+        0.85,
+      ),
+    ));
   }
-  /**
-   * SemanticForget - Feature 3 (v1.8.0): two-tier deletion with semantic fallback.
-   * Exact match first; the semantic tier is used when a semantic search is configured.
-   */
+
   get semanticForget(): SemanticForget {
     return (this._semanticForget ??= new SemanticForget(
       this.deps.storage,
       this.deps.getObservationManager(),
       this.deps.getEntityManager(),
       this.deps.getSemanticSearch() ?? undefined,
-      undefined // auditLog not yet exposed by GovernanceManager
+      undefined,
     ));
   }
 }

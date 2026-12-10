@@ -1768,28 +1768,28 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 190
+      "loc": 111
     },
     {
       "file": "src/core/context/AgentCognitionFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 356
+      "loc": 219
     },
     {
       "file": "src/core/context/AgentMemoryFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 480
+      "loc": 278
     },
     {
       "file": "src/core/context/BootstrapFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 104
+      "loc": 69
     },
     {
       "file": "src/core/context/envBounds.ts",
@@ -1803,28 +1803,28 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 250
+      "loc": 164
     },
     {
       "file": "src/core/context/LearningFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 252
+      "loc": 179
     },
     {
       "file": "src/core/context/SearchFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 317
+      "loc": 200
     },
     {
       "file": "src/core/context/StorageInfraFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 277
+      "loc": 169
     },
     {
       "file": "src/core/EntityManager.ts",
@@ -1880,7 +1880,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 777
+      "loc": 490
     },
     {
       "file": "src/core/mmap/FsReadMmapBackend.ts",
@@ -1922,7 +1922,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 921
+      "loc": 962
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -3357,21 +3357,21 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 229
+      "loc": 242
     },
     {
       "file": "tests/integration/postgres-roundtrip.integration.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 456
+      "loc": 550
     },
     {
       "file": "tests/integration/postgres-schema.integration.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 217
+      "loc": 302
     },
     {
       "file": "tests/integration/postgres-storage.integration.test.ts",
@@ -5933,7 +5933,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 678
+      "loc": 693
     },
     {
       "file": "tests/unit/core/rebuild-native.test.ts",
@@ -6535,7 +6535,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 120
+      "loc": 342
     },
     {
       "file": "tests/unit/search/BasicSearch.test.ts",
