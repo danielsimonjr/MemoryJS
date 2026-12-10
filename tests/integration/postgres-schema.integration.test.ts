@@ -128,7 +128,9 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage schema (real database)', () => 
         expect(storage.getEntityByName('Legacy')?.observations).toEqual(['old row']);
         expect(storage.getRelationsFrom('Legacy')).toEqual([expect.objectContaining({ from: 'Legacy', to: 'Legacy', relationType: 'self' })]);
         await storage.appendRelation({ from: 'Legacy', to: 'New', relationType: 'knows', weight: 0.25, properties: { a: 1 } });
-        await storage.appendEntity({ name: 'New', entityType: 'note', observations: ['written after the upgrade'] });
+        await storage.appendEntity({
+          name: 'New', entityType: 'note', observations: ['written after the upgrade'], importance: 7.123456, confidence: 0.123456, ttl: 2_592_000_000,
+        });
         expect(await storage.fullTextSearch('upgrade')).toEqual([expect.objectContaining({ name: 'New' })]);
       } finally {
         await storage.close();
@@ -137,6 +139,8 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage schema (real database)', () => 
       try {
         await fresh.ensureLoaded();
         expect(fresh.getRelationsFrom('Legacy').find((r) => r.to === 'New')?.weight).toBe(0.25);
+        // The v2.6.0 columns were NUMERIC(4,2), NUMERIC(4,3) and INTEGER: they round and they overflow.
+        expect(fresh.getEntityByName('New')).toMatchObject({ importance: 7.123456, confidence: 0.123456, ttl: 2_592_000_000 });
       } finally {
         await fresh.close();
       }

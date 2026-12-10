@@ -108,11 +108,11 @@ CREATE TABLE IF NOT EXISTS entities (
   observations TEXT[] NOT NULL DEFAULT '{}',
   parent_id TEXT,
   tags TEXT[],
-  importance NUMERIC(4, 2),
+  importance DOUBLE PRECISION,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   last_modified TIMESTAMPTZ DEFAULT NOW(),
-  ttl INTEGER,
-  confidence NUMERIC(4, 3),
+  ttl BIGINT,
+  confidence DOUBLE PRECISION,
   project_id TEXT,
   version INTEGER,
   parent_entity_name TEXT,
@@ -126,6 +126,24 @@ CREATE TABLE IF NOT EXISTS entities (
   lifecycle_status TEXT,
   extra JSONB
 );
+
+-- Releases up to v2.7 created importance as NUMERIC(4,2) and confidence as NUMERIC(4,3), which
+-- round 7.123 to 7.12, and ttl as INTEGER, which overflows at 24.8 days (ttl is in milliseconds).
+-- The type of an existing column changes once; a column of the new type is not touched.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+             AND table_name = 'entities' AND column_name = 'importance' AND data_type = 'numeric') THEN
+    ALTER TABLE entities ALTER COLUMN importance TYPE DOUBLE PRECISION;
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+             AND table_name = 'entities' AND column_name = 'confidence' AND data_type = 'numeric') THEN
+    ALTER TABLE entities ALTER COLUMN confidence TYPE DOUBLE PRECISION;
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema()
+             AND table_name = 'entities' AND column_name = 'ttl' AND data_type = 'integer') THEN
+    ALTER TABLE entities ALTER COLUMN ttl TYPE BIGINT;
+  END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_entities_entity_type ON entities(entity_type);
 CREATE INDEX IF NOT EXISTS idx_entities_project_id ON entities(project_id);
