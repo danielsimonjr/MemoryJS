@@ -142,7 +142,7 @@ const GRAPHML_KEYS = [
 ];
 
 /** A parsed import: the graph, and one message for each record that was read but not kept. */
-type ParsedImport = KnowledgeGraph & { errors?: string[] };
+type ParsedImport = KnowledgeGraph & { errors?: string[]; warnings?: string[] };
 type Chunk = IngestInput['messages'];
 type Distiller = import('../agent/reconstruction/MemoryDistiller.js').MemoryDistiller;
 
@@ -213,8 +213,8 @@ function stringifyForInlineScript(value: unknown): string {
 
 const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 const relationKey = (r: Relation): string => `${r.from}|${r.to}|${r.relationType}`;
-const importResult = (errors: string[] = []): ImportResult => ({
-  entitiesAdded: 0, entitiesSkipped: 0, entitiesUpdated: 0, relationsAdded: 0, relationsSkipped: 0, errors,
+const importResult = (errors: string[] = [], warnings: string[] = []): ImportResult => ({
+  entitiesAdded: 0, entitiesSkipped: 0, entitiesUpdated: 0, relationsAdded: 0, relationsSkipped: 0, errors, warnings,
 });
 
 /** Name and type line, plus a tag line when tags exist; the DOT and Mermaid exporters join these. */
@@ -343,10 +343,10 @@ const RELATION_KEYS: ReadonlySet<string> = new Set(Object.keys(RelationSchema.sh
 
 /**
  * Read one JSON entity. The core fields go through `EntitySchema`, a stored extension field through its create
- * schema (when it has one). A key that no backend persists is ignored and named in `errors`, so is an entity
+ * schema (when it has one). A key that no backend persists is ignored and named in `warnings`, so is an entity
  * that fails its schema (it is dropped). A key such as `__proto__` is never copied as an own key of the entity.
  */
-function readJsonEntity(raw: unknown, index: number, errors: string[]): Entity | undefined {
+function readJsonEntity(raw: unknown, index: number, errors: string[], warnings: string[]): Entity | undefined {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
     errors.push(`Entity ${index + 1}: not an object`);
     return undefined;
@@ -375,15 +375,15 @@ function readJsonEntity(raw: unknown, index: number, errors: string[]): Entity |
     }
     setOwnValue(entity as unknown as Record<string, unknown>, key, checked ? checked.data : source[key]);
   }
-  for (const key of unknown) errors.push(`${label}: unknown field "${key}" ignored`);
+  for (const key of unknown) warnings.push(`${label}: unknown field "${key}" ignored`);
   return entity;
 }
 
 /**
- * Read one JSON relation like `readJsonEntity`: a key outside `RelationSchema` is ignored and named in `errors`,
+ * Read one JSON relation like `readJsonEntity`: a key outside `RelationSchema` is ignored and named in `warnings`,
  * and every nested key of `properties` stays, because the storage backends keep the whole object.
  */
-function readJsonRelation(raw: unknown, index: number, errors: string[]): Relation | undefined {
+function readJsonRelation(raw: unknown, index: number, errors: string[], warnings: string[]): Relation | undefined {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
     errors.push(`Relation ${index + 1}: not an object`);
     return undefined;
@@ -424,7 +424,7 @@ function readJsonRelation(raw: unknown, index: number, errors: string[]): Relati
       if (!Object.hasOwn(kept, key)) setOwnValue(kept, key, (rawProperties as Record<string, unknown>)[key]);
     }
   }
-  for (const key of unknown) errors.push(`${label}: unknown field "${key}" ignored`);
+  for (const key of unknown) warnings.push(`${label}: unknown field "${key}" ignored`);
   return relation;
 }
 
@@ -1136,11 +1136,12 @@ export class IOManager {
     if (parsed.entities.length > MAX_IMPORT_ITEMS) throw importCountError('JSON', 'entity');
     if (parsed.relations.length > MAX_IMPORT_ITEMS) throw importCountError('JSON', 'relation');
 
-    // An item that fails its schema is dropped, and an unknown field is ignored; each is named in `errors`.
+    // An item that fails its schema is dropped and named in `errors`; an unknown field is ignored and named in `warnings`.
     const errors: string[] = [];
-    const keep = <T>(raws: unknown[], read: (raw: unknown, index: number, errors: string[]) => T | undefined): T[] =>
+    const warnings: string[] = [];
+    const keep = <T>(raws: unknown[], read: (raw: unknown, index: number, errors: string[], warnings: string[]) => T | undefined): T[] =>
       raws.flatMap((raw, i) => {
-        const item = read(raw, i, errors);
+        const item = read(raw, i, errors, warnings);
         return item === undefined ? [] : [item];
       });
 
@@ -1148,6 +1149,7 @@ export class IOManager {
       entities: keep(parsed.entities, readJsonEntity),
       relations: keep(parsed.relations, readJsonRelation),
       errors,
+      warnings,
     };
   }
 
@@ -1307,7 +1309,7 @@ export class IOManager {
 
     const beforeGraph = await this.storage.loadGraph();
     const existingGraph = await this.storage.getGraphForMutation();
-    const result = importResult([...(importedGraph.errors ?? [])]);
+    const result = importResult([...(importedGraph.errors ?? [])], [...(importedGraph.warnings ?? [])]);
 
     const entitiesByName = new Map<string, Entity>();
     for (const entity of existingGraph.entities) entitiesByName.set(entity.name, entity);

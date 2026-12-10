@@ -75,12 +75,13 @@ describe('IOManager JSON import and export', () => {
   });
 
   describe('a field that no storage backend persists is reported, not dropped in silence', () => {
-    it('imports the entity, drops the field and names both in the errors', async () => {
+    it('imports the entity, drops the field and names both in the warnings', async () => {
       const { result, graph } = await importJson(JSON.stringify({
         entities: [{ name: 'A', entityType: 't', observations: [], mystery: 1 }], relations: [],
       }));
       expect(result.entitiesAdded).toBe(1);
-      expect(result.errors).toEqual(['Entity "A": unknown field "mystery" ignored']);
+      expect(result.errors).toEqual([]);
+      expect(result.warnings).toEqual(['Entity "A": unknown field "mystery" ignored']);
       expect(graph.entities[0]).not.toHaveProperty('mystery');
     });
 
@@ -90,7 +91,8 @@ describe('IOManager JSON import and export', () => {
         relations: [{ from: 'A', to: 'B', relationType: 'r', mystery: true }],
       }));
       expect(result.relationsAdded).toBe(1);
-      expect(result.errors).toEqual(['Relation "A" -> "B": unknown field "mystery" ignored']);
+      expect(result.errors).toEqual([]);
+      expect(result.warnings).toEqual(['Relation "A" -> "B": unknown field "mystery" ignored']);
       expect(graph.relations[0]).not.toHaveProperty('mystery');
     });
 
@@ -104,12 +106,13 @@ describe('IOManager JSON import and export', () => {
       expect(result.errors[0]).toMatch(/^Entity "Bad": importance: /);
     });
 
-    it('saves nothing under the "fail" strategy when a field is unknown', async () => {
+    it('still saves under the "fail" strategy when a field is unknown: a warning does not block', async () => {
       const { result, graph } = await importJson(JSON.stringify({
         entities: [{ name: 'A', entityType: 't', observations: [], mystery: 1 }], relations: [],
       }), 'fail');
-      expect(result.errors).toHaveLength(1);
-      expect(graph.entities).toEqual([]);
+      expect(result.errors).toEqual([]);
+      expect(result.warnings).toHaveLength(1);
+      expect(graph.entities.map(e => e.name)).toEqual(['A']);
     });
   });
 
@@ -122,7 +125,8 @@ describe('IOManager JSON import and export', () => {
       const { result, graph } = await importJson(json);
       expect(polluted()).toBeUndefined();
       expect(result.entitiesAdded).toBe(1);
-      expect(result.errors).toEqual([
+      expect(result.errors).toEqual([]);
+      expect(result.warnings).toEqual([
         'Entity "A": unknown field "__proto__" ignored',
         'Entity "A": unknown field "constructor" ignored',
       ]);
