@@ -163,10 +163,20 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+// eslint-disable-next-line no-control-regex -- the XML 1.0 Char production is the point
+const XML_ILLEGAL = /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
+/** XML 1.0 refuses U+0000 to U+0008, U+000B, U+000C, U+000E to U+001F, U+FFFE, U+FFFF and a lone surrogate, even as a character reference: each becomes U+FFFD. */
+const xmlLegal = (text: string): string => text.replace(XML_ILLEGAL, '\uFFFD');
+
+/** URI component of a name; a lone surrogate becomes U+FFFD first, because `encodeURIComponent` throws on it. */
+const uriPart = (text: string): string => encodeURIComponent(text.replace(LONE_SURROGATE, '\uFFFD'));
+
 /** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`, a number keeps its digits. */
 function escapeXml(str: string | number | undefined | null): string {
   if (str === undefined || str === null) return '';
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return xmlLegal(String(str)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
 
@@ -654,11 +664,11 @@ export class IOManager {
   }
 
   private entityIri(name: string): string {
-    return `urn:memoryjs:entity:${encodeURIComponent(name)}`;
+    return `urn:memoryjs:entity:${uriPart(name)}`;
   }
 
   private relationIri(type: string): string {
-    return `urn:memoryjs:rel:${encodeURIComponent(type)}`;
+    return `urn:memoryjs:rel:${uriPart(type)}`;
   }
 
   /** Escape for a Turtle string literal; C0 controls without a named escape become `\uXXXX`, U+007F stays. */
@@ -684,7 +694,7 @@ export class IOManager {
 
     for (const entity of graph.entities) {
       const block = [
-        `<${this.entityIri(entity.name)}> a <urn:memoryjs:type:${encodeURIComponent(entity.entityType)}> ;`,
+        `<${this.entityIri(entity.name)}> a <urn:memoryjs:type:${uriPart(entity.entityType)}> ;`,
         `  rdfs:label "${this.turtleEscape(entity.name)}" ;`,
       ];
       for (const obs of entity.observations) block.push(`  rdfs:comment "${this.turtleEscape(obs)}" ;`);
@@ -708,7 +718,7 @@ export class IOManager {
    */
   private exportAsRdfXml(graph: ReadonlyKnowledgeGraph): string {
     const xmlEscape = (s: string): string =>
-      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      xmlLegal(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const out = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<rdf:RDF',
@@ -721,7 +731,7 @@ export class IOManager {
     for (const entity of graph.entities) {
       const block = [
         `  <rdf:Description rdf:about="${xmlEscape(this.entityIri(entity.name))}">`,
-        `    <rdf:type rdf:resource="urn:memoryjs:type:${xmlEscape(encodeURIComponent(entity.entityType))}"/>`,
+        `    <rdf:type rdf:resource="urn:memoryjs:type:${xmlEscape(uriPart(entity.entityType))}"/>`,
         `    <rdfs:label>${xmlEscape(entity.name)}</rdfs:label>`,
       ];
       for (const obs of entity.observations) block.push(`    <rdfs:comment>${xmlEscape(obs)}</rdfs:comment>`);
@@ -770,14 +780,14 @@ export class IOManager {
     const entityNodes = graph.entities.map(entity => ({
       '@id': this.entityIri(entity.name),
       name: entity.name,
-      entityType: `urn:memoryjs:type:${encodeURIComponent(entity.entityType)}`,
+      entityType: `urn:memoryjs:type:${uriPart(entity.entityType)}`,
       observations: entity.observations,
       ...(entity.tags && entity.tags.length > 0 ? { tags: entity.tags } : {}),
       ...(entity.createdAt ? { createdAt: entity.createdAt } : {}),
       ...(entity.lastModified ? { lastModified: entity.lastModified } : {}),
     }));
     const relationNodes = graph.relations.map(relation => ({
-      '@id': 'urn:memoryjs:relation:' + [relation.from, relation.relationType, relation.to].map(encodeURIComponent).join(':'),
+      '@id': 'urn:memoryjs:relation:' + [relation.from, relation.relationType, relation.to].map(uriPart).join(':'),
       from: this.entityIri(relation.from),
       to: this.entityIri(relation.to),
       relationType: relation.relationType,
