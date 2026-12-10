@@ -71,7 +71,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/adapters/RecursaToolAdapter.ts` | src | reachable | 302 |
 | `src/adapters/recursaToolBounds.ts` | src | reachable | 141 |
 | `src/adapters/recursaToolSchemas.ts` | src | reachable | 146 |
-| `src/adapters/recursaToolSupport.ts` | src | reachable | 250 |
+| `src/adapters/recursaToolSupport.ts` | src | reachable | 248 |
 | `src/adapters/RestRouter.ts` | src | reachable | 751 |
 | `src/agent/AccessTracker.ts` | src | reachable | 479 |
 | `src/agent/AgentEnvDefaults.ts` | src | reachable | 112 |
@@ -559,7 +559,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/adapters/RateLimiter.bounds.test.ts` | tests | test | 61 |
 | `tests/unit/adapters/RateLimiter.test.ts` | tests | test | 92 |
 | `tests/unit/adapters/RecursaToolAdapter.test.ts` | tests | test | 277 |
-| `tests/unit/adapters/RecursaToolAdapterSafety.test.ts` | tests | test | 228 |
+| `tests/unit/adapters/RecursaToolAdapterSafety.test.ts` | tests | test | 242 |
 | `tests/unit/adapters/recursaToolBounds.test.ts` | tests | test | 39 |
 | `tests/unit/adapters/rest-input-security.test.ts` | tests | test | 89 |
 | `tests/unit/adapters/rest-tenancy.test.ts` | tests | test | 347 |
@@ -951,7 +951,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/TagManager.test.ts` | tests | test | 330 |
 | `tests/unit/lint-rules/lint-rules.test.ts` | tests | test | 99 |
 | `tests/unit/performance/baselineHelper.test.ts` | tests | test | 21 |
-| `tests/unit/scripts/bench-script.test.ts` | tests | test | 58 |
+| `tests/unit/scripts/bench-script.test.ts` | tests | test | 54 |
 | `tests/unit/scripts/clean-dist.edges.test.ts` | tests | test | 117 |
 | `tests/unit/scripts/clean-dist.test.ts` | tests | test | 24 |
 | `tests/unit/scripts/publish-version-guard.test.ts` | tests | test | 100 |

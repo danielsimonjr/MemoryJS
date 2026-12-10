@@ -522,6 +522,9 @@ modules:
         - file: ../utils/definedOnly.js
           imports:
             - definedOnly
+        - file: ../utils/ownValue.js
+          imports:
+            - UNSAFE_RECORD_KEYS
       exports:
         - definedOnly
         - defineTool
@@ -22748,7 +22751,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 140913
+  totalLinesOfCode: 140911
   totalExports: 3138
   totalClasses: 310
   totalInterfaces: 884

@@ -235,7 +235,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 250
+      "loc": 248
     },
     {
       "file": "src/adapters/RestRouter.ts",
@@ -3651,7 +3651,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 228
+      "loc": 242
     },
     {
       "file": "tests/unit/adapters/recursaToolBounds.test.ts",
@@ -6395,7 +6395,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 58
+      "loc": 54
     },
     {
       "file": "tests/unit/scripts/clean-dist.edges.test.ts",

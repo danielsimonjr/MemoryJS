@@ -21,18 +21,14 @@ function listedPerformanceFiles(runPerf: string | undefined): string[] {
   delete env.RUN_PERF;
   if (runPerf !== undefined) env.RUN_PERF = runPerf;
   const vitest = fileURLToPath(new URL('node_modules/vitest/vitest.mjs', root));
-  let stdout: string;
-  try {
-    stdout = execFileSync(process.execPath, [vitest, 'list', '--filesOnly', 'tests/performance'], {
-      cwd: fileURLToPath(root),
-      env,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-  } catch (error) {
-    // `vitest list` exits non-zero in some versions when no file matches.
-    stdout = String((error as { stdout?: string }).stdout ?? '');
-  }
+  // A spawn error, a timeout or a non-zero exit throws and fails the test with that error.
+  const stdout = execFileSync(process.execPath, [vitest, 'list', '--filesOnly', 'tests/performance'], {
+    cwd: fileURLToPath(root),
+    env,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    timeout: 30_000,
+  });
   return stdout
     .split(/\r?\n/)
     .map((line) => line.trim().replaceAll('\\', '/'))

@@ -273,6 +273,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/errors.js` | `ValidationError, KnowledgeGraphError` | Import |
 | `../agent/skills/skillTreeFs.js` | `resolveConfinedTreeDir` | Import |
 | `../utils/definedOnly.js` | `definedOnly` | Import |
+| `../utils/ownValue.js` | `UNSAFE_RECORD_KEYS` | Import |
 
 **Exports:**
 - Classes: `ToolFailure`
@@ -8223,7 +8224,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 140913 |
+| Total Lines of Code | 140911 |
 | Total Exports | 3138 |
 | Total Re-exports | 1866 |
 | Total Classes | 310 |

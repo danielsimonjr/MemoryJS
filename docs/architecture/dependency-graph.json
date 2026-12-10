@@ -765,6 +765,12 @@
             "imports": [
               "definedOnly"
             ]
+          },
+          {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "UNSAFE_RECORD_KEYS"
+            ]
           }
         ],
         "exports": [
@@ -32241,7 +32247,7 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 140913,
+    "totalLinesOfCode": 140911,
     "totalExports": 3138,
     "totalClasses": 310,
     "totalInterfaces": 884,
