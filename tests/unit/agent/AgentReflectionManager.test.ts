@@ -35,6 +35,7 @@ function createMockStorage(): IGraphStorage & {
       return true;
     },
     async ensureLoaded(): Promise<void> {},
+    isLoaded(): boolean { return true; },
     getEntityByName(name: string): Entity | undefined {
       return entities.get(name);
     },
@@ -420,15 +421,14 @@ describe('AgentReflectionManager', () => {
 /**
  * Microtask turns until each result settles, counted by microtaskTicks on V8.
  * A different count changes the order in which waiting callers resume.
- * The first turn is the storage load that runs before the first index read.
  */
 const REFLECTION_TICKS = {
-  archived: 3,
-  notFound: 2,
-  alreadyArchived: 2,
-  conflict: 3,
-  vanished: 3,
-  rejected: 3,
+  archived: 2,
+  notFound: 1,
+  alreadyArchived: 1,
+  conflict: 2,
+  vanished: 2,
+  rejected: 2,
 };
 
 describe('AgentReflectionManager archive write errors', () => {

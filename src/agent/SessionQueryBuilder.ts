@@ -12,6 +12,7 @@ import type { AgentEntity, SessionEntity, MemoryType } from '../types/agent-memo
 import { isAgentEntity, isSessionEntity } from '../types/agent-memory.js';
 import type { IGraphStorage } from '../types/types.js';
 import type { SessionManager } from './SessionManager.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 /**
  * Session search options for filtering results.
@@ -367,7 +368,7 @@ export class SessionQueryBuilder {
    * @returns Matching AgentEntity results
    */
   async search(query: string): Promise<AgentEntity[]> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     if (this.searchFunction) {
       const sessionIds = await this.resolveSessionIds();
       const searchResults = await this.searchFunction(query);
@@ -462,7 +463,7 @@ export class SessionQueryBuilder {
   }
 
   private async collectFiltered(predicate: (entity: Entity) => boolean): Promise<AgentEntity[]> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const sessionIds = await this.resolveSessionIds();
     const graph = await this.storage.loadGraph();
     let results = graph.entities.filter(predicate).filter(isAgentEntity) as AgentEntity[];
@@ -492,7 +493,7 @@ export class SessionQueryBuilder {
     name: string,
     includeRelatedSessions: boolean = false
   ): Promise<EntityWithContext | undefined> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(name);
     if (!entity || !isAgentEntity(entity)) {
       return undefined;

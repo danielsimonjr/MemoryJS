@@ -38,6 +38,7 @@ import {
   hasDeltaPrimitives,
   withStorageWriteLock,
   type DeltaCapableStorage,
+  needsLoad,
 } from '../core/storageCapabilities.js';
 import { SummarizationService } from './SummarizationService.js';
 import { PatternDetector } from './PatternDetector.js';
@@ -235,6 +236,7 @@ export class ConsolidationPipeline {
     sessionId: string,
     options?: ConsolidateOptions
   ): Promise<ConsolidationResult> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const result: ConsolidationResult = {
       memoriesProcessed: 0,
       memoriesPromoted: 0,
@@ -330,7 +332,7 @@ export class ConsolidationPipeline {
     entityName: string,
     targetType: MemoryType
   ): Promise<AgentEntity> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const agentEntity = requireWorkingMemoryEntity(this.storage, entityName);
 
     const now = new Date().toISOString();
@@ -366,6 +368,7 @@ export class ConsolidationPipeline {
     entityNames: readonly string[],
     targetType: MemoryType
   ): Promise<{ promoted: AgentEntity[]; errors: Array<{ entityName: string; error: string }> }> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const promoted: AgentEntity[] = [];
     const errors: Array<{ entityName: string; error: string }> = [];
 
@@ -464,6 +467,7 @@ export class ConsolidationPipeline {
     sessionIds: string[],
     options?: ConsolidateOptions
   ): Promise<ConsolidationResult> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const aggregatedResult: ConsolidationResult = {
       memoriesProcessed: 0,
       memoriesPromoted: 0,
@@ -612,7 +616,7 @@ export class ConsolidationPipeline {
     entityName: string,
     threshold?: number
   ): Promise<SummarizationResult> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(entityName);
     if (!entity || !isAgentEntity(entity)) {
       return {
@@ -874,7 +878,7 @@ export class ConsolidationPipeline {
     entityNames: string[],
     strategy: MemoryMergeStrategy
   ): Promise<MergeResult> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     if (entityNames.length < 2) {
       throw new Error('Need at least 2 entities to merge');
     }

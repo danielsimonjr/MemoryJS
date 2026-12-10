@@ -24,6 +24,7 @@ function createMockStorage(entities: Entity[] = [], relations: Relation[] = []):
     loadGraph: vi.fn().mockResolvedValue(graph),
     saveGraph: vi.fn().mockResolvedValue(undefined),
     ensureLoaded: vi.fn(async () => undefined),
+    isLoaded: () => true,
     getEntityByName: vi.fn((name: string) => entities.find((e) => e.name === name)),
     updateEntity: vi.fn().mockResolvedValue(undefined),
     deleteEntity: vi.fn().mockResolvedValue(undefined),

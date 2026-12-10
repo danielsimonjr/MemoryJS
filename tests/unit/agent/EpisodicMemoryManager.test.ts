@@ -36,6 +36,7 @@ function createMockStorage(
       relations: storedRelations,
     })),
     ensureLoaded: vi.fn(async () => undefined),
+    isLoaded: () => true,
     getEntityByName: vi.fn((name: string) => {
       return storedEntities.find((e) => e.name === name);
     }),

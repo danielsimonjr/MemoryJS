@@ -52,6 +52,7 @@ export function createInMemoryStorageFake(
   const fake: Record<string, unknown> = {
     events: new GraphEventEmitter(),
     ensureLoaded: vi.fn(async () => undefined),
+    isLoaded: () => true,
     getEntityByName: vi.fn((name: string) => entityMap.get(name)),
     hasEntity: vi.fn((name: string) => entityMap.has(name)),
     updateEntity: vi.fn(async (name: string, updates: Partial<Entity>) => {

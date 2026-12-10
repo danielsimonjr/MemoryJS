@@ -17,6 +17,7 @@ import { slugify } from '../knowledge/knowledgeDigest.js';
 import { ValidationError } from '../../utils/errors.js';
 import { estimateTokensFromText } from '../../utils/tokenEstimate.js';
 import { buildMemoryEntity, scalarText } from './bootstrapShared.js';
+import { needsLoad } from '../../core/storageCapabilities.js';
 
 /** Default token budget of {@link summarizeCoverage}. */
 export const DEFAULT_COVERAGE_BUDGET_TOKENS = 400;
@@ -121,7 +122,7 @@ export class BoundaryRecorder {
    * @throws ValidationError when another region with the same slug is already recorded.
    */
   async record(input: RecordCoverageInput): Promise<CoverageRecord> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const record: CoverageRecord = {
       region: input.region,
       status: input.status,
@@ -205,6 +206,9 @@ export class BoundaryRecorder {
 
   /**
    * Coverage record of a region.
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
    *
    * @param region - Region name.
    * @returns The record, or `undefined` when none is stored.

@@ -4,10 +4,11 @@
  * A first instance writes the records and goes away. A second instance calls one public method
  * before anything else, with no explicit `load()`, and must see the stored records.
  */
-import { describe, it, expect, afterEach } from 'vitest';
-import { readFileSync } from 'fs';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { mkdirSync, readFileSync } from 'fs';
 import { GraphStorage } from '../../../src/core/GraphStorage.js';
-import { WorkThreadManager } from '../../../src/agent/WorkThreadManager.js';
+import { WorkThreadManager, WORK_THREAD_ENTITY_TYPE } from '../../../src/agent/WorkThreadManager.js';
+import { EntityManager } from '../../../src/core/EntityManager.js';
 import { TransitionLedger } from '../../../src/core/TransitionLedger.js';
 import { cleanupTempDirs, makeTempJsonlPath } from '../../helpers/tempStorage.js';
 
@@ -34,6 +35,68 @@ describe('WorkThreadManager on a fresh instance', () => {
     const { path, parent } = await stored();
     const fresh = new WorkThreadManager(new GraphStorage(path));
     expect((await fresh.claim(parent, 'agent_1')).owner).toBe('agent_1');
+  });
+
+  it('retries the load after a failed load', async () => {
+    const { path } = await stored();
+    const storage = new GraphStorage(path);
+    const spy = vi.spyOn(storage, 'loadGraph').mockRejectedValueOnce(new Error('disk busy'));
+    const fresh = new WorkThreadManager(storage);
+    await expect(fresh.create('x')).rejects.toThrow('disk busy');
+    await expect(fresh.create('y')).resolves.toMatchObject({ title: 'y' });
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('rewrites a legacy thread on the first async call, also after a sync call', async () => {
+    const path = makeTempJsonlPath();
+    const now = new Date().toISOString();
+    const legacy = { id: 'thread_legacy', title: 'old', status: 'open', createdAt: now, updatedAt: now };
+    await new EntityManager(new GraphStorage(path)).createEntities([
+      { name: legacy.id, entityType: WORK_THREAD_ENTITY_TYPE, observations: [JSON.stringify(legacy)] },
+    ]);
+    const storage = new GraphStorage(path);
+    const fresh = new WorkThreadManager(storage);
+    expect(fresh.get(legacy.id)?.title).toBe('old');
+    await fresh.create('new');
+    const observations = storage.getEntityByName(legacy.id)?.observations ?? [];
+    expect(observations.some((o) => o.startsWith('{'))).toBe(false);
+  });
+});
+
+describe('WorkThreadManager and TransitionLedger in segment mode', () => {
+  const saved = process.env.MEMORY_STORAGE_SEGMENT_COUNT;
+  beforeEach(() => { process.env.MEMORY_STORAGE_SEGMENT_COUNT = '2'; });
+  afterEach(() => {
+    if (saved === undefined) delete process.env.MEMORY_STORAGE_SEGMENT_COUNT;
+    else process.env.MEMORY_STORAGE_SEGMENT_COUNT = saved;
+  });
+
+  it('a sync read throws StorageNotLoadedError on a cold storage, and works after ensureLoaded', async () => {
+    const path = makeTempJsonlPath();
+    const parent = await new WorkThreadManager(new GraphStorage(path)).create('parent');
+    const storage = new GraphStorage(path);
+    const fresh = new WorkThreadManager(storage);
+    expect(() => fresh.get(parent.id)).toThrow(expect.objectContaining({ name: 'StorageNotLoadedError' }));
+    await storage.ensureLoaded();
+    expect(fresh.get(parent.id)?.title).toBe('parent');
+  });
+
+  it('an async call loads first', async () => {
+    const path = makeTempJsonlPath();
+    const parent = await new WorkThreadManager(new GraphStorage(path)).create('parent');
+    const fresh = new WorkThreadManager(new GraphStorage(path));
+    expect((await fresh.claim(parent.id, 'agent_1')).owner).toBe('agent_1');
+  });
+});
+
+describe('TransitionLedger read errors', () => {
+  it('a sync read wraps an fs error in StorageNotLoadedError with the cause', () => {
+    const path = makeTempJsonlPath();
+    mkdirSync(path.replace(/\.jsonl$/, '.ledger.jsonl'), { recursive: true });
+    let caught: unknown;
+    try { new TransitionLedger(path).query({}); } catch (error) { caught = error; }
+    expect(caught).toEqual(expect.objectContaining({ name: 'StorageNotLoadedError' }));
+    expect((caught as { cause?: unknown }).cause).toBeDefined();
   });
 });
 

@@ -15,6 +15,7 @@ import type {
 } from '../types/agent-memory.js';
 import { isAgentEntity, isSessionEntity } from '../types/agent-memory.js';
 import { EpisodicRelations } from './EpisodicMemoryManager.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 /**
  * Configuration for FailureDistillation.
@@ -85,7 +86,7 @@ export class FailureDistillation {
    * @returns Distillation result with lessons and created entity names
    */
   async distillFromSession(sessionId: string): Promise<FailureDistillationResult> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const emptyResult: FailureDistillationResult = {
       sessionId,
       lessons: [],

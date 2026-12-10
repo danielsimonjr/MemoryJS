@@ -25,6 +25,7 @@ function createMockStorage(entities: AgentEntity[] = []): IGraphStorage {
 
   return {
     ensureLoaded: vi.fn(async () => undefined),
+    isLoaded: () => true,
     getEntityByName: vi.fn((name: string) => entityMap.get(name) ?? null),
     updateEntity: vi.fn(async () => {}),
     loadGraph: vi.fn(async () => ({ entities: Array.from(entityMap.values()), relations: [] })),

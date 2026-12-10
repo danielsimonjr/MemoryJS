@@ -21,6 +21,7 @@ import type { SessionManager } from './SessionManager.js';
 import { isSessionEntity } from '../types/agent-memory.js';
 import type { AgentEntity } from '../types/agent-memory.js';
 import type { SalienceEngine } from './SalienceEngine.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 const STATIC_PREFIX = '[static] ';
 const DYNAMIC_PREFIX = '[dynamic] ';
@@ -162,7 +163,7 @@ export class ProfileManager {
    * @returns Array of newly added facts (without prefix)
    */
   async extractFromSession(sessionId: string): Promise<string[]> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     if (!this.sessionManager || !this.salienceEngine) {
       return [];
     }

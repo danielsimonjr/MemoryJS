@@ -37,6 +37,7 @@ function createMockStorage(initialEntities: Entity[] = []): IGraphStorage {
     }),
     loadGraph: vi.fn(async () => ({ entities, relations: [] })),
     ensureLoaded: vi.fn(async () => undefined),
+    isLoaded: () => true,
     getEntityByName: vi.fn((name: string) => entities.find((e) => e.name === name)),
     updateEntity: vi.fn(async (name: string, updates: Partial<Entity>) => {
       const idx = entities.findIndex((e) => e.name === name);
@@ -162,6 +163,7 @@ describe('FailureManager', () => {
         }),
         loadGraph: vi.fn(async () => ({ entities, relations: [] })),
         ensureLoaded: vi.fn(async () => undefined),
+        isLoaded: () => true,
         getEntityByName: vi.fn((name: string) => entities.find((e) => e.name === name)),
         updateEntity: vi.fn(async () => true),
       } as unknown as IGraphStorage;
@@ -615,15 +617,14 @@ describe('FailureManager', () => {
 /**
  * Microtask turns until each result settles, counted by microtaskTicks on V8.
  * A different count changes the order in which waiting callers resume.
- * The first turn is the storage load that runs before the first index read.
  */
 const FAILURE_TICKS = {
-  resolved: 3,
-  notFound: 2,
-  alreadyResolved: 2,
-  conflict: 3,
-  vanished: 3,
-  rejected: 3,
+  resolved: 2,
+  notFound: 1,
+  alreadyResolved: 1,
+  conflict: 2,
+  vanished: 2,
+  rejected: 2,
 };
 
 describe('FailureManager markResolved write errors', () => {

@@ -12,6 +12,7 @@ import { promises as fs, readFileSync } from 'fs';
 import { randomBytes } from 'crypto';
 import * as path from 'path';
 import type { GraphEventEmitter } from './GraphEventEmitter.js';
+import { StorageNotLoadedError } from '../utils/errors.js';
 import type {
   Entity,
   EntityCreatedEvent,
@@ -287,6 +288,9 @@ export class TransitionLedger {
    * Read the events from the file once, before the first method reads or
    * writes them, so a new ledger over a stored file sees its events with no
    * explicit `load()`.
+   *
+   * @throws StorageNotLoadedError with the cause attached when the file
+   *   cannot be read.
    */
   private loadSyncIfCold(): void {
     if (this.loaded) return;
@@ -294,7 +298,9 @@ export class TransitionLedger {
     try {
       content = readFileSync(this.filePath, 'utf-8');
     } catch (error: unknown) {
-      if (!isMissingFile(error)) throw error;
+      if (!isMissingFile(error)) {
+        throw new StorageNotLoadedError(this.filePath, 'the ledger file cannot be read', error);
+      }
       content = '';
     }
     this.events = [...parseEvents(content), ...this.events];

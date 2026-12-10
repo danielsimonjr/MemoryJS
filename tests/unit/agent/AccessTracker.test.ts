@@ -21,6 +21,7 @@ function createMockStorage(entities: Record<string, AgentEntity> = {}): IGraphSt
 
   return {
     ensureLoaded: vi.fn(async () => undefined),
+    isLoaded: () => true,
     getEntityByName: vi.fn((name: string) => entityMap.get(name) ?? null),
     updateEntity: vi.fn(async () => {}),
     // Add other required methods with minimal implementations

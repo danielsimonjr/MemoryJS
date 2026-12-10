@@ -26,6 +26,7 @@ import type {
   ArtifactFilter,
 } from '../types/artifact.js';
 import { isArtifactEntity } from '../types/artifact.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 // Re-export types for consumers that import from this module
 export type { ArtifactType, CreateArtifactOptions, ArtifactEntity, ArtifactFilter };
@@ -115,7 +116,7 @@ export class ArtifactManager {
    * @throws Error If a unique name cannot be found after 10 attempts
    */
   async createArtifact(options: CreateArtifactOptions): Promise<ArtifactEntity> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const { content, toolName, artifactType, description, sessionId, taskId } = options;
     const now = new Date();
 

@@ -13,6 +13,7 @@ import type { Entity } from '../types/types.js';
 import type { EntityManager } from '../core/EntityManager.js';
 import { toIsoDateTime } from '../types/agent-memory.js';
 import { VersionConflictError, EntityNotFoundError } from '../utils/errors.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 
 /**
  * Maps the error of a versioned entity write.
@@ -35,7 +36,7 @@ export type VersionedPatchFailure = 'not-found' | 'conflict' | 'vanished-mid-upd
 /** Arguments for {@link patchVersionedRecord}. */
 export interface PatchVersionedRecordOptions<E extends Entity, R> {
   /** Storage consulted for the current entity (a synchronous in-memory lookup). */
-  storage: { getEntityByName(name: string): Entity | undefined; ensureLoaded(): Promise<void> };
+  storage: { getEntityByName(name: string): Entity | undefined; ensureLoaded(): Promise<void>; isLoaded?(): boolean };
   /** Manager that performs the versioned write. */
   entityManager: EntityManager;
   /** Entity name to patch. */
@@ -62,7 +63,7 @@ export interface PatchVersionedRecordOptions<E extends Entity, R> {
 export async function patchVersionedRecord<E extends Entity, R>(
   options: PatchVersionedRecordOptions<E, R>,
 ): Promise<R | VersionedPatchFailure> {
-  await options.storage.ensureLoaded();
+  if (needsLoad(options.storage)) await options.storage.ensureLoaded();
   const entity = options.storage.getEntityByName(options.id);
   if (!entity || !options.asTarget(entity)) return 'not-found';
   const done = options.already(entity);

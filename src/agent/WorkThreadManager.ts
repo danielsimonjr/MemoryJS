@@ -151,6 +151,9 @@ export class WorkThreadManager {
   /** True after a load filled `threads` from storage. */
   private loaded = false;
 
+  /** True after `load()` ran, which also rewrites legacy threads. */
+  private migrated = false;
+
   /** The first load that a public method started, shared by later calls. */
   private firstLoad: Promise<number> | null = null;
 
@@ -158,8 +161,12 @@ export class WorkThreadManager {
 
   /** Load the stored threads once before an async method reads or writes them. */
   private async ready(): Promise<void> {
-    if (this.loaded) return;
-    this.firstLoad ??= this.load();
+    if (this.migrated) return;
+    this.firstLoad ??= this.load().catch((error: unknown) => {
+      // A failed load is not kept, so the next call tries again.
+      this.firstLoad = null;
+      throw error;
+    });
     await this.firstLoad;
   }
 
@@ -196,6 +203,7 @@ export class WorkThreadManager {
     const graph = await this.storage.loadGraph();
     const { loaded, legacyThreads, existingRelations } = this.hydrate(graph.entities, graph.relations);
     this.loaded = true;
+    this.migrated = true;
 
     // Auto-migrate legacy blobs in place: rewrite observations to the
     // decomposed shape and ensure the relations the payload implied exist
@@ -286,7 +294,7 @@ export class WorkThreadManager {
    * @throws Error if parentId references a non-existent thread
    */
   async create(title: string, options?: CreateWorkThreadOptions): Promise<WorkThread> {
-    if (!this.loaded) await this.ready();
+    if (!this.migrated) await this.ready();
     // Validate parent exists if specified
     if (options?.parentId && !this.threads.has(options.parentId)) {
       throw new Error(`Parent thread not found: ${options.parentId}`);
@@ -407,7 +415,7 @@ export class WorkThreadManager {
    * @throws Error if thread not found, invalid transition, or cycle detected
    */
   async block(threadId: string, blockedBy: string[]): Promise<WorkThread> {
-    if (!this.loaded) await this.ready();
+    if (!this.migrated) await this.ready();
     const thread = this.threads.get(threadId);
     if (!thread) {
       throw new Error(`Thread not found: ${threadId}`);
@@ -458,7 +466,7 @@ export class WorkThreadManager {
    * @throws Error if thread not found, not blocked, or blockers still pending
    */
   async unblock(threadId: string): Promise<WorkThread> {
-    if (!this.loaded) await this.ready();
+    if (!this.migrated) await this.ready();
     const thread = this.threads.get(threadId);
     if (!thread) {
       throw new Error(`Thread not found: ${threadId}`);
@@ -512,6 +520,9 @@ export class WorkThreadManager {
   /**
    * Get a thread by ID.
    *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+   *
    * @param threadId - Thread identifier
    * @returns Work thread or undefined if not found
    */
@@ -523,6 +534,9 @@ export class WorkThreadManager {
 
   /**
    * List threads with optional filters.
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
    *
    * @param filter - Optional filter criteria
    * @returns Array of matching work threads
@@ -550,6 +564,9 @@ export class WorkThreadManager {
   /**
    * Get child threads of a parent thread.
    *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+   *
    * @param parentId - Parent thread ID
    * @returns Array of child work threads
    */
@@ -559,6 +576,9 @@ export class WorkThreadManager {
 
   /**
    * Check if a thread can transition to a new status.
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
    *
    * @param threadId - Thread to check
    * @param newStatus - Target status
@@ -600,7 +620,7 @@ export class WorkThreadManager {
     threadId: string,
     apply: (thread: WorkThread) => void,
   ): Promise<WorkThread> {
-    if (!this.loaded) await this.ready();
+    if (!this.migrated) await this.ready();
     const thread = this.threads.get(threadId);
     if (!thread) {
       throw new Error(`Thread not found: ${threadId}`);

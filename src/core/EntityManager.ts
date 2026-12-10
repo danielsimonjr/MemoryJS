@@ -29,7 +29,7 @@ import { EntityStateMachine } from './EntityStateMachine.js';
 import { GovernanceError, type GovernancePolicy } from '../features/GovernanceManager.js';
 import { logger } from '../utils/logger.js';
 import { deleteNamesFromSnapshot } from './storageCache.js';
-import { appendEntitiesWithFallback } from './storageCapabilities.js';
+import { appendEntitiesWithFallback, needsLoad } from './storageCapabilities.js';
 
 // Stateless validator — hoisted to a singleton so updateEntity doesn't
 // allocate one per call.
@@ -831,6 +831,7 @@ export class EntityManager {
    * ```
    */
   async getVersionChain(entityName: string): Promise<Entity[]> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     // OPTIMIZED: O(1) NameIndex lookup instead of getEntity()'s loadGraph()+find();
     // the single loadGraph() below is the only graph load needed.
     const entity = this.storage.getEntityByName(entityName);
@@ -860,6 +861,7 @@ export class EntityManager {
    * ```
    */
   async getLatestVersion(entityName: string): Promise<Entity | null> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const chain = await this.getVersionChain(entityName);
     if (chain.length === 0) return null;
     return chain.find(e => e.isLatest !== false) ?? chain[chain.length - 1];
@@ -872,6 +874,7 @@ export class EntityManager {
    * The head is returned when the head is published.
    */
   async getLatestPublished(entityName: string): Promise<Entity | null> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const chain = await this.getVersionChain(entityName);
     if (chain.length === 0) return null;
     for (let i = chain.length - 1; i >= 0; i--) {
@@ -1355,6 +1358,7 @@ export class EntityManager {
    * @throws Error If importance is out of range
    */
   async setImportance(entityName: string, importance: number): Promise<{ entityName: string; importance: number }> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     // Validate importance range (0-10)
     if (importance < 0 || importance > 10) {
       throw new Error(`Importance must be between 0 and 10, got ${importance}`);

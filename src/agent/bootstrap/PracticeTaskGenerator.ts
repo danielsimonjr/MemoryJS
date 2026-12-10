@@ -27,6 +27,7 @@ import { ABORTED, describeError, fencedText, inlineSafe, raceAbort, extractJsonO
 import { AbortError } from '../harness/ConcurrencyLimiter.js';
 import { logger } from '../../utils/logger.js';
 import { buildMemoryEntity, nowIso, scalarText, shortHash, throwIfAbortedSignal } from './bootstrapShared.js';
+import { needsLoad } from '../../core/storageCapabilities.js';
 
 /** Default number of tasks returned. */
 export const DEFAULT_TASK_COUNT = 12;
@@ -145,7 +146,7 @@ export class PracticeTaskGenerator {
    * @throws AbortError when the signal aborts.
    */
   async generate(input: GenerateTasksInput): Promise<GeneratedTasks> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     throwIfAbortedSignal(input.signal);
     const count = input.count ?? DEFAULT_TASK_COUNT;
     const leaves = input.nodes.filter((n) => n.level === 0);

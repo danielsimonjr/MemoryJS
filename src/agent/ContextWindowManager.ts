@@ -36,6 +36,7 @@ import { fillDefaults } from '../utils/fillDefaults.js';
 import { estimateTokensFromText } from '../utils/tokenEstimate.js';
 import { formatEvictionLine, type EvictionIndex } from './harness/EvictionIndex.js';
 import { knowledgeLayersForWakeUp, type KnowledgeRepositoryLike } from './knowledgeContext.js';
+import { needsLoad } from '../core/storageCapabilities.js';
 export type { ContextWindowManagerConfig };
 
 /** Compression intensity level for compressForContext. */
@@ -810,6 +811,7 @@ export class ContextWindowManager {
     names: string[],
     budget: number
   ): Promise<{ entities: AgentEntity[]; tokens: number; warnings: string[] }> {
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const warnings: string[] = [];
     const entities: AgentEntity[] = [];
     let totalTokens = 0;
@@ -856,7 +858,7 @@ export class ContextWindowManager {
   async retrieveWithBudgetAllocation(
     options: ContextRetrievalOptions
   ): Promise<ContextPackage> {
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     // Apply profile settings if specified
     const resolvedOptions = options.profile
       ? this.applyProfile(options)

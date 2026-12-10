@@ -190,6 +190,9 @@ export class SkillManager {
   /**
    * Look up a skill by id. Synchronous via the storage name index.
    *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+   *
    * @param id - Skill id (the entity name).
    * @returns The record, or `undefined` when absent.
    */
@@ -315,6 +318,9 @@ export class SkillManager {
    * plus a fenced block. Skills are added in the given order until the budget
    * is spent. The last one that does not fit is cut at a word boundary.
    * Unknown and retired ids are skipped.
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
    *
    * @param ids - Skill ids in priority order.
    * @param options - Token budget and multiplier.
