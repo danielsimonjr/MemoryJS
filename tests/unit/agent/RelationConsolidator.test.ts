@@ -612,7 +612,12 @@ describe('RelationConsolidator (R3)', () => {
 
   describe('apply failures', () => {
     /** Wrap the real manager; `failCreate(n)` decides whether the n-th create (1-based) throws. */
-    function flaky(opts: { failCreate?: (n: number) => boolean; failDelete?: (n: number) => boolean }) {
+    function flaky(opts: {
+      failCreate?: (n: number) => boolean;
+      failDelete?: (n: number) => boolean;
+      /** Return [] without creating, as `createRelations` does for an existing key. */
+      skipCreate?: (n: number) => boolean;
+    }) {
       let creates = 0;
       let deletes = 0;
       return {
@@ -620,6 +625,7 @@ describe('RelationConsolidator (R3)', () => {
         createRelations: async (rels: Relation[]) => {
           creates += 1;
           if (opts.failCreate?.(creates)) throw new Error('create boom');
+          if (opts.skipCreate?.(creates)) return [];
           return relationManager.createRelations(rels);
         },
         deleteRelations: async (rels: Relation[]) => {
@@ -688,6 +694,56 @@ describe('RelationConsolidator (R3)', () => {
       expect(keys(after)).toEqual(keys(before));
       const survivor = after.find((r) => relationKey(r) === 'Alice|works_at|Acme');
       expect(survivor?.properties?.confirmationCount).toBe(1);
+    });
+
+    it('restores a replaced member with all its fields, metadata and lastModified included', async () => {
+      await seedEntities(['Alice', 'Acme', 'Carol']);
+      await relationManager.createRelations([
+        { from: 'Carol', to: 'Acme', relationType: 'works_at' },
+        {
+          from: 'Alice',
+          to: 'Acme',
+          relationType: 'works_at',
+          lastModified: '2020-01-01T00:00:00.000Z',
+          metadata: { source: 'hr', note: 'kept' },
+          properties: { confirmationCount: 1 },
+        },
+        { from: 'Alice', to: 'Acme', relationType: 'works-at' },
+      ]);
+      const original = (await allRelations()).find((r) => relationKey(r) === 'Alice|works_at|Acme');
+      expect(original?.metadata).toEqual({ source: 'hr', note: 'kept' });
+      expect(original?.lastModified).toBe('2020-01-01T00:00:00.000Z');
+      const consolidator = new RelationConsolidator(flaky({ failCreate: (n) => n === 1 }), entityManager);
+
+      await consolidator.consolidate({ apply: true });
+
+      const restored = (await allRelations()).find((r) => relationKey(r) === 'Alice|works_at|Acme');
+      expect(restored).toEqual(original);
+    });
+
+    it('does not count or delete after a create that returned nothing (new survivor key)', async () => {
+      await seedNewSurvivorGroup();
+      const before = keys(await allRelations());
+      const consolidator = new RelationConsolidator(flaky({ skipCreate: () => true }), entityManager);
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.errors.some((e) => e.includes('Bob|works_at|Initech') && e.includes('not created'))).toBe(true);
+      expect(result.relationsCreated).toBe(0);
+      expect(result.relationsDeleted).toBe(0);
+      expect(keys(await allRelations())).toEqual(before);
+    });
+
+    it('reports a replaced member that the restore did not bring back', async () => {
+      await seedSameKeySurvivorGroup();
+      const consolidator = new RelationConsolidator(flaky({ skipCreate: () => true }), entityManager);
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.relationsCreated).toBe(0);
+      expect(result.errors.some((e) => e.includes('restore') && e.includes('Alice|works_at|Acme'))).toBe(true);
+      expect(result.relationsDeleted).toBe(1);
+      expect(keys(await allRelations())).toContain('Alice|works-at|Acme');
     });
 
     it('names the lost relation when the restore also fails', async () => {

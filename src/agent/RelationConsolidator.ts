@@ -32,9 +32,10 @@
  * failed merge keeps the group. The merged relation carries the earliest
  * `createdAt`, the max `weight`/`confidence`, the survivor's `properties`
  * with `confirmationCount` summed across the group. Free-form
- * `Relation.metadata` is NOT carried over (the relation-creation schema
- * rejects it); flagged groups with load-bearing metadata should be merged
- * manually from the dry-run report.
+ * `Relation.metadata` of the members is NOT merged into the survivor (a merge
+ * has no rule for free-form keys); flagged groups with load-bearing metadata
+ * should be merged manually from the dry-run report. A member that a failed
+ * merge replaced is restored with all its fields, `metadata` included.
  *
  * @module agent/RelationConsolidator
  * @experimental
@@ -257,9 +258,10 @@ function toTriple(r: Relation): Relation {
 }
 
 /**
- * Strip a merged relation down to the fields `CreateRelationSchema`
- * accepts (`metadata` and unknown top-level keys are rejected by the
- * strict schema; `properties` sub-keys pass through in strip mode).
+ * Reduce a merged relation to the fields a merge sets: the ends, `createdAt`,
+ * the clamped `weight` and `confidence`, and `properties`. `metadata` and
+ * `lastModified` are left out on purpose: a merge has no rule for free-form
+ * `metadata` keys, and the relation manager stamps `lastModified` on create.
  */
 function sanitizeForCreate(r: Relation): Relation {
   const out: Relation = { from: r.from, to: r.to, relationType: r.relationType };
@@ -578,10 +580,17 @@ export class RelationConsolidator {
       result.relationsDeleted += replaced.length;
     }
 
+    let created: Relation[];
     try {
-      await this.relationOps.createRelations([sanitizeForCreate(merged)]);
+      created = await this.relationOps.createRelations([sanitizeForCreate(merged)]);
     } catch (err) {
       result.errors.push(`RelationConsolidator: merge failed for ${survivorKey}: ${errMsg(err)}`);
+      await this.restoreReplaced(replaced, dead, result);
+      return;
+    }
+    if (created.length === 0) {
+      // `createRelations` returns [] without throwing when the key exists. No survivor means no delete.
+      result.errors.push(`RelationConsolidator: merge failed for ${survivorKey}: the survivor was not created`);
       await this.restoreReplaced(replaced, dead, result);
       return;
     }
@@ -607,14 +616,25 @@ export class RelationConsolidator {
     result: RelationConsolidationResult
   ): Promise<void> {
     if (replaced.length === 0) return;
+    let restored: Relation[];
     try {
-      await this.relationOps.createRelations(replaced.map(sanitizeForCreate));
-      result.relationsDeleted -= replaced.length;
+      // A full copy: `CreateRelationSchema` accepts every `Relation` field, `metadata` and `lastModified` included.
+      restored = await this.relationOps.createRelations(replaced.map((r) => ({ ...r })));
     } catch (err) {
       const lost = replaced.map(relationKey).join(', ');
       for (const m of replaced) dead.add(relationKey(m));
       result.errors.push(
         `RelationConsolidator: restore failed, relations lost: ${lost}: ${errMsg(err)}`
+      );
+      return;
+    }
+    result.relationsDeleted -= restored.length;
+    const back = new Set(restored.map(relationKey));
+    const missing = replaced.filter((m) => !back.has(relationKey(m)));
+    if (missing.length > 0) {
+      for (const m of missing) dead.add(relationKey(m));
+      result.errors.push(
+        `RelationConsolidator: restore incomplete, relations not restored: ${missing.map(relationKey).join(', ')}`
       );
     }
   }
