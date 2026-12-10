@@ -25,6 +25,11 @@
  *
  * Search uses PostgreSQL tsvector indexes and ts_rank scoring.
  *
+ * Null and extension fields: an optional column that holds NULL loads as an absent key. A relation
+ * that is saved with `metadata: null` loads without a `metadata` key, as on JSONL; SQLite returns
+ * the null. A key that no column holds goes to the JSONB `extra` column and loads as an own data
+ * property, also a key named `constructor`, `prototype` or `__proto__`. No key changes a prototype.
+ *
  * @module core/PostgreSQLStorage
  */
 

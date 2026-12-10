@@ -489,3 +489,61 @@ describe.skipIf(!hasDatabase)('keys named constructor, prototype and __proto__ (
     expect(sqliteResult.entityPrototypeIsObject).toBe(true);
   });
 });
+
+/**
+ * A relation whose optional field is null. The three backends are compared on the same input.
+ * PostgreSQL gives what JSONL gives: the loaded relation has no `metadata` key.
+ */
+describe.skipIf(!hasDatabase)('relation with metadata: null (real database)', () => {
+  afterEach(() => cleanupTempDirs());
+
+  const nullMetadata = (): KnowledgeGraph => ({
+    entities: [
+      { name: 'A', entityType: 'thing', observations: [] },
+      { name: 'B', entityType: 'thing', observations: [] },
+    ],
+    relations: [{ from: 'A', to: 'B', relationType: 'r', metadata: null } as unknown as Relation],
+  });
+
+  const shape = async (storage: IGraphStorage): Promise<Record<string, unknown>> => {
+    const [relation] = (await storage.getGraphForMutation()).relations as unknown as Array<Record<string, unknown>>;
+    return { keys: Object.keys(relation!).sort(), hasMetadata: 'metadata' in relation!, metadata: relation!.metadata };
+  };
+
+  it('loads no metadata key on PostgreSQL, as on JSONL (SQLite returns null)', async () => {
+    const jsonlPath = makeTempJsonlPath();
+    await new GraphStorage(jsonlPath).saveGraph(nullMetadata());
+    const jsonl = await shape(new GraphStorage(jsonlPath));
+
+    const sqlite = new SQLiteStorage(makeTempSqlitePath());
+    let sqliteShape: Record<string, unknown>;
+    try {
+      await sqlite.saveGraph(nullMetadata());
+      sqliteShape = await shape(sqlite);
+    } finally {
+      sqlite.close();
+    }
+
+    const scratch = await createScratchDatabase();
+    try {
+      const writer = new PostgreSQLStorage(scratch.url);
+      await writer.saveGraph(nullMetadata());
+      await writer.close();
+      const reader = new PostgreSQLStorage(scratch.url);
+      let postgres: Record<string, unknown>;
+      try {
+        postgres = await shape(reader);
+      } finally {
+        await reader.close();
+      }
+      console.info(`relation with metadata null: JSONL ${JSON.stringify(jsonl)}; SQLite ${JSON.stringify(sqliteShape)}; PostgreSQL ${JSON.stringify(postgres)}`);
+      // JSONL and PostgreSQL load a null optional field as an absent key: `metadata?: Record<...>` has no
+      // null in its type. SQLite hands back `metadata: null`; that is its own behaviour and is not pinned.
+      expect(jsonl).toMatchObject({ hasMetadata: false });
+      expect(postgres).toEqual({ keys: ['from', 'relationType', 'to'], hasMetadata: false, metadata: undefined });
+      expect(sqliteShape).toHaveProperty('hasMetadata');
+    } finally {
+      await scratch.drop();
+    }
+  });
+});
