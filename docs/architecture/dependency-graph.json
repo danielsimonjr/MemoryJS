@@ -18229,6 +18229,12 @@
             ]
           },
           {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
+          },
+          {
             "file": "../types/index.js",
             "imports": [
               "Entity",
@@ -32009,7 +32015,7 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 138665,
+    "totalLinesOfCode": 138788,
     "totalExports": 3142,
     "totalClasses": 311,
     "totalInterfaces": 884,

@@ -29,7 +29,11 @@ const memEntities = new Map<string, MemRow>();
 const memRelations: MemRow[] = [];
 const statementLog: string[] = [];
 const insertParameterCounts: number[] = [];
+const insertedParams: unknown[][] = [];
 let failEntityInsert = false;
+
+/** What a real driver does on read: a JSONB column comes back as a parsed value. */
+const fromJsonColumn = (value: unknown): unknown => (typeof value === 'string' ? JSON.parse(value) : value);
 
 // Mock the `pg` module. The implementation parses the SQL coarsely (good
 // enough for the storage class which uses just five distinct statement
@@ -52,6 +56,9 @@ vi.mock('pg', () => {
         memEntities.clear();
         memRelations.length = 0;
         return { rows: [], rowCount: 0 };
+      }
+      if (trimmed.startsWith('INSERT INTO ENTITIES') || trimmed.startsWith('INSERT INTO RELATIONS')) {
+        insertedParams.push(params);
       }
       if (trimmed.startsWith('INSERT INTO ENTITIES')) {
         // The class always inserts in the column order declared in ENTITY_COLUMNS.
@@ -79,9 +86,9 @@ vi.mock('pg', () => {
           content_hash: values[16],
           valid_from: values[17],
           valid_until: values[18],
-          observation_meta: values[19],
+          observation_meta: fromJsonColumn(values[19]),
           lifecycle_status: values[20],
-          extra: values[21],
+          extra: fromJsonColumn(values[21]),
         };
         memEntities.set(name, row);
         }
@@ -93,8 +100,8 @@ vi.mock('pg', () => {
         const row: MemRow = {
           from_name: values[0],
           to_name: values[1],
-          relation_type: values[2], metadata: values[3], created_at: values[4], last_modified: values[5],
-          weight: values[6], confidence: values[7], properties: values[8], extra: values[9],
+          relation_type: values[2], metadata: fromJsonColumn(values[3]), created_at: values[4], last_modified: values[5],
+          weight: values[6], confidence: values[7], properties: fromJsonColumn(values[8]), extra: fromJsonColumn(values[9]),
         };
         // Dedup on PK
         const exists = memRelations.find(
@@ -110,7 +117,7 @@ vi.mock('pg', () => {
       if (trimmed.startsWith('SELECT * FROM RELATIONS')) {
         return { rows: memRelations.slice() as R[], rowCount: memRelations.length };
       }
-      if (trimmed.startsWith('SELECT NAME, TS_RANK')) {
+      if (trimmed.startsWith('SELECT NAME, PG_CATALOG.TS_RANK')) {
         // Full-text search query. The first positional param is the query
         // string; we approximate `plainto_tsquery` with a case-insensitive
         // word-overlap score so the test can assert ordering + filtering
@@ -174,7 +181,17 @@ describe('PostgreSQLStorage', () => {
     memEntities.clear();
     memRelations.length = 0;
     insertParameterCounts.length = 0;
+    insertedParams.length = 0;
     storage = new PostgreSQLStorage('postgres://test:test@localhost:5432/test');
+  });
+
+  it('sends every JSONB column as JSON text, also an array (pg would send an array as a PostgreSQL array)', async () => {
+    await storage.appendEntity({ name: 'M', entityType: 't', observations: [], observationMeta: [{ content: 'a' }], note: { n: 1 } } as Entity);
+    await storage.appendRelation({ from: 'A', to: 'B', relationType: 'r', metadata: { m: 1 }, properties: { p: [1] }, other: [2] } as Relation);
+    const [entity, relation] = insertedParams as [unknown[], unknown[]];
+    expect(entity[19]).toBe('[{"content":"a"}]');
+    expect(entity[21]).toBe('{"note":{"n":1}}');
+    expect(relation.slice(3, 4).concat(relation.slice(8, 10))).toEqual(['{"m":1}', '{"p":[1]}', '{"other":[2]}']);
   });
 
   describe('IGraphStorage contract — read', () => {
@@ -312,7 +329,7 @@ describe('PostgreSQLStorage', () => {
       expect(await storage.getGraphForMutation()).toEqual(before);
     });
 
-    it('cannot overwrite canonical fields or prototypes through stored extra data', async () => {
+    it('cannot overwrite canonical fields or prototypes through stored extra data, and keeps prototype-named keys as own data', async () => {
       memEntities.set('A', {
         name: 'A', entity_type: 'note', observations: [],
         extra: JSON.parse('{"name":"evil","entityType":"evil","__proto__":{"polluted":true},"constructor":"evil","extension":"ok"}'),
@@ -328,9 +345,24 @@ describe('PostgreSQLStorage', () => {
       expect(relation).toMatchObject({ from: 'A', to: 'B', relationType: 'r', extension: 'ok' });
       for (const record of [entity, relation]) {
         expect(Object.getPrototypeOf(record)).toBe(Object.prototype);
-        expect(Object.hasOwn(record, '__proto__')).toBe(false);
-        expect(Object.hasOwn(record, 'constructor')).toBe(false);
+        expect(Object.getOwnPropertyDescriptor(record, '__proto__')).toEqual({
+          value: { polluted: true }, writable: true, enumerable: true, configurable: true,
+        });
+        expect(Object.getOwnPropertyDescriptor(record, 'constructor')).toEqual({
+          value: 'evil', writable: true, enumerable: true, configurable: true,
+        });
+        expect((record as { polluted?: boolean }).polluted).toBeUndefined();
       }
+      expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+    });
+
+    it('writes extension keys named constructor, prototype and __proto__ to the JSONB extra column', async () => {
+      const entity = JSON.parse('{"name":"E","entityType":"t","observations":[],"constructor":"c","prototype":"p","__proto__":{"k":1}}') as Entity;
+      await storage.appendEntity(entity);
+      const [params] = insertedParams;
+      expect(Object.getPrototypeOf(JSON.parse(String(params[21])))).toBe(Object.prototype);
+      expect(JSON.parse(String(params[21]))).toEqual(JSON.parse('{"constructor":"c","prototype":"p","__proto__":{"k":1}}'));
+      expect(Object.keys(JSON.parse(String(params[21]))).sort()).toEqual(['__proto__', 'constructor', 'prototype']);
     });
 
     it('duplicate relation appends preserve the first stored metadata before and after reload', async () => {

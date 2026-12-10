@@ -1,13 +1,13 @@
 {
-  "totalFiles": 1132,
+  "totalFiles": 1138,
   "byDisposition": {
     "reachable": 429,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 667,
+    "test": 672,
     "tool": 10,
-    "config": 2,
+    "config": 3,
     "bench": 5,
     "example": 15
   },
@@ -15,9 +15,9 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 433,
-    "tests": 667,
+    "tests": 672,
     "tools": 10,
-    "config": 2
+    "config": 3
   },
   "files": [
     {
@@ -1922,7 +1922,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 842
+      "loc": 965
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -3234,6 +3234,13 @@
       "loc": 129
     },
     {
+      "file": "tests/helpers/postgresTestDatabase.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 118
+    },
+    {
       "file": "tests/helpers/slowTest.ts",
       "package": "(root)",
       "area": "tests",
@@ -3346,11 +3353,32 @@
       "loc": 270
     },
     {
+      "file": "tests/integration/postgres-resilience.integration.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 242
+    },
+    {
+      "file": "tests/integration/postgres-roundtrip.integration.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 550
+    },
+    {
+      "file": "tests/integration/postgres-schema.integration.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 309
+    },
+    {
       "file": "tests/integration/postgres-storage.integration.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 68
+      "loc": 75
     },
     {
       "file": "tests/integration/procedural-graph-guidance.test.ts",
@@ -5905,7 +5933,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 661
+      "loc": 693
     },
     {
       "file": "tests/unit/core/rebuild-native.test.ts",
@@ -6501,6 +6529,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 105
+    },
+    {
+      "file": "tests/unit/scripts/test-postgres.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 342
     },
     {
       "file": "tests/unit/search/BasicSearch.test.ts",
@@ -7943,6 +7978,13 @@
       "area": "config",
       "disposition": "config",
       "loc": 72
+    },
+    {
+      "file": "vitest.postgres.config.ts",
+      "package": "(root)",
+      "area": "config",
+      "disposition": "config",
+      "loc": 19
     }
   ]
 }

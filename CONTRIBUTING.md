@@ -416,6 +416,9 @@ bun run test:watch
 
 # Pattern matching
 bunx vitest run --grep "EntityManager"
+
+# PostgreSQL integration tests on a real, portable server (no install needed)
+bun run test:postgres
 ```
 
 ---

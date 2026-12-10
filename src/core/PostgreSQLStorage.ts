@@ -25,6 +25,11 @@
  *
  * Search uses PostgreSQL tsvector indexes and ts_rank scoring.
  *
+ * Null and extension fields: an optional column that holds NULL loads as an absent key. A relation
+ * that is saved with `metadata: null` loads without a `metadata` key, as on JSONL; SQLite returns
+ * the null. A key that no column holds goes to the JSONB `extra` column and loads as an own data
+ * property, also a key named `constructor`, `prototype` or `__proto__`. No key changes a prototype.
+ *
  * @module core/PostgreSQLStorage
  */
 
@@ -32,6 +37,7 @@ import { relationKeyOf } from './storageCache.js';
 import { borrowGraphView, deepCopyPlain } from '../utils/graphCopy.js';
 import { computeLowercase } from '../utils/indexes.js';
 import { logger } from '../utils/logger.js';
+import { setOwnValue } from '../utils/ownValue.js';
 import type {
   Entity,
   Relation,
@@ -54,12 +60,17 @@ interface PgQueryable {
   query<R = unknown>(text: string, params?: unknown[]): Promise<PgQueryResult<R>>;
 }
 interface PgPoolClient extends PgQueryable {
-  release(): void;
+  /** `true` drops the connection instead of returning it to the pool. */
+  release(discard?: boolean): void;
+  on?(event: 'error', listener: (error: Error) => void): unknown;
+  off?(event: 'error', listener: (error: Error) => void): unknown;
 }
 interface PgPool extends PgQueryable {
   end(): Promise<void>;
   /** Checks out one connection; needed for a multi-statement transaction. */
   connect?(): Promise<PgPoolClient>;
+  /** The pool is an EventEmitter; a custom shim may lack it. */
+  on?(event: 'error', listener: (error: Error) => void): unknown;
 }
 interface PgPoolConstructor {
   new (config: { connectionString: string }): PgPool;
@@ -87,7 +98,6 @@ const RELATION_COLUMNS = ['from_name', 'to_name', 'relation_type', 'metadata', '
 
 const FIRST_CLASS_RELATION_KEYS = new Set(['from', 'to', 'relationType', 'metadata', 'createdAt',
   'lastModified', 'weight', 'confidence', 'properties']);
-const UNSAFE_EXTENSION_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
 const FIRST_CLASS_ENTITY_KEYS = new Set<string>([
   'name', 'entityType', 'observations', 'parentId', 'tags', 'importance',
@@ -97,18 +107,27 @@ const FIRST_CLASS_ENTITY_KEYS = new Set<string>([
   'lifecycleStatus',
 ]);
 
+/** Name of the IMMUTABLE text[] to text helper of the generated full-text column. The suffix is its version. */
+const FTS_FUNCTION = 'memoryjs_array_to_text_v1';
+/** Body of that helper: the first 100000 characters of the joined array. Built-ins carry their schema. */
+const FTS_FUNCTION_BODY = `SELECT pg_catalog.left(pg_catalog.array_to_string($1, ' '), 100000)`;
+
 const SCHEMA_DDL = `
+-- One schema writer at a time. Concurrent CREATE ... IF NOT EXISTS statements race inside
+-- PostgreSQL and can fail on a catalog unique index. The lock ends with this implicit transaction.
+SELECT pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('memoryjs:postgres-schema'));
+
 CREATE TABLE IF NOT EXISTS entities (
   name TEXT PRIMARY KEY,
   entity_type TEXT NOT NULL,
   observations TEXT[] NOT NULL DEFAULT '{}',
   parent_id TEXT,
   tags TEXT[],
-  importance NUMERIC(4, 2),
+  importance DOUBLE PRECISION,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   last_modified TIMESTAMPTZ DEFAULT NOW(),
-  ttl INTEGER,
-  confidence NUMERIC(4, 3),
+  ttl BIGINT,
+  confidence DOUBLE PRECISION,
   project_id TEXT,
   version INTEGER,
   parent_entity_name TEXT,
@@ -123,6 +142,24 @@ CREATE TABLE IF NOT EXISTS entities (
   extra JSONB
 );
 
+-- Releases up to v2.7 created importance as NUMERIC(4,2) and confidence as NUMERIC(4,3), which
+-- round 7.123 to 7.12, and ttl as INTEGER, which overflows at 24.8 days (ttl is in milliseconds).
+-- The type of an existing column changes once; a column of the new type is not touched.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = pg_catalog.current_schema()
+             AND table_name = 'entities' AND column_name = 'importance' AND data_type = 'numeric') THEN
+    ALTER TABLE entities ALTER COLUMN importance TYPE DOUBLE PRECISION;
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = pg_catalog.current_schema()
+             AND table_name = 'entities' AND column_name = 'confidence' AND data_type = 'numeric') THEN
+    ALTER TABLE entities ALTER COLUMN confidence TYPE DOUBLE PRECISION;
+  END IF;
+  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = pg_catalog.current_schema()
+             AND table_name = 'entities' AND column_name = 'ttl' AND data_type = 'integer') THEN
+    ALTER TABLE entities ALTER COLUMN ttl TYPE BIGINT;
+  END IF;
+END $$;
+
 CREATE INDEX IF NOT EXISTS idx_entities_entity_type ON entities(entity_type);
 CREATE INDEX IF NOT EXISTS idx_entities_project_id ON entities(project_id);
 CREATE INDEX IF NOT EXISTS idx_entities_content_hash ON entities(content_hash);
@@ -133,17 +170,58 @@ CREATE INDEX IF NOT EXISTS idx_entities_tags_gin ON entities USING GIN(tags);
 -- supports GENERATED ALWAYS AS ... STORED; the DO block makes the column
 -- add idempotent on older + newer servers without requiring CREATE OR
 -- REPLACE semantics on ALTER.
-DO $$ BEGIN
+-- A generated column may call only IMMUTABLE functions, and the built-in array_to_string is
+-- STABLE (the server rejects the column with "generation expression is not immutable"). For a
+-- text[] the result never depends on a setting, so this wrapper declares it IMMUTABLE.
+-- A tsvector holds at most 1048575 bytes, and a row whose text needs more is rejected with
+-- "string is too long for tsvector". Without a cap, one large observation (2 MB with many different
+-- words) makes the whole entity unsavable. The wrapper keeps the first 100000 characters of the
+-- observations and of the tags: at most about 2.4 bytes of tsvector per character, so the name
+-- (limited by its index to about 2.7 KB) and both parts always fit. Search ignores the rest.
+--
+-- The search_path of a connection is not trusted. The wrapper lives in the schema that holds the
+-- tables (current_schema()), is looked up and created there only, and the column calls it with a
+-- schema-qualified, quoted name. The wrapper pins its own search_path and names every built-in
+-- with its schema, so a look-alike function in another schema (for example a function
+-- array_to_string(text[], text), which beats the polymorphic built-in) is never called.
+-- The same rule holds for every call in this setup and in fullTextSearch: a function in a later
+-- schema with more exactly matching argument types (format, plainto_tsquery,
+-- pg_advisory_xact_lock) wins over the built-in unless the call names pg_catalog.
+-- The name carries a version. A generated column stores values that the function computed, and
+-- CREATE OR REPLACE would change the function without recomputing them. A later release that
+-- changes the cap creates a new name and rebuilds the column. An existing function with this name
+-- must have the expected body, volatility and settings, or the schema setup stops with an error.
+DO $$
+DECLARE
+  schema_name text := pg_catalog.current_schema();
+  fn_name constant text := '${FTS_FUNCTION}';
+  fn_body constant text := $body$${FTS_FUNCTION_BODY}$body$;
+  fn_settings constant text[] := ARRAY['search_path=pg_catalog, pg_temp'];
+  existing regprocedure;
+BEGIN
+  existing := pg_catalog.to_regprocedure(pg_catalog.format('%I.%I(text[])', schema_name, fn_name));
+  IF existing IS NULL THEN
+    EXECUTE pg_catalog.format(
+      'CREATE FUNCTION %I.%I(text[]) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog, pg_temp AS %L',
+      schema_name, fn_name, fn_body);
+  ELSIF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc
+    WHERE oid = existing AND prosrc = fn_body AND provolatile = 'i' AND proconfig IS NOT DISTINCT FROM fn_settings
+  ) THEN
+    RAISE EXCEPTION 'function %.% exists but is not the memoryjs full-text helper (expected body, IMMUTABLE, search_path pinned to pg_catalog); refusing to build the full-text column on it', schema_name, fn_name;
+  END IF;
   IF NOT EXISTS (
     SELECT 1 FROM information_schema.columns
-    WHERE table_name = 'entities' AND column_name = 'fts_vector'
+    WHERE table_schema = schema_name AND table_name = 'entities' AND column_name = 'fts_vector'
   ) THEN
-    ALTER TABLE entities ADD COLUMN fts_vector tsvector
-      GENERATED ALWAYS AS (
-        setweight(to_tsvector('english', name), 'A') ||
-        setweight(to_tsvector('english', coalesce(array_to_string(observations, ' '), '')), 'B') ||
-        setweight(to_tsvector('english', coalesce(array_to_string(tags, ' '), '')), 'C')
-      ) STORED;
+    EXECUTE pg_catalog.format($ddl$
+      ALTER TABLE %I.entities ADD COLUMN fts_vector tsvector
+        GENERATED ALWAYS AS (
+          pg_catalog.setweight(pg_catalog.to_tsvector('pg_catalog.english'::regconfig, name), 'A') OPERATOR(pg_catalog.||)
+          pg_catalog.setweight(pg_catalog.to_tsvector('pg_catalog.english'::regconfig, coalesce(%I.%I(observations), '')), 'B') OPERATOR(pg_catalog.||)
+          pg_catalog.setweight(pg_catalog.to_tsvector('pg_catalog.english'::regconfig, coalesce(%I.%I(tags), '')), 'C')
+        ) STORED
+    $ddl$, schema_name, schema_name, fn_name, schema_name, fn_name);
   END IF;
 END $$;
 
@@ -160,6 +238,12 @@ CREATE TABLE IF NOT EXISTS relations (
   PRIMARY KEY (from_name, to_name, relation_type)
 );
 
+-- Row order. A table scan returns rows in physical order, and an update moves a row to the end, so
+-- an updated entity changed its place after a restart. seq is set once, when the row is first
+-- inserted (an upsert does not change it), and the loads sort by it. A table that an older release
+-- created gets the numbers in its current scan order.
+ALTER TABLE entities ADD COLUMN IF NOT EXISTS seq BIGINT GENERATED ALWAYS AS IDENTITY;
+ALTER TABLE relations ADD COLUMN IF NOT EXISTS seq BIGINT GENERATED ALWAYS AS IDENTITY;
 ALTER TABLE relations ADD COLUMN IF NOT EXISTS last_modified TIMESTAMPTZ;
 ALTER TABLE relations ADD COLUMN IF NOT EXISTS weight DOUBLE PRECISION;
 ALTER TABLE relations ADD COLUMN IF NOT EXISTS confidence DOUBLE PRECISION;
@@ -225,8 +309,15 @@ export class PostgreSQLStorage implements IGraphStorage {
         "Run: npm install pg @types/pg",
       );
     }
-    this.pool = new pgModule.Pool({ connectionString: this.connectionString });
-    return this.pool;
+    const pool = new pgModule.Pool({ connectionString: this.connectionString });
+    // pg emits "error" on the pool when the server closes an idle connection (a restart, an admin
+    // command, a network fault). With no listener Node throws it as an uncaught exception and ends
+    // the process. The pool has already dropped that connection, and the next query opens a new one.
+    pool.on?.('error', (error: Error) => {
+      logger.warn(`PostgreSQLStorage: an idle connection failed and was dropped: ${error.message}`);
+    });
+    this.pool = pool;
+    return pool;
   }
 
   /**
@@ -234,11 +325,17 @@ export class PostgreSQLStorage implements IGraphStorage {
    */
   private async initSchema(): Promise<void> {
     if (this.schemaInitPromise) return this.schemaInitPromise;
-    this.schemaInitPromise = (async () => {
+    const attempt = (async () => {
       const pool = await this.getPool();
       await pool.query(SCHEMA_DDL);
     })();
-    return this.schemaInitPromise;
+    this.schemaInitPromise = attempt;
+    // A failed attempt is not kept. Otherwise a server that was down, or a database that did not
+    // exist yet, would fail every later call with the old error, also after it is back.
+    attempt.catch(() => {
+      if (this.schemaInitPromise === attempt) this.schemaInitPromise = null;
+    });
+    return attempt;
   }
 
   // ==================== Row ⇄ Entity / Relation mapping ====================
@@ -246,8 +343,10 @@ export class PostgreSQLStorage implements IGraphStorage {
   private entityToRow(entity: Entity): Record<string, unknown> {
     const extra: Record<string, unknown> = {};
     for (const key of Object.keys(entity)) {
-      if (!FIRST_CLASS_ENTITY_KEYS.has(key) && !UNSAFE_EXTENSION_KEYS.has(key)) {
-        extra[key] = (entity as unknown as Record<string, unknown>)[key];
+      // Own keys only. A key named like a prototype member is data: setOwnValue stores it as an own
+      // property of `extra` and never changes the prototype of `extra`.
+      if (!FIRST_CLASS_ENTITY_KEYS.has(key)) {
+        setOwnValue(extra, key, (entity as unknown as Record<string, unknown>)[key]);
       }
     }
     return {
@@ -270,9 +369,9 @@ export class PostgreSQLStorage implements IGraphStorage {
       content_hash: entity.contentHash ?? null,
       valid_from: entity.validFrom ?? null,
       valid_until: entity.validUntil ?? null,
-      observation_meta: entity.observationMeta ?? null,
+      observation_meta: jsonParam(entity.observationMeta),
       lifecycle_status: entity.lifecycleStatus ?? null,
-      extra: Object.keys(extra).length > 0 ? extra : null,
+      extra: Object.keys(extra).length > 0 ? jsonParam(extra) : null,
     };
   }
 
@@ -394,8 +493,8 @@ export class PostgreSQLStorage implements IGraphStorage {
     await this.initSchema();
     const pool = await this.getPool();
     const [eRes, rRes] = await Promise.all([
-      pool.query<Record<string, unknown>>('SELECT * FROM entities'),
-      pool.query<Record<string, unknown>>('SELECT * FROM relations'),
+      pool.query<Record<string, unknown>>('SELECT * FROM entities ORDER BY seq'),
+      pool.query<Record<string, unknown>>('SELECT * FROM relations ORDER BY seq'),
     ]);
     const graph: KnowledgeGraph = {
       entities: eRes.rows.map((r) => this.rowToEntity(r)),
@@ -460,6 +559,13 @@ export class PostgreSQLStorage implements IGraphStorage {
     // without `connect()` (a custom shim) keeps the non-transactional path.
     const client = pool.connect ? await pool.connect() : undefined;
     const db: PgQueryable = client ?? pool;
+    // A checked-out connection that fails between two statements emits "error" on the client, and
+    // without a listener Node throws it as an uncaught exception. The failing statement still rejects.
+    const onClientError = (error: Error): void => {
+      logger.warn(`PostgreSQLStorage: the connection failed during saveGraph: ${error.message}`);
+    };
+    client?.on?.('error', onClientError);
+    let discardConnection = false;
     try {
       if (client) await client.query('BEGIN');
       await db.query('TRUNCATE entities, relations');
@@ -471,12 +577,14 @@ export class PostgreSQLStorage implements IGraphStorage {
         try {
           await client.query('ROLLBACK');
         } catch {
-          // Keep the original failure; the connection is released below.
+          // Keep the original failure. A connection that cannot roll back is broken: the pool drops it.
+          discardConnection = true;
         }
       }
       throw error;
     } finally {
-      client?.release();
+      client?.off?.('error', onClientError);
+      client?.release(discardConnection);
     }
     this.commitGraph(graph);
     this.pendingAppends = 0;
@@ -517,8 +625,8 @@ export class PostgreSQLStorage implements IGraphStorage {
       const tuples = relations.slice(start, start + batchSize).map(relation => {
         const first = params.length + 1;
         const { from, to, relationType, metadata, createdAt, lastModified, weight, confidence, properties, ...extra } = relation;
-        params.push(from, to, relationType, metadata ?? null, createdAt ?? null, lastModified ?? null,
-          weight ?? null, confidence ?? null, properties ?? null, Object.keys(extra).length ? extra : null);
+        params.push(from, to, relationType, jsonParam(metadata), createdAt ?? null, lastModified ?? null,
+          weight ?? null, confidence ?? null, jsonParam(properties), Object.keys(extra).length ? jsonParam(extra) : null);
         return `(${RELATION_COLUMNS.map((_, index) => `$${first + index}`).join(', ')})`;
       });
       await db.query(
@@ -695,9 +803,9 @@ export class PostgreSQLStorage implements IGraphStorage {
     const pool = await this.getPool();
     const limit = options.limit ?? 50;
     const res = await pool.query<{ name: string; score: number }>(
-      `SELECT name, ts_rank(fts_vector, plainto_tsquery('english', $1))::float AS score
+      `SELECT name, pg_catalog.ts_rank(fts_vector, pg_catalog.plainto_tsquery('pg_catalog.english'::regconfig, $1))::float AS score
        FROM entities
-       WHERE fts_vector @@ plainto_tsquery('english', $1)
+       WHERE fts_vector OPERATOR(pg_catalog.@@) pg_catalog.plainto_tsquery('pg_catalog.english'::regconfig, $1)
        ORDER BY score DESC
        LIMIT $2`,
       [trimmed, limit],
@@ -727,6 +835,17 @@ export class PostgreSQLStorage implements IGraphStorage {
       this.pool = null;
     }
   }
+}
+
+/**
+ * Parameter value for a JSONB column: JSON text, or NULL.
+ *
+ * `pg` turns a JS array into a PostgreSQL array literal, which a JSONB column rejects with
+ * "invalid input syntax for type json" (`observationMeta` is an array of objects). It turns an
+ * object into JSON text. Sending JSON text for every JSONB value treats both cases the same.
+ */
+function jsonParam(value: unknown): string | null {
+  return value === undefined || value === null ? null : JSON.stringify(value);
 }
 
 /**
@@ -831,11 +950,15 @@ function applyOptionalColumns<T extends object>(
   mergeExtensionFields(target, row.extra, reserved);
 }
 
-/** Merge only extension data: canonical columns and object internals win. */
+/**
+ * Merge only extension data: canonical columns win. Every other key, also one named `constructor`,
+ * `prototype` or `__proto__`, becomes an own data property: defineProperty never runs the
+ * `__proto__` setter, so no prototype changes.
+ */
 function mergeExtensionFields(target: object, extra: unknown, reserved: ReadonlySet<string>): void {
   if (extra === null || typeof extra !== 'object' || Array.isArray(extra)) return;
   for (const [key, value] of Object.entries(extra)) {
-    if (reserved.has(key) || UNSAFE_EXTENSION_KEYS.has(key)) continue;
+    if (reserved.has(key)) continue;
     Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
   }
 }
