@@ -195,6 +195,12 @@ CREATE TABLE IF NOT EXISTS relations (
   PRIMARY KEY (from_name, to_name, relation_type)
 );
 
+-- Row order. A table scan returns rows in physical order, and an update moves a row to the end, so
+-- an updated entity changed its place after a restart. seq is set once, when the row is first
+-- inserted (an upsert does not change it), and the loads sort by it. A table that an older release
+-- created gets the numbers in its current scan order.
+ALTER TABLE entities ADD COLUMN IF NOT EXISTS seq BIGINT GENERATED ALWAYS AS IDENTITY;
+ALTER TABLE relations ADD COLUMN IF NOT EXISTS seq BIGINT GENERATED ALWAYS AS IDENTITY;
 ALTER TABLE relations ADD COLUMN IF NOT EXISTS last_modified TIMESTAMPTZ;
 ALTER TABLE relations ADD COLUMN IF NOT EXISTS weight DOUBLE PRECISION;
 ALTER TABLE relations ADD COLUMN IF NOT EXISTS confidence DOUBLE PRECISION;
@@ -429,8 +435,8 @@ export class PostgreSQLStorage implements IGraphStorage {
     await this.initSchema();
     const pool = await this.getPool();
     const [eRes, rRes] = await Promise.all([
-      pool.query<Record<string, unknown>>('SELECT * FROM entities'),
-      pool.query<Record<string, unknown>>('SELECT * FROM relations'),
+      pool.query<Record<string, unknown>>('SELECT * FROM entities ORDER BY seq'),
+      pool.query<Record<string, unknown>>('SELECT * FROM relations ORDER BY seq'),
     ]);
     const graph: KnowledgeGraph = {
       entities: eRes.rows.map((r) => this.rowToEntity(r)),
