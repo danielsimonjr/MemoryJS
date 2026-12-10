@@ -1049,7 +1049,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/security/RowLevelFilter.test.ts` | tests | test | 157 |
 | `tests/unit/tools-migrate-rebuild-native.test.ts` | tests | test | 52 |
 | `tests/unit/tools/observations-to-columns.test.ts` | tools | tool | 780 |
-| `tests/unit/tools/plan-doc-audit.test.ts` | tools | tool | 378 |
+| `tests/unit/tools/plan-doc-audit.test.ts` | tools | tool | 373 |
 | `tests/unit/tools/segment-jsonl.test.ts` | tools | tool | 411 |
 | `tests/unit/types/agent-memory.test.ts` | tests | test | 893 |
 | `tests/unit/types/entity-content-hash.test.ts` | tests | test | 53 |
