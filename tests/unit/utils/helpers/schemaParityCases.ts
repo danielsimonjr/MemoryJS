@@ -143,6 +143,22 @@ export const CASES: ParityCase[] = [
   { label: 'entity/null', schema: 'EntitySchema', input: null },
 
   { label: 'create-entity/valid', schema: 'CreateEntitySchema', input: VALID_ENTITY },
+  { label: 'create-entity/blank-name', schema: 'CreateEntitySchema', input: { ...VALID_ENTITY, name: ' \t ' } },
+  { label: 'create-entity/blank-type', schema: 'CreateEntitySchema', input: { ...VALID_ENTITY, entityType: '  ' } },
+  { label: 'create-entity/blank-tag', schema: 'CreateEntitySchema', input: { ...VALID_ENTITY, tags: ['ok', ' '] } },
+  { label: 'create-entity/padded-name', schema: 'CreateEntitySchema', input: { ...VALID_ENTITY, name: '  Alice  ' } },
+  { label: 'relation/blank-from', schema: 'RelationSchema', input: { from: '  ', to: 'b', relationType: 'r' } },
+  { label: 'relation/blank-type', schema: 'RelationSchema', input: { from: 'a', to: 'b', relationType: ' ' } },
+  {
+    label: 'create-entity/fired-zero',
+    schema: 'CreateEntitySchema',
+    input: { ...VALID_ENTITY, lifecycle: { status: 'fired', firedAt: '2026-01-15T12:00:00.000Z', fireCount: 0 } },
+  },
+  {
+    label: 'create-entity/pending-recurring',
+    schema: 'CreateEntitySchema',
+    input: { ...VALID_ENTITY, lifecycle: { status: 'pending', fireCount: 2, firedAt: '2026-01-15T12:00:00.000Z' }, maxFireCount: 3 },
+  },
   {
     label: 'create-entity/valid-full',
     schema: 'CreateEntitySchema',

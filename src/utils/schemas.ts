@@ -59,7 +59,8 @@ const prospectiveActionSchema = z.discriminatedUnion('kind', [
 /** `ProspectiveLifecycle`: the state machine; each variant has only the fields that are valid for its state. */
 const prospectiveLifecycleSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('pending'), fireCount: fireCountSchema, firedAt: isoDateSchema.optional(), lastCheckedAt: isoDateSchema.optional() }).strict(),
-  z.object({ status: z.literal('fired'), firedAt: isoDateSchema, fireCount: fireCountSchema }).strict(),
+  // A fired intention has fired at least once.
+  z.object({ status: z.literal('fired'), firedAt: isoDateSchema, fireCount: z.number().int().min(1) }).strict(),
   z.object({ status: z.literal('expired'), firedAt: isoDateSchema.optional(), fireCount: fireCountSchema, expiredAt: isoDateSchema }).strict(),
   z.object({ status: z.literal('cancelled'), cancelledAt: isoDateSchema, fireCount: fireCountSchema }).strict(),
 ]);
@@ -68,19 +69,20 @@ const prospectiveLifecycleSchema = z.discriminatedUnion('status', [
  * Entity name validation.
  * Must be a non-empty string with reasonable length constraints.
  */
+// The trim comes first in these name schemas, so a value of white space only is empty and refused.
 const entityNameSchema = z.string()
+  .trim()
   .min(1, 'Entity name cannot be empty')
-  .max(500, 'Entity name cannot exceed 500 characters')
-  .trim();
+  .max(500, 'Entity name cannot exceed 500 characters');
 
 /**
  * Entity type validation.
  * Must be a non-empty string (e.g., "person", "project", "concept").
  */
 const entityTypeSchema = z.string()
+  .trim()
   .min(1, 'Entity type cannot be empty')
-  .max(100, 'Entity type cannot exceed 100 characters')
-  .trim();
+  .max(100, 'Entity type cannot exceed 100 characters');
 
 /**
  * Observation validation.
@@ -95,9 +97,9 @@ const observationSchema = z.string()
  * Tags are normalized to lowercase and must be non-empty.
  */
 const tagSchema = z.string()
+  .trim()
   .min(1, 'Tag cannot be empty')
   .max(100, 'Tag cannot exceed 100 characters')
-  .trim()
   .toLowerCase();
 
 /**
@@ -114,9 +116,9 @@ const importanceSchema = z.number()
  * Should be in snake_case format (e.g., "works_at", "manages").
  */
 const relationTypeSchema = z.string()
+  .trim()
   .min(1, 'Relation type cannot be empty')
-  .max(100, 'Relation type cannot exceed 100 characters')
-  .trim();
+  .max(100, 'Relation type cannot exceed 100 characters');
 
 // ==================== Entity Schemas ====================
 

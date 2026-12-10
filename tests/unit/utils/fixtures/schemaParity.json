@@ -297,6 +297,146 @@
       }
     },
     {
+      "label": "create-entity/blank-name",
+      "schema": "CreateEntitySchema",
+      "ok": false,
+      "issues": [
+        {
+          "code": "too_small",
+          "path": [
+            "name"
+          ],
+          "message": "Entity name cannot be empty",
+          "origin": "string",
+          "inclusive": true,
+          "minimum": 1
+        }
+      ],
+      "errorName": "ZodError"
+    },
+    {
+      "label": "create-entity/blank-type",
+      "schema": "CreateEntitySchema",
+      "ok": false,
+      "issues": [
+        {
+          "code": "too_small",
+          "path": [
+            "entityType"
+          ],
+          "message": "Entity type cannot be empty",
+          "origin": "string",
+          "inclusive": true,
+          "minimum": 1
+        }
+      ],
+      "errorName": "ZodError"
+    },
+    {
+      "label": "create-entity/blank-tag",
+      "schema": "CreateEntitySchema",
+      "ok": false,
+      "issues": [
+        {
+          "code": "too_small",
+          "path": [
+            "tags",
+            1
+          ],
+          "message": "Tag cannot be empty",
+          "origin": "string",
+          "inclusive": true,
+          "minimum": 1
+        }
+      ],
+      "errorName": "ZodError"
+    },
+    {
+      "label": "create-entity/padded-name",
+      "schema": "CreateEntitySchema",
+      "ok": true,
+      "data": {
+        "name": "Alice",
+        "entityType": "person",
+        "observations": [
+          "likes tea"
+        ]
+      }
+    },
+    {
+      "label": "relation/blank-from",
+      "schema": "RelationSchema",
+      "ok": false,
+      "issues": [
+        {
+          "code": "too_small",
+          "path": [
+            "from"
+          ],
+          "message": "Entity name cannot be empty",
+          "origin": "string",
+          "inclusive": true,
+          "minimum": 1
+        }
+      ],
+      "errorName": "ZodError"
+    },
+    {
+      "label": "relation/blank-type",
+      "schema": "RelationSchema",
+      "ok": false,
+      "issues": [
+        {
+          "code": "too_small",
+          "path": [
+            "relationType"
+          ],
+          "message": "Relation type cannot be empty",
+          "origin": "string",
+          "inclusive": true,
+          "minimum": 1
+        }
+      ],
+      "errorName": "ZodError"
+    },
+    {
+      "label": "create-entity/fired-zero",
+      "schema": "CreateEntitySchema",
+      "ok": false,
+      "issues": [
+        {
+          "code": "too_small",
+          "path": [
+            "lifecycle",
+            "fireCount"
+          ],
+          "message": "Too small: expected number to be >=1",
+          "origin": "number",
+          "inclusive": true,
+          "minimum": 1
+        }
+      ],
+      "errorName": "ZodError"
+    },
+    {
+      "label": "create-entity/pending-recurring",
+      "schema": "CreateEntitySchema",
+      "ok": true,
+      "data": {
+        "name": "Alice",
+        "entityType": "person",
+        "observations": [
+          "likes tea"
+        ],
+        "lifecycle": {
+          "status": "pending",
+          "fireCount": 2,
+          "firedAt": "2026-01-15T12:00:00.000Z"
+        },
+        "maxFireCount": 3
+      }
+    },
+    {
       "label": "create-entity/valid-full",
       "schema": "CreateEntitySchema",
       "ok": true,
@@ -4400,7 +4540,7 @@
                   },
                   "fireCount": {
                     "type": "integer",
-                    "minimum": 0,
+                    "minimum": 1,
                     "maximum": 9007199254740991
                   }
                 },
@@ -5271,7 +5411,7 @@
                     },
                     "fireCount": {
                       "type": "integer",
-                      "minimum": 0,
+                      "minimum": 1,
                       "maximum": 9007199254740991
                     }
                   },
