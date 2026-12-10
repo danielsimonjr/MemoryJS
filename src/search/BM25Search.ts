@@ -13,6 +13,7 @@ import type { Entity, IGraphStorage, SearchResult } from '../types/index.js';
 import { SEARCH_LIMITS } from '../utils/constants.js';
 import { BoundedTopK } from '../utils/boundedTopK.js';
 import { borrowGraphView } from '../utils/graphCopy.js';
+import { tokenize } from '../utils/searchAlgorithms.js';
 import { getFtsCandidateNames, type FtsOwner } from './ftsCandidates.js';
 
 /**
@@ -146,11 +147,7 @@ export class BM25Search {
    * @returns Array of lowercase tokens
    */
   tokenize(text: string, filterStopwords: boolean = true): string[] {
-    const tokens = text
-      .toLowerCase()
-      .replace(/[^\w\s]/g, ' ')
-      .split(/\s+/)
-      .filter(token => token.length > 0);
+    const tokens = tokenize(text);
 
     if (filterStopwords) {
       return tokens.filter(token => !STOPWORDS.has(token));
