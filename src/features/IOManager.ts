@@ -159,8 +159,8 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-/** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`. */
-function escapeXml(str: string | undefined | null): string {
+/** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`, a number keeps its digits. */
+function escapeXml(str: string | number | undefined | null): string {
   if (str === undefined || str === null) return '';
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
@@ -765,8 +765,8 @@ export class IOManager {
       ...GRAPHML_KEYS.map(([id, scope, name, type]) => `  <key id="${id}" for="${scope}" attr.name="${name}" attr.type="${type}"/>`),
       '  <graph id="G" edgedefault="directed">',
     ];
-    // `text` is written as given: the importance (d5) is not escaped.
-    const data = (key: string, text: string | number | undefined): string => `      <data key="${key}">${text}</data>`;
+    // `text` is written as given, so every caller escapes it.
+    const data = (key: string, text: string): string => `      <data key="${key}">${text}</data>`;
 
     let edgeId = 0;
     this.mapGraphXml(
@@ -780,7 +780,8 @@ export class IOManager {
         if (entity.createdAt) lines.push(data('d2', escapeXml(entity.createdAt)));
         if (entity.lastModified) lines.push(data('d3', escapeXml(entity.lastModified)));
         if (entity.tags?.length) lines.push(data('d4', escapeXml(entity.tags.join('; '))));
-        if (entity.importance !== undefined) lines.push(data('d5', entity.importance));
+        // `importance` is typed as a number, but a stored or hand-built value can be a string.
+        if (entity.importance !== undefined) lines.push(data('d5', escapeXml(entity.importance)));
         lines.push('    </node>');
       },
       (relation, sourceId, targetId) => {
