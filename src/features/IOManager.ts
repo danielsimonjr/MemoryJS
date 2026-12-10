@@ -175,6 +175,22 @@ const xmlLegal = (text: string): string => text.replace(XML_ILLEGAL, '\uFFFD');
 /** URI component of a name; a lone surrogate becomes U+FFFD first, because `encodeURIComponent` throws on it. */
 const uriPart = (text: string): string => encodeURIComponent(text.replace(LONE_SURROGATE, '\uFFFD'));
 
+/** Words that the Mermaid flowchart grammar reads as a keyword when they stand where a node id stands, in any letter case. */
+const MERMAID_KEYWORD = /^(end|graph|subgraph|flowchart|class|classDef|click|style|linkStyle|default|direction)$/i;
+
+/** A node id that the flowchart grammar can misread: a keyword, or a first character that is a digit. */
+const isFragileMermaidId = (id: string): boolean => MERMAID_KEYWORD.test(id) || /^[0-9]/.test(id);
+
+// Characters that a quoted Mermaid label must write as an entity code (`#59;`, `#quot;`).
+const MERMAID_ENTITY: Record<string, string> = {
+  '"': 'quot', '#': '35', '&': 'amp', ';': '59', '`': '96', '[': '91', ']': '93', '(': '40', ')': '41',
+  '{': '123', '}': '125', '<': 'lt', '>': 'gt',
+};
+
+/** Text of a quoted Mermaid label: each line break becomes `<br/>` and each fragile character becomes its entity code. */
+const escapeMermaidLabel = (text: string): string =>
+  text.split(/\r\n|[\r\n]/).map(part => part.replace(/["#&;`[\](){}<>]/g, c => `#${MERMAID_ENTITY[c]};`)).join('<br/>');
+
 /** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`, a number keeps its digits. */
 function escapeXml(str: string | number | undefined | null): string {
   if (str === undefined || str === null) return '';
@@ -1016,7 +1032,6 @@ export class IOManager {
 
   private exportAsMermaid(graph: ReadonlyKnowledgeGraph): string {
     const sanitizeId = (str: string): string => str.replace(/[^a-zA-Z0-9_]/g, '_');
-    const escapeLabel = (str: string): string => str.replace(/"/g, '#quot;');
     const lines = ['graph LR', '  %% Knowledge Graph', ''];
 
     // One unique id per entity. The first entity with a sanitised name takes that name as its id, so a graph
@@ -1026,7 +1041,7 @@ export class IOManager {
     const usedIds = new Set<string>();
     graph.entities.forEach((entity, i) => {
       const base = sanitizeId(entity.name);
-      if (base && !usedIds.has(base)) {
+      if (base && !isFragileMermaidId(base) && !usedIds.has(base)) {
         usedIds.add(base);
         ids[i] = base;
       }
@@ -1034,8 +1049,9 @@ export class IOManager {
     graph.entities.forEach((entity, i) => {
       if (ids[i] !== undefined) return;
       const base = sanitizeId(entity.name) || 'node';
-      let id = base;
-      for (let n = 2; usedIds.has(id); n++) id = `${base}_${n}`;
+      const stem = isFragileMermaidId(base) ? `n_${base}` : base;
+      let id = stem;
+      for (let n = 2; usedIds.has(id); n++) id = `${stem}_${n}`;
       usedIds.add(id);
       ids[i] = id;
     });
@@ -1045,13 +1061,16 @@ export class IOManager {
     });
 
     graph.entities.forEach((entity, i) => {
-      lines.push(`  ${ids[i]}["${escapeLabel(entityLabelParts(entity).join('<br/>'))}"]`);
+      lines.push(`  ${ids[i]}["${entityLabelParts(entity).map(escapeMermaidLabel).join('<br/>')}"]`);
     });
     lines.push('');
     for (const relation of graph.relations) {
       const fromId = nodeIds.get(relation.from);
       const toId = nodeIds.get(relation.to);
-      if (fromId && toId) lines.push(`  ${fromId} -->|"${escapeLabel(relation.relationType)}"| ${toId}`);
+      if (!fromId || !toId) continue;
+      // The grammar refuses an empty quoted label, so an empty relation type is an edge without a label.
+      const label = escapeMermaidLabel(relation.relationType);
+      lines.push(`  ${fromId} ${label ? `-->|"${label}"|` : '-->'} ${toId}`);
     }
     return lines.join('\n');
   }
