@@ -98,6 +98,10 @@ const FIRST_CLASS_ENTITY_KEYS = new Set<string>([
 ]);
 
 const SCHEMA_DDL = `
+-- One schema writer at a time. Concurrent CREATE ... IF NOT EXISTS statements race inside
+-- PostgreSQL and can fail on a catalog unique index. The lock ends with this implicit transaction.
+SELECT pg_advisory_xact_lock(hashtext('memoryjs:postgres-schema'));
+
 CREATE TABLE IF NOT EXISTS entities (
   name TEXT PRIMARY KEY,
   entity_type TEXT NOT NULL,
@@ -133,16 +137,24 @@ CREATE INDEX IF NOT EXISTS idx_entities_tags_gin ON entities USING GIN(tags);
 -- supports GENERATED ALWAYS AS ... STORED; the DO block makes the column
 -- add idempotent on older + newer servers without requiring CREATE OR
 -- REPLACE semantics on ALTER.
+-- A generated column may call only IMMUTABLE functions, and the built-in array_to_string is
+-- STABLE (the server rejects the column with "generation expression is not immutable"). For a
+-- text[] the result never depends on a setting, so this wrapper declares it IMMUTABLE.
 DO $$ BEGIN
+  IF to_regprocedure('memoryjs_array_to_text(text[])') IS NULL THEN
+    CREATE FUNCTION memoryjs_array_to_text(text[]) RETURNS text
+      LANGUAGE sql IMMUTABLE PARALLEL SAFE
+      AS $fn$ SELECT array_to_string($1, ' ') $fn$;
+  END IF;
   IF NOT EXISTS (
     SELECT 1 FROM information_schema.columns
-    WHERE table_name = 'entities' AND column_name = 'fts_vector'
+    WHERE table_schema = current_schema() AND table_name = 'entities' AND column_name = 'fts_vector'
   ) THEN
     ALTER TABLE entities ADD COLUMN fts_vector tsvector
       GENERATED ALWAYS AS (
         setweight(to_tsvector('english', name), 'A') ||
-        setweight(to_tsvector('english', coalesce(array_to_string(observations, ' '), '')), 'B') ||
-        setweight(to_tsvector('english', coalesce(array_to_string(tags, ' '), '')), 'C')
+        setweight(to_tsvector('english', coalesce(memoryjs_array_to_text(observations), '')), 'B') ||
+        setweight(to_tsvector('english', coalesce(memoryjs_array_to_text(tags), '')), 'C')
       ) STORED;
   END IF;
 END $$;
