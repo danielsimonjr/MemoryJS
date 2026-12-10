@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1159,
+  "totalFiles": 1163,
   "byDisposition": {
     "reachable": 432,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 690,
+    "test": 694,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 436,
-    "tests": 690,
+    "tests": 694,
     "tools": 10,
     "config": 3
   },
@@ -2118,7 +2118,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 78
+      "loc": 98
     },
     {
       "file": "src/features/FactExtractor.ts",
@@ -2153,7 +2153,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1638
+      "loc": 1680
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -2167,7 +2167,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 43
+      "loc": 44
     },
     {
       "file": "src/features/ObservableDataModelAdapter.ts",
@@ -2790,7 +2790,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2610
+      "loc": 2616
     },
     {
       "file": "src/utils/AsyncMutex.ts",
@@ -2895,7 +2895,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 911
+      "loc": 912
     },
     {
       "file": "src/utils/EntityValidator.ts",
@@ -3105,7 +3105,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 867
+      "loc": 901
     },
     {
       "file": "src/utils/SchemaValidator.ts",
@@ -3462,7 +3462,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 228
+      "loc": 229
     },
     {
       "file": "tests/integration/transaction-isolation.test.ts",
@@ -6220,7 +6220,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 79
+      "loc": 145
     },
     {
       "file": "tests/unit/core/write-path-delta.test.ts",
@@ -6419,11 +6419,18 @@
       "loc": 74
     },
     {
+      "file": "tests/unit/features/IOManager.csvEdgeCases.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 89
+    },
+    {
       "file": "tests/unit/features/IOManager.csvRoundTrip.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 227
+      "loc": 233
     },
     {
       "file": "tests/unit/features/IOManager.dotLabels.test.ts",
@@ -6447,11 +6454,18 @@
       "loc": 83
     },
     {
+      "file": "tests/unit/features/IOManager.importWarnings.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 73
+    },
+    {
       "file": "tests/unit/features/IOManager.jsonRoundTrip.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 159
+      "loc": 163
     },
     {
       "file": "tests/unit/features/IOManager.largeGraph.test.ts",
@@ -6461,11 +6475,18 @@
       "loc": 92
     },
     {
+      "file": "tests/unit/features/IOManager.legacyFormat.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 89
+    },
+    {
       "file": "tests/unit/features/IOManager.listEscaping.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 67
+      "loc": 73
     },
     {
       "file": "tests/unit/features/IOManager.markdownEscaping.test.ts",
@@ -6494,6 +6515,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 150
+    },
+    {
+      "file": "tests/unit/features/IOManager.propertyRoundTrip.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 197
     },
     {
       "file": "tests/unit/features/IOManager.rdf-export.test.ts",
@@ -6528,7 +6556,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 236
+      "loc": 242
     },
     {
       "file": "tests/unit/features/IOManager.xmlIllegalChars.test.ts",

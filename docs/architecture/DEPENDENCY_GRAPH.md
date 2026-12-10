@@ -5503,7 +5503,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/schemas.js` | `EntitySchema, CreateEntitySchema, RelationSchema, SafeParseSchema` | Import |
 | `../core/persistedEntityFields.js` | `OPTIONAL_PERSISTED_ENTITY_FIELDS` | Import |
 | `../utils/ownValue.js` | `setOwnValue` | Import |
-| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow, joinList, splitList` | Import |
+| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy` | Import |
 | `./markdownText.js` | `mdCode, mdText` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `durableWriteFile` | Import |
@@ -5592,7 +5592,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/types.js` | `Entity, ReadonlyKnowledgeGraph, LongRunningOperationOptions` | Import (type-only) |
 | `../utils/index.js` | `checkCancellation, createProgressReporter, createProgress, validateFilePath` | Import |
 | `../utils/entityUtils.js` | `escapeCsvCell` | Import |
-| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow` | Import |
+| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `restrictSensitiveFilePermissions` | Import |
 
@@ -5802,7 +5802,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Functions: `csvEntityRow`, `csvRelationRow`, `joinList`, `splitList`
-- Constants: `CSV_ENTITY_HEADER`, `CSV_RELATION_HEADER`
+- Constants: `FORMAT_VERSION`, `CSV_FORMAT_MARKER`, `CSV_FORMAT_MARKER_PATTERN`, `GRAPHML_FORMAT_KEY`, `CSV_ENTITY_HEADER`, `CSV_RELATION_HEADER`, `splitListLegacy`
 
 ---
 
@@ -8232,8 +8232,8 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 436 |
 | Total Modules | 12 |
-| Total Lines of Code | 138305 |
-| Total Exports | 3152 |
+| Total Lines of Code | 138409 |
+| Total Exports | 3157 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 883 |

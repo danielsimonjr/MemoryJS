@@ -945,11 +945,11 @@ export class IOManager {
         lines.push(
           `    <node id="${nodeId}">`,
           data('d0', escapeXml(entity.entityType)),
-          data('d1', escapeXml(joinList(entity.observations))),
+          data('d1', escapeXml(joinList(entity.observations.map(xmlLegal)))),
         );
         if (entity.createdAt) lines.push(data('d2', escapeXml(entity.createdAt)));
         if (entity.lastModified) lines.push(data('d3', escapeXml(entity.lastModified)));
-        if (entity.tags?.length) lines.push(data('d4', escapeXml(joinList(entity.tags))));
+        if (entity.tags?.length) lines.push(data('d4', escapeXml(joinList(entity.tags.map(xmlLegal)))));
         // `importance` is typed as a number, but a stored or hand-built value can be a string.
         if (entity.importance !== undefined) lines.push(data('d5', escapeXml(entity.importance)));
         lines.push('    </node>');

@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 436,
     "totalModules": 12,
-    "totalExports": 3152
+    "totalExports": 3157
   },
   "entryPoints": [
     {
@@ -21249,11 +21249,16 @@
             "file": "./csvFormat.js",
             "imports": [
               "CSV_ENTITY_HEADER",
+              "CSV_FORMAT_MARKER",
+              "CSV_FORMAT_MARKER_PATTERN",
               "CSV_RELATION_HEADER",
+              "FORMAT_VERSION",
+              "GRAPHML_FORMAT_KEY",
               "csvEntityRow",
               "csvRelationRow",
               "joinList",
-              "splitList"
+              "splitList",
+              "splitListLegacy"
             ]
           },
           {
@@ -21536,6 +21541,7 @@
             "file": "./csvFormat.js",
             "imports": [
               "CSV_ENTITY_HEADER",
+              "CSV_FORMAT_MARKER",
               "CSV_RELATION_HEADER",
               "csvEntityRow",
               "csvRelationRow"
@@ -22336,8 +22342,13 @@
           }
         ],
         "exports": [
+          "FORMAT_VERSION",
+          "CSV_FORMAT_MARKER",
+          "CSV_FORMAT_MARKER_PATTERN",
+          "GRAPHML_FORMAT_KEY",
           "CSV_ENTITY_HEADER",
           "CSV_RELATION_HEADER",
+          "splitListLegacy",
           "csvEntityRow",
           "csvRelationRow",
           "joinList",
@@ -22350,8 +22361,13 @@
           "splitList"
         ],
         "constants": [
+          "FORMAT_VERSION",
+          "CSV_FORMAT_MARKER",
+          "CSV_FORMAT_MARKER_PATTERN",
+          "GRAPHML_FORMAT_KEY",
           "CSV_ENTITY_HEADER",
-          "CSV_RELATION_HEADER"
+          "CSV_RELATION_HEADER",
+          "splitListLegacy"
         ]
       },
       "src/features/index.ts": {
@@ -32130,14 +32146,14 @@
   "statistics": {
     "totalTypeScriptFiles": 436,
     "totalModules": 12,
-    "totalLinesOfCode": 138305,
-    "totalExports": 3152,
+    "totalLinesOfCode": 138409,
+    "totalExports": 3157,
     "totalClasses": 311,
     "totalInterfaces": 883,
     "totalFunctions": 755,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 213,
+    "totalConstants": 218,
     "totalReExports": 1867,
     "totalTypeOnlyImports": 823,
     "runtimeCircularDeps": 0,

@@ -2102,9 +2102,9 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1176 | repo-tools map |
-| totalLinesOfCode | 336361 | repo-tools map |
-| totalExports | 4504 | repo-tools map |
+| totalSourceFiles | 1180 | repo-tools map |
+| totalLinesOfCode | 336998 | repo-tools map |
+| totalExports | 4509 | repo-tools map |
 | reachableFiles | 436 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |
 | typeOnlyCircularDeps | 41 | repo-tools map |

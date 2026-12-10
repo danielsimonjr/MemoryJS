@@ -15,8 +15,8 @@ const TYPED: Record<string, unknown> = {
   observationMeta: [{ content: 'o', recordedAt: ISO, sourceRef: 'c-1', meta: { k: ['v'] } }],
   lifecycleStatus: 'published', memoryType: 'episodic', agentId: 'ag', visibility: 'shared', confirmationCount: 3,
   accessCount: 2, source: { agent: 'x' },
-  trigger: { kind: 'time', at: ISO }, action: { kind: 'note', text: 'do it' }, lifecycle: { state: 'pending' },
-  maxFireCount: 2, cancelOnEvent: 'cancelled', isWorkingMemory: true, markedForPromotion: false,
+  trigger: { kind: 'time', at: ISO }, action: { kind: 'inject-context' }, lifecycle: { status: 'pending', fireCount: 0 },
+  maxFireCount: 2, cancelOnEvent: { text: 'cancel' }, isWorkingMemory: true, markedForPromotion: false,
   relatedSessionIds: ['s1'], failureCauses: ['c1'], memoryCount: 5, consolidatedCount: 1,
 };
 const valueFor = (key: string): unknown => TYPED[key] ?? (key.endsWith('Record') || key === 'exclusionRule' ? { key, n: 1 } : `v-${key}`);
