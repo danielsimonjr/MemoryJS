@@ -68,7 +68,8 @@ describe('IOManager XML exports: characters that XML 1.0 forbids', () => {
     const graphml = io.exportGraph(graph, 'graphml');
     expect(graphml).toContain(`<data key="d1">${text}</data>`);
     expect(io.exportGraph(graph, 'rdf-xml')).toContain(`<rdfs:comment>${text}</rdfs:comment>`);
-    expect(io.exportGraph(graph, 'gexf')).toContain(`value="${text}"`);
+    // In an attribute value the GEXF writer puts tab, LF and CR as character references (an XML parser turns them into spaces).
+    expect(io.exportGraph(graph, 'gexf')).toContain(`value="${text.replace('\t', '&#9;').replace('\n', '&#10;').replace('\r', '&#13;')}"`);
   });
 
   it('exports a lone surrogate in a name as Turtle and JSON-LD without a URIError', () => {
