@@ -112,8 +112,11 @@ export class HeuristicManager {
   /** Register a new heuristic. Returns the generated `HeuristicId`. */
   async add(options: AddHeuristicOptions): Promise<HeuristicId> {
     const id = options.id ?? (`h_${randomUUID()}` as HeuristicId);
-    if (options.id !== undefined && isHeuristicMemory(this.storage.getEntityByName(id))) {
-      return id; // content-addressed idempotent path
+    if (options.id !== undefined) {
+      await this.storage.ensureLoaded();
+      if (isHeuristicMemory(this.storage.getEntityByName(id))) {
+        return id; // content-addressed idempotent path
+      }
     }
     const now = toIsoDateTime(new Date());
     const record: Heuristic = {
@@ -279,6 +282,7 @@ export class HeuristicManager {
     id: HeuristicId | string,
     mutate: (h: Heuristic) => Heuristic,
   ): Promise<HeuristicUpdateResult> {
+    await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(id);
     if (!isHeuristicMemory(entity)) return 'not-found';
     const updated: Heuristic = {

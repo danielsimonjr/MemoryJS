@@ -27,6 +27,7 @@ function createMockStorage(): IGraphStorage & { _entities: Map<string, Entity> }
   const entities = new Map<string, Entity>();
   return {
     _entities: entities,
+    async ensureLoaded(): Promise<void> {},
     async appendEntity(entity: Entity) {
       entities.set(entity.name, entity);
     },

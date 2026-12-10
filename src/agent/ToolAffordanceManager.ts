@@ -114,6 +114,7 @@ export class ToolAffordanceManager {
       timestamp: now,
     };
     const name = entityNameFor(toolName);
+    await this.storage.ensureLoaded();
     const existing = this.storage.getEntityByName(name);
 
     if (!existing || !isToolAffordanceMemory(existing)) {
