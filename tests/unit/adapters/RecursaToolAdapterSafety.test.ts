@@ -15,6 +15,7 @@ import {
 } from '../../../src/adapters/RecursaToolAdapter.js';
 import * as adapters from '../../../src/adapters/index.js';
 import type { TaskRecord } from '../../../src/types/learning.js';
+import { UNSAFE_RECORD_KEYS } from '../../../src/utils/ownValue.js';
 import { makeTempDir, makeTempJsonlPath, cleanupTempDirs } from '../../helpers/tempStorage.js';
 import { skillInput } from '../agent/knowledge/knowledgeFixtures.js';
 
@@ -188,6 +189,19 @@ describe('RecursaToolAdapter hardening', () => {
     const tokens = JSON.parse('{"input":1,"output":1,"__proto__":{"x":1}}') as unknown;
     expectCode(await tools.call('recursa.log.append', { sessionId: 's', kind: 'note', content: 'x', tokens }), 'invalid_args');
     expect(({} as Record<string, unknown>).x).toBeUndefined();
+  });
+
+  it('S4b: the refused task ids are the shared reserved set, and ids that only inherit a member name pass', async () => {
+    const tools = createRecursaTools(open());
+    expect([...UNSAFE_RECORD_KEYS]).toEqual(['__proto__', 'constructor', 'prototype']);
+    for (const id of ['toString', 'hasOwnProperty', 'valueOf', 'Constructor', 'proto']) {
+      okOf(await tools.call('recursa.eval.run', { tasks: [{ ...TASKS[0], id }], answers: { [id]: 'a-value' } }));
+    }
+    for (const id of UNSAFE_RECORD_KEYS) {
+      const refused = await tools.call('recursa.eval.run', { tasks: [{ ...TASKS[0], id }], answers: {} });
+      expectCode(refused, 'invalid_args');
+      expect(JSON.stringify(refused)).toContain('reserved key (__proto__, constructor, prototype)');
+    }
   });
 
   it('S5: eval.run refuses unknown answer ids and reports missing answers as failing with "no answer"', async () => {

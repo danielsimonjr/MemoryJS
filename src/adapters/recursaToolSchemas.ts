@@ -20,7 +20,7 @@ const MAX_TEXT_CHARS = 200_000;
 
 const idSchema = z.string().min(1).max(200);
 /** Id usable as a record key: never a prototype-polluting name. */
-const safeIdSchema = idSchema.refine((k) => !UNSAFE_RECORD_KEYS.has(k), 'reserved key (__proto__, constructor, prototype)');
+const safeIdSchema = idSchema.refine((k) => !UNSAFE_RECORD_KEYS.has(k), `reserved key (${[...UNSAFE_RECORD_KEYS].join(', ')})`);
 const textSchema = z.string().max(MAX_TEXT_CHARS);
 const countSchema = z.number().int().min(0).max(1_000_000);
 const tokensSchema = z.object({ input: countSchema, output: countSchema }).strict();
