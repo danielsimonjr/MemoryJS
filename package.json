@@ -135,6 +135,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:postgres": "node scripts/test-postgres.mjs",
     "test:ci": "node -e \"process.env.IGNORE_UNHANDLED_REJECTIONS='true';process.env.NODE_OPTIONS=[process.env.NODE_OPTIONS,'--disable-warning=ExperimentalWarning'].filter(Boolean).join(' ');require('child_process').execSync('vitest run --exclude=tests/performance/**',{stdio:'inherit',env:process.env})\"",
     "clean": "node scripts/clean-dist.mjs",
     "prepublishOnly": "bun run clean && bun run build && bun run test:ci",
