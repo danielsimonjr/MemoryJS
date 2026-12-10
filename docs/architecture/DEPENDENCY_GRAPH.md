@@ -2346,7 +2346,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./LeafRound.js` | `FullAnswers, diagnoseRound, editRound, pendingJudgeAnswers, submitRoundJudge, submitRoundSolve` | Import |
 | `./LearningAccountant.js` | `LearningAccountant, LearningReport` | Import |
 | `./types.js` | `LearningDeps, StepRequest` | Import (type-only) |
-| `./LeafLearnerOptions.js` | `LeafLearnerOptions, LeafStartOptions, assertPayload, resolveOptions` | Import |
+| `./LeafLearnerOptions.js` | `LeafLearnerOptions, LeafStartOptions, assertPayload, assertScorableTaskIds, resolveOptions` | Import |
 | `./LeafLearnerOptions.js` | `DiagnoserLike, KnowledgeEditorLike, LeafCallContext, LeafLearnerOptions, LeafStartOptions` | Re-export (type-only) |
 
 **Exports:**
@@ -2413,7 +2413,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 **Exports:**
 - Interfaces: `LeafCallContext`, `DiagnoserLike`, `KnowledgeEditorLike`, `LeafLearnerOptions`
 - Types: `LeafStartOptions`
-- Functions: `resolveOptions`, `assertPayload`
+- Functions: `assertScorableTaskIds`, `resolveOptions`, `assertPayload`
 - Constants: `DERIVED_START`
 
 ---
@@ -8223,12 +8223,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 140888 |
-| Total Exports | 3137 |
+| Total Lines of Code | 140913 |
+| Total Exports | 3138 |
 | Total Re-exports | 1866 |
 | Total Classes | 310 |
 | Total Interfaces | 884 |
-| Total Functions | 745 |
+| Total Functions | 746 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 887 |

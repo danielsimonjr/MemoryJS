@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1118
+**Total files**: 1119
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 653 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 654 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1118** | |
+| **Total** | **1119** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 2 |
 | `examples` | 15 |
 | `src` | 433 |
-| `tests` | 653 |
+| `tests` | 654 |
 | `tools` | 10 |
 
 ## All files
@@ -146,10 +146,10 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/KeyedMutex.ts` | src | reachable | 41 |
 | `src/agent/learning/KnowledgeEditor.ts` | src | reachable | 376 |
 | `src/agent/learning/LeafApply.ts` | src | reachable | 93 |
-| `src/agent/learning/LeafLearner.ts` | src | reachable | 414 |
+| `src/agent/learning/LeafLearner.ts` | src | reachable | 425 |
 | `src/agent/learning/LeafLearnerContext.ts` | src | reachable | 296 |
 | `src/agent/learning/LeafLearnerDeps.ts` | src | reachable | 115 |
-| `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 217 |
+| `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 231 |
 | `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 281 |
 | `src/agent/learning/LeafRound.ts` | src | reachable | 295 |
 | `src/agent/learning/LeafValidation.ts` | src | reachable | 232 |
@@ -680,6 +680,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/RevisionMergeRules.test.ts` | tests | test | 134 |
 | `tests/unit/agent/learning/RevisionValidator.test.ts` | tests | test | 167 |
 | `tests/unit/agent/learning/SplitStrategies.test.ts` | tests | test | 308 |
+| `tests/unit/agent/learning/StoredProtoRun.test.ts` | tests | test | 67 |
 | `tests/unit/agent/learning/StoredRunCompat.test.ts` | tests | test | 63 |
 | `tests/unit/agent/lookupOnFreshStorage.test.ts` | tests | test | 122 |
 | `tests/unit/agent/memoryBackend-wiring.test.ts` | tests | test | 71 |

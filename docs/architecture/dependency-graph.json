@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 433,
     "totalModules": 12,
-    "totalExports": 3137
+    "totalExports": 3138
   },
   "entryPoints": [
     {
@@ -9508,6 +9508,7 @@
               "LeafLearnerOptions",
               "LeafStartOptions",
               "assertPayload",
+              "assertScorableTaskIds",
               "resolveOptions"
             ]
           },
@@ -9806,6 +9807,7 @@
         ],
         "exports": [
           "DERIVED_START",
+          "assertScorableTaskIds",
           "resolveOptions",
           "assertPayload"
         ],
@@ -9816,6 +9818,7 @@
           "LeafLearnerOptions"
         ],
         "functions": [
+          "assertScorableTaskIds",
           "resolveOptions",
           "assertPayload"
         ],
@@ -32238,11 +32241,11 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 140888,
-    "totalExports": 3137,
+    "totalLinesOfCode": 140913,
+    "totalExports": 3138,
     "totalClasses": 310,
     "totalInterfaces": 884,
-    "totalFunctions": 745,
+    "totalFunctions": 746,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 210,

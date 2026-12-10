@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 433
   totalModules: 12
-  totalExports: 3137
+  totalExports: 3138
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -6590,6 +6590,7 @@ modules:
             - LeafLearnerOptions
             - LeafStartOptions
             - assertPayload
+            - assertScorableTaskIds
             - resolveOptions
         - file: ./LeafLearnerOptions.js
           imports:
@@ -6792,6 +6793,7 @@ modules:
           typeOnly: true
       exports:
         - DERIVED_START
+        - assertScorableTaskIds
         - resolveOptions
         - assertPayload
       interfaces:
@@ -6800,6 +6802,7 @@ modules:
         - KnowledgeEditorLike
         - LeafLearnerOptions
       functions:
+        - assertScorableTaskIds
         - resolveOptions
         - assertPayload
       constants:
@@ -22745,11 +22748,11 @@ reachability:
 statistics:
   totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 140888
-  totalExports: 3137
+  totalLinesOfCode: 140913
+  totalExports: 3138
   totalClasses: 310
   totalInterfaces: 884
-  totalFunctions: 745
+  totalFunctions: 746
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 210

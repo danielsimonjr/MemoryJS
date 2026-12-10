@@ -42,7 +42,13 @@ import {
 } from './LeafRound.js';
 import { LearningAccountant, type LearningReport } from './LearningAccountant.js';
 import type { LearningDeps, StepRequest } from './types.js';
-import { type LeafLearnerOptions, type LeafStartOptions, assertPayload, resolveOptions } from './LeafLearnerOptions.js';
+import {
+  type LeafLearnerOptions,
+  type LeafStartOptions,
+  assertPayload,
+  assertScorableTaskIds,
+  resolveOptions,
+} from './LeafLearnerOptions.js';
 
 export type { DiagnoserLike, KnowledgeEditorLike, LeafCallContext, LeafLearnerOptions, LeafStartOptions } from './LeafLearnerOptions.js';
 
@@ -184,7 +190,11 @@ export class LeafLearner {
     // validate, apply) each save the run, append an action and sometimes set metrics, and those
     // writes are coalesced into one per trace. Resumability is unchanged — the state is committed
     // before this returns, exactly as before.
-    return this.opts.traces.batch(traceId, async () => this.advance(await loadCtx(this.env, traceId), opts.signal));
+    return this.opts.traces.batch(traceId, async () => {
+      const ctx = await loadCtx(this.env, traceId);
+      assertScorableTaskIds(traceId, ctx.run.taskIds);
+      return this.advance(ctx, opts.signal);
+    });
   }
 
   /**
@@ -217,6 +227,7 @@ export class LeafLearner {
   private async submitUnbatched(traceId: string, kind: 'solve' | 'judge', payload: Record<string, unknown>): Promise<LeafState> {
     const ctx = await loadCtx(this.env, traceId);
     const { run } = ctx;
+    assertScorableTaskIds(traceId, run.taskIds);
     if (run.state.phase === 'done') throw new Error(`LeafLearner: run ${traceId} is done`);
     for (const id of Object.keys(payload)) {
       if (!run.state.pending.includes(id)) throw new Error(`LeafLearner: task ${id} is not pending for ${kind}`);

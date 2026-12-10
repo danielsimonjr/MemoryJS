@@ -132,6 +132,25 @@ export type LeafStartOptions = LearnOptions & {
 export const DERIVED_START: unique symbol = Symbol('learning.derivedStart');
 
 /**
+ * Refuse to continue a stored run that has the task id `__proto__`. The run keeps results, feedback
+ * and answers in plain objects keyed by task id, and an assignment to that key sets the prototype and
+ * creates no entry, so the run cannot score the task. Old code could store such a run. The check runs
+ * where a stored run continues (`next`, `submit`, a derived child start), not where it is read, so
+ * `state`, `result` and `abort` keep working and `abort` is the way to end the run.
+ *
+ * @param runId - Id of the stored run (or of the parent run for a derived start)
+ * @param taskIds - Task ids of the stored run
+ * @throws RangeError naming the run and the id when `taskIds` holds `__proto__`
+ */
+export function assertScorableTaskIds(runId: string | undefined, taskIds: readonly string[]): void {
+  if (!taskIds.includes('__proto__')) return;
+  throw new RangeError(
+    `LeafLearner: the stored run ${runId ?? '(unknown)'} has the task id __proto__, which a run cannot score. ` +
+      'Abort that run and start it again without the id.',
+  );
+}
+
+/**
  * Validate and normalize start options.
  *
  * @param opts - Start options.
@@ -159,13 +178,8 @@ export function resolveOptions(opts: LeafStartOptions): { options: LeafRunOption
     // The run keeps results, feedback and answers in plain objects keyed by task id; `__proto__` has no own entry there.
     throw new RangeError(`LeafLearner: task id ${reserved} is reserved (${[...UNSAFE_RECORD_KEYS].join(', ')})`);
   }
-  if (reserved === '__proto__') {
-    // A stored run only: an assignment to this key sets the prototype, so the run cannot score the task.
-    throw new RangeError(
-      `LeafLearner: the stored run ${opts.parentTraceId ?? '(unknown)'} has the task id __proto__, which a run cannot score. ` +
-        'Abort that run and start it again without the id.',
-    );
-  }
+  // A new run with a reserved id threw above, so only a derived start can reach this line with `__proto__`.
+  assertScorableTaskIds(opts.parentTraceId, opts.taskIds);
   if (!derived) {
     const selected = new Set(opts.taskIds);
     for (const task of opts.tasks) {
