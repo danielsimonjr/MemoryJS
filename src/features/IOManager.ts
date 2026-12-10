@@ -21,6 +21,7 @@ import { BackupManager } from './BackupManager.js';
 import { EntitySchema, CreateEntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
 import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/persistedEntityFields.js';
 import { setOwnValue } from '../utils/ownValue.js';
+import { joinList, splitList } from './csvFormat.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { durableWriteFile } from '../utils/durableWriteFile.js';
 import { SkillManager } from '../agent/skills/SkillManager.js';
@@ -190,7 +191,6 @@ function stringifyForInlineScript(value: unknown): string {
 }
 
 const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
-const splitList = (text: string): string[] => text.split(';').map(item => item.trim()).filter(item => item);
 const relationKey = (r: Relation): string => `${r.from}|${r.to}|${r.relationType}`;
 const importResult = (errors: string[] = []): ImportResult => ({
   entitiesAdded: 0, entitiesSkipped: 0, entitiesUpdated: 0, relationsAdded: 0, relationsSkipped: 0, errors,
@@ -872,8 +872,8 @@ export class IOManager {
     const lines = ['# ENTITIES', 'name,entityType,observations,createdAt,lastModified,tags,importance'];
 
     for (const entity of graph.entities) {
-      const observationsStr = entity.observations.join('; ');
-      const tagsStr = entity.tags ? entity.tags.join('; ') : '';
+      const observationsStr = joinList(entity.observations);
+      const tagsStr = entity.tags ? joinList(entity.tags) : '';
       const importanceStr = entity.importance !== undefined ? String(entity.importance) : '';
       lines.push([
         firstCell(entity.name), cell(entity.entityType), cell(observationsStr), cell(entity.createdAt),
@@ -918,11 +918,11 @@ export class IOManager {
         lines.push(
           `    <node id="${nodeId}">`,
           data('d0', escapeXml(entity.entityType)),
-          data('d1', escapeXml(entity.observations.join('; '))),
+          data('d1', escapeXml(joinList(entity.observations))),
         );
         if (entity.createdAt) lines.push(data('d2', escapeXml(entity.createdAt)));
         if (entity.lastModified) lines.push(data('d3', escapeXml(entity.lastModified)));
-        if (entity.tags?.length) lines.push(data('d4', escapeXml(entity.tags.join('; '))));
+        if (entity.tags?.length) lines.push(data('d4', escapeXml(joinList(entity.tags))));
         // `importance` is typed as a number, but a stored or hand-built value can be a string.
         if (entity.importance !== undefined) lines.push(data('d5', escapeXml(entity.importance)));
         lines.push('    </node>');
