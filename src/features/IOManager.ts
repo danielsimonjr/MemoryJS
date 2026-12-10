@@ -2,37 +2,18 @@
 
 import { dirname, join } from 'path';
 import type {
-  Entity,
-  Relation,
-  KnowledgeGraph,
-  ReadonlyKnowledgeGraph,
-  ImportResult,
-  BackupOptions,
-  BackupResult,
-  RestoreResult,
-  ExportOptions,
-  ExportResult,
-  LongRunningOperationOptions,
+  Entity, Relation, KnowledgeGraph, ReadonlyKnowledgeGraph, ImportResult, BackupOptions, BackupResult,
+  RestoreResult, ExportOptions, ExportResult, LongRunningOperationOptions,
 } from '../types/index.js';
 import type { GraphStorage } from '../core/GraphStorage.js';
 import {
-  EntityManager,
-  fireGovernanceAudits,
-  preflightGovernedGraphMutation,
-  type GovernanceHooks,
+  EntityManager, fireGovernanceAudits, preflightGovernedGraphMutation, type GovernanceHooks,
 } from '../core/EntityManager.js';
 import { RelationManager } from '../core/RelationManager.js';
 import { FileOperationError } from '../utils/errors.js';
 import {
-  compress,
-  COMPRESSION_CONFIG,
-  STREAMING_CONFIG,
-  checkCancellation,
-  createProgressReporter,
-  createProgress,
-  validateFilePath,
-  sanitizeObject,
-  formatZodErrors,
+  compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress,
+  validateFilePath, sanitizeObject, formatZodErrors,
 } from '../utils/index.js';
 import { escapeCsvCell, escapeRegExp } from '../utils/entityUtils.js';
 import { StreamingExporter, type StreamResult } from './StreamingExporter.js';
@@ -44,77 +25,147 @@ import { SkillManager } from '../agent/skills/SkillManager.js';
 import { SkillPublisher, type PublishResult, type ImportReport } from '../agent/skills/SkillPublisher.js';
 export type { ImportConflict, ImportReport, PublishResult } from '../agent/skills/SkillPublisher.js';
 
-/**
- * Sec6 — opt-in PII redaction for export/backup surfaces.
- *
- * When `redactPii: true`, observation strings are passed through
- * {@link PiiRedactor} on a DEEP-COPIED text path of the exported data —
- * the live graph is never mutated. Default `false` keeps output
- * byte-identical to previous releases.
- */
-export interface PiiRedactionOption {
-  /** Redact PII (email/phone/SSN/CC/IP) from exported observation text. */
-  redactPii?: boolean;
+/** Opt-in PII redaction for export and backup surfaces; the live graph is never mutated. */
+export interface PiiRedactionOption { redactPii?: boolean }
+
+/** Output formats that the export operations support. */
+export type ExportFormat =
+  'json' | 'csv' | 'graphml' | 'gexf' | 'dot' | 'markdown' | 'mermaid' | 'turtle' | 'rdf-xml' | 'json-ld';
+/** Input formats that the import operations support. */
+export type ImportFormat = 'json' | 'csv' | 'graphml';
+/** Conflict rule for an import: replace, skip or merge the existing entity, or fail. */
+export type MergeStrategy = 'replace' | 'skip' | 'merge' | 'fail';
+
+/** Conversation input for an ingest run: an ordered list of role-tagged messages. */
+export interface IngestInput {
+  messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string; timestamp?: string }>;
+  source?: string;
+  metadata?: Record<string, unknown>;
 }
 
-/** Shared default redactor — stateless, safe to reuse across calls. */
+/** Relation type linking each ingested entity to its ingest manifest. */
+export const INGEST_DERIVED_FROM_RELATION = 'derived_from';
+/** Entity type of the per-run ingest manifest entity. */
+export const INGEST_MANIFEST_ENTITY_TYPE = 'ingest-manifest';
+/** Observation prefix of manifest chunk lines: prefix plus a `JSON.stringify` payload. */
+export const INGEST_CHUNK_PREFIX = '[chunk]: ';
+
+/** Ingestion cost/quality dial: `lightweight` never calls the LLM provider, `accurate` also runs the `validate` hook. */
+export type IngestMode = 'accurate' | 'balanced' | 'lightweight';
+
+/** Summed LLM token usage for one ingest run. */
+export interface IngestTokenUsage { input: number; output: number; approximate: boolean }
+
+/** Artifacts produced by an ingest run, handed to the accurate-mode validator. */
+export interface IngestProduced { ingestId: string; manifestEntity: string; entities: Entity[]; relations: Relation[] }
+
+/** Feedback returned by an accurate-mode ingest validator. */
+export interface IngestValidationFeedback { valid: boolean; issues?: string[] }
+
+/** Options that control how an ingest run maps messages to entities and observations. */
+export interface IngestOptions {
+  projectId?: string;
+  entityType?: string;
+  tags?: string[];
+  chunkBy?: 'exchange' | 'paragraph' | 'fixed';
+  maxChunkSize?: number;
+  deduplicateThreshold?: number;
+  dryRun?: boolean;
+  mode?: IngestMode;
+  keepSourceText?: boolean;
+  llmProvider?: import('../search/LLMQueryPlanner.js').LLMProvider;
+  validate?: (produced: IngestProduced) => Promise<IngestValidationFeedback>;
+}
+
+/** Counts and details that an ingest run returns. */
+export interface IngestResult {
+  entitiesCreated: number;
+  observationsAdded: number;
+  skippedDuplicates: number;
+  entityNames: string[];
+  ingestId: string;
+  manifestEntity: string;
+  chunkCount: number;
+  tokenUsage?: IngestTokenUsage;
+  validation?: IngestValidationFeedback;
+}
+
+/** Metadata that a backup file records: time, graph counts, size and compression. */
+export interface BackupMetadata {
+  timestamp: string; entityCount: number; relationCount: number; fileSize: number; description?: string;
+  compressed?: boolean; originalSize?: number; compressionRatio?: number; compressionFormat?: 'brotli' | 'none';
+}
+
+/** One backup file on disk, with its path, metadata and size. */
+export interface BackupInfo { fileName: string; filePath: string; metadata: BackupMetadata; compressed: boolean; size: number }
+
+/** Options for splitting a transcript into sessions (`minMessages` defaults to 2). */
+export interface SplitOptions { minMessages?: number; delimiters?: RegExp[]; dryRun?: boolean }
+
+/** Result of a transcript split: session counts and a preview of each kept session. */
+export interface SplitResult {
+  sessionsFound: number;
+  sessionsKept: number;
+  sessionsSkipped: number;
+  sessions: Array<{ index: number; messageCount: number; preview: string }>;
+}
+
+/** Options for the HTML graph visualization; without `outputPath` the HTML is only returned. */
+export interface VisualizeOptions { maxEntities?: number; projectId?: string; outputPath?: string; title?: string }
+
+/** Optional managers and governance hooks that an `IOManager` uses for writes. */
+export interface IOManagerOptions {
+  entityManager?: EntityManager;
+  relationManager?: RelationManager;
+  governanceHooks?: GovernanceHooks;
+}
+
 const DEFAULT_EXPORT_REDACTOR = new PiiRedactor();
+const MAX_INPUT_SIZE = 10 * 1024 * 1024;
+const MAX_IMPORT_ITEMS = 100000;
+const TURTLE_ECHARS: Record<string, string> = { '\n': '\\n', '\r': '\\r', '\t': '\\t', '\b': '\\b', '\f': '\\f' };
+// [id, scope, attr.name, attr.type] of the GraphML <key> elements.
+const GRAPHML_KEYS = [
+  ['d0', 'node', 'entityType', 'string'], ['d1', 'node', 'observations', 'string'],
+  ['d2', 'node', 'createdAt', 'string'], ['d3', 'node', 'lastModified', 'string'],
+  ['d4', 'node', 'tags', 'string'], ['d5', 'node', 'importance', 'double'],
+  ['e0', 'edge', 'relationType', 'string'], ['e1', 'edge', 'createdAt', 'string'],
+  ['e2', 'edge', 'lastModified', 'string'],
+];
+
+type Chunk = IngestInput['messages'];
+type Distiller = import('../agent/reconstruction/MemoryDistiller.js').MemoryDistiller;
 
 /**
- * Reads the text of a GraphML `<data key="...">` element from one node or edge body.
- * Returns the raw text between the tags (no entity decoding), or `undefined` when the key is absent.
- * Only the first matching element is considered.
+ * Raw text of the first GraphML `<data key="...">` element in one node or edge body (no entity decoding).
  *
  * @param xml - Inner XML of one `<node>` or `<edge>` element.
  * @param key - The `key` attribute to look up; regex characters are escaped.
  * @returns The element text, or `undefined` when no element has that key.
  */
 export function readGraphMlDataValue(xml: string, key: string): string | undefined {
-  const dataRegex = new RegExp(`<data\\s+key="${escapeRegExp(key)}">([^<]*)<\\/data>`);
-  const match = dataRegex.exec(xml);
-  return match ? match[1] : undefined;
+  return new RegExp(`<data\\s+key="${escapeRegExp(key)}">([^<]*)<\\/data>`).exec(xml)?.[1];
 }
 
-/** Decode the five XML entities emitted by MemoryJS exporters. */
+/** Decode the five XML entities; `&amp;` goes last so `&amp;lt;` stays `&lt;`. */
 function decodeXmlEntities(value: string): string {
-  // `&amp;` must be decoded last so double-encoded values such as
-  // `&amp;lt;` remain the literal text `&lt;`, rather than becoming `<`.
-  return value
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&');
+  return value.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
 }
 
-/** Escape untrusted text before inserting it into HTML text contexts. */
+/** Escape HTML text; the apostrophe becomes `&#39;`. */
 function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-/**
- * Replaces the five XML special characters with entity references.
- * A null or undefined value gives an empty string.
- *
- * @param str - The text to escape. This value may be undefined or null.
- * @returns The text with XML entities in place of special characters.
- */
+/** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`. */
 function escapeXml(str: string | undefined | null): string {
   if (str === undefined || str === null) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
 
-/** Serialize data safely for an inline JavaScript expression. */
 function stringifyForInlineScript(value: unknown): string {
   return JSON.stringify(value)
     .replace(/</g, '\\u003c')
@@ -124,261 +175,299 @@ function stringifyForInlineScript(value: unknown): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
-/**
- * Output formats that the export operations support. AMR is not an ExportFormat: it writes a folder
- * of files; see `exportAmr`.
- */
-export type ExportFormat = 'json' | 'csv' | 'graphml' | 'gexf' | 'dot' | 'markdown' | 'mermaid' | 'turtle' | 'rdf-xml' | 'json-ld';
-/**
- * Input formats that the import operations support.
- */
-export type ImportFormat = 'json' | 'csv' | 'graphml';
-/**
- * Conflict rule for an import: replace, skip or merge the existing entity, or fail.
- */
-export type MergeStrategy = 'replace' | 'skip' | 'merge' | 'fail';
+const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+const splitList = (text: string): string[] => text.split(';').map(item => item.trim()).filter(item => item);
+const relationKey = (r: Relation): string => `${r.from}|${r.to}|${r.relationType}`;
+const importResult = (errors: string[] = []): ImportResult => ({
+  entitiesAdded: 0, entitiesSkipped: 0, entitiesUpdated: 0, relationsAdded: 0, relationsSkipped: 0, errors,
+});
 
-/**
- * Conversation input for an ingest run: an ordered list of role-tagged messages.
- */
-export interface IngestInput {
-  messages: Array<{
-    role: 'user' | 'assistant' | 'system';
-    content: string;
-    timestamp?: string;
-  }>;
-  source?: string;
-  metadata?: Record<string, unknown>;
+/** Name and type line, plus a tag line when tags exist; the DOT and Mermaid exporters join these. */
+function entityLabelParts(entity: Entity): string[] {
+  const parts = [entity.name, `Type: ${entity.entityType}`];
+  if (entity.tags?.length) parts.push(`Tags: ${entity.tags.join(', ')}`);
+  return parts;
 }
 
-// ==================== R4b/R5: ingest provenance + cost/quality dial ====================
-
-/** Relation type linking each ingested entity to its ingest manifest (R4b). */
-export const INGEST_DERIVED_FROM_RELATION = 'derived_from';
-
-/** Entity type of the per-run ingest manifest entity (R4b). */
-export const INGEST_MANIFEST_ENTITY_TYPE = 'ingest-manifest';
-
-/**
- * Observation prefix for manifest chunk lines (house pattern: prefix +
- * `JSON.stringify` payload — escape-safe, cf. `ProcedureStore`).
- */
-export const INGEST_CHUNK_PREFIX = '[chunk]: ';
-
-/**
- * Ingestion cost/quality dial (R5).
- *
- * - `'lightweight'` — heuristic extraction only; the LLM provider is NEVER
- *   called, even when configured (distiller mode `'heuristic-only'`).
- * - `'balanced'` (default) — current behaviour: LLM extraction when a
- *   provider is present, heuristic fallback otherwise (distiller `'auto'`).
- * - `'accurate'` — LLM extraction when available (distiller
- *   `'llm-preferred'`) plus a validation pass via the {@link IngestOptions.validate}
- *   hook. Without a validator, accurate degrades to balanced with stricter
- *   heuristic thresholds (distiller `heuristicStrictness: 'strict'`).
- */
-export type IngestMode = 'accurate' | 'balanced' | 'lightweight';
-
-/** Summed LLM token usage for one ingest run (R5). */
-export interface IngestTokenUsage {
-  input: number;
-  output: number;
-  /** True when any component was estimated via the chars/4 heuristic. */
-  approximate: boolean;
+// Import limits. `kind` is JSON, CSV or GraphML; it picks the message text and the error path.
+function importLimitError(kind: string, problem: string): FileOperationError {
+  return new FileOperationError(`${kind} import ${problem}`, `${kind.toLowerCase()}-import`);
 }
 
-/** Artifacts produced by an ingest run, handed to the accurate-mode validator. */
-export interface IngestProduced {
-  ingestId: string;
-  /** Name of the `ingest-<id>` manifest entity. */
-  manifestEntity: string;
-  /** Chunk entities created this run (as written to storage). */
-  entities: Entity[];
-  /** `derived_from` relations created this run. */
-  relations: Relation[];
+function assertImportSize(data: string, kind: string): void {
+  if (data.length > MAX_INPUT_SIZE) {
+    throw importLimitError(kind, `data exceeds maximum size of ${MAX_INPUT_SIZE / (1024 * 1024)}MB`);
+  }
 }
 
-/** Feedback returned by an accurate-mode ingest validator. */
-export interface IngestValidationFeedback {
-  valid: boolean;
-  issues?: string[];
+function importCountError(kind: string, what: 'entity' | 'relation'): FileOperationError {
+  return importLimitError(kind, `exceeds maximum ${what} count of ${MAX_IMPORT_ITEMS}`);
 }
 
-/**
- * Options that control how an ingest run maps messages to entities and observations.
- */
-export interface IngestOptions {
-  projectId?: string;
-  entityType?: string;
-  tags?: string[];
-  chunkBy?: 'exchange' | 'paragraph' | 'fixed';
-  maxChunkSize?: number;
-  deduplicateThreshold?: number;
-  dryRun?: boolean;
-  /** R5 cost/quality dial. Default `'balanced'` (= pre-R5 behaviour). */
-  mode?: IngestMode;
-  /**
-   * R4b: store the raw chunk TEXT in the manifest chunk lines. Default
-   * `false` — manifests store only `{ id, source, offset, length, hash }`
-   * so no source text is duplicated into the graph. Stored text is capped
-   * at 4000 chars per chunk (flagged `truncated: true` when cut).
-   */
-  keepSourceText?: boolean;
-  /**
-   * R5: optional LLM provider for distillation-based enrichment. When set
-   * (and mode is not `'lightweight'`), each ingested chunk is additionally
-   * distilled via `MemoryDistiller` and the resulting self-contained
-   * sentences are appended as `[distilled] …` observations. Absent ⇒
-   * ingest behaves exactly as before (raw observations only).
-   */
-  llmProvider?: import('../search/LLMQueryPlanner.js').LLMProvider;
-  /**
-   * R5: validation hook invoked in `'accurate'` mode (only) after entities,
-   * manifest and relations are written. This is the structural seam a
-   * relation-consolidation/validation stage plugs into later; ingest itself
-   * only records the feedback on the result (no corrective action).
-   * Skipped on `dryRun` (nothing is produced).
-   */
-  validate?: (produced: IngestProduced) => Promise<IngestValidationFeedback>;
+/** Split one CSV line into fields; quotes work within the line only. */
+function parseCsvLine(line: string): string[] {
+  const fields: string[] = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"' && quoted && line[i + 1] === '"') {
+      field += '"';
+      i++;
+    } else if (ch === '"') {
+      quoted = !quoted;
+    } else if (ch === ',' && !quoted) {
+      fields.push(field);
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+  fields.push(field);
+  return fields;
 }
 
-/**
- * Counts and details that an ingest run returns.
- */
-export interface IngestResult {
-  entitiesCreated: number;
-  observationsAdded: number;
-  skippedDuplicates: number;
-  entityNames: string[];
-  /** R4b: stable id of this ingest run (8 hex chars). */
-  ingestId: string;
-  /** R4b: name of the `ingest-<id>` manifest entity (written unless dryRun or zero chunks). */
-  manifestEntity: string;
-  /** R4b: total source chunks produced from the input (including skipped duplicates). */
-  chunkCount: number;
-  /** R5: summed LLM token usage; present only when the LLM was invoked. */
-  tokenUsage?: IngestTokenUsage;
-  /** R5: feedback returned by the accurate-mode validator, when invoked. */
-  validation?: IngestValidationFeedback;
+/** Decoded text of the `<data>` element with key `id` or else `name`; `fallback` when both are empty or absent. */
+function graphMlField(content: string, id: string, name: string, fallback = ''): string {
+  return decodeXmlEntities(readGraphMlDataValue(content, id) || readGraphMlDataValue(content, name) || fallback);
 }
 
-/**
- * Metadata that a backup file records: time, graph counts, size and compression.
- */
-export interface BackupMetadata {
-  timestamp: string;
-  entityCount: number;
-  relationCount: number;
-  fileSize: number;
-  description?: string;
-  compressed?: boolean;
-  originalSize?: number;
-  compressionRatio?: number;
-  compressionFormat?: 'brotli' | 'none';
+/** Apply the merge strategy to an entity that already exists in the graph. */
+function mergeEntity(
+  existing: Entity, importedEntity: Entity, strategy: MergeStrategy, dryRun: boolean, result: ImportResult,
+): void {
+  if (strategy === 'skip') {
+    result.entitiesSkipped++;
+  } else if (strategy === 'fail') {
+    result.errors.push(`Entity "${importedEntity.name}" already exists`);
+  } else if (strategy === 'replace' || strategy === 'merge') {
+    result.entitiesUpdated++;
+    if (dryRun) return;
+    if (strategy === 'replace') {
+      Object.assign(existing, sanitizeObject(importedEntity as unknown as Record<string, unknown>));
+      return;
+    }
+    existing.observations = [...new Set([...existing.observations, ...importedEntity.observations])];
+    if (importedEntity.tags) existing.tags = [...new Set([...(existing.tags || []), ...importedEntity.tags])];
+    if (importedEntity.importance !== undefined) existing.importance = importedEntity.importance;
+    existing.lastModified = new Date().toISOString();
+  }
 }
 
-/**
- * One backup file on disk, with its path, metadata and size.
- */
-export interface BackupInfo {
-  fileName: string;
-  filePath: string;
-  metadata: BackupMetadata;
-  compressed: boolean;
-  size: number;
+/** Plain write of an export that cannot stream, reported like a stream result. */
+async function writeWhole(path: string, content: string, graph: ReadonlyKnowledgeGraph): Promise<StreamResult> {
+  await durableWriteFile(path, content);
+  return {
+    bytesWritten: Buffer.byteLength(content, 'utf-8'),
+    entitiesWritten: graph.entities.length,
+    relationsWritten: graph.relations.length,
+    durationMs: 0,
+  };
 }
 
-/** Options for splitting a transcript into sessions. */
-export interface SplitOptions {
-  /** Minimum messages per session to keep (skip tiny fragments). Default 2. */
-  minMessages?: number;
-  /** Session delimiter patterns to detect. Default: common separators. */
-  delimiters?: RegExp[];
-  /** Preview without writing. */
-  dryRun?: boolean;
+/** The manifest line of one chunk: the prefixed JSON record, with the chunk text cut at 4000 characters when kept. */
+function manifestLine(record: Record<string, unknown>, text: string, keepText: boolean): string {
+  if (keepText) {
+    record.text = text.slice(0, 4000);
+    if (text.length > 4000) record.truncated = true;
+  }
+  return INGEST_CHUNK_PREFIX + JSON.stringify(record);
 }
 
-/**
- * Result of a transcript split: session counts and a preview of each kept session.
- */
-export interface SplitResult {
-  sessionsFound: number;
-  sessionsKept: number;
-  sessionsSkipped: number;
-  sessions: Array<{
-    index: number;
-    messageCount: number;
-    preview: string;
-  }>;
+/** Distilled `[distilled] ...` observations of one chunk, minus those already present, plus the token usage. */
+async function distillExtras(distiller: Distiller, chunk: Chunk, chunkId: string, observations: string[]) {
+  const distilled = await distiller.distill(
+    chunk.map((m, j) => ({ id: `${chunkId}:${j + 1}`, speaker: m.role, text: m.content, timestamp: m.timestamp })),
+  );
+  const seen = new Set(observations);
+  const extra = distilled.sentences
+    .map(s => `[distilled] ${s.text}`.slice(0, 5000))
+    .filter(o => !seen.has(o) && (seen.add(o), true));
+  return { extra, distilled };
 }
 
-/**
- * Options for the HTML graph visualization.
- */
-export interface VisualizeOptions {
-  /** Max entities to include. Default 100. */
-  maxEntities?: number;
-  /** Filter by project (matches entities with a tag or parentId equal to projectId). */
-  projectId?: string;
-  /** Output file path. If not specified, returns HTML string. */
-  outputPath?: string;
-  /** Graph title. */
-  title?: string;
+/** Split `splitContent` at the first delimiter that matches, or return undefined when it gives fewer than two parts. */
+function splitAt(splitContent: string, delimiter: RegExp): string[] | undefined {
+  const flags = delimiter.flags.includes('g') ? delimiter.flags : delimiter.flags + 'g';
+  if (!new RegExp(delimiter.source, flags).test(splitContent)) return undefined;
+  // The first split keeps the delimiter at the start of the next part; the fallback drops it.
+  const lookaheadFlags = delimiter.flags.replace(/[gm]/g, '') + 'm';
+  let parts = splitContent.split(new RegExp(`(?=${delimiter.source})`, lookaheadFlags));
+  if (parts.length <= 1) parts = splitContent.split(new RegExp(delimiter.source, flags));
+  return parts.length > 1 ? parts : undefined;
 }
 
+/** The self-contained D3 page; the three arguments are the only varying parts. */
+function renderGraphHtml(escapedTitle: string, nodesJson: string, linksJson: string): string {
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${escapedTitle}</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #1a1a2e; }
+    svg { width: 100vw; height: 100vh; }
+    .node circle { stroke: #fff; stroke-width: 1.5px; cursor: grab; }
+    .node circle:active { cursor: grabbing; }
+    .node text { fill: #e0e0e0; font-size: 11px; pointer-events: none; }
+    .link { stroke: #555; stroke-opacity: 0.6; }
+    .link-label { fill: #888; font-size: 9px; pointer-events: none; }
+    .tooltip { position: absolute; background: #16213e; color: #e0e0e0;
+               padding: 8px 12px; border-radius: 4px; font-size: 12px;
+               pointer-events: none; max-width: 300px; border: 1px solid #0f3460;
+               display: none; }
+    h1 { color: #e0e0e0; text-align: center; margin: 10px 0 0 0; font-size: 16px;
+         position: absolute; width: 100%; top: 0; }
+  </style>
+</head>
+<body>
+  <h1>${escapedTitle}</h1>
+  <svg></svg>
+  <div class="tooltip" id="tooltip"></div>
+  <script>
+    const nodes = ${nodesJson};
+    const links = ${linksJson};
 
-/**
- * Options for the HTML graph visualization.
- */
-export interface VisualizeOptions {
-  /** Max entities to include. Default 100. */
-  maxEntities?: number;
-  /** Filter by project (matches entities with a tag or parentId equal to projectId). */
-  projectId?: string;
-  /** Output file path. If not specified, returns HTML string. */
-  outputPath?: string;
-  /** Graph title. */
-  title?: string;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    const color = d3.scaleOrdinal(d3.schemeCategory10);
+
+    const svg = d3.select("svg")
+      .attr("width", width)
+      .attr("height", height);
+
+    const g = svg.append("g");
+
+    svg.call(
+      d3.zoom()
+        .scaleExtent([0.1, 10])
+        .on("zoom", (event) => g.attr("transform", event.transform))
+    );
+
+    const simulation = d3.forceSimulation(nodes)
+      .force("link", d3.forceLink(links).id(d => d.id).distance(120))
+      .force("charge", d3.forceManyBody().strength(-300))
+      .force("center", d3.forceCenter(width / 2, height / 2))
+      .force("collision", d3.forceCollide().radius(d => Math.max(5, (d.importance || 1) * 3) + 10));
+
+    svg.append("defs").append("marker")
+      .attr("id", "arrowhead")
+      .attr("viewBox", "0 -5 10 10")
+      .attr("refX", 20)
+      .attr("refY", 0)
+      .attr("markerWidth", 6)
+      .attr("markerHeight", 6)
+      .attr("orient", "auto")
+      .append("path")
+      .attr("d", "M0,-5L10,0L0,5")
+      .attr("fill", "#555");
+
+    const link = g.append("g")
+      .selectAll("line")
+      .data(links)
+      .enter().append("line")
+      .attr("class", "link")
+      .attr("stroke-width", 1.5)
+      .attr("marker-end", "url(#arrowhead)");
+
+    const linkLabel = g.append("g")
+      .selectAll("text")
+      .data(links)
+      .enter().append("text")
+      .attr("class", "link-label")
+      .text(d => d.type);
+
+    const node = g.append("g")
+      .selectAll("g")
+      .data(nodes)
+      .enter().append("g")
+      .attr("class", "node")
+      .call(
+        d3.drag()
+          .on("start", (event, d) => {
+            if (!event.active) simulation.alphaTarget(0.3).restart();
+            d.fx = d.x; d.fy = d.y;
+          })
+          .on("drag", (event, d) => { d.fx = event.x; d.fy = event.y; })
+          .on("end", (event, d) => {
+            if (!event.active) simulation.alphaTarget(0);
+            d.fx = null; d.fy = null;
+          })
+      );
+
+    node.append("circle")
+      .attr("r", d => Math.max(5, (d.importance || 1) * 3))
+      .attr("fill", d => color(d.type));
+
+    node.append("text")
+      .attr("dx", d => Math.max(5, (d.importance || 1) * 3) + 3)
+      .attr("dy", 4)
+      .text(d => d.id);
+
+    const tooltip = document.getElementById("tooltip");
+
+    function buildTooltip(d) {
+      while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);
+      const header = document.createElement("div");
+      header.textContent = d.id + " (" + d.type + ")";
+      header.style.fontWeight = "bold";
+      tooltip.appendChild(header);
+      const meta = document.createElement("div");
+      meta.textContent = "Importance: " + d.importance + "  Observations: " + d.observations;
+      tooltip.appendChild(meta);
+      d.observationList.forEach(obs => {
+        const item = document.createElement("div");
+        item.style.fontStyle = "italic";
+        item.textContent = obs;
+        tooltip.appendChild(item);
+      });
+    }
+
+    node.on("mouseover", (event, d) => {
+      buildTooltip(d);
+      tooltip.style.display = "block";
+      tooltip.style.left = (event.pageX + 12) + "px";
+      tooltip.style.top = (event.pageY - 10) + "px";
+    })
+    .on("mousemove", (event) => {
+      tooltip.style.left = (event.pageX + 12) + "px";
+      tooltip.style.top = (event.pageY - 10) + "px";
+    })
+    .on("mouseout", () => { tooltip.style.display = "none"; });
+
+    simulation.on("tick", () => {
+      link
+        .attr("x1", d => d.source.x)
+        .attr("y1", d => d.source.y)
+        .attr("x2", d => d.target.x)
+        .attr("y2", d => d.target.y);
+
+      linkLabel
+        .attr("x", d => (d.source.x + d.target.x) / 2)
+        .attr("y", d => (d.source.y + d.target.y) / 2);
+
+      node.attr("transform", d => "translate(" + d.x + "," + d.y + ")");
+    });
+  </script>
+</body>
+</html>`;
 }
 
-/**
- * Optional managers and governance hooks that an `IOManager` uses for writes.
- */
-export interface IOManagerOptions {
-  /** Context-owned EntityManager (governed when the env gate is enabled). */
-  entityManager?: EntityManager;
-  /** Context-owned RelationManager, sharing the same governance hooks. */
-  relationManager?: RelationManager;
-  /** Bulk import/restore hooks for full-graph mutation preflight + audit. */
-  governanceHooks?: GovernanceHooks;
-}
-
-/**
- * Imports, exports, ingests and backs up the knowledge graph.
- *
- * Writes go through the context-owned managers and governance hooks when the
- * caller supplies them.
- */
+/** Imports, exports, ingests and backs up the knowledge graph; writes use the supplied managers and governance hooks. */
 export class IOManager {
   private readonly backupDir: string;
   private readonly entityManager?: EntityManager;
   private readonly relationManager?: RelationManager;
   private readonly governanceHooks?: GovernanceHooks;
-
-  /**
-   * Backup lifecycle is delegated to `BackupManager` (extracted in
-   * Phase 2 step 29). `IOManager`'s public backup methods remain
-   * unchanged — they thinly forward to this instance.
-   */
   private readonly backups: BackupManager;
 
   constructor(
     private storage: GraphStorage,
     options: IOManagerOptions = {},
   ) {
-    const filePath = this.storage.getFilePath();
-    const dir = dirname(filePath);
-    this.backupDir = join(dir, '.backups');
+    this.backupDir = join(dirname(this.storage.getFilePath()), '.backups');
     this.entityManager = options.entityManager;
     this.relationManager = options.relationManager;
     this.governanceHooks = options.governanceHooks;
@@ -386,11 +475,8 @@ export class IOManager {
   }
 
   /**
-   * Publish every non-retired skill as a SKILL.md tree (spec RS-3). `dir` is
-   * confined to the storage directory.
+   * Publish every non-retired skill as a SKILL.md tree inside the storage directory.
    *
-   * @param dir - Target directory, relative to the storage directory or absolute inside it.
-   * @returns The publish result (location, marker, skill count).
    * @experimental Recursa skill publishing.
    */
   async exportSkills(dir: string): Promise<PublishResult> {
@@ -398,11 +484,8 @@ export class IOManager {
   }
 
   /**
-   * Compare a published SKILL.md tree with the skill entities and absorb or report each skill.
-   * `dir` is confined to the storage directory.
+   * Compare a published SKILL.md tree inside the storage directory with the skill entities.
    *
-   * @param dir - Published tree, relative to the storage directory or absolute inside it.
-   * @returns The import report (absorbed, unchanged, conflicts, parse errors, unmatched).
    * @experimental Recursa skill import.
    */
   async importSkills(dir: string): Promise<ImportReport> {
@@ -417,361 +500,222 @@ export class IOManager {
     return new SkillPublisher(this.storage, new SkillManager(this.storage), { root: this.storageDir() });
   }
 
-  /**
-   * Standalone backup manager. Callers can use it directly if they
-   * want a smaller surface than the full `IOManager`; the public
-   * backup methods on `IOManager` continue to delegate here.
-   */
   get backupManager(): BackupManager {
     return this.backups;
   }
 
-  // ---
-  // EXPORT OPERATIONS
-  // ---
-
-  /**
-   * Export graph to specified format.
-   *
-   * @param options - `redactPii: true` masks PII in observation strings
-   *   on the exported copy only (the input graph is never mutated).
-   */
-  exportGraph(
-    graph: ReadonlyKnowledgeGraph,
-    format: ExportFormat,
-    options?: PiiRedactionOption,
-  ): string {
-    if (options?.redactPii) {
-      // redactGraph returns a clone with redacted observation copies —
-      // the live graph object is untouched.
-      graph = DEFAULT_EXPORT_REDACTOR.redactGraph(graph);
-    }
+  /** Export graph to specified format; `redactPii` masks PII on a copy and never changes the input graph. */
+  exportGraph(graph: ReadonlyKnowledgeGraph, format: ExportFormat, options?: PiiRedactionOption): string {
+    if (options?.redactPii) graph = DEFAULT_EXPORT_REDACTOR.redactGraph(graph);
     switch (format) {
-      case 'json':
-        return this.exportAsJson(graph);
-      case 'csv':
-        return this.exportAsCsv(graph);
-      case 'graphml':
-        return this.exportAsGraphML(graph);
-      case 'gexf':
-        return this.exportAsGEXF(graph);
-      case 'dot':
-        return this.exportAsDOT(graph);
-      case 'markdown':
-        return this.exportAsMarkdown(graph);
-      case 'mermaid':
-        return this.exportAsMermaid(graph);
-      case 'turtle':
-        return this.exportAsTurtle(graph);
-      case 'rdf-xml':
-        return this.exportAsRdfXml(graph);
-      case 'json-ld':
-        return this.exportAsJsonLd(graph);
-      default:
-        throw new Error(`Unsupported export format: ${String(format)}`);
+      case 'json': return this.exportAsJson(graph);
+      case 'csv': return this.exportAsCsv(graph);
+      case 'graphml': return this.exportAsGraphML(graph);
+      case 'gexf': return this.exportAsGEXF(graph);
+      case 'dot': return this.exportAsDOT(graph);
+      case 'markdown': return this.exportAsMarkdown(graph);
+      case 'mermaid': return this.exportAsMermaid(graph);
+      case 'turtle': return this.exportAsTurtle(graph);
+      case 'rdf-xml': return this.exportAsRdfXml(graph);
+      case 'json-ld': return this.exportAsJsonLd(graph);
+      default: throw new Error(`Unsupported export format: ${String(format)}`);
     }
   }
 
-  // -------- η.5.4 Standards Compliance — RDF / Turtle / JSON-LD --------
-
-  /** IRI for an entity resource. Format: `urn:memoryjs:entity:<percent-encoded-name>`. */
   private entityIri(name: string): string {
     return `urn:memoryjs:entity:${encodeURIComponent(name)}`;
   }
 
-  /** IRI for a relation predicate. Format: `urn:memoryjs:rel:<percent-encoded-type>`. */
   private relationIri(type: string): string {
     return `urn:memoryjs:rel:${encodeURIComponent(type)}`;
   }
 
-  /**
-   * Escape a string for a Turtle `STRING_LITERAL_QUOTE` per W3C Turtle 1.1.
-   * - Named ECHAR escapes for `\\ " \n \r \t \b \f`
-   * - Other C0 control chars (forbidden unescaped in `"..."`) as `\uXXXX`
-   */
+  /** Escape for a Turtle string literal; C0 controls without a named escape become `\uXXXX`, U+007F stays. */
   private turtleEscape(s: string): string {
     return s
       .replace(/\\/g, '\\\\')
       .replace(/"/g, '\\"')
-      .replace(/\n/g, '\\n')
-      .replace(/\r/g, '\\r')
-      .replace(/\t/g, '\\t')
-      // eslint-disable-next-line no-control-regex -- escaping C0 controls for JSON-safe output is the point
-      .replace(/\x08/g, '\\b')
-      // eslint-disable-next-line no-control-regex
-      .replace(/\x0c/g, '\\f')
-      // eslint-disable-next-line no-control-regex
-      .replace(/[\x00-\x07\x0B\x0E-\x1F]/g, (c) =>
-        `\\u${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`,
-      );
+      // eslint-disable-next-line no-control-regex -- escaping C0 controls is the point
+      .replace(/[\x00-\x1F]/g, c => TURTLE_ECHARS[c] ?? `\\u${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`);
   }
 
-  /**
-   * Test whether a string is a valid XML 1.0 NCName — ASCII subset,
-   * sufficient because `relationIri()` percent-encodes everything else.
-   * RDF/XML requires this for property-element predicate names.
-   */
   private isValidNCName(s: string): boolean {
     return /^[A-Za-z_][A-Za-z0-9_\-.]*$/.test(s);
   }
 
-  /**
-   * Export as Turtle (W3C RDF 1.1).
-   * - entity → `urn:memoryjs:entity:<name>` resource
-   * - entityType → `rdf:type` with `urn:memoryjs:type:<type>` IRI
-   * - observations → `rdfs:comment` literals
-   * - tags → `dcterms:subject` literals
-   * - createdAt → `dcterms:created` literal
-   * - relation → `<from> <urn:memoryjs:rel:<type>> <to>` triple
-   */
   private exportAsTurtle(graph: ReadonlyKnowledgeGraph): string {
-    const lines: string[] = [];
-    lines.push('@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .');
-    lines.push('@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .');
-    lines.push('@prefix dcterms: <http://purl.org/dc/terms/> .');
-    lines.push('');
+    const out = [
+      '@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .',
+      '@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .',
+      '@prefix dcterms: <http://purl.org/dc/terms/> .',
+      '',
+    ];
 
     for (const entity of graph.entities) {
-      const subject = `<${this.entityIri(entity.name)}>`;
-      lines.push(`${subject} a <urn:memoryjs:type:${encodeURIComponent(entity.entityType)}> ;`);
-      lines.push(`  rdfs:label "${this.turtleEscape(entity.name)}" ;`);
-      for (const obs of entity.observations) {
-        lines.push(`  rdfs:comment "${this.turtleEscape(obs)}" ;`);
-      }
-      for (const tag of entity.tags ?? []) {
-        lines.push(`  dcterms:subject "${this.turtleEscape(tag)}" ;`);
-      }
-      if (entity.createdAt) {
-        lines.push(`  dcterms:created "${this.turtleEscape(entity.createdAt)}" ;`);
-      }
-      // Convert the trailing predicate-list separator `;` into a `.` terminator.
-      const last = lines.length - 1;
-      lines[last] = lines[last].replace(/ ;$/, ' .');
+      const block = [
+        `<${this.entityIri(entity.name)}> a <urn:memoryjs:type:${encodeURIComponent(entity.entityType)}> ;`,
+        `  rdfs:label "${this.turtleEscape(entity.name)}" ;`,
+      ];
+      for (const obs of entity.observations) block.push(`  rdfs:comment "${this.turtleEscape(obs)}" ;`);
+      for (const tag of entity.tags ?? []) block.push(`  dcterms:subject "${this.turtleEscape(tag)}" ;`);
+      if (entity.createdAt) block.push(`  dcterms:created "${this.turtleEscape(entity.createdAt)}" ;`);
+      block[block.length - 1] = block[block.length - 1].replace(/ ;$/, ' .');
+      out.push(block.join('\n'));
     }
-
-    if (graph.entities.length > 0) lines.push('');
+    if (graph.entities.length > 0) out.push('');
 
     for (const relation of graph.relations) {
-      const subject = `<${this.entityIri(relation.from)}>`;
-      const predicate = `<${this.relationIri(relation.relationType)}>`;
-      const object = `<${this.entityIri(relation.to)}>`;
-      lines.push(`${subject} ${predicate} ${object} .`);
+      out.push(`<${this.entityIri(relation.from)}> <${this.relationIri(relation.relationType)}> <${this.entityIri(relation.to)}> .`);
     }
-
-    return lines.join('\n');
+    return out.join('\n');
   }
 
   /**
-   * Export as RDF/XML (W3C RDF 1.1 XML serialization).
-   * - Same triple set as Turtle, in XML form
-   * - NCName-valid relation types → property-element under `mjsRel:`
-   * - Otherwise → asserted `mjsRel:link` triple plus `rdf:Statement` reification preserving the original predicate IRI
+   * Export as RDF/XML. A relation type that is a valid NCName becomes a property element under `mjsRel:`;
+   * any other type becomes an asserted `mjsRel:link` plus a reified `rdf:Statement`.
+   * The local escaper does not escape the apostrophe.
    */
   private exportAsRdfXml(graph: ReadonlyKnowledgeGraph): string {
     const xmlEscape = (s: string): string =>
       s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const lines: string[] = [];
-
-    lines.push('<?xml version="1.0" encoding="UTF-8"?>');
-    lines.push('<rdf:RDF');
-    lines.push('  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"');
-    lines.push('  xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"');
-    lines.push('  xmlns:dcterms="http://purl.org/dc/terms/"');
-    lines.push('  xmlns:mjsRel="urn:memoryjs:rel:">');
+    const out = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<rdf:RDF',
+      '  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"',
+      '  xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"',
+      '  xmlns:dcterms="http://purl.org/dc/terms/"',
+      '  xmlns:mjsRel="urn:memoryjs:rel:">',
+    ];
 
     for (const entity of graph.entities) {
-      lines.push(`  <rdf:Description rdf:about="${xmlEscape(this.entityIri(entity.name))}">`);
-      lines.push(`    <rdf:type rdf:resource="urn:memoryjs:type:${xmlEscape(encodeURIComponent(entity.entityType))}"/>`);
-      lines.push(`    <rdfs:label>${xmlEscape(entity.name)}</rdfs:label>`);
-      for (const obs of entity.observations) {
-        lines.push(`    <rdfs:comment>${xmlEscape(obs)}</rdfs:comment>`);
-      }
-      for (const tag of entity.tags ?? []) {
-        lines.push(`    <dcterms:subject>${xmlEscape(tag)}</dcterms:subject>`);
-      }
-      lines.push('  </rdf:Description>');
+      const block = [
+        `  <rdf:Description rdf:about="${xmlEscape(this.entityIri(entity.name))}">`,
+        `    <rdf:type rdf:resource="urn:memoryjs:type:${xmlEscape(encodeURIComponent(entity.entityType))}"/>`,
+        `    <rdfs:label>${xmlEscape(entity.name)}</rdfs:label>`,
+      ];
+      for (const obs of entity.observations) block.push(`    <rdfs:comment>${xmlEscape(obs)}</rdfs:comment>`);
+      for (const tag of entity.tags ?? []) block.push(`    <dcterms:subject>${xmlEscape(tag)}</dcterms:subject>`);
+      block.push('  </rdf:Description>');
+      out.push(block.join('\n'));
     }
 
     for (const relation of graph.relations) {
       const fromIri = xmlEscape(this.entityIri(relation.from));
       const toIri = xmlEscape(this.entityIri(relation.to));
-      if (this.isValidNCName(relation.relationType)) {
-        lines.push(`  <rdf:Description rdf:about="${fromIri}">`);
-        lines.push(`    <mjsRel:${xmlEscape(relation.relationType)} rdf:resource="${toIri}"/>`);
-        lines.push('  </rdf:Description>');
-        continue;
+      const plain = this.isValidNCName(relation.relationType);
+      const property = plain ? `mjsRel:${xmlEscape(relation.relationType)}` : 'mjsRel:link';
+      const block = [
+        `  <rdf:Description rdf:about="${fromIri}">`,
+        `    <${property} rdf:resource="${toIri}"/>`,
+        '  </rdf:Description>',
+      ];
+      if (!plain) {
+        block.push(
+          '  <rdf:Description>',
+          '    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Statement"/>',
+          `    <rdf:subject rdf:resource="${fromIri}"/>`,
+          `    <rdf:predicate rdf:resource="${xmlEscape(this.relationIri(relation.relationType))}"/>`,
+          `    <rdf:object rdf:resource="${toIri}"/>`,
+          '  </rdf:Description>',
+        );
       }
-      // Non-NCName predicate: emit an asserted edge via synthetic `mjsRel:link`,
-      // then a reified `rdf:Statement` so the original predicate IRI survives.
-      const predIri = xmlEscape(this.relationIri(relation.relationType));
-      lines.push(`  <rdf:Description rdf:about="${fromIri}">`);
-      lines.push(`    <mjsRel:link rdf:resource="${toIri}"/>`);
-      lines.push('  </rdf:Description>');
-      lines.push('  <rdf:Description>');
-      lines.push('    <rdf:type rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#Statement"/>');
-      lines.push(`    <rdf:subject rdf:resource="${fromIri}"/>`);
-      lines.push(`    <rdf:predicate rdf:resource="${predIri}"/>`);
-      lines.push(`    <rdf:object rdf:resource="${toIri}"/>`);
-      lines.push('  </rdf:Description>');
+      out.push(block.join('\n'));
     }
 
-    lines.push('</rdf:RDF>');
-    return lines.join('\n');
+    out.push('</rdf:RDF>');
+    return out.join('\n');
   }
 
-  /**
-   * Export as JSON-LD (JSON for Linking Data).
-   * - `@context` maps memoryjs schema to RDFS + DCTerms vocabularies
-   * - observations/tags use `@container: @set` so each value becomes its own triple (matches Turtle/RDF-XML), not an `rdf:List`
-   * - any JSON-LD parser yields the same RDF graph as the Turtle export
-   */
+  /** Export as JSON-LD; observations and tags use `@container: @set`, so each value is its own triple. */
   private exportAsJsonLd(graph: ReadonlyKnowledgeGraph): string {
     const context = {
-      '@vocab': 'urn:memoryjs:',
-      rdfs: 'http://www.w3.org/2000/01/rdf-schema#',
-      dcterms: 'http://purl.org/dc/terms/',
-      name: 'rdfs:label',
-      entityType: '@type',
-      observations: { '@id': 'rdfs:comment', '@container': '@set' },
-      tags: { '@id': 'dcterms:subject', '@container': '@set' },
-      createdAt: 'dcterms:created',
-      lastModified: 'dcterms:modified',
-      from: { '@id': 'urn:memoryjs:rel:from', '@type': '@id' },
-      to: { '@id': 'urn:memoryjs:rel:to', '@type': '@id' },
+      '@vocab': 'urn:memoryjs:', rdfs: 'http://www.w3.org/2000/01/rdf-schema#', dcterms: 'http://purl.org/dc/terms/',
+      name: 'rdfs:label', entityType: '@type',
+      observations: { '@id': 'rdfs:comment', '@container': '@set' }, tags: { '@id': 'dcterms:subject', '@container': '@set' },
+      createdAt: 'dcterms:created', lastModified: 'dcterms:modified',
+      from: { '@id': 'urn:memoryjs:rel:from', '@type': '@id' }, to: { '@id': 'urn:memoryjs:rel:to', '@type': '@id' },
       relationType: 'urn:memoryjs:rel:type',
     };
-    const doc = {
-      '@context': context,
-      '@graph': [
-        ...graph.entities.map((entity) => ({
-          '@id': this.entityIri(entity.name),
-          name: entity.name,
-          entityType: `urn:memoryjs:type:${encodeURIComponent(entity.entityType)}`,
-          observations: entity.observations,
-          ...(entity.tags && entity.tags.length > 0 ? { tags: entity.tags } : {}),
-          ...(entity.createdAt ? { createdAt: entity.createdAt } : {}),
-          ...(entity.lastModified ? { lastModified: entity.lastModified } : {}),
-        })),
-        ...graph.relations.map((relation) => ({
-          '@id': `urn:memoryjs:relation:${encodeURIComponent(relation.from)}:${encodeURIComponent(relation.relationType)}:${encodeURIComponent(relation.to)}`,
-          from: this.entityIri(relation.from),
-          to: this.entityIri(relation.to),
-          relationType: relation.relationType,
-        })),
-      ],
-    };
-    return JSON.stringify(doc, null, 2);
+    const entityNodes = graph.entities.map(entity => ({
+      '@id': this.entityIri(entity.name),
+      name: entity.name,
+      entityType: `urn:memoryjs:type:${encodeURIComponent(entity.entityType)}`,
+      observations: entity.observations,
+      ...(entity.tags && entity.tags.length > 0 ? { tags: entity.tags } : {}),
+      ...(entity.createdAt ? { createdAt: entity.createdAt } : {}),
+      ...(entity.lastModified ? { lastModified: entity.lastModified } : {}),
+    }));
+    const relationNodes = graph.relations.map(relation => ({
+      '@id': 'urn:memoryjs:relation:' + [relation.from, relation.relationType, relation.to].map(encodeURIComponent).join(':'),
+      from: this.entityIri(relation.from),
+      to: this.entityIri(relation.to),
+      relationType: relation.relationType,
+    }));
+    return JSON.stringify({ '@context': context, '@graph': [...entityNodes, ...relationNodes] }, null, 2);
   }
 
-  /** Export graph with optional brotli compression (and opt-in PII redaction). */
+  /** Export with optional brotli compression and PII redaction; streams to `outputPath` for large graphs. */
   async exportGraphWithCompression(
     graph: ReadonlyKnowledgeGraph,
     format: ExportFormat,
     options?: ExportOptions & PiiRedactionOption
   ): Promise<ExportResult> {
-    // Check if streaming should be used
-    const shouldStream = options?.streaming ||
+    const wantsStream = options?.streaming ||
       (options?.outputPath && graph.entities.length >= STREAMING_CONFIG.STREAMING_THRESHOLD);
-
-    if (shouldStream && options?.outputPath) {
-      return this.streamExport(
-        format,
-        graph,
-        options as ExportOptions & PiiRedactionOption & { outputPath: string },
-      );
+    if (wantsStream && options?.outputPath) {
+      return this.streamExport(format, graph, options as ExportOptions & PiiRedactionOption & { outputPath: string });
     }
 
-    // Generate export content using existing method
-    const content = this.exportGraph(graph, format, { redactPii: options?.redactPii });
-    const originalSize = Buffer.byteLength(content, 'utf-8');
+    const text = this.exportGraph(graph, format, { redactPii: options?.redactPii });
+    const rawSize = Buffer.byteLength(text, 'utf-8');
+    const wantsBrotli = options?.compress === true ||
+      (options?.compress !== false && rawSize > COMPRESSION_CONFIG.AUTO_COMPRESS_EXPORT_SIZE);
+    const packed = wantsBrotli
+      ? await compress(text, {
+          quality: options?.compressionQuality ?? COMPRESSION_CONFIG.BROTLI_QUALITY_BATCH,
+          mode: 'text',
+        })
+      : undefined;
 
-    // Determine if compression should be applied
-    const shouldCompress =
-      options?.compress === true ||
-      (options?.compress !== false &&
-        originalSize > COMPRESSION_CONFIG.AUTO_COMPRESS_EXPORT_SIZE);
-
-    if (shouldCompress) {
-      const quality =
-        options?.compressionQuality ?? COMPRESSION_CONFIG.BROTLI_QUALITY_BATCH;
-
-      const compressionResult = await compress(content, {
-        quality,
-        mode: 'text',
-      });
-
-      return {
-        format,
-        content: compressionResult.compressed.toString('base64'),
-        entityCount: graph.entities.length,
-        relationCount: graph.relations.length,
-        compressed: true,
-        encoding: 'base64',
-        originalSize,
-        compressedSize: compressionResult.compressedSize,
-        compressionRatio: compressionResult.ratio,
-      };
-    }
-
-    // Return uncompressed content
     return {
       format,
-      content,
+      content: packed ? packed.compressed.toString('base64') : text,
       entityCount: graph.entities.length,
       relationCount: graph.relations.length,
-      compressed: false,
-      encoding: 'utf-8',
-      originalSize,
-      compressedSize: originalSize,
-      compressionRatio: 1,
+      compressed: Boolean(packed),
+      encoding: packed ? 'base64' : 'utf-8',
+      originalSize: rawSize,
+      compressedSize: packed ? packed.compressedSize : rawSize,
+      compressionRatio: packed ? packed.ratio : 1,
     };
   }
 
-  /** Stream export to a file for large graphs. */
+  /** `json` streams as JSONL, `csv` as streaming CSV, other formats as one plain file write. */
   private async streamExport(
     format: ExportFormat,
     graph: ReadonlyKnowledgeGraph,
     options: ExportOptions & PiiRedactionOption & { outputPath: string }
   ): Promise<ExportResult> {
-    // Export output is user-supplied and may legitimately target outside
-    // cwd; ".." defense-in-depth check inside validateFilePath still runs.
-    const validatedOutputPath = validateFilePath(options.outputPath, undefined, false);
-    const exporter = new StreamingExporter(validatedOutputPath);
-    const redactPii = options.redactPii;
-    let result: StreamResult;
+    const path = validateFilePath(options.outputPath, undefined, false);
+    const exporter = new StreamingExporter(path);
+    const { redactPii } = options;
 
-    switch (format) {
-      case 'json':
-        // Use JSONL format for streaming (line-delimited JSON)
-        result = await exporter.streamJSONL(graph, { redactPii });
-        break;
-      case 'csv':
-        result = await exporter.streamCSV(graph, { redactPii });
-        break;
-      default:
-        // Fallback to in-memory export for unsupported streaming formats
-        const content = this.exportGraph(graph, format, { redactPii });
-        await durableWriteFile(validatedOutputPath, content);
-        result = {
-          bytesWritten: Buffer.byteLength(content, 'utf-8'),
-          entitiesWritten: graph.entities.length,
-          relationsWritten: graph.relations.length,
-          durationMs: 0,
-        };
-    }
+    const stats = format === 'json' ? await exporter.streamJSONL(graph, { redactPii })
+      : format === 'csv' ? await exporter.streamCSV(graph, { redactPii })
+      : await writeWhole(path, this.exportGraph(graph, format, { redactPii }), graph);
 
     return {
       format,
-      content: `Streamed to ${validatedOutputPath}`,
-      entityCount: result.entitiesWritten,
-      relationCount: result.relationsWritten,
+      content: `Streamed to ${path}`,
+      entityCount: stats.entitiesWritten,
+      relationCount: stats.relationsWritten,
       compressed: false,
       encoding: 'utf-8',
-      originalSize: result.bytesWritten,
-      compressedSize: result.bytesWritten,
+      originalSize: stats.bytesWritten,
+      compressedSize: stats.bytesWritten,
       compressionRatio: 1,
       streamed: true,
-      outputPath: validatedOutputPath,
+      outputPath: path,
     };
   }
 
@@ -780,130 +724,93 @@ export class IOManager {
   }
 
   private exportAsCsv(graph: ReadonlyKnowledgeGraph): string {
-    const lines: string[] = [];
-
-    lines.push('# ENTITIES');
-    lines.push('name,entityType,observations,createdAt,lastModified,tags,importance');
+    // Each value is read and escaped in turn, so a throwing getter or `toString` hits at the same step as before.
+    const cell = (value: string | undefined): string => escapeCsvCell(value);
+    const lines = ['# ENTITIES', 'name,entityType,observations,createdAt,lastModified,tags,importance'];
 
     for (const entity of graph.entities) {
       const observationsStr = entity.observations.join('; ');
       const tagsStr = entity.tags ? entity.tags.join('; ') : '';
       const importanceStr = entity.importance !== undefined ? String(entity.importance) : '';
-
-      lines.push(
-        [
-          escapeCsvCell(entity.name),
-          escapeCsvCell(entity.entityType),
-          escapeCsvCell(observationsStr),
-          escapeCsvCell(entity.createdAt),
-          escapeCsvCell(entity.lastModified),
-          escapeCsvCell(tagsStr),
-          escapeCsvCell(importanceStr),
-        ].join(',')
-      );
+      lines.push([
+        cell(entity.name), cell(entity.entityType), cell(observationsStr), cell(entity.createdAt),
+        cell(entity.lastModified), cell(tagsStr), cell(importanceStr),
+      ].join(','));
     }
 
-    lines.push('');
-    lines.push('# RELATIONS');
-    lines.push('from,to,relationType,createdAt,lastModified');
-
+    lines.push('', '# RELATIONS', 'from,to,relationType,createdAt,lastModified');
     for (const relation of graph.relations) {
-      lines.push(
-        [
-          escapeCsvCell(relation.from),
-          escapeCsvCell(relation.to),
-          escapeCsvCell(relation.relationType),
-          escapeCsvCell(relation.createdAt),
-          escapeCsvCell(relation.lastModified),
-        ].join(',')
-      );
+      lines.push([
+        cell(relation.from), cell(relation.to), cell(relation.relationType),
+        cell(relation.createdAt), cell(relation.lastModified),
+      ].join(','));
     }
-
     return lines.join('\n');
   }
 
-  /**
-   * Walk the graph once for the XML exporters, handing each entity and relation to a writer.
-   *
-   * Ids are escaped before they reach the writers so both formats agree on identity; the edge id
-   * counters are the writers' own (`e0`/`e1` style for GraphML, plain numbers for GEXF). Element
-   * names and per-format keys stay with the callers.
-   *
-   * @param graph - Graph to walk.
-   * @param writeNode - Receives the escaped node id and the entity, in `graph.entities` order.
-   * @param writeEdge - Receives the escaped endpoints and the relation, in `graph.relations` order.
-   * @returns Nothing; the writers push into the caller's line buffer.
-   */
+  // Entities first, then relations; ids are escaped here, the edge id counters stay with the writers.
   private mapGraphXml(
     graph: ReadonlyKnowledgeGraph,
     writeNode: (entity: Entity, id: string) => void,
     writeEdge: (relation: Relation, from: string, to: string) => void,
   ): void {
-    for (const entity of graph.entities) {
-      writeNode(entity, escapeXml(entity.name));
-    }
-    for (const relation of graph.relations) {
-      writeEdge(relation, escapeXml(relation.from), escapeXml(relation.to));
-    }
+    for (const entity of graph.entities) writeNode(entity, escapeXml(entity.name));
+    for (const relation of graph.relations) writeEdge(relation, escapeXml(relation.from), escapeXml(relation.to));
   }
 
   private exportAsGraphML(graph: ReadonlyKnowledgeGraph): string {
-    const lines: string[] = [];
-
-    lines.push('<?xml version="1.0" encoding="UTF-8"?>');
-    lines.push('<graphml xmlns="http://graphml.graphdrawing.org/xmlns">');
-    lines.push('  <key id="d0" for="node" attr.name="entityType" attr.type="string"/>');
-    lines.push('  <key id="d1" for="node" attr.name="observations" attr.type="string"/>');
-    lines.push('  <key id="d2" for="node" attr.name="createdAt" attr.type="string"/>');
-    lines.push('  <key id="d3" for="node" attr.name="lastModified" attr.type="string"/>');
-    lines.push('  <key id="d4" for="node" attr.name="tags" attr.type="string"/>');
-    lines.push('  <key id="d5" for="node" attr.name="importance" attr.type="double"/>');
-    lines.push('  <key id="e0" for="edge" attr.name="relationType" attr.type="string"/>');
-    lines.push('  <key id="e1" for="edge" attr.name="createdAt" attr.type="string"/>');
-    lines.push('  <key id="e2" for="edge" attr.name="lastModified" attr.type="string"/>');
-    lines.push('  <graph id="G" edgedefault="directed">');
+    const lines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">',
+      ...GRAPHML_KEYS.map(([id, scope, name, type]) => `  <key id="${id}" for="${scope}" attr.name="${name}" attr.type="${type}"/>`),
+      '  <graph id="G" edgedefault="directed">',
+    ];
+    // `text` is written as given: the importance (d5) is not escaped.
+    const data = (key: string, text: string | number | undefined): string => `      <data key="${key}">${text}</data>`;
 
     let edgeId = 0;
     this.mapGraphXml(
       graph,
       (entity, nodeId) => {
-        lines.push(`    <node id="${nodeId}">`);
-        lines.push(`      <data key="d0">${escapeXml(entity.entityType)}</data>`);
-        lines.push(`      <data key="d1">${escapeXml(entity.observations.join('; '))}</data>`);
-        if (entity.createdAt) lines.push(`      <data key="d2">${escapeXml(entity.createdAt)}</data>`);
-        if (entity.lastModified) lines.push(`      <data key="d3">${escapeXml(entity.lastModified)}</data>`);
-        if (entity.tags?.length) lines.push(`      <data key="d4">${escapeXml(entity.tags.join('; '))}</data>`);
-        if (entity.importance !== undefined) lines.push(`      <data key="d5">${entity.importance}</data>`);
+        lines.push(
+          `    <node id="${nodeId}">`,
+          data('d0', escapeXml(entity.entityType)),
+          data('d1', escapeXml(entity.observations.join('; '))),
+        );
+        if (entity.createdAt) lines.push(data('d2', escapeXml(entity.createdAt)));
+        if (entity.lastModified) lines.push(data('d3', escapeXml(entity.lastModified)));
+        if (entity.tags?.length) lines.push(data('d4', escapeXml(entity.tags.join('; '))));
+        if (entity.importance !== undefined) lines.push(data('d5', entity.importance));
         lines.push('    </node>');
       },
       (relation, sourceId, targetId) => {
-        lines.push(`    <edge id="e${edgeId}" source="${sourceId}" target="${targetId}">`);
-        lines.push(`      <data key="e0">${escapeXml(relation.relationType)}</data>`);
-        if (relation.createdAt) lines.push(`      <data key="e1">${escapeXml(relation.createdAt)}</data>`);
-        if (relation.lastModified) lines.push(`      <data key="e2">${escapeXml(relation.lastModified)}</data>`);
+        lines.push(
+          `    <edge id="e${edgeId++}" source="${sourceId}" target="${targetId}">`,
+          data('e0', escapeXml(relation.relationType)),
+        );
+        if (relation.createdAt) lines.push(data('e1', escapeXml(relation.createdAt)));
+        if (relation.lastModified) lines.push(data('e2', escapeXml(relation.lastModified)));
         lines.push('    </edge>');
-        edgeId++;
       },
     );
 
-    lines.push('  </graph>');
-    lines.push('</graphml>');
+    lines.push('  </graph>', '</graphml>');
     return lines.join('\n');
   }
 
   private exportAsGEXF(graph: ReadonlyKnowledgeGraph): string {
-    const lines: string[] = [];
-
-    lines.push('<?xml version="1.0" encoding="UTF-8"?>');
-    lines.push('<gexf xmlns="http://www.gexf.net/1.2draft" version="1.2">');
-    lines.push('  <meta>');
-    lines.push('    <creator>Memory MCP Server</creator>');
-    lines.push('  </meta>');
-    lines.push('  <graph mode="static" defaultedgetype="directed">');
-    lines.push('    <attributes class="node">');
-    lines.push('      <attribute id="0" title="entityType" type="string"/>');
-    lines.push('      <attribute id="1" title="observations" type="string"/>');
-    lines.push('    </attributes>');
+    const lines = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<gexf xmlns="http://www.gexf.net/1.2draft" version="1.2">',
+      '  <meta>',
+      '    <creator>Memory MCP Server</creator>',
+      '  </meta>',
+      '  <graph mode="static" defaultedgetype="directed">',
+      '    <attributes class="node">',
+      '      <attribute id="0" title="entityType" type="string"/>',
+      '      <attribute id="1" title="observations" type="string"/>',
+      '    </attributes>',
+    ];
 
     const nodeLines: string[] = [];
     const edgeLines: string[] = [];
@@ -911,152 +818,105 @@ export class IOManager {
     this.mapGraphXml(
       graph,
       (entity, nodeId) => {
-        nodeLines.push(`      <node id="${nodeId}" label="${nodeId}">`);
-        nodeLines.push('        <attvalues>');
-        nodeLines.push(`          <attvalue for="0" value="${escapeXml(entity.entityType)}"/>`);
-        nodeLines.push(`          <attvalue for="1" value="${escapeXml(entity.observations.join('; '))}"/>`);
-        nodeLines.push('        </attvalues>');
-        nodeLines.push('      </node>');
+        nodeLines.push(
+          `      <node id="${nodeId}" label="${nodeId}">`,
+          '        <attvalues>',
+          `          <attvalue for="0" value="${escapeXml(entity.entityType)}"/>`,
+          `          <attvalue for="1" value="${escapeXml(entity.observations.join('; '))}"/>`,
+          '        </attvalues>',
+          '      </node>',
+        );
       },
       (relation, sourceId, targetId) => {
-        const label = escapeXml(relation.relationType);
-        edgeLines.push(`      <edge id="${edgeId}" source="${sourceId}" target="${targetId}" label="${label}"/>`);
-        edgeId++;
+        edgeLines.push(`      <edge id="${edgeId++}" source="${sourceId}" target="${targetId}" label="${escapeXml(relation.relationType)}"/>`);
       },
     );
 
     lines.push('    <nodes>', ...nodeLines, '    </nodes>');
     lines.push('    <edges>', ...edgeLines, '    </edges>');
-    lines.push('  </graph>');
-    lines.push('</gexf>');
+    lines.push('  </graph>', '</gexf>');
     return lines.join('\n');
   }
 
   private exportAsDOT(graph: ReadonlyKnowledgeGraph): string {
-    const lines: string[] = [];
-
-    const escapeDot = (str: string): string => {
-      return '"' + str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
-    };
-
-    lines.push('digraph KnowledgeGraph {');
-    lines.push('  rankdir=LR;');
-    lines.push('  node [shape=box, style=rounded];');
-    lines.push('');
+    const escapeDot = (str: string): string =>
+      '"' + str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
+    const lines = ['digraph KnowledgeGraph {', '  rankdir=LR;', '  node [shape=box, style=rounded];', ''];
 
     for (const entity of graph.entities) {
-      const nodeId = escapeDot(entity.name);
-      const label = [`${entity.name}`, `Type: ${entity.entityType}`];
-      if (entity.tags?.length) label.push(`Tags: ${entity.tags.join(', ')}`);
-      const labelStr = escapeDot(label.join('\\n'));
-      lines.push(`  ${nodeId} [label=${labelStr}];`);
+      // The parts join with a backslash and "n"; escapeDot then doubles that backslash.
+      lines.push(`  ${escapeDot(entity.name)} [label=${escapeDot(entityLabelParts(entity).join('\\n'))}];`);
     }
-
     lines.push('');
-
     for (const relation of graph.relations) {
-      const fromId = escapeDot(relation.from);
-      const toId = escapeDot(relation.to);
-      const label = escapeDot(relation.relationType);
-      lines.push(`  ${fromId} -> ${toId} [label=${label}];`);
+      lines.push(`  ${escapeDot(relation.from)} -> ${escapeDot(relation.to)} [label=${escapeDot(relation.relationType)}];`);
     }
-
     lines.push('}');
     return lines.join('\n');
   }
 
   private exportAsMarkdown(graph: ReadonlyKnowledgeGraph): string {
-    const lines: string[] = [];
-
-    lines.push('# Knowledge Graph Export');
-    lines.push('');
-    lines.push(`**Exported:** ${new Date().toISOString()}`);
-    lines.push(`**Entities:** ${graph.entities.length}`);
-    lines.push(`**Relations:** ${graph.relations.length}`);
-    lines.push('');
-    lines.push('## Entities');
-    lines.push('');
+    const lines = [
+      '# Knowledge Graph Export',
+      '',
+      `**Exported:** ${new Date().toISOString()}`,
+      `**Entities:** ${graph.entities.length}`,
+      `**Relations:** ${graph.relations.length}`,
+      '',
+      '## Entities',
+      '',
+    ];
 
     for (const entity of graph.entities) {
-      lines.push(`### ${entity.name}`);
-      lines.push('');
-      lines.push(`- **Type:** ${entity.entityType}`);
+      lines.push(`### ${entity.name}`, '', `- **Type:** ${entity.entityType}`);
       if (entity.tags?.length) lines.push(`- **Tags:** ${entity.tags.map(t => `\`${t}\``).join(', ')}`);
       if (entity.importance !== undefined) lines.push(`- **Importance:** ${entity.importance}/10`);
       if (entity.observations.length > 0) {
-        lines.push('');
-        lines.push('**Observations:**');
-        for (const obs of entity.observations) {
-          lines.push(`- ${obs}`);
-        }
+        lines.push('', '**Observations:**');
+        for (const obs of entity.observations) lines.push(`- ${obs}`);
       }
       lines.push('');
     }
 
     if (graph.relations.length > 0) {
-      lines.push('## Relations');
-      lines.push('');
+      lines.push('## Relations', '');
       for (const relation of graph.relations) {
         lines.push(`- **${relation.from}** → *${relation.relationType}* → **${relation.to}**`);
       }
       lines.push('');
     }
-
     return lines.join('\n');
   }
 
   private exportAsMermaid(graph: ReadonlyKnowledgeGraph): string {
-    const lines: string[] = [];
-
     const sanitizeId = (str: string): string => str.replace(/[^a-zA-Z0-9_]/g, '_');
     const escapeLabel = (str: string): string => str.replace(/"/g, '#quot;');
+    const lines = ['graph LR', '  %% Knowledge Graph', ''];
 
-    lines.push('graph LR');
-    lines.push('  %% Knowledge Graph');
-    lines.push('');
-
+    // First pass: one unique id per entity; a repeated name keeps the id of its last occurrence.
     const nodeIds = new Map<string, string>();
     const usedIds = new Set<string>();
     for (const entity of graph.entities) {
-      let id = sanitizeId(entity.name);
-      if (usedIds.has(id)) {
-        let counter = 2;
-        while (usedIds.has(`${id}_${counter}`)) counter++;
-        id = `${id}_${counter}`;
-      }
+      const base = sanitizeId(entity.name);
+      let id = base;
+      for (let n = 2; usedIds.has(id); n++) id = `${base}_${n}`;
       usedIds.add(id);
       nodeIds.set(entity.name, id);
     }
 
     for (const entity of graph.entities) {
-      const nodeId = nodeIds.get(entity.name)!;
-      const labelParts: string[] = [entity.name, `Type: ${entity.entityType}`];
-      if (entity.tags?.length) labelParts.push(`Tags: ${entity.tags.join(', ')}`);
-      const label = escapeLabel(labelParts.join('<br/>'));
-      lines.push(`  ${nodeId}["${label}"]`);
+      lines.push(`  ${nodeIds.get(entity.name)}["${escapeLabel(entityLabelParts(entity).join('<br/>'))}"]`);
     }
-
     lines.push('');
-
     for (const relation of graph.relations) {
       const fromId = nodeIds.get(relation.from);
       const toId = nodeIds.get(relation.to);
-      if (fromId && toId) {
-        const label = escapeLabel(relation.relationType);
-        lines.push(`  ${fromId} -->|"${label}"| ${toId}`);
-      }
+      if (fromId && toId) lines.push(`  ${fromId} -->|"${escapeLabel(relation.relationType)}"| ${toId}`);
     }
-
     return lines.join('\n');
   }
 
-  // ---
-  // IMPORT OPERATIONS
-  // ---
-
-  /**
-   * Import graph from formatted data.
-   */
+  /** Import graph from formatted data; a parse failure returns zero counts and one error instead of throwing. */
   async importGraph(
     format: ImportFormat,
     data: string,
@@ -1064,60 +924,31 @@ export class IOManager {
     dryRun: boolean = false,
     options?: LongRunningOperationOptions
   ): Promise<ImportResult> {
-    // Check for early cancellation
     checkCancellation(options?.signal, 'importGraph');
 
-    // Setup progress reporter
-    const reportProgress = createProgressReporter(options?.onProgress);
-    reportProgress?.(createProgress(0, 100, 'importGraph'));
+    const report = createProgressReporter(options?.onProgress);
+    report?.(createProgress(0, 100, 'importGraph'));
 
-    let importedGraph: KnowledgeGraph;
-
+    let parsed: KnowledgeGraph;
     try {
-      // Parsing phase (0-20% progress)
-      reportProgress?.(createProgress(5, 100, 'parsing data'));
+      report?.(createProgress(5, 100, 'parsing data'));
       checkCancellation(options?.signal, 'importGraph');
-
       switch (format) {
-        case 'json':
-          importedGraph = this.parseJsonImport(data);
-          break;
-        case 'csv':
-          importedGraph = this.parseCsvImport(data);
-          break;
-        case 'graphml':
-          importedGraph = this.parseGraphMLImport(data);
-          break;
-        default:
-          throw new Error(`Unsupported import format: ${String(format)}`);
+        case 'json': parsed = this.parseJsonImport(data); break;
+        case 'csv': parsed = this.parseCsvImport(data); break;
+        case 'graphml': parsed = this.parseGraphMLImport(data); break;
+        default: throw new Error(`Unsupported import format: ${String(format)}`);
       }
-
-      reportProgress?.(createProgress(20, 100, 'parsing complete'));
+      report?.(createProgress(20, 100, 'parsing complete'));
     } catch (error) {
-      return {
-        entitiesAdded: 0,
-        entitiesSkipped: 0,
-        entitiesUpdated: 0,
-        relationsAdded: 0,
-        relationsSkipped: 0,
-        errors: [`Failed to parse ${format} data: ${error instanceof Error ? error.message : String(error)}`],
-      };
+      return importResult([`Failed to parse ${format} data: ${errorMessage(error)}`]);
     }
 
-    // Merging phase (20-100% progress)
-    return await this.mergeImportedGraph(importedGraph, mergeStrategy, dryRun, options);
+    return await this.mergeImportedGraph(parsed, mergeStrategy, dryRun, options);
   }
 
   private parseJsonImport(data: string): KnowledgeGraph {
-    // Security: Limit input size to prevent DoS (10MB max)
-    const MAX_IMPORT_SIZE = 10 * 1024 * 1024;
-    if (data.length > MAX_IMPORT_SIZE) {
-      throw new FileOperationError(
-        `JSON import data exceeds maximum size of ${MAX_IMPORT_SIZE / (1024 * 1024)}MB`,
-        'json-import'
-      );
-    }
-
+    assertImportSize(data, 'JSON');
     const parsed = JSON.parse(data);
 
     if (!parsed.entities || !Array.isArray(parsed.entities)) {
@@ -1126,191 +957,84 @@ export class IOManager {
     if (!parsed.relations || !Array.isArray(parsed.relations)) {
       throw new Error('Invalid JSON: missing or invalid relations array');
     }
+    if (parsed.entities.length > MAX_IMPORT_ITEMS) throw importCountError('JSON', 'entity');
+    if (parsed.relations.length > MAX_IMPORT_ITEMS) throw importCountError('JSON', 'relation');
 
-    // Security: Limit maximum number of entities/relations
-    const MAX_ITEMS = 100000;
-    if (parsed.entities.length > MAX_ITEMS) {
-      throw new FileOperationError(
-        `JSON import exceeds maximum entity count of ${MAX_ITEMS}`,
-        'json-import'
-      );
-    }
-    if (parsed.relations.length > MAX_ITEMS) {
-      throw new FileOperationError(
-        `JSON import exceeds maximum relation count of ${MAX_ITEMS}`,
-        'json-import'
-      );
-    }
+    // Items that fail their schema are dropped silently (best-effort import).
+    const keepValid = <T>(raws: Record<string, unknown>[], schema: SafeParseSchema<unknown>): T[] =>
+      raws.flatMap(raw => {
+        const result = schema.safeParse(sanitizeObject(raw));
+        return result.success ? [result.data as T] : [];
+      });
 
-    // Validate and sanitize each entity/relation against schemas
-    const entities: Entity[] = [];
-    for (const raw of parsed.entities) {
-      const result = EntitySchema.safeParse(sanitizeObject(raw));
-      if (result.success) {
-        entities.push(result.data as Entity);
-      }
-      // Skip invalid entities silently (best-effort import)
-    }
-
-    const relations: Relation[] = [];
-    for (const raw of parsed.relations) {
-      const result = RelationSchema.safeParse(sanitizeObject(raw));
-      if (result.success) {
-        relations.push(result.data as Relation);
-      }
-    }
-
-    return { entities, relations };
+    return {
+      entities: keepValid<Entity>(parsed.entities, EntitySchema),
+      relations: keepValid<Relation>(parsed.relations, RelationSchema),
+    };
   }
 
-  private validateImportedEntity(raw: Record<string, unknown>, format: 'CSV' | 'GraphML', index: number): Entity {
-    return this.validateImported<Entity>(EntitySchema, 'entity', raw, format, index);
+  private validateImportedEntity(fields: Record<string, unknown>, format: 'CSV' | 'GraphML', position: number): Entity {
+    return this.validateImported<Entity>(EntitySchema, 'entity', fields, format, position);
   }
 
-  private validateImportedRelation(raw: Record<string, unknown>, format: 'CSV' | 'GraphML', index: number): Relation {
-    return this.validateImported<Relation>(RelationSchema, 'relation', raw, format, index);
+  private validateImportedRelation(fields: Record<string, unknown>, format: 'CSV' | 'GraphML', position: number): Relation {
+    return this.validateImported<Relation>(RelationSchema, 'relation', fields, format, position);
   }
 
   private validateImported<T>(
-    schema: SafeParseSchema<unknown>,
-    kind: 'entity' | 'relation',
-    raw: Record<string, unknown>,
-    format: 'CSV' | 'GraphML',
-    index: number,
+    schema: SafeParseSchema<unknown>, kind: 'entity' | 'relation', fields: Record<string, unknown>,
+    format: 'CSV' | 'GraphML', position: number,
   ): T {
-    const result = schema.safeParse(sanitizeObject(raw));
-    if (!result.success) {
-      throw new Error(
-        `Invalid ${format} ${kind} ${index}: ${formatZodErrors(result.error).join('; ')}`,
-      );
+    const parsed = schema.safeParse(sanitizeObject(fields));
+    if (!parsed.success) {
+      throw new Error(`Invalid ${format} ${kind} ${position}: ${formatZodErrors(parsed.error).join('; ')}`);
     }
-    return result.data as T;
+    return parsed.data as T;
   }
 
   private parseCsvImport(data: string): KnowledgeGraph {
-    // Security: Limit input size to prevent DoS (10MB max)
-    const MAX_IMPORT_SIZE = 10 * 1024 * 1024;
-    if (data.length > MAX_IMPORT_SIZE) {
-      throw new FileOperationError(
-        `CSV import data exceeds maximum size of ${MAX_IMPORT_SIZE / (1024 * 1024)}MB`,
-        'csv-import'
-      );
-    }
+    assertImportSize(data, 'CSV');
 
-    // Security: Limit maximum number of entities/relations
-    const MAX_ITEMS = 100000;
-
-    const lines = data
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => line);
     const entities: Entity[] = [];
     const relations: Relation[] = [];
-
     let section: 'entities' | 'relations' | null = null;
-    let headerParsed = false;
+    let awaitingHeader = false;
 
-    const parseCsvLine = (line: string): string[] => {
-      const fields: string[] = [];
-      let current = '';
-      let inQuotes = false;
-
-      for (let i = 0; i < line.length; i++) {
-        const char = line[i];
-
-        if (char === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (char === ',' && !inQuotes) {
-          fields.push(current);
-          current = '';
-        } else {
-          current += char;
-        }
-      }
-
-      fields.push(current);
-      return fields;
-    };
-
-    for (const line of lines) {
-      if (line.startsWith('# ENTITIES')) {
-        section = 'entities';
-        headerParsed = false;
+    for (const line of data.split('\n').map(text => text.trim()).filter(text => text)) {
+      const heading = line.startsWith('# ENTITIES') ? 'entities' : line.startsWith('# RELATIONS') ? 'relations' : null;
+      if (heading) {
+        section = heading;
+        awaitingHeader = true;
         continue;
-      } else if (line.startsWith('# RELATIONS')) {
-        section = 'relations';
-        headerParsed = false;
+      }
+      if (!section || line.startsWith('#')) continue;
+      if (awaitingHeader) {
+        awaitingHeader = false;
         continue;
       }
 
-      if (line.startsWith('#')) continue;
-
-      if (section === 'entities') {
-        if (!headerParsed) {
-          headerParsed = true;
-          continue;
-        }
-
-        const fields = parseCsvLine(line);
-        if (fields.length >= 2) {
-          // Security: Check entity limit
-          if (entities.length >= MAX_ITEMS) {
-            throw new FileOperationError(
-              `CSV import exceeds maximum entity count of ${MAX_ITEMS}`,
-              'csv-import'
-            );
-          }
-          const rawImportance = fields[6]?.trim();
-          const entity = this.validateImportedEntity({
-            name: fields[0],
-            entityType: fields[1],
-            observations: fields[2]
-              ? fields[2]
-                  .split(';')
-                  .map(s => s.trim())
-                  .filter(s => s)
-              : [],
-            createdAt: fields[3] || undefined,
-            lastModified: fields[4] || undefined,
-            tags: fields[5]
-              ? fields[5]
-                  .split(';')
-                  .map(s => s.trim())
-                  .filter(s => s)
-              : undefined,
-            importance: rawImportance ? Number(rawImportance) : undefined,
-          }, 'CSV', entities.length + 1);
-          entities.push(entity);
-        }
-      } else if (section === 'relations') {
-        if (!headerParsed) {
-          headerParsed = true;
-          continue;
-        }
-
-        const fields = parseCsvLine(line);
-        if (fields.length >= 3) {
-          // Security: Check relation limit
-          if (relations.length >= MAX_ITEMS) {
-            throw new FileOperationError(
-              `CSV import exceeds maximum relation count of ${MAX_ITEMS}`,
-              'csv-import'
-            );
-          }
-          const relation = this.validateImportedRelation({
-            from: fields[0],
-            to: fields[1],
-            relationType: fields[2],
-            createdAt: fields[3] || undefined,
-            lastModified: fields[4] || undefined,
-          }, 'CSV', relations.length + 1);
-          relations.push(relation);
-        }
+      const fields = parseCsvLine(line);
+      if (section === 'entities' && fields.length >= 2) {
+        if (entities.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'entity');
+        const rawImportance = fields[6]?.trim();
+        entities.push(this.validateImportedEntity({
+          name: fields[0],
+          entityType: fields[1],
+          observations: fields[2] ? splitList(fields[2]) : [],
+          createdAt: fields[3] || undefined,
+          lastModified: fields[4] || undefined,
+          tags: fields[5] ? splitList(fields[5]) : undefined,
+          importance: rawImportance ? Number(rawImportance) : undefined,
+        }, 'CSV', entities.length + 1));
+      } else if (section === 'relations' && fields.length >= 3) {
+        if (relations.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'relation');
+        relations.push(this.validateImportedRelation({
+          from: fields[0],
+          to: fields[1],
+          relationType: fields[2],
+          createdAt: fields[3] || undefined,
+          lastModified: fields[4] || undefined,
+        }, 'CSV', relations.length + 1));
       }
     }
 
@@ -1320,90 +1044,42 @@ export class IOManager {
   private parseGraphMLImport(data: string): KnowledgeGraph {
     const entities: Entity[] = [];
     const relations: Relation[] = [];
+    assertImportSize(data, 'GraphML');
 
-    // Security: Limit input size to prevent ReDoS attacks (10MB max)
-    const MAX_IMPORT_SIZE = 10 * 1024 * 1024;
-    if (data.length > MAX_IMPORT_SIZE) {
-      throw new FileOperationError(
-        `GraphML import data exceeds maximum size of ${MAX_IMPORT_SIZE / (1024 * 1024)}MB`,
-        'graphml-import'
-      );
-    }
-
-    // Security: Limit maximum number of entities/relations to prevent infinite loops
-    const MAX_ITEMS = 100000;
-    let nodeCount = 0;
-    let relationCount = 0;
-
-    // Use non-greedy patterns with character class restrictions
+    // `exec` coerces `data` to a string on every call, as a non-string `data` needs; `matchAll` would not.
     const nodeRegex = /<node\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/node>/g;
-    let nodeMatch;
-
-    while ((nodeMatch = nodeRegex.exec(data)) !== null) {
-      // Security: Limit iterations to prevent ReDoS
-      if (++nodeCount > MAX_ITEMS) {
-        throw new FileOperationError(
-          `GraphML import exceeds maximum entity count of ${MAX_ITEMS}`,
-          'graphml-import'
-        );
-      }
-      const nodeId = nodeMatch[1];
-      const nodeContent = nodeMatch[2];
-
-
-      const rawImportance = decodeXmlEntities(
-        readGraphMlDataValue(nodeContent, 'd5') || readGraphMlDataValue(nodeContent, 'importance') || '',
-      ).trim();
-      const entity = this.validateImportedEntity({
+    let nodeCount = 0;
+    let match: RegExpExecArray | null;
+    while ((match = nodeRegex.exec(data)) !== null) {
+      const [, nodeId, body] = match;
+      if (++nodeCount > MAX_IMPORT_ITEMS) throw importCountError('GraphML', 'entity');
+      const rawImportance = graphMlField(body, 'd5', 'importance').trim();
+      entities.push(this.validateImportedEntity({
         name: decodeXmlEntities(nodeId),
-        entityType: decodeXmlEntities(readGraphMlDataValue(nodeContent, 'd0') || readGraphMlDataValue(nodeContent, 'entityType') || 'unknown'),
-        observations: decodeXmlEntities(readGraphMlDataValue(nodeContent, 'd1') || readGraphMlDataValue(nodeContent, 'observations') || '')
-          .split(';')
-          .map(s => s.trim())
-          .filter(s => s),
-        createdAt: decodeXmlEntities(readGraphMlDataValue(nodeContent, 'd2') || readGraphMlDataValue(nodeContent, 'createdAt') || '') || undefined,
-        lastModified: decodeXmlEntities(readGraphMlDataValue(nodeContent, 'd3') || readGraphMlDataValue(nodeContent, 'lastModified') || '') || undefined,
-        tags: decodeXmlEntities(readGraphMlDataValue(nodeContent, 'd4') || readGraphMlDataValue(nodeContent, 'tags') || '')
-          .split(';')
-          .map(s => s.trim())
-          .filter(s => s),
+        entityType: graphMlField(body, 'd0', 'entityType', 'unknown'),
+        observations: splitList(graphMlField(body, 'd1', 'observations')),
+        createdAt: graphMlField(body, 'd2', 'createdAt') || undefined,
+        lastModified: graphMlField(body, 'd3', 'lastModified') || undefined,
+        tags: splitList(graphMlField(body, 'd4', 'tags')),
         importance: rawImportance ? Number(rawImportance) : undefined,
-      }, 'GraphML', entities.length + 1);
-
-      entities.push(entity);
+      }, 'GraphML', entities.length + 1));
     }
 
     const edgeRegex = /<edge\s+([^>]*?)>([\s\S]*?)<\/edge>/g;
-    const attrSourceRegex = /source="([^"]+)"/;
-    const attrTargetRegex = /target="([^"]+)"/;
-    let edgeMatch;
-
-    while ((edgeMatch = edgeRegex.exec(data)) !== null) {
-      // Security: Limit iterations to prevent ReDoS
-      if (++relationCount > MAX_ITEMS) {
-        throw new FileOperationError(
-          `GraphML import exceeds maximum relation count of ${MAX_ITEMS}`,
-          'graphml-import'
-        );
-      }
-      const edgeAttrs = edgeMatch[1];
-      const edgeContent = edgeMatch[2];
-      const sourceMatch = attrSourceRegex.exec(edgeAttrs);
-      const targetMatch = attrTargetRegex.exec(edgeAttrs);
-      if (!sourceMatch || !targetMatch) continue;
-      const source = sourceMatch[1];
-      const target = targetMatch[1];
-
-
-      const relation = this.validateImportedRelation({
-        from: decodeXmlEntities(source),
-        to: decodeXmlEntities(target),
-        relationType: decodeXmlEntities(readGraphMlDataValue(edgeContent, 'e0') || readGraphMlDataValue(edgeContent, 'relationType') || 'related_to'),
-        createdAt: decodeXmlEntities(readGraphMlDataValue(edgeContent, 'e1') || readGraphMlDataValue(edgeContent, 'createdAt') || '') || undefined,
-        lastModified: decodeXmlEntities(readGraphMlDataValue(edgeContent, 'e2') || readGraphMlDataValue(edgeContent, 'lastModified') || '') || undefined,
-      }, 'GraphML', relations.length + 1);
-
-      relations.push(relation);
+    let edgeCount = 0;
+    while ((match = edgeRegex.exec(data)) !== null) {
+      const [, attrs, body] = match;
+      if (++edgeCount > MAX_IMPORT_ITEMS) throw importCountError('GraphML', 'relation');
+      const source = /source="([^"]+)"/.exec(attrs);
+      const target = /target="([^"]+)"/.exec(attrs);
+      if (!source || !target) continue;
+      relations.push(this.validateImportedRelation({
+        from: decodeXmlEntities(source[1]),
+        to: decodeXmlEntities(target[1]),
+        relationType: graphMlField(body, 'e0', 'relationType', 'related_to'),
+        createdAt: graphMlField(body, 'e1', 'createdAt') || undefined,
+        lastModified: graphMlField(body, 'e2', 'lastModified') || undefined,
+      }, 'GraphML', relations.length + 1));
     }
 
     return { entities, relations };
@@ -1415,216 +1091,100 @@ export class IOManager {
     dryRun: boolean,
     options?: LongRunningOperationOptions
   ): Promise<ImportResult> {
-    // Check for cancellation
     checkCancellation(options?.signal, 'importGraph');
-
-    // Setup progress reporter (we're at 20% from parsing, need to go to 100%)
-    const reportProgress = createProgressReporter(options?.onProgress);
+    const report = createProgressReporter(options?.onProgress);
 
     const beforeGraph = await this.storage.loadGraph();
     const existingGraph = await this.storage.getGraphForMutation();
-    const result: ImportResult = {
-      entitiesAdded: 0,
-      entitiesSkipped: 0,
-      entitiesUpdated: 0,
-      relationsAdded: 0,
-      relationsSkipped: 0,
-      errors: [],
-    };
+    const result = importResult();
 
-    const existingEntitiesMap = new Map<string, Entity>();
-    for (const entity of existingGraph.entities) {
-      existingEntitiesMap.set(entity.name, entity);
-    }
+    const entitiesByName = new Map<string, Entity>();
+    for (const entity of existingGraph.entities) entitiesByName.set(entity.name, entity);
+    const knownRelations = new Set<string>();
+    for (const relation of existingGraph.relations) knownRelations.add(relationKey(relation));
 
-    const existingRelationsSet = new Set<string>();
-    for (const relation of existingGraph.relations) {
-      existingRelationsSet.add(`${relation.from}|${relation.to}|${relation.relationType}`);
-    }
-
-    // Process entities (20-60% progress)
+    // Entity items report 20-60 percent, relation items 60-95 percent.
     const totalEntities = importedGraph.entities.length;
     const totalRelations = importedGraph.relations.length;
-    let processedEntities = 0;
 
-    for (const importedEntity of importedGraph.entities) {
-      // Check for cancellation periodically
+    for (const [i, importedEntity] of importedGraph.entities.entries()) {
       checkCancellation(options?.signal, 'importGraph');
-
-      const existing = existingEntitiesMap.get(importedEntity.name);
-
-      if (!existing) {
+      const existing = entitiesByName.get(importedEntity.name);
+      if (existing) {
+        mergeEntity(existing, importedEntity, mergeStrategy, dryRun, result);
+      } else {
         result.entitiesAdded++;
         if (!dryRun) {
           existingGraph.entities.push(importedEntity);
-          existingEntitiesMap.set(importedEntity.name, importedEntity);
-        }
-      } else {
-        switch (mergeStrategy) {
-          case 'replace':
-            result.entitiesUpdated++;
-            if (!dryRun) {
-              // Sanitize imported entity to prevent prototype pollution
-              Object.assign(existing, sanitizeObject(importedEntity as unknown as Record<string, unknown>));
-            }
-            break;
-
-          case 'skip':
-            result.entitiesSkipped++;
-            break;
-
-          case 'merge':
-            result.entitiesUpdated++;
-            if (!dryRun) {
-              existing.observations = [
-                ...new Set([...existing.observations, ...importedEntity.observations]),
-              ];
-              if (importedEntity.tags) {
-                existing.tags = existing.tags || [];
-                existing.tags = [...new Set([...existing.tags, ...importedEntity.tags])];
-              }
-              if (importedEntity.importance !== undefined) {
-                existing.importance = importedEntity.importance;
-              }
-              existing.lastModified = new Date().toISOString();
-            }
-            break;
-
-          case 'fail':
-            result.errors.push(`Entity "${importedEntity.name}" already exists`);
-            break;
+          entitiesByName.set(importedEntity.name, importedEntity);
         }
       }
-
-      processedEntities++;
-      // Map entity progress (0-100%) to overall progress (20-60%)
-      const entityProgress = totalEntities > 0 ? Math.round(20 + (processedEntities / totalEntities) * 40) : 60;
-      reportProgress?.(createProgress(entityProgress, 100, 'importing entities'));
+      report?.(createProgress(Math.round(20 + ((i + 1) / totalEntities) * 40), 100, 'importing entities'));
     }
 
-    reportProgress?.(createProgress(60, 100, 'importing relations'));
+    report?.(createProgress(60, 100, 'importing relations'));
 
-    // Process relations (60-95% progress)
-    let processedRelations = 0;
-
-    for (const importedRelation of importedGraph.relations) {
-      // Check for cancellation periodically
+    for (const [i, importedRelation] of importedGraph.relations.entries()) {
       checkCancellation(options?.signal, 'importGraph');
+      const key = relationKey(importedRelation);
 
-      const relationKey = `${importedRelation.from}|${importedRelation.to}|${importedRelation.relationType}`;
-
-      if (!existingEntitiesMap.has(importedRelation.from)) {
+      if (!entitiesByName.has(importedRelation.from)) {
         result.errors.push(`Relation source entity "${importedRelation.from}" does not exist`);
-        processedRelations++;
         continue;
       }
-      if (!existingEntitiesMap.has(importedRelation.to)) {
+      if (!entitiesByName.has(importedRelation.to)) {
         result.errors.push(`Relation target entity "${importedRelation.to}" does not exist`);
-        processedRelations++;
         continue;
       }
 
-      if (!existingRelationsSet.has(relationKey)) {
+      if (!knownRelations.has(key)) {
         result.relationsAdded++;
         if (!dryRun) {
           existingGraph.relations.push(importedRelation);
-          existingRelationsSet.add(relationKey);
+          knownRelations.add(key);
         }
+      } else if (mergeStrategy === 'fail') {
+        result.errors.push(`Relation "${key}" already exists`);
       } else {
-        if (mergeStrategy === 'fail') {
-          result.errors.push(`Relation "${relationKey}" already exists`);
-        } else {
-          result.relationsSkipped++;
-        }
+        result.relationsSkipped++;
       }
-
-      processedRelations++;
-      // Map relation progress (0-100%) to overall progress (60-95%)
-      const relationProgress = totalRelations > 0 ? Math.round(60 + (processedRelations / totalRelations) * 35) : 95;
-      reportProgress?.(createProgress(relationProgress, 100, 'importing relations'));
+      report?.(createProgress(Math.round(60 + ((i + 1) / totalRelations) * 35), 100, 'importing relations'));
     }
 
-    // Check for cancellation before final save
     checkCancellation(options?.signal, 'importGraph');
-    reportProgress?.(createProgress(95, 100, 'saving graph'));
+    report?.(createProgress(95, 100, 'saving graph'));
 
     if (!dryRun && (mergeStrategy !== 'fail' || result.errors.length === 0)) {
-      const auditEvents = preflightGovernedGraphMutation(
-        this.governanceHooks,
-        beforeGraph,
-        existingGraph,
-      );
+      const auditEvents = preflightGovernedGraphMutation(this.governanceHooks, beforeGraph, existingGraph);
       await this.storage.saveGraph(existingGraph);
       fireGovernanceAudits(this.governanceHooks, auditEvents, 'IOManager');
     }
 
-    // Report completion
-    reportProgress?.(createProgress(100, 100, 'importGraph'));
-
+    report?.(createProgress(100, 100, 'importGraph'));
     return result;
   }
 
-  // ==================== Backup methods (delegated) ====================
-  // Backup logic now lives in `BackupManager` (Phase 2 step 29 — first
-  // pass of the IOManager split). These wrappers preserve the
-  // pre-extraction public API so existing callers keep working
-  // unchanged.
-
-  /**
-   * Create a backup of the current knowledge graph.
-   *
-   * Sec6: pass `redactPii: true` to mask PII in observation strings of
-   * the backup content. The backup is then synthesized from the parsed
-   * graph (redacted copies) rather than a raw file copy — the live graph
-   * and storage file are never touched. Redacted backups are for
-   * compliance/export use; they are not byte-identical snapshots.
-   */
-  async createBackup(
-    options?: (BackupOptions & PiiRedactionOption) | string
-  ): Promise<BackupResult> {
-    return this.backups.create(options);
-  }
+  /** Create a backup of the current knowledge graph; `redactPii` builds it from redacted copies. */
+  async createBackup(options?: (BackupOptions & PiiRedactionOption) | string): Promise<BackupResult> { return this.backups.create(options); }
 
   /** List all available backups, sorted by timestamp (newest first). */
-  async listBackups(): Promise<BackupInfo[]> {
-    return this.backups.list();
-  }
+  async listBackups(): Promise<BackupInfo[]> { return this.backups.list(); }
 
   /** Restore the knowledge graph from a backup file. */
-  async restoreFromBackup(backupPath: string): Promise<RestoreResult> {
-    return this.backups.restore(backupPath);
-  }
+  async restoreFromBackup(backupPath: string): Promise<RestoreResult> { return this.backups.restore(backupPath); }
 
   /** Delete a specific backup file. */
-  async deleteBackup(backupPath: string): Promise<void> {
-    return this.backups.delete(backupPath);
-  }
+  async deleteBackup(backupPath: string): Promise<void> { return this.backups.delete(backupPath); }
 
   /** Clean old backups, keeping only the most recent N. */
-  async cleanOldBackups(keepCount: number = 10): Promise<number> {
-    return this.backups.cleanOld(keepCount);
-  }
+  async cleanOldBackups(keepCount: number = 10): Promise<number> { return this.backups.cleanOld(keepCount); }
 
   /** Get the path to the backup directory. */
-  getBackupDir(): string {
-    return this.backups.getDir();
-  }
+  getBackupDir(): string { return this.backups.getDir(); }
 
   /**
-   * Ingest pre-normalized conversation data into the knowledge graph.
-   * Format-agnostic: users normalize chat exports before calling.
-   *
-   * R4b provenance: every run writes an `ingest-<id>` manifest entity
-   * (`entityType: 'ingest-manifest'`) with one `[chunk]: <JSON>` line per
-   * source chunk (`{ id, source, offset, length, hash }`; raw text only when
-   * `keepSourceText: true`). Each created entity records per-observation
-   * `sourceRef` provenance via `observationMeta` and is linked to the
-   * manifest with a `derived_from` relation.
-   *
-   * R5 mode dial: see {@link IngestMode}. Distillation-based enrichment
-   * (extra `[distilled] …` observations + token accounting) activates only
-   * when an {@link IngestOptions.llmProvider} is supplied; without one every
-   * mode preserves the raw-observation behaviour.
+   * Ingest pre-normalized conversation data: chunk entities first, then an `ingest-<id>` manifest entity,
+   * then one `derived_from` relation per chunk entity.
    */
   async ingest(
     input: IngestInput | IngestInput[],
@@ -1639,6 +1199,7 @@ export class IOManager {
     const baseTags = [...(options.tags ?? []), 'ingested'];
 
     const { createHash, randomBytes } = await import('crypto');
+    const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
     const ingestId = randomBytes(4).toString('hex');
     const manifestEntity = `ingest-${ingestId}`;
 
@@ -1652,33 +1213,22 @@ export class IOManager {
       chunkCount: 0,
     };
 
-    // R5: distillation-based enrichment is active only when a provider is
-    // supplied. Mode maps onto the distiller dial: lightweight → heuristic-only
-    // (provider never called), balanced → auto, accurate → llm-preferred
-    // (strict heuristics when no external validator is configured).
-    let distiller: import('../agent/reconstruction/MemoryDistiller.js').MemoryDistiller | undefined;
+    let distiller: Distiller | undefined;
     if (options.llmProvider && !dryRun) {
       const { MemoryDistiller } = await import('../agent/reconstruction/MemoryDistiller.js');
       distiller = new MemoryDistiller(options.llmProvider, {
-        mode:
-          mode === 'lightweight' ? 'heuristic-only'
-          : mode === 'accurate' ? 'llm-preferred'
-          : 'auto',
+        mode: mode === 'lightweight' ? 'heuristic-only' : mode === 'accurate' ? 'llm-preferred' : 'auto',
         heuristicStrictness: mode === 'accurate' && !options.validate ? 'strict' : 'normal',
       });
     }
 
-    // Build dedup set from existing entities using content hash to avoid || delimiter collisions.
-    // Entities enriched by a previous run carry the raw-chunk hash in `contentHash`.
     const graph = await this.storage.loadGraph();
-    const existingObsSet = new Set<string>();
+    const knownHashes = new Set<string>();
     for (const e of graph.entities) {
-      existingObsSet.add(createHash('sha256').update(e.observations.join('\n')).digest('hex'));
-      if (e.contentHash) existingObsSet.add(e.contentHash);
+      knownHashes.add(sha256(e.observations.join('\n')));
+      if (e.contentHash) knownHashes.add(e.contentHash);
     }
 
-    // Reuse the context-owned manager so ingestion cannot bypass governance.
-    // Standalone IOManager callers retain the historical fallback.
     const em = this.entityManager ?? new EntityManager(this.storage);
 
     const manifestLines: string[] = [];
@@ -1689,8 +1239,6 @@ export class IOManager {
     for (const inp of inputs) {
       const chunks = this._chunkMessages(inp.messages, chunkBy, options.maxChunkSize);
       const source = inp.source ?? `ingest-${new Date().toISOString().slice(0, 10)}`;
-      // Char offset of the current chunk within this input's rendered text
-      // (chunks joined by '\n' — matches the hashed representation).
       let offset = 0;
 
       for (let i = 0; i < chunks.length; i++) {
@@ -1698,45 +1246,22 @@ export class IOManager {
         const entityName = `${source}-${String(i + 1).padStart(3, '0')}`;
         const observations = chunk.map(m => `[${m.role}] ${m.content}`);
         const chunkText = observations.join('\n');
-        const obsKey = createHash('sha256').update(chunkText).digest('hex');
+        const hash = sha256(chunkText);
 
-        // R4b: manifest chunk line (escape-safe: prefix + JSON.stringify).
-        chunkNo++;
-        const chunkId = `${ingestId}-chunk-${chunkNo}`;
-        const chunkRecord: Record<string, unknown> = {
-          id: chunkId,
-          source,
-          offset,
-          length: chunkText.length,
-          hash: obsKey,
-        };
-        if (keepSourceText) {
-          const MAX_TEXT = 4000;
-          chunkRecord.text = chunkText.slice(0, MAX_TEXT);
-          if (chunkText.length > MAX_TEXT) chunkRecord.truncated = true;
-        }
-        manifestLines.push(`${INGEST_CHUNK_PREFIX}${JSON.stringify(chunkRecord)}`);
+        const chunkId = `${ingestId}-chunk-${++chunkNo}`;
+        const record = { id: chunkId, source, offset, length: chunkText.length, hash };
+        manifestLines.push(manifestLine(record, chunkText, keepSourceText));
         offset += chunkText.length + 1;
 
-        if (existingObsSet.has(obsKey)) {
+        if (knownHashes.has(hash)) {
           result.skippedDuplicates++;
           continue;
         }
 
-        // R5: optional enrichment pass (after dedup — no tokens spent on skips).
         let extraObs: string[] = [];
         if (distiller) {
-          const turns = chunk.map((m, j) => ({
-            id: `${chunkId}:${j + 1}`,
-            speaker: m.role,
-            text: m.content,
-            timestamp: m.timestamp,
-          }));
-          const distilled = await distiller.distill(turns);
-          const seen = new Set(observations);
-          extraObs = distilled.sentences
-            .map(s => `[distilled] ${s.text}`.slice(0, 5000))
-            .filter(o => o.length > 0 && !seen.has(o) && (seen.add(o), true));
+          const { extra, distilled } = await distillExtras(distiller, chunk, chunkId, observations);
+          extraObs = extra;
           if (distilled.tokenUsage) {
             tokenUsage = {
               input: (tokenUsage?.input ?? 0) + distilled.tokenUsage.input,
@@ -1750,40 +1275,32 @@ export class IOManager {
         result.entitiesCreated++;
         result.observationsAdded += allObs.length;
         result.entityNames.push(entityName);
+        if (dryRun) continue;
 
-        if (!dryRun) {
-          const recordedAt = new Date().toISOString();
-          try {
-            const [created] = await em.createEntities([{
-              name: entityName,
-              entityType,
-              observations: allObs,
-              tags: [...baseTags],
-              projectId: options.projectId,
-              // R4b: raw-chunk hash — used for dedup on re-ingest.
-              contentHash: obsKey,
-              // R4b: per-observation source-chunk provenance.
-              observationMeta: allObs.map(content => ({
-                content,
-                recordedAt,
-                sourceRef: chunkId,
-              })),
-            }]);
-            createdEntities.push(created);
-          } catch (err) {
-            throw new Error(
-              `[ingest] Failed to create entity '${entityName}' (source: ${source}, chunk: ${i + 1}): ${err instanceof Error ? err.message : String(err)}`
-            );
-          }
-          existingObsSet.add(obsKey);
+        const recordedAt = new Date().toISOString();
+        try {
+          const [created] = await em.createEntities([{
+            name: entityName,
+            entityType,
+            observations: allObs,
+            tags: [...baseTags],
+            projectId: options.projectId,
+            contentHash: hash,
+            observationMeta: allObs.map(content => ({ content, recordedAt, sourceRef: chunkId })),
+          }]);
+          createdEntities.push(created);
+        } catch (err) {
+          throw new Error(
+            `[ingest] Failed to create entity '${entityName}' (source: ${source}, chunk: ${i + 1}): ${errorMessage(err)}`
+          );
         }
+        knownHashes.add(hash);
       }
     }
 
     result.chunkCount = chunkNo;
     if (tokenUsage) result.tokenUsage = tokenUsage;
 
-    // R4b: write the manifest + derived_from relations.
     const createdRelations: Relation[] = [];
     if (!dryRun && manifestLines.length > 0) {
       try {
@@ -1795,22 +1312,18 @@ export class IOManager {
           projectId: options.projectId,
         }]);
       } catch (err) {
-        throw new Error(
-          `[ingest] Failed to create manifest '${manifestEntity}': ${err instanceof Error ? err.message : String(err)}`
-        );
+        throw new Error(`[ingest] Failed to create manifest '${manifestEntity}': ${errorMessage(err)}`);
       }
       if (createdEntities.length > 0) {
         const rm = this.relationManager ?? new RelationManager(this.storage);
-        const relations = createdEntities.map(e => ({
+        createdRelations.push(...await rm.createRelations(createdEntities.map(e => ({
           from: e.name,
           to: manifestEntity,
           relationType: INGEST_DERIVED_FROM_RELATION,
-        }));
-        createdRelations.push(...await rm.createRelations(relations));
+        }))));
       }
     }
 
-    // R5: accurate-mode validation pass (the consolidator seam).
     if (mode === 'accurate' && options.validate && !dryRun) {
       result.validation = await options.validate({
         ingestId,
@@ -1823,55 +1336,37 @@ export class IOManager {
     return result;
   }
 
-  private _chunkMessages(
-    messages: IngestInput['messages'],
-    strategy: string,
-    maxSize?: number
-  ): IngestInput['messages'][] {
+  private _chunkMessages(messages: Chunk, strategy: string, maxSize?: number): Chunk[] {
+    if (strategy === 'paragraph') return messages.map(m => [m]);
+
+    const chunks: Chunk[] = [];
+    let open: Chunk = [];
+    const close = () => {
+      chunks.push(open);
+      open = [];
+    };
     if (strategy === 'exchange') {
-      const chunks: IngestInput['messages'][] = [];
-      let current: IngestInput['messages'] = [];
       for (const msg of messages) {
-        current.push(msg);
-        if (msg.role === 'assistant' && current.length >= 2) {
-          chunks.push(current);
-          current = [];
+        open.push(msg);
+        if (msg.role === 'assistant' && open.length >= 2) close();
+      }
+    } else {
+      const limit = maxSize ?? 2000;
+      let size = 0;
+      for (const msg of messages) {
+        if (size + msg.content.length > limit && open.length > 0) {
+          close();
+          size = 0;
         }
+        open.push(msg);
+        size += msg.content.length;
       }
-      if (current.length > 0) chunks.push(current);
-      return chunks;
     }
-
-    if (strategy === 'paragraph') {
-      return messages.map(m => [m]);
-    }
-
-    // Fixed size
-    const max = maxSize ?? 2000;
-    const chunks: IngestInput['messages'][] = [];
-    let current: IngestInput['messages'] = [];
-    let size = 0;
-    for (const msg of messages) {
-      if (size + msg.content.length > max && current.length > 0) {
-        chunks.push(current);
-        current = [];
-        size = 0;
-      }
-      current.push(msg);
-      size += msg.content.length;
-    }
-    if (current.length > 0) chunks.push(current);
+    if (open.length > 0) chunks.push(open);
     return chunks;
   }
 
-  /**
-   * Split a concatenated transcript into per-session chunks.
-   * Detects session boundaries via delimiter patterns (timestamps,
-   * separator lines, "New conversation" markers).
-   *
-   * This is a pure function — it takes a string and returns split results.
-   * It does NOT write to storage. The caller uses `ingest()` to persist each session.
-   */
+  /** Split a transcript into sessions at the first delimiter that matches. Pure: it writes nothing. */
   splitTranscript(content: string, options?: SplitOptions): SplitResult {
     const minMessages = options?.minMessages ?? 2;
     const delimiters = options?.delimiters ?? [
@@ -1881,103 +1376,55 @@ export class IOManager {
       /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/m,
     ];
 
-    // Find the first delimiter that matches and use it to split
-    // Limit content length to prevent ReDoS on regex split operations
-    const MAX_SPLIT_LENGTH = 10 * 1024 * 1024; // 10MB
-    const MAX_PARTS = 10000;
-    const splitContent = content.length > MAX_SPLIT_LENGTH ? content.slice(0, MAX_SPLIT_LENGTH) : content;
+    const splitContent = content.length > MAX_INPUT_SIZE ? content.slice(0, MAX_INPUT_SIZE) : content;
     let rawSessions: string[] = [splitContent];
-
     for (const delimiter of delimiters) {
-      // Only accept RegExp objects from the hardcoded defaults or validated input;
-      // delimiter.source is safe here because delimiters come from the hardcoded
-      // array above or caller-provided RegExp objects (not raw strings).
-      const flags = delimiter.flags.includes('g') ? delimiter.flags : delimiter.flags + 'g';
-      const globalDelimiter = new RegExp(delimiter.source, flags);
-      if (globalDelimiter.test(splitContent)) {
-        // Split using this delimiter; for timestamp-style delimiters, keep the delimiter
-        // as the start of the new segment using a lookahead split
-        const lookaheadFlags = delimiter.flags.replace(/[gm]/g, '') + 'm';
-        const lookaheadDelimiter = new RegExp(`(?=${delimiter.source})`, lookaheadFlags);
-        const parts = splitContent.split(lookaheadDelimiter);
-        if (parts.length > 1) {
-          rawSessions = parts.slice(0, MAX_PARTS);
-          break;
-        }
-        // Fallback: split and discard the delimiter line
-        const splitDelimiter = new RegExp(delimiter.source, flags);
-        const splitParts = splitContent.split(splitDelimiter);
-        if (splitParts.length > 1) {
-          rawSessions = splitParts.slice(0, MAX_PARTS);
-          break;
-        }
+      const parts = splitAt(splitContent, delimiter);
+      if (parts) {
+        rawSessions = parts.slice(0, 10000);
+        break;
       }
     }
 
-    const sessionsFound = rawSessions.length;
-    const keptSessions: Array<{ index: number; messageCount: number; preview: string }> = [];
-    let sessionsSkipped = 0;
-
-    rawSessions.forEach((sessionText, idx) => {
+    const sessions: SplitResult['sessions'] = [];
+    rawSessions.forEach((sessionText, index) => {
       const trimmed = sessionText.trim();
       const messageCount = trimmed === '' ? 0 : trimmed.split('\n').filter(line => line.trim().length > 0).length;
-
-      if (messageCount < minMessages) {
-        sessionsSkipped++;
-        return;
-      }
-
-      keptSessions.push({
-        index: idx,
-        messageCount,
-        preview: trimmed.slice(0, 100),
-      });
+      if (messageCount < minMessages) return;
+      sessions.push({ index, messageCount, preview: trimmed.slice(0, 100) });
     });
 
     return {
-      sessionsFound,
-      sessionsKept: keptSessions.length,
-      sessionsSkipped,
-      sessions: keptSessions,
+      sessionsFound: rawSessions.length,
+      sessionsKept: sessions.length,
+      sessionsSkipped: rawSessions.length - sessions.length,
+      sessions,
     };
   }
 
-  /**
-   * Generate a self-contained HTML file with D3.js force-directed
-   * graph visualization of the knowledge graph.
-   */
+  /** Generate a self-contained D3 HTML page of the graph; `outputPath` is written as given, with no path guard. */
   async visualizeGraph(options?: VisualizeOptions): Promise<string> {
     const maxEntities = options?.maxEntities ?? 100;
     const title = options?.title ?? 'Knowledge Graph';
     const escapedTitle = escapeHtml(title);
 
-    // Load graph data
     const graph = await this.storage.loadGraph();
 
-    // Filter entities by projectId if provided
     let entities = graph.entities;
     if (options?.projectId) {
       const pid = options.projectId;
-      entities = entities.filter(
-        e =>
-          e.parentId === pid ||
-          (e.tags ?? []).includes(pid)
-      );
+      entities = entities.filter(e => e.parentId === pid || (e.tags ?? []).includes(pid));
     }
 
-    // Limit to maxEntities by importance (descending), then name for stable order
     entities = [...entities]
       .sort((a, b) => {
         const ia = a.importance ?? 0;
         const ib = b.importance ?? 0;
-        if (ib !== ia) return ib - ia;
-        return a.name.localeCompare(b.name);
+        return ib !== ia ? ib - ia : a.name.localeCompare(b.name);
       })
       .slice(0, maxEntities);
 
-    const entityNames = new Set(entities.map(e => e.name));
-
-    // Build nodes
+    const visible = new Set(entities.map(e => e.name));
     const nodes = entities.map(e => ({
       id: e.name,
       type: e.entityType,
@@ -1985,180 +1432,12 @@ export class IOManager {
       importance: e.importance ?? 1,
       observationList: e.observations.slice(0, 3),
     }));
-
-    // Build links (only where both endpoints are visible)
     const links = graph.relations
-      .filter(r => entityNames.has(r.from) && entityNames.has(r.to))
-      .map(r => ({
-        source: r.from,
-        target: r.to,
-        type: r.relationType,
-      }));
+      .filter(r => visible.has(r.from) && visible.has(r.to))
+      .map(r => ({ source: r.from, target: r.to, type: r.relationType }));
 
-    const nodesJson = stringifyForInlineScript(nodes);
-    const linksJson = stringifyForInlineScript(links);
-    const html = [
-      '<!DOCTYPE html>',
-      '<html>',
-      '<head>',
-      '  <meta charset="utf-8">',
-      `  <title>${escapedTitle}</title>`,
-      '  <script src="https://d3js.org/d3.v7.min.js"></' + 'script>',
-      '  <style>',
-      '    body { margin: 0; font-family: sans-serif; background: #1a1a2e; }',
-      '    svg { width: 100vw; height: 100vh; }',
-      '    .node circle { stroke: #fff; stroke-width: 1.5px; cursor: grab; }',
-      '    .node circle:active { cursor: grabbing; }',
-      '    .node text { fill: #e0e0e0; font-size: 11px; pointer-events: none; }',
-      '    .link { stroke: #555; stroke-opacity: 0.6; }',
-      '    .link-label { fill: #888; font-size: 9px; pointer-events: none; }',
-      '    .tooltip { position: absolute; background: #16213e; color: #e0e0e0;',
-      '               padding: 8px 12px; border-radius: 4px; font-size: 12px;',
-      '               pointer-events: none; max-width: 300px; border: 1px solid #0f3460;',
-      '               display: none; }',
-      '    h1 { color: #e0e0e0; text-align: center; margin: 10px 0 0 0; font-size: 16px;',
-      '         position: absolute; width: 100%; top: 0; }',
-      '  </style>',
-      '</head>',
-      '<body>',
-      `  <h1>${escapedTitle}</h1>`,
-      '  <svg></svg>',
-      '  <div class="tooltip" id="tooltip"></div>',
-      '  <script>',
-      `    const nodes = ${nodesJson};`,
-      `    const links = ${linksJson};`,
-      '',
-      '    const width = window.innerWidth;',
-      '    const height = window.innerHeight;',
-      '',
-      '    const color = d3.scaleOrdinal(d3.schemeCategory10);',
-      '',
-      '    const svg = d3.select("svg")',
-      '      .attr("width", width)',
-      '      .attr("height", height);',
-      '',
-      '    const g = svg.append("g");',
-      '',
-      '    svg.call(',
-      '      d3.zoom()',
-      '        .scaleExtent([0.1, 10])',
-      '        .on("zoom", (event) => g.attr("transform", event.transform))',
-      '    );',
-      '',
-      '    const simulation = d3.forceSimulation(nodes)',
-      '      .force("link", d3.forceLink(links).id(d => d.id).distance(120))',
-      '      .force("charge", d3.forceManyBody().strength(-300))',
-      '      .force("center", d3.forceCenter(width / 2, height / 2))',
-      '      .force("collision", d3.forceCollide().radius(d => Math.max(5, (d.importance || 1) * 3) + 10));',
-      '',
-      '    svg.append("defs").append("marker")',
-      '      .attr("id", "arrowhead")',
-      '      .attr("viewBox", "0 -5 10 10")',
-      '      .attr("refX", 20)',
-      '      .attr("refY", 0)',
-      '      .attr("markerWidth", 6)',
-      '      .attr("markerHeight", 6)',
-      '      .attr("orient", "auto")',
-      '      .append("path")',
-      '      .attr("d", "M0,-5L10,0L0,5")',
-      '      .attr("fill", "#555");',
-      '',
-      '    const link = g.append("g")',
-      '      .selectAll("line")',
-      '      .data(links)',
-      '      .enter().append("line")',
-      '      .attr("class", "link")',
-      '      .attr("stroke-width", 1.5)',
-      '      .attr("marker-end", "url(#arrowhead)");',
-      '',
-      '    const linkLabel = g.append("g")',
-      '      .selectAll("text")',
-      '      .data(links)',
-      '      .enter().append("text")',
-      '      .attr("class", "link-label")',
-      '      .text(d => d.type);',
-      '',
-      '    const node = g.append("g")',
-      '      .selectAll("g")',
-      '      .data(nodes)',
-      '      .enter().append("g")',
-      '      .attr("class", "node")',
-      '      .call(',
-      '        d3.drag()',
-      '          .on("start", (event, d) => {',
-      '            if (!event.active) simulation.alphaTarget(0.3).restart();',
-      '            d.fx = d.x; d.fy = d.y;',
-      '          })',
-      '          .on("drag", (event, d) => { d.fx = event.x; d.fy = event.y; })',
-      '          .on("end", (event, d) => {',
-      '            if (!event.active) simulation.alphaTarget(0);',
-      '            d.fx = null; d.fy = null;',
-      '          })',
-      '      );',
-      '',
-      '    node.append("circle")',
-      '      .attr("r", d => Math.max(5, (d.importance || 1) * 3))',
-      '      .attr("fill", d => color(d.type));',
-      '',
-      '    node.append("text")',
-      '      .attr("dx", d => Math.max(5, (d.importance || 1) * 3) + 3)',
-      '      .attr("dy", 4)',
-      '      .text(d => d.id);',
-      '',
-      '    const tooltip = document.getElementById("tooltip");',
-      '',
-      '    function buildTooltip(d) {',
-      '      while (tooltip.firstChild) tooltip.removeChild(tooltip.firstChild);',
-      '      const header = document.createElement("div");',
-      '      header.textContent = d.id + " (" + d.type + ")";',
-      '      header.style.fontWeight = "bold";',
-      '      tooltip.appendChild(header);',
-      '      const meta = document.createElement("div");',
-      '      meta.textContent = "Importance: " + d.importance + "  Observations: " + d.observations;',
-      '      tooltip.appendChild(meta);',
-      '      d.observationList.forEach(obs => {',
-      '        const item = document.createElement("div");',
-      '        item.style.fontStyle = "italic";',
-      '        item.textContent = obs;',
-      '        tooltip.appendChild(item);',
-      '      });',
-      '    }',
-      '',
-      '    node.on("mouseover", (event, d) => {',
-      '      buildTooltip(d);',
-      '      tooltip.style.display = "block";',
-      '      tooltip.style.left = (event.pageX + 12) + "px";',
-      '      tooltip.style.top = (event.pageY - 10) + "px";',
-      '    })',
-      '    .on("mousemove", (event) => {',
-      '      tooltip.style.left = (event.pageX + 12) + "px";',
-      '      tooltip.style.top = (event.pageY - 10) + "px";',
-      '    })',
-      '    .on("mouseout", () => { tooltip.style.display = "none"; });',
-      '',
-      '    simulation.on("tick", () => {',
-      '      link',
-      '        .attr("x1", d => d.source.x)',
-      '        .attr("y1", d => d.source.y)',
-      '        .attr("x2", d => d.target.x)',
-      '        .attr("y2", d => d.target.y);',
-      '',
-      '      linkLabel',
-      '        .attr("x", d => (d.source.x + d.target.x) / 2)',
-      '        .attr("y", d => (d.source.y + d.target.y) / 2);',
-      '',
-      '      node.attr("transform", d => "translate(" + d.x + "," + d.y + ")");',
-      '    });',
-      '  </' + 'script>',
-      '</body>',
-      '</html>',
-    ].join('\n');
-
-    if (options?.outputPath) {
-      await durableWriteFile(options.outputPath, html);
-    }
-
+    const html = renderGraphHtml(escapedTitle, stringifyForInlineScript(nodes), stringifyForInlineScript(links));
+    if (options?.outputPath) await durableWriteFile(options.outputPath, html);
     return html;
   }
-
 }

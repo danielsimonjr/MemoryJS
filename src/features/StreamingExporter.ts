@@ -1,40 +1,25 @@
 /**
  * Streaming Export Module
  *
- * Provides streaming export functionality for large knowledge graphs to avoid
- * loading entire graphs into memory. Supports JSONL and CSV formats with
- * incremental writing to disk.
+ * Writes large knowledge graphs to disk as JSONL or CSV without building the whole output in memory.
  *
  * @module features/StreamingExporter
  */
 
 import { createWriteStream } from 'fs';
 import type { Entity, ReadonlyKnowledgeGraph, LongRunningOperationOptions } from '../types/types.js';
-import {
-  checkCancellation,
-  createProgressReporter,
-  createProgress,
-  validateFilePath,
-} from '../utils/index.js';
+import { checkCancellation, createProgressReporter, createProgress, validateFilePath } from '../utils/index.js';
 import { escapeCsvCell } from '../utils/entityUtils.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { restrictSensitiveFilePermissions } from '../utils/durableWriteFile.js';
 
-/**
- * Per-call options for streaming exports.
- *
- * Sec6: `redactPii: true` masks PII (email/phone/SSN/CC/IP) in
- * observation strings as they are written. Redaction happens on a
- * per-entity COPY built for the output line — the graph passed in is
- * never mutated. Default `false` keeps output byte-identical to
- * previous releases.
- */
-export type StreamingExportOptions = LongRunningOperationOptions & {
-  /** Redact PII from exported observation text (default: false). */
-  redactPii?: boolean;
-};
+/** Per-call options for streaming exports; `redactPii` masks PII in a per-entity copy and never changes the graph. */
+export type StreamingExportOptions = LongRunningOperationOptions & { redactPii?: boolean };
 
-/** Shared stateless redactor for opt-in streaming redaction. */
+type Bucket = 'entities' | 'relations';
+/** Writes one line; a line with a bucket is an item (cancellable, counted, reported), one without is raw output. */
+type Emit = (line: string, bucket?: Bucket) => void;
+
 const STREAM_REDACTOR = new PiiRedactor();
 
 /** Restrict an existing export before truncation; ignore a new path. */
@@ -46,55 +31,15 @@ async function secureExistingOutput(filePath: string): Promise<void> {
   }
 }
 
-/** IO surface passed to streaming export body callbacks. */
-interface StreamWriteIo {
-  writeRaw(line: string): void;
-  writeItem(line: string, phase: string, bucket: 'entity' | 'relation'): void;
+/** The entity to write: a redacted copy when `redact` is truthy, else the entity itself. */
+function outputEntity(entity: Entity, redact?: boolean): Entity {
+  return redact ? { ...entity, observations: entity.observations.map(o => STREAM_REDACTOR.redact(o)) } : entity;
 }
 
-/**
- * Result summary from a streaming export operation.
- *
- * Provides statistics about the export including bytes written,
- * entity/relation counts, and duration.
- *
- * @example
- * ```typescript
- * const result: StreamResult = {
- *   bytesWritten: 125000,
- *   entitiesWritten: 150,
- *   relationsWritten: 320,
- *   durationMs: 1250
- * };
- * ```
- */
-export interface StreamResult {
-  /** Total bytes written to the output file */
-  bytesWritten: number;
+/** Result summary of a streaming export: bytes written, entity and relation counts, duration. */
+export interface StreamResult { bytesWritten: number; entitiesWritten: number; relationsWritten: number; durationMs: number }
 
-  /** Number of entities written */
-  entitiesWritten: number;
-
-  /** Number of relations written */
-  relationsWritten: number;
-
-  /** Duration of the export operation in milliseconds */
-  durationMs: number;
-}
-
-/**
- * Streaming exporter for knowledge graphs.
- *
- * Provides memory-efficient export by streaming data directly to files
- * instead of building large strings in memory. Supports JSONL and CSV formats.
- *
- * @example
- * ```typescript
- * const exporter = new StreamingExporter('/path/to/output.jsonl');
- * const result = await exporter.streamJSONL(graph);
- * console.log(`Wrote ${result.bytesWritten} bytes in ${result.durationMs}ms`);
- * ```
- */
+/** Writes a knowledge graph to a file as JSONL or CSV, one item at a time. */
 export class StreamingExporter {
   private readonly validatedFilePath: string;
 
@@ -105,122 +50,57 @@ export class StreamingExporter {
    * @throws FileOperationError If path traversal is detected
    */
   constructor(filePath: string) {
-    // Export targets are user-supplied and may legitimately point outside
-    // cwd (tmpdir, network shares, OneDrive). The ".." defense-in-depth
-    // check inside validateFilePath still runs.
+    // Targets may lie outside cwd (tmpdir, shares); only the ".." check of validateFilePath applies.
     this.validatedFilePath = validateFilePath(filePath, undefined, false);
   }
 
-  /**
-   * Get the validated file path.
-   */
+  /** The validated file path. */
   get filePath(): string {
     return this.validatedFilePath;
   }
 
   /**
-   * Stream a knowledge graph to JSONL format.
+   * Stream a graph as JSONL: one JSON line per entity, then one per relation.
    *
-   * Each entity and relation is written as a separate JSON line.
-   * Memory usage is constant regardless of graph size.
-   *
-   * Phase 9B: Supports progress tracking and cancellation via LongRunningOperationOptions.
-   *
-   * @param graph - The knowledge graph to export
-   * @param options - Optional progress/cancellation options (Phase 9B)
-   * @returns Promise resolving to export statistics
    * @throws OperationCancelledError If operation is cancelled via signal (Phase 9B)
-   *
-   * @example
-   * ```typescript
-   * const exporter = new StreamingExporter('export.jsonl');
-   * const result = await exporter.streamJSONL(graph);
-   * console.log(`Exported ${result.entitiesWritten} entities`);
-   *
-   * // With progress tracking (Phase 9B)
-   * const result = await exporter.streamJSONL(graph, {
-   *   onProgress: (p) => console.log(`${p.percentage}% complete`),
-   * });
-   * ```
    */
-  async streamJSONL(
-    graph: ReadonlyKnowledgeGraph,
-    options?: StreamingExportOptions
-  ): Promise<StreamResult> {
-    const total = graph.entities.length + graph.relations.length;
+  async streamJSONL(graph: ReadonlyKnowledgeGraph, options?: StreamingExportOptions): Promise<StreamResult> {
     return this.writeStreamed({
       operationName: 'streamJSONL',
-      total,
+      total: graph.entities.length + graph.relations.length,
       options,
-      writeBody: io => {
-        for (const entity of graph.entities) {
-          const outEntity = options?.redactPii
-            ? { ...entity, observations: entity.observations.map(o => STREAM_REDACTOR.redact(o)) }
-            : entity;
-          io.writeItem(JSON.stringify(outEntity) + '\n', 'writing entities', 'entity');
-        }
-        for (const relation of graph.relations) {
-          io.writeItem(JSON.stringify(relation) + '\n', 'writing relations', 'relation');
-        }
+      writeBody: emit => {
+        for (const entity of graph.entities) emit(JSON.stringify(outputEntity(entity, options?.redactPii)) + '\n', 'entities');
+        for (const relation of graph.relations) emit(JSON.stringify(relation) + '\n', 'relations');
       },
     });
   }
 
   /**
-   * Stream a knowledge graph to CSV format.
+   * Stream the entities as CSV; relations are not written.
    *
-   * Exports entities as CSV rows with proper escaping for special characters.
-   * Header row includes: name, type, observations, tags, importance, createdAt, lastModified.
-   *
-   * Phase 9B: Supports progress tracking and cancellation via LongRunningOperationOptions.
-   *
-   * @param graph - The knowledge graph to export
-   * @param options - Optional progress/cancellation options (Phase 9B)
-   * @returns Promise resolving to export statistics
    * @throws OperationCancelledError If operation is cancelled via signal (Phase 9B)
-   *
-   * @example
-   * ```typescript
-   * const exporter = new StreamingExporter('export.csv');
-   * const result = await exporter.streamCSV(graph);
-   * console.log(`Exported ${result.entitiesWritten} entities as CSV`);
-   *
-   * // With progress tracking (Phase 9B)
-   * const result = await exporter.streamCSV(graph, {
-   *   onProgress: (p) => console.log(`${p.percentage}% complete`),
-   * });
-   * ```
    */
-  async streamCSV(
-    graph: ReadonlyKnowledgeGraph,
-    options?: StreamingExportOptions
-  ): Promise<StreamResult> {
-    const total = graph.entities.length;
+  async streamCSV(graph: ReadonlyKnowledgeGraph, options?: StreamingExportOptions): Promise<StreamResult> {
     return this.writeStreamed({
       operationName: 'streamCSV',
-      total,
+      total: graph.entities.length,
       options,
-      writeBody: io => {
-        const header = 'name,type,observations,tags,importance,createdAt,lastModified\n';
-        io.writeRaw(header);
+      writeBody: emit => {
+        emit('name,type,observations,tags,importance,createdAt,lastModified\n');
         for (const entity of graph.entities) {
-          const outEntity = options?.redactPii
-            ? { ...entity, observations: entity.observations.map(o => STREAM_REDACTOR.redact(o)) }
-            : entity;
-          io.writeItem(this.entityToCSVRow(outEntity) + '\n', 'writing entities', 'entity');
+          emit(this.entityToCSVRow(outputEntity(entity, options?.redactPii)) + '\n', 'entities');
         }
       },
     });
   }
 
-  /**
-   * Shared streaming export frame for JSONL and CSV writers.
-   */
+  /** Shared writer frame. The file is truncated in place and a failed or cancelled run leaves a partial file. */
   private async writeStreamed(args: {
     operationName: string;
     total: number;
     options?: StreamingExportOptions;
-    writeBody: (io: StreamWriteIo) => void;
+    writeBody: (emit: Emit) => void;
   }): Promise<StreamResult> {
     const { operationName, total, options, writeBody } = args;
     checkCancellation(options?.signal, operationName);
@@ -229,11 +109,6 @@ export class StreamingExporter {
     reportProgress?.(createProgress(0, total, operationName));
 
     const start = Date.now();
-    let bytesWritten = 0;
-    let processed = 0;
-    let entitiesWritten = 0;
-    let relationsWritten = 0;
-
     await secureExistingOutput(this.filePath);
     const writeStream = createWriteStream(this.filePath, { mode: 0o600 });
 
@@ -242,32 +117,25 @@ export class StreamingExporter {
       writeError = err;
     });
 
-    const io: StreamWriteIo = {
-      writeRaw: line => {
-        writeStream.write(line);
-        bytesWritten += Buffer.byteLength(line, 'utf-8');
-      },
-      writeItem: (line, phase, bucket) => {
+    let bytesWritten = 0;
+    const counts = { entities: 0, relations: 0 };
+    writeBody((line, bucket) => {
+      if (bucket) {
         if (writeError) throw writeError;
         checkCancellation(options?.signal, operationName);
-        writeStream.write(line);
-        bytesWritten += Buffer.byteLength(line, 'utf-8');
-        processed++;
-        if (bucket === 'entity') entitiesWritten++;
-        if (bucket === 'relation') relationsWritten++;
-        reportProgress?.(createProgress(processed, total, phase));
-      },
-    };
-
-    writeBody(io);
+      }
+      writeStream.write(line);
+      bytesWritten += Buffer.byteLength(line, 'utf-8');
+      if (bucket) {
+        counts[bucket]++;
+        reportProgress?.(createProgress(counts.entities + counts.relations, total, `writing ${bucket}`));
+      }
+    });
 
     checkCancellation(options?.signal, operationName);
 
     await new Promise<void>((resolve, reject) => {
-      writeStream.end(() => {
-        if (writeError) reject(writeError);
-        else resolve();
-      });
+      writeStream.end(() => (writeError ? reject(writeError) : resolve()));
       writeStream.on('error', reject);
     });
     await restrictSensitiveFilePermissions(this.filePath);
@@ -276,35 +144,24 @@ export class StreamingExporter {
 
     return {
       bytesWritten,
-      entitiesWritten,
-      relationsWritten,
+      entitiesWritten: counts.entities,
+      relationsWritten: counts.relations,
       durationMs: Date.now() - start,
     };
   }
 
-  /**
-   * Convert an entity to a CSV row with proper escaping.
-   *
-   * Escapes double quotes by doubling them and wraps fields in quotes.
-   * Arrays (observations, tags) are joined with semicolons.
-   *
-   * @param entity - The entity to convert
-   * @returns CSV row string (without trailing newline)
-   *
-   * @private
-   */
+  /** A fully quoted CSV row; observations and tags join with `'; '`. */
   private entityToCSVRow(entity: Entity): string {
-    const escape = (s: string) => escapeCsvCell(s, { alwaysQuote: true });
+    const quote = (s: string) => escapeCsvCell(s, { alwaysQuote: true });
 
     return [
-      escape(entity.name),
-      escape(entity.entityType),
-      escape(entity.observations.join('; ')),
-      escape((entity.tags ?? []).join('; ')),
-      escape(entity.importance?.toString() ?? ''),
-      escape(entity.createdAt ?? ''),
-      escape(entity.lastModified ?? ''),
+      quote(entity.name),
+      quote(entity.entityType),
+      quote(entity.observations.join('; ')),
+      quote((entity.tags ?? []).join('; ')),
+      quote(entity.importance?.toString() ?? ''),
+      quote(entity.createdAt ?? ''),
+      quote(entity.lastModified ?? ''),
     ].join(',');
   }
-
 }
