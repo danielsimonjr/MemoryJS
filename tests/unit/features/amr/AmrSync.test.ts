@@ -181,7 +181,8 @@ const fakeAws = () => 'AKIA' + 'Q'.repeat(16);
 // state of a test is its own, and the copy replaces `git init` (and, for a MEMORY.md-only
 // repo, `git add` and `git commit`) with a file copy. The shared config turns auto
 // maintenance off: `git commit` otherwise starts a second process after every commit.
-const GIT_CONFIG_TEXT = '[user]\n\tname = Test\n\temail =\n[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n';
+const FIXTURE_AUTHOR = { name: 'fixture', email: ['fixture', 'invalid'].join('@') };
+const GIT_CONFIG_TEXT = `[user]\n\tname = ${FIXTURE_AUTHOR.name}\n\temail = ${FIXTURE_AUTHOR.email}\n[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n`;
 let gitEnv: Record<string, string> = {};
 let templateRoot = '';
 let initialRepo = '';

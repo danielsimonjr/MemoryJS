@@ -159,6 +159,18 @@ function childEnv(extra: Record<string, string>): NodeJS.ProcessEnv {
 }
 
 /**
+ * Split the output of `rev-parse --show-toplevel --absolute-git-dir` into its two paths.
+ * Two lines are unambiguous. Any other count (a path holds a line break) gives null.
+ * @param stdout - Output of that command.
+ * @returns The top and the git directory, or null when the output is not exactly two non-empty lines.
+ */
+function splitTopAndGitDir(stdout: string): [string, string] | null {
+  const lines = (stdout.endsWith('\n') ? stdout.slice(0, -1) : stdout).split('\n').map((l) => l.replace(/\r$/, ''));
+  const [top, gitDir] = lines;
+  return lines.length === 2 && top !== undefined && top !== '' && gitDir !== undefined && gitDir !== '' ? [top, gitDir] : null;
+}
+
+/**
  * Pick a timer option. A value that is not finite, not above 0, or above 2^31-1 gives the default.
  * @param v - Value from the caller.
  * @param fallback - Default value.
@@ -310,6 +322,7 @@ export class GitRunner {
 
   /**
    * The checks of {@link GitRunner.checkClean}. With `withGitDir`, the first `rev-parse` also asks for the git directory.
+   * When its output is not exactly two lines (a path holds a line break), the git directory comes from a call of its own.
    * @param withGitDir - Ask for the git directory too.
    * @returns `{ ok: true, gitDir }` (`gitDir` is the raw answer of git, or `''` when not asked), or the code of the first failing check.
    */
@@ -317,12 +330,15 @@ export class GitRunner {
     try {
       const top = await this.run(['rev-parse', '--show-toplevel', ...(withGitDir ? ['--absolute-git-dir'] : [])]);
       if (top.code !== 0) return { ok: false, code: 'not-root' };
+      const pair = withGitDir ? splitTopAndGitDir(top.stdout) : null;
       let topPath = top.stdout.trim();
       let gitDir = '';
-      if (withGitDir) {
-        const lines = top.stdout.split('\n').map((l) => l.replace(/\r$/, '')).filter((l) => l !== '');
-        if (lines.length !== 2) return { ok: false, code: 'git-failed' };
-        [topPath, gitDir] = lines as [string, string];
+      if (pair !== null) [topPath, gitDir] = pair;
+      else if (withGitDir) {
+        // The two answers cannot be told apart: ask for the top again, alone.
+        const alone = await this.run(['rev-parse', '--show-toplevel']);
+        if (alone.code !== 0) return { ok: false, code: 'not-root' };
+        topPath = alone.stdout.trim();
       }
       const realTop = await fs.realpath(topPath);
       const realRoot = await fs.realpath(this.root);
@@ -330,6 +346,11 @@ export class GitRunner {
       const status = await this.run(['status', '--porcelain']);
       if (status.code !== 0) return { ok: false, code: 'git-failed' };
       if (status.stdout.trim() !== '') return { ok: false, code: 'not-clean' };
+      if (withGitDir && pair === null) {
+        const dir = await this.run(['rev-parse', '--absolute-git-dir']);
+        if (dir.code !== 0) return { ok: false, code: 'git-failed' };
+        gitDir = dir.stdout.trim();
+      }
       return { ok: true, gitDir };
     } catch {
       return { ok: false, code: 'git-failed' };

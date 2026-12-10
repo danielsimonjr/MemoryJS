@@ -329,7 +329,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/features/amr/AmrReader.ts` | src | reachable | 753 |
 | `src/features/amr/AmrSync.ts` | src | reachable | 1519 |
 | `src/features/amr/AmrWriter.ts` | src | reachable | 738 |
-| `src/features/amr/GitRunner.ts` | src | reachable | 512 |
+| `src/features/amr/GitRunner.ts` | src | reachable | 533 |
 | `src/features/amr/index.ts` | src | reachable | 65 |
 | `src/features/amr/SecretScanner.ts` | src | reachable | 133 |
 | `src/features/AnalyticsManager.ts` | src | reachable | 247 |
@@ -924,8 +924,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/exports-barrels.test.ts` | tests | test | 198 |
 | `tests/unit/features/amr/AmrCodec.test.ts` | tests | test | 561 |
 | `tests/unit/features/amr/AmrReader.test.ts` | tests | test | 718 |
-| `tests/unit/features/amr/AmrSync.test.ts` | tests | test | 1098 |
-| `tests/unit/features/amr/AmrWriter.test.ts` | tests | test | 1367 |
+| `tests/unit/features/amr/AmrSync.test.ts` | tests | test | 1099 |
+| `tests/unit/features/amr/AmrWriter.test.ts` | tests | test | 1412 |
 | `tests/unit/features/amr/observationMetaMeta.test.ts` | tests | test | 80 |
 | `tests/unit/features/AnalyticsManager.test.ts` | tests | test | 400 |
 | `tests/unit/features/ArchiveManager.test.ts` | tests | test | 774 |

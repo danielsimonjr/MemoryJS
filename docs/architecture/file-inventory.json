@@ -2041,7 +2041,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 512
+      "loc": 533
     },
     {
       "file": "src/features/amr/index.ts",
@@ -6206,14 +6206,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 1098
+      "loc": 1099
     },
     {
       "file": "tests/unit/features/amr/AmrWriter.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 1367
+      "loc": 1412
     },
     {
       "file": "tests/unit/features/amr/observationMetaMeta.test.ts",
