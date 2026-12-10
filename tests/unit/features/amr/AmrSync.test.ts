@@ -136,9 +136,9 @@
  *     file with an error is still held.
  *   - `dryRun: true` (the default) changes nothing and returns the same report as the real run.
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync, mkdirSync, existsSync, realpathSync, renameSync, rmdirSync, symlinkSync, unlinkSync, promises as fsPromises } from 'node:fs';
+import { cpSync, mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync, mkdirSync, existsSync, realpathSync, renameSync, rmdirSync, symlinkSync, unlinkSync, promises as fsPromises } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseFrontMatter, renderFrontMatter } from '../../../../src/features/amr/AmrFrontMatter.js';
@@ -176,21 +176,57 @@ const ent = (e: Partial<Entity> & { name: string }): Entity => ({ entityType: 'n
 const NOW = new Date('2026-11-11T12:00:00Z');
 const fakeAws = () => 'AKIA' + 'Q'.repeat(16);
 
-/** A real git repo over `root` with an isolated identity; commits whatever is already there. */
-function repo(root: string): GitRunner {
-  const cfg = join(tmp('amr-cfg-'), 'gitconfig');
-  writeFileSync(cfg, '[user]\n\tname = Test\n\temail = test@example.invalid\n');
-  const env = { GIT_CONFIG_GLOBAL: cfg, GIT_CONFIG_NOSYSTEM: '1' };
+// A git process costs 45 to 110 ms on Windows, so the fixture starts none that it can copy.
+// The file builds two template repos once. A test copies one into its own folder: the repo
+// state of a test is its own, and the copy replaces `git init` (and, for a MEMORY.md-only
+// repo, `git add` and `git commit`) with a file copy. The shared config turns auto
+// maintenance off: `git commit` otherwise starts a second process after every commit.
+const GIT_CONFIG_TEXT = '[user]\n\tname = Test\n\temail =\n[maintenance]\n\tauto = false\n[gc]\n\tauto = 0\n';
+let gitEnv: Record<string, string> = {};
+let templateRoot = '';
+let initialRepo = '';
+let memoryRepo = '';
+
+function gitIn(cwd: string, ...args: string[]): void {
   const host: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) if (!/^GIT_/i.test(k) && v !== undefined) host[k] = v;
-  const g = (...a: string[]) => execFileSync('git', a, { cwd: root, env: { ...host, ...env }, encoding: 'utf8' });
-  g('init', '-q');
-  g('add', '-A', '--', '.');
-  g('commit', '-q', '--allow-empty', '-m', 'init');
-  return new GitRunner(root, { env });
+  execFileSync('git', args, { cwd, env: { ...host, ...gitEnv }, encoding: 'utf8' });
+}
+
+beforeAll(() => {
+  templateRoot = realpathSync.native(mkdtempSync(join(tmpdir(), 'amr-tpl-')));
+  const cfg = join(templateRoot, 'gitconfig');
+  writeFileSync(cfg, GIT_CONFIG_TEXT);
+  gitEnv = { GIT_CONFIG_GLOBAL: cfg, GIT_CONFIG_NOSYSTEM: '1' };
+  const noTemplate = join(templateRoot, 'no-template');
+  initialRepo = join(templateRoot, 'initial');
+  memoryRepo = join(templateRoot, 'memory');
+  for (const d of [noTemplate, initialRepo, memoryRepo]) mkdirSync(d);
+  gitIn(initialRepo, 'init', '-q', `--template=${noTemplate}`);
+  // A test writes its own hook into this folder, so it exists, empty, as in a default repo.
+  mkdirSync(join(initialRepo, '.git', 'hooks'));
+  cpSync(join(initialRepo, '.git'), join(memoryRepo, '.git'), { recursive: true });
+  writeFileSync(join(memoryRepo, 'MEMORY.md'), '# Memory\n');
+  gitIn(memoryRepo, 'add', '-A', '--', '.');
+  gitIn(memoryRepo, 'commit', '-q', '--allow-empty', '-m', 'init');
+});
+afterAll(() => {
+  rmSync(templateRoot, { recursive: true, force: true });
+});
+
+/** A real git repo over `root` with an isolated identity; commits whatever is already there. */
+function repo(root: string): GitRunner {
+  cpSync(join(initialRepo, '.git'), join(root, '.git'), { recursive: true });
+  gitIn(root, 'add', '-A', '--', '.');
+  gitIn(root, 'commit', '-q', '--allow-empty', '-m', 'init');
+  return new GitRunner(root, { env: gitEnv });
 }
 function memRepo(files: Record<string, string> = {}): { root: string; runner: GitRunner } {
   const root = tmp('amr-r-');
+  if (Object.keys(files).length === 0) {
+    cpSync(memoryRepo, root, { recursive: true });
+    return { root, runner: new GitRunner(root, { env: gitEnv }) };
+  }
   put(root, 'MEMORY.md', '# Memory\n');
   for (const [k, v] of Object.entries(files)) put(root, k, v);
   return { root, runner: repo(root) };

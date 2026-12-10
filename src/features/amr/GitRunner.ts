@@ -288,16 +288,49 @@ export class GitRunner {
    * @returns `{ ok: true }`, or the code of the first failing check.
    */
   async checkClean(): Promise<GitCleanCheck> {
+    const res = await this.inspect(false);
+    return res.ok ? { ok: true } : res;
+  }
+
+  /**
+   * Run {@link GitRunner.checkClean} and resolve the git directory with the same `rev-parse`
+   * call, so a write needs one git process less than `checkClean` followed by `gitDir`.
+   * A root path with a line break gives `git-failed`, because the two answers share one output.
+   * @returns `{ ok: true, gitDir }` with the real path of the git directory, or the code of the first failing check.
+   */
+  async checkCleanWithGitDir(): Promise<{ ok: true; gitDir: string } | Extract<GitCleanCheck, { ok: false }>> {
+    const res = await this.inspect(true);
+    if (!res.ok) return res;
     try {
-      const top = await this.run(['rev-parse', '--show-toplevel']);
+      return { ok: true, gitDir: await fs.realpath(res.gitDir) };
+    } catch {
+      return { ok: false, code: 'git-failed' };
+    }
+  }
+
+  /**
+   * The checks of {@link GitRunner.checkClean}. With `withGitDir`, the first `rev-parse` also asks for the git directory.
+   * @param withGitDir - Ask for the git directory too.
+   * @returns `{ ok: true, gitDir }` (`gitDir` is the raw answer of git, or `''` when not asked), or the code of the first failing check.
+   */
+  private async inspect(withGitDir: boolean): Promise<{ ok: true; gitDir: string } | Extract<GitCleanCheck, { ok: false }>> {
+    try {
+      const top = await this.run(['rev-parse', '--show-toplevel', ...(withGitDir ? ['--absolute-git-dir'] : [])]);
       if (top.code !== 0) return { ok: false, code: 'not-root' };
-      const realTop = await fs.realpath(top.stdout.trim());
+      let topPath = top.stdout.trim();
+      let gitDir = '';
+      if (withGitDir) {
+        const lines = top.stdout.split('\n').map((l) => l.replace(/\r$/, '')).filter((l) => l !== '');
+        if (lines.length !== 2) return { ok: false, code: 'git-failed' };
+        [topPath, gitDir] = lines as [string, string];
+      }
+      const realTop = await fs.realpath(topPath);
       const realRoot = await fs.realpath(this.root);
       if (!samePath(realTop, realRoot)) return { ok: false, code: 'not-root' };
       const status = await this.run(['status', '--porcelain']);
       if (status.code !== 0) return { ok: false, code: 'git-failed' };
       if (status.stdout.trim() !== '') return { ok: false, code: 'not-clean' };
-      return { ok: true };
+      return { ok: true, gitDir };
     } catch {
       return { ok: false, code: 'git-failed' };
     }

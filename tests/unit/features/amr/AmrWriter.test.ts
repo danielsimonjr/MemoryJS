@@ -351,6 +351,25 @@ describe('GitRunner', () => {
     expect(await new GitRunner(join(root, 'sub'), { env }).checkClean()).toMatchObject({ ok: false, code: 'not-root' });
   });
 
+  it('checkCleanWithGitDir gives the same codes as checkClean and the git directory of gitDir', async () => {
+    const { root, env } = makeRepo();
+    const runner = new GitRunner(root, { env });
+    expect(await runner.checkCleanWithGitDir()).toEqual({ ok: true, gitDir: await runner.gitDir() });
+    writeFileSync(join(root, 'stray.md'), '- x\n');
+    expect(await runner.checkCleanWithGitDir()).toEqual(await runner.checkClean());
+    expect(await runner.checkCleanWithGitDir()).toMatchObject({ ok: false, code: 'not-clean' });
+    mkdirSync(join(root, 'sub'));
+    expect(await new GitRunner(join(root, 'sub'), { env }).checkCleanWithGitDir()).toMatchObject({ ok: false, code: 'not-root' });
+  });
+
+  it('checkCleanWithGitDir follows a linked worktree (.git is a file there)', async () => {
+    const { root, env } = makeRepo();
+    const wt = join(tmp('amr-wt-'), 'wt');
+    rawGit(root, env, 'worktree', 'add', '-q', wt);
+    const res = await new GitRunner(wt, { env }).checkCleanWithGitDir();
+    expect(res).toEqual({ ok: true, gitDir: realpathSync.native(join(root, '.git', 'worktrees', 'wt')) });
+  });
+
   it('gitDir follows a linked worktree (.git is a file there)', async () => {
     const { root, env } = makeRepo();
     const wt = join(tmp('amr-wt-'), 'wt');
