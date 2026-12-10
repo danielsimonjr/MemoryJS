@@ -1754,7 +1754,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 234
+      "loc": 242
     },
     {
       "file": "src/core/context/AgentBookkeepingFacade.ts",
@@ -5359,7 +5359,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 119
+      "loc": 147
     },
     {
       "file": "tests/unit/core/columns/JsonlColumnStore.test.ts",

@@ -1,9 +1,10 @@
 /**
  * JsonlColumnStore reads while a write is in flight.
  *
- * A write changes the in-memory map before its flush lands and restores the map when
- * the flush fails. A read that runs between the two must not see the value that never
- * reached the disk, so every read waits for the write.
+ * A write builds a copy of the entries and flushes the copy. The copy becomes the committed
+ * entries only after the flush lands. A read takes no lock and sees committed entries only,
+ * so it never sees a value that did not reach the disk, and a failed flush leaves the
+ * committed entries as they were.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -105,6 +106,33 @@ describe('JsonlColumnStore reads during a failing write', () => {
     release();
     await failed;
     expect(await read).toEqual(['committed']);
+  });
+
+  it('a reload during a flush does not publish a map that lacks the write', async () => {
+    const store = await seeded();
+    let release!: () => void;
+    let started!: () => void;
+    const blocked = new Promise<void>(resolve => { release = resolve; });
+    const entered = new Promise<void>(resolve => { started = resolve; });
+    const realRename = fs.rename.bind(fs);
+    vi.spyOn(fs, 'rename').mockImplementationOnce(async (from, to) => {
+      started();
+      await blocked;
+      return realRename(from, to);
+    });
+    const write = store.put('new', ['kept']);
+    await entered;
+    // The reload drops the cache while the flush is open. A read now loads the file as it was
+    // before the flush and would publish that map as the committed entries.
+    await store.reload();
+    expect(await store.get('new')).toBeUndefined();
+    release();
+    await write;
+    await store.put('later', ['x']);
+
+    const reopened = new JsonlColumnStore<string[]>(sidecar);
+    expect(await reopened.get('new')).toEqual(['kept']);
+    expect(await reopened.get('later')).toEqual(['x']);
   });
 
   it('reads after a successful write see the new value', async () => {

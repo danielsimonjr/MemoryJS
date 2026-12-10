@@ -177,9 +177,17 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
       const next = change(await this.ensureLoaded());
       if (next === null) return false;
       await this.flush(next);
-      // A reload() during the flush dropped the entries on purpose. The next read
-      // loads what the flush wrote.
-      if (this.generation === startedIn) this.cache = next;
+      if (this.generation === startedIn) {
+        this.cache = next;
+      } else {
+        // A reload() ran during the flush. A load that started before the flush landed can
+        // hold the file without this write, and a read may already have published it. Drop
+        // the cache and bump the generation again, so no such load publishes later and the
+        // next read loads the file that the flush wrote.
+        this.generation++;
+        this.cache = null;
+        this.loadPromise = null;
+      }
       return true;
     });
   }
