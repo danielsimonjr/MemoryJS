@@ -20,7 +20,7 @@ import type { CriterionResult, Feedback, TaskRecord } from '../../types/learning
 import type { KnowledgeRepository } from '../knowledge/KnowledgeRepository.js';
 import { sha256Hex } from '../knowledge/knowledgeDigest.js';
 import type { RubricJudge } from '../evaluation/DeterministicJudge.js';
-import { firstResultFor } from '../evaluation/feedbackScoring.js';
+import { firstResultFor, UNCATEGORIZED } from '../evaluation/feedbackScoring.js';
 import { AbortError, runAll } from '../harness/ConcurrencyLimiter.js';
 import type { LoadedKnowledge, LearningSolver as Solver } from './types.js';
 
@@ -28,8 +28,6 @@ import type { LoadedKnowledge, LearningSolver as Solver } from './types.js';
 export const DEFAULT_VALIDATION_SEED = 'recursa-validation';
 /** Default number of parallel solve or judge calls. */
 const DEFAULT_CONCURRENCY = 4;
-/** Category used for tasks without one. */
-const UNCATEGORIZED = 'uncategorized';
 
 /** Outcome of validating one revision. */
 export interface ValidationVerdictResult {
