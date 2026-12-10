@@ -992,6 +992,34 @@ describe('WorkThreadManager (decomposed graph shape)', () => {
       );
     });
 
+    it('a rewrite that fails part-way leaves the rest for the next call, and no thread is rewritten twice', async () => {
+      for (const n of [1, 2, 3]) await createLegacyEntity(`thread_legacy_${n}`, { ...legacyBlob, title: `Legacy ${n}` });
+      const realUpdate = storage.updateEntity.bind(storage);
+      const rewritten: string[] = [];
+      let calls = 0;
+      vi.spyOn(storage, 'updateEntity').mockImplementation(async (name, updates) => {
+        calls += 1;
+        if (calls === 2) throw new Error('disk full');
+        if (name.startsWith('thread_legacy_')) rewritten.push(name);
+        return realUpdate(name, updates);
+      });
+
+      await expect(manager.create('First call')).rejects.toThrow('disk full');
+      expect(rewritten).toEqual(['thread_legacy_1']);
+
+      await manager.create('Second call');
+      expect(rewritten).toEqual(['thread_legacy_1', 'thread_legacy_2', 'thread_legacy_3']);
+      for (const n of [1, 2, 3]) {
+        const entity = await entityManager.getEntity(`thread_legacy_${n}`);
+        expect(entity?.observations.some((o) => o.startsWith('{'))).toBe(false);
+        expect(entity?.observations).toContain(`[title]: Legacy ${n}`);
+      }
+
+      // A third call finds nothing left to rewrite.
+      await manager.create('Third call');
+      expect(rewritten).toHaveLength(3);
+    });
+
     it('decodeLegacyWorkThread returns null for malformed blobs', () => {
       expect(decodeLegacyWorkThread('x', [])).toBeNull();
       expect(decodeLegacyWorkThread('x', ['not json'])).toBeNull();
