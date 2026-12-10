@@ -183,7 +183,8 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
         // A reload() ran during the flush. A load that started before the flush landed can
         // hold the file without this write, and a read may already have published it. Drop
         // the cache and bump the generation again, so no such load publishes later and the
-        // next read loads the file that the flush wrote.
+        // next read loads the file that the flush wrote. The dropped load does not clear a newer
+        // `loadPromise` when it settles: `ensureLoaded` compares identity first.
         this.generation++;
         this.cache = null;
         this.loadPromise = null;
@@ -202,15 +203,20 @@ export class JsonlColumnStore<T> implements IColumnStore<T> {
     // whole-file flushes silently erase one another.
     if (this.loadPromise === null) {
       const startedIn = this.generation;
-      this.loadPromise = this.loadFromDisk()
+      // A load acts on the shared state only while it is still the current load. A `reload()` or a
+      // commit that met a `reload()` starts a new generation and drops this promise, and a newer
+      // load may then own `loadPromise`. Without the identity check, the older load would clear
+      // the newer promise (so a third load starts and overlaps it) or publish a map that was read
+      // before a committed write.
+      const load: Promise<Map<string, T>> = this.loadFromDisk()
         .then((map) => {
-          // Only publish if no reload() intervened while we were reading.
-          if (this.generation === startedIn) this.cache = map;
+          if (this.generation === startedIn && this.loadPromise === load) this.cache = map;
           return map;
         })
         .finally(() => {
-          this.loadPromise = null;
+          if (this.loadPromise === load) this.loadPromise = null;
         });
+      this.loadPromise = load;
     }
     return this.loadPromise;
   }

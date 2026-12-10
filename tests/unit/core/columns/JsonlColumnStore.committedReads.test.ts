@@ -135,6 +135,38 @@ describe('JsonlColumnStore reads during a failing write', () => {
     expect(await reopened.get('later')).toEqual(['x']);
   });
 
+  it('a slow load that a reload made stale does not start a second load or replace a committed write', async () => {
+    const store = await seeded();
+    await store.reload();
+    // Each read takes its content from the file when it starts and hands it back when released,
+    // so a slow read returns the file as it was before a later write.
+    const realRead = fs.readFile.bind(fs) as (...args: unknown[]) => Promise<string>;
+    const releases: Array<() => void> = [];
+    vi.spyOn(fs, 'readFile').mockImplementation((async (...args: unknown[]) => {
+      const content = await realRead(...args);
+      await new Promise<void>(resolve => releases.push(resolve));
+      return content;
+    }) as never);
+
+    const first = store.get('old'); // load 1
+    await vi.waitFor(() => expect(releases).toHaveLength(1));
+    await store.reload(); // load 1 is now stale
+    const second = store.get('old'); // load 2, the current load
+    await vi.waitFor(() => expect(releases).toHaveLength(2));
+    releases[0]!();
+    await first; // the stale load settles while load 2 is still open
+    const third = store.get('old'); // must join load 2, not start a load of its own
+    await new Promise(resolve => setTimeout(resolve, 25));
+    releases[1]!();
+    await second;
+    await store.put('new', ['kept']); // committed after load 2 published
+    for (const release of releases.slice(2)) release(); // a late load that read the file before the write
+    await third;
+
+    expect(releases).toHaveLength(2);
+    expect(await store.get('new')).toEqual(['kept']);
+  });
+
   it('reads after a successful write see the new value', async () => {
     const store = await seeded();
     await store.put('new', ['fresh']);
