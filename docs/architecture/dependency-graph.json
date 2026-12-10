@@ -10829,6 +10829,12 @@
             ]
           },
           {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
+            ]
+          },
+          {
             "file": "./RecursiveChildren.js",
             "imports": [
               "ChildFactoryContext",
@@ -32232,7 +32238,7 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 140869,
+    "totalLinesOfCode": 140871,
     "totalExports": 3137,
     "totalClasses": 310,
     "totalInterfaces": 884,

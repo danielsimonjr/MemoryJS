@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1117
+**Total files**: 1118
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 652 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 653 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1117** | |
+| **Total** | **1118** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 2 |
 | `examples` | 15 |
 | `src` | 433 |
-| `tests` | 652 |
+| `tests` | 653 |
 | `tools` | 10 |
 
 ## All files
@@ -161,7 +161,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/RecursiveChildren.ts` | src | reachable | 120 |
 | `src/agent/learning/RecursiveDrive.ts` | src | reachable | 421 |
 | `src/agent/learning/RecursiveEvaluate.ts` | src | reachable | 82 |
-| `src/agent/learning/RecursiveLearner.ts` | src | reachable | 489 |
+| `src/agent/learning/RecursiveLearner.ts` | src | reachable | 491 |
 | `src/agent/learning/RecursiveLearnerState.ts` | src | reachable | 430 |
 | `src/agent/learning/RecursiveMerge.ts` | src | reachable | 231 |
 | `src/agent/learning/RecursivePlan.ts` | src | reachable | 159 |
@@ -668,6 +668,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/LearningTrace.test.ts` | tests | test | 268 |
 | `tests/unit/agent/learning/llmJson.raceAbort.test.ts` | tests | test | 68 |
 | `tests/unit/agent/learning/loadTasksByIds.test.ts` | tests | test | 141 |
+| `tests/unit/agent/learning/RecursiveBaselineIds.test.ts` | tests | test | 28 |
 | `tests/unit/agent/learning/RecursiveCriteria.test.ts` | tests | test | 46 |
 | `tests/unit/agent/learning/recursiveFixtures.ts` | tests | test | 187 |
 | `tests/unit/agent/learning/RecursiveLearner.test.ts` | tests | test | 209 |

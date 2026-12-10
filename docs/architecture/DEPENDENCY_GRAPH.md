@@ -2638,6 +2638,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./RecursiveDrive.js` | `driveRun, failedSummary, initialRecursiveState, wallClockStop` | Import |
 | `./RecursiveMerge.js` | `buildChildOutcomes, mergeOutcomeOf, publishAccepted, reflectChildrenOf, settleRound, validateAndApplyMerge` | Import |
 | `./RecursiveEvaluate.js` | `evaluateLive` | Import |
+| `../../utils/ownValue.js` | `ownValue` | Import |
 | `./RecursiveChildren.js` | `ChildFactoryContext, createChildRun, leafOver, recursiveOver` | Import |
 
 **Exports:**
@@ -7946,7 +7947,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/types/skills` | 1 file | 34 files |
 | `src/core/context/AgentMemoryFacade` | 33 files | 1 file |
 | `src/agent/knowledge/KnowledgeRepository` | 12 files | 19 files |
-| `src/agent/learning/RecursiveLearner` | 23 files | 7 files |
+| `src/agent/learning/RecursiveLearner` | 24 files | 7 files |
 | `src/utils/textSimilarity` | 0 files | 30 files |
 | `src/cli/commands/helpers` | 5 files | 24 files |
 | `src/agent/bootstrap/Bootstrapper` | 25 files | 3 files |
@@ -8222,7 +8223,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 140869 |
+| Total Lines of Code | 140871 |
 | Total Exports | 3137 |
 | Total Re-exports | 1866 |
 | Total Classes | 310 |

@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1117,
+  "totalFiles": 1118,
   "byDisposition": {
     "reachable": 429,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 652,
+    "test": 653,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 433,
-    "tests": 652,
+    "tests": 653,
     "tools": 10,
     "config": 2
   },
@@ -865,7 +865,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 489
+      "loc": 491
     },
     {
       "file": "src/agent/learning/RecursiveLearnerState.ts",
@@ -4408,6 +4408,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 141
+    },
+    {
+      "file": "tests/unit/agent/learning/RecursiveBaselineIds.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 28
     },
     {
       "file": "tests/unit/agent/learning/RecursiveCriteria.test.ts",

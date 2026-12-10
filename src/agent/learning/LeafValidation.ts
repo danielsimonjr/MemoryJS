@@ -109,7 +109,7 @@ export async function validateStep(env: LeafEnv, ctx: Ctx, full: FullAnswers): P
   }
   return {
     kind: 'judge',
-    answers: pending.map((task) => ({ task, ...judgeInput(full, task.id, v.answers[task.id]) })),
+    answers: pending.map((task) => ({ task, ...judgeInput(full, task.id, ownValue(v.answers, task.id)) })),
   };
 }
 
