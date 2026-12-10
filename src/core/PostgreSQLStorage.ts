@@ -282,9 +282,9 @@ export class PostgreSQLStorage implements IGraphStorage {
       content_hash: entity.contentHash ?? null,
       valid_from: entity.validFrom ?? null,
       valid_until: entity.validUntil ?? null,
-      observation_meta: entity.observationMeta ?? null,
+      observation_meta: jsonParam(entity.observationMeta),
       lifecycle_status: entity.lifecycleStatus ?? null,
-      extra: Object.keys(extra).length > 0 ? extra : null,
+      extra: Object.keys(extra).length > 0 ? jsonParam(extra) : null,
     };
   }
 
@@ -529,8 +529,8 @@ export class PostgreSQLStorage implements IGraphStorage {
       const tuples = relations.slice(start, start + batchSize).map(relation => {
         const first = params.length + 1;
         const { from, to, relationType, metadata, createdAt, lastModified, weight, confidence, properties, ...extra } = relation;
-        params.push(from, to, relationType, metadata ?? null, createdAt ?? null, lastModified ?? null,
-          weight ?? null, confidence ?? null, properties ?? null, Object.keys(extra).length ? extra : null);
+        params.push(from, to, relationType, jsonParam(metadata), createdAt ?? null, lastModified ?? null,
+          weight ?? null, confidence ?? null, jsonParam(properties), Object.keys(extra).length ? jsonParam(extra) : null);
         return `(${RELATION_COLUMNS.map((_, index) => `$${first + index}`).join(', ')})`;
       });
       await db.query(
@@ -739,6 +739,17 @@ export class PostgreSQLStorage implements IGraphStorage {
       this.pool = null;
     }
   }
+}
+
+/**
+ * Parameter value for a JSONB column: JSON text, or NULL.
+ *
+ * `pg` turns a JS array into a PostgreSQL array literal, which a JSONB column rejects with
+ * "invalid input syntax for type json" (`observationMeta` is an array of objects). It turns an
+ * object into JSON text. Sending JSON text for every JSONB value treats both cases the same.
+ */
+function jsonParam(value: unknown): string | null {
+  return value === undefined || value === null ? null : JSON.stringify(value);
 }
 
 /**
