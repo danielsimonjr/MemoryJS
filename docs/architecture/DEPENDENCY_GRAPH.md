@@ -252,6 +252,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/schema.js` | `z` | Import |
 | `../agent/harness/InteractionLogFormat.js` | `INTERACTION_KINDS` | Import |
 | `../utils/ownValue.js` | `UNSAFE_RECORD_KEYS` | Import |
+| `../agent/evaluation/feedbackScoring.js` | `firstDuplicateCriterionId` | Import |
 
 **Exports:**
 - Constants: `knowledgeLoadSchema`, `skillsPublishSchema`, `skillsImportSchema`, `learnStartSchema`, `traceIdSchema`, `learnSubmitSchema`, `submitChildSchema`, `logAppendSchema`, `logSelectSchema`, `evalRunSchema`
@@ -1573,6 +1574,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../procedural/graph/CompletionProvider.js` | `PGCompletionProvider` | Import (type-only) |
 | `../evaluation/RubricAudit.js` | `auditRubrics, RubricIssue` | Import |
+| `../evaluation/feedbackScoring.js` | `firstDuplicateCriterionId` | Import |
 | `../learning/llmJson.js` | `ABORTED, describeError, fencedText, inlineSafe, raceAbort, extractJsonObject` | Import |
 | `../harness/ConcurrencyLimiter.js` | `AbortError` | Import |
 | `../../utils/logger.js` | `logger` | Import |
@@ -1756,7 +1758,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Interfaces: `TaskScore`
-- Functions: `failedFeedback`, `firstResultFor`, `feedbackFromCriteria`, `effectiveWeight`, `mean`, `scoreTask`, `aggregate`
+- Functions: `failedFeedback`, `firstResultFor`, `firstDuplicateCriterionId`, `feedbackFromCriteria`, `effectiveWeight`, `mean`, `scoreTask`, `aggregate`
 - Constants: `UNCATEGORIZED`
 
 ---
@@ -2252,6 +2254,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../utils/logger.js` | `logger` | Import |
 | `./llmJson.js` | `ABORTED, describeError, extractJsonObject, fencedText, raceAbort` | Import |
 | `../harness/ConcurrencyLimiter.js` | `AbortError` | Import |
+| `../evaluation/feedbackScoring.js` | `firstResultFor` | Import |
 
 **Exports:**
 - Classes: `Diagnoser`
@@ -2401,6 +2404,7 @@ Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-
 | `./LearningTrace.js` | `LearningTrace` | Import (type-only) |
 | `./LeafLearnerStore.js` | `LeafRunOptions` | Import (type-only) |
 | `../../utils/ownValue.js` | `UNSAFE_RECORD_KEYS` | Import |
+| `../evaluation/feedbackScoring.js` | `firstDuplicateCriterionId` | Import |
 | `./Diagnoser.js` | `FailureDedupStore` | Import (type-only) |
 | `./types.js` | `LoadedKnowledge` | Import (type-only) |
 
@@ -8214,12 +8218,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 140799 |
-| Total Exports | 3135 |
+| Total Lines of Code | 140840 |
+| Total Exports | 3136 |
 | Total Re-exports | 1866 |
 | Total Classes | 310 |
 | Total Interfaces | 884 |
-| Total Functions | 744 |
+| Total Functions | 745 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 887 |

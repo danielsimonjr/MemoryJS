@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 433,
     "totalModules": 12,
-    "totalExports": 3135
+    "totalExports": 3136
   },
   "entryPoints": [
     {
@@ -694,6 +694,12 @@
             "file": "../utils/ownValue.js",
             "imports": [
               "UNSAFE_RECORD_KEYS"
+            ]
+          },
+          {
+            "file": "../agent/evaluation/feedbackScoring.js",
+            "imports": [
+              "firstDuplicateCriterionId"
             ]
           }
         ],
@@ -5219,6 +5225,12 @@
             ]
           },
           {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "firstDuplicateCriterionId"
+            ]
+          },
+          {
             "file": "../learning/llmJson.js",
             "imports": [
               "ABORTED",
@@ -5865,6 +5877,7 @@
           "UNCATEGORIZED",
           "failedFeedback",
           "firstResultFor",
+          "firstDuplicateCriterionId",
           "feedbackFromCriteria",
           "effectiveWeight",
           "mean",
@@ -5877,6 +5890,7 @@
         "functions": [
           "failedFeedback",
           "firstResultFor",
+          "firstDuplicateCriterionId",
           "feedbackFromCriteria",
           "effectiveWeight",
           "mean",
@@ -9152,6 +9166,12 @@
             "imports": [
               "AbortError"
             ]
+          },
+          {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "firstResultFor"
+            ]
           }
         ],
         "exports": [
@@ -9749,6 +9769,12 @@
             "file": "../../utils/ownValue.js",
             "imports": [
               "UNSAFE_RECORD_KEYS"
+            ]
+          },
+          {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "firstDuplicateCriterionId"
             ]
           },
           {
@@ -32184,11 +32210,11 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 140799,
-    "totalExports": 3135,
+    "totalLinesOfCode": 140840,
+    "totalExports": 3136,
     "totalClasses": 310,
     "totalInterfaces": 884,
-    "totalFunctions": 744,
+    "totalFunctions": 745,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 209,

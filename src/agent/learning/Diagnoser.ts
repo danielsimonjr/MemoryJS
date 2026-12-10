@@ -36,6 +36,7 @@ import type { LoadedKnowledge } from './types.js';
 import { logger } from '../../utils/logger.js';
 import { ABORTED, describeError, extractJsonObject, fencedText, raceAbort } from './llmJson.js';
 import { AbortError } from '../harness/ConcurrencyLimiter.js';
+import { firstResultFor } from '../evaluation/feedbackScoring.js';
 
 /** Maximum lines read from each solver trace address. */
 const EXCERPT_LINES = 20;
@@ -147,8 +148,11 @@ function head(text: string, max: number, fallback: string): string {
  * @returns Failed criteria that exist in the rubric
  */
 function failedRubricCriteria(task: TaskRecord, feedback: Feedback): Criterion[] {
-  const failedIds = new Set(feedback.criteria.filter((c) => !c.pass).map((c) => c.criterionId));
-  return task.rubric.filter((c) => failedIds.has(c.id));
+  // The first result for an id decides, as in `firstResultFor`: a stored run can still repeat an id.
+  return task.rubric.filter((c) => {
+    const result = firstResultFor(feedback.criteria, c.id);
+    return result !== undefined && !result.pass;
+  });
 }
 
 /**

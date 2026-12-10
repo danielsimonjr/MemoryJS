@@ -69,6 +69,22 @@ function fakeProvider(outputs: string[]): { complete: ReturnType<typeof vi.fn>; 
 }
 
 describe('classifyFallback', () => {
+  it('reads the first result for a criterion id that the feedback repeats (a stored run)', () => {
+    const task = makeTask({
+      rubric: [{ id: 'c1', text: 'states revenue for Q3', kind: 'number', expected: 42 }],
+    });
+    const fb: Feedback = {
+      taskId: task.id,
+      criteria: [
+        { criterionId: 'c1', pass: true },
+        { criterionId: 'c1', pass: false },
+      ],
+      allPass: true,
+      source: 'judge',
+    };
+    expect(classifyFallback(task, fb, KNOWLEDGE)).toBe('ambiguous');
+  });
+
   it('classifies all-free failures as ambiguous', () => {
     const task = makeTask({ rubric: [{ id: 'c2', text: 'explains', kind: 'free' }] });
     const fb: Feedback = { taskId: task.id, criteria: [{ criterionId: 'c2', pass: false }], allPass: false, source: 'judge' };

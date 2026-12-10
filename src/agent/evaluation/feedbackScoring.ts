@@ -53,6 +53,23 @@ export function firstResultFor<T extends { criterionId: string }>(
 }
 
 /**
+ * The first criterion id that a rubric declares more than once. A repeated id has one result
+ * (the first, see {@link firstResultFor}), so a rubric must not repeat one. The adapter schema,
+ * `LeafLearner.start` and `PracticeTaskGenerator` all refuse a rubric through this check.
+ *
+ * @param rubric - Criteria of one task
+ * @returns The repeated id, or `undefined` when every id is distinct
+ */
+export function firstDuplicateCriterionId(rubric: readonly { id: string }[]): string | undefined {
+  const seen = new Set<string>();
+  for (const { id } of rubric) {
+    if (seen.has(id)) return id;
+    seen.add(id);
+  }
+  return undefined;
+}
+
+/**
  * Feedback for one task from judge results. Criteria missing from `criteria` fail with
  * `no judge result`; `null` (judge failed) fails every criterion. When the results repeat a
  * criterion id, the first result wins, as in {@link scoreTask}.

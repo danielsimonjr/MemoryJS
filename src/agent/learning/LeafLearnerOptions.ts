@@ -19,6 +19,7 @@ import type { KnowledgeRepository } from '../knowledge/KnowledgeRepository.js';
 import type { LearningTrace } from './LearningTrace.js';
 import type { LeafRunOptions } from './LeafLearnerStore.js';
 import { UNSAFE_RECORD_KEYS } from '../../utils/ownValue.js';
+import { firstDuplicateCriterionId } from '../evaluation/feedbackScoring.js';
 import type { FailureDedupStore } from './Diagnoser.js';
 import type { LoadedKnowledge } from './types.js';
 
@@ -129,7 +130,7 @@ export type LeafStartOptions = LearnOptions & {
  * @returns Run options and the ordered task ids.
  * @throws RangeError for an invalid budget (non-integer rounds; NaN, infinite, zero or negative
  *   tokens or wall-clock), empty, duplicate or reserved (`__proto__`, `constructor`, `prototype`)
- *   task ids, or non-integer knobs.
+ *   task ids, a rubric that repeats a criterion id, or non-integer knobs.
  */
 export function resolveOptions(opts: LeafStartOptions): { options: LeafRunOptions; taskIds: string[] } {
   const budget: LearningBudget = opts.budget;
@@ -148,6 +149,13 @@ export function resolveOptions(opts: LeafStartOptions): { options: LeafRunOption
   if (reserved !== undefined) {
     // The run keeps results, feedback and answers in plain objects keyed by task id; `__proto__` has no own entry there.
     throw new RangeError(`LeafLearner: task id ${reserved} is reserved (${[...UNSAFE_RECORD_KEYS].join(', ')})`);
+  }
+  const selected = new Set(opts.taskIds);
+  for (const task of opts.tasks) {
+    const repeated = selected.has(task.id) ? firstDuplicateCriterionId(task.rubric) : undefined;
+    if (repeated !== undefined) {
+      throw new RangeError(`LeafLearner: duplicate criterion id ${repeated} in the rubric of task ${task.id}`);
+    }
   }
   const sample = opts.validationSampleSize ?? DEFAULT_SAMPLE_SIZE;
   const repeats = opts.validationRepeats ?? 1;

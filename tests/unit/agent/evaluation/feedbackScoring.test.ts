@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { Evaluator, type Solver } from '../../../../src/agent/evaluation/Evaluator.js';
 import { DeterministicJudge } from '../../../../src/agent/evaluation/DeterministicJudge.js';
+import { firstDuplicateCriterionId } from '../../../../src/agent/evaluation/feedbackScoring.js';
 import { failedFeedback, feedbackFromCriteria, summarize } from '../../../../src/agent/learning/LeafLearnerStore.js';
 import { passesRubric } from '../../../../src/agent/learning/RevisionValidator.js';
 import type { Criterion, Feedback, TaskRecord } from '../../../../src/types/learning.js';
@@ -230,5 +231,16 @@ describe('a criterion id that repeats in the judge output', () => {
     const leaf = feedbackFromCriteria(t, results);
     expect(feedback[0]).toEqual(leaf);
     expect(metrics).toEqual(summarize([t], { t1: leaf }));
+  });
+});
+
+describe('firstDuplicateCriterionId', () => {
+  it('names the first id that a rubric repeats', () => {
+    expect(firstDuplicateCriterionId([{ id: 'a' }, { id: 'b' }, { id: 'b' }, { id: 'a' }])).toBe('b');
+  });
+
+  it('returns undefined for a rubric whose ids are distinct, and for an empty one', () => {
+    expect(firstDuplicateCriterionId([{ id: 'a' }, { id: 'b' }])).toBeUndefined();
+    expect(firstDuplicateCriterionId([])).toBeUndefined();
   });
 });

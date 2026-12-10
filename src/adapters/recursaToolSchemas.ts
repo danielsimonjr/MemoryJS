@@ -13,6 +13,7 @@
 import { z } from '../utils/schema.js';
 import { INTERACTION_KINDS } from '../agent/harness/InteractionLogFormat.js';
 import { UNSAFE_RECORD_KEYS } from '../utils/ownValue.js';
+import { firstDuplicateCriterionId } from '../agent/evaluation/feedbackScoring.js';
 
 /** Longest free text accepted for answers, content and notes (characters). */
 const MAX_TEXT_CHARS = 200_000;
@@ -45,7 +46,7 @@ const taskSchema = z
     rubric: z
       .array(criterionSchema)
       .max(200)
-      .refine((rubric) => new Set(rubric.map((c) => c.id)).size === rubric.length, 'criterion ids must be unique within a rubric'),
+      .refine((rubric) => firstDuplicateCriterionId(rubric) === undefined, 'criterion ids must be unique within a rubric'),
   })
   .strict();
 const tasksSchema = z

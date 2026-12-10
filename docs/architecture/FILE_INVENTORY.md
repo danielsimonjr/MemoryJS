@@ -70,7 +70,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/adapters/RateLimiter.ts` | src | reachable | 206 |
 | `src/adapters/RecursaToolAdapter.ts` | src | reachable | 302 |
 | `src/adapters/recursaToolBounds.ts` | src | reachable | 141 |
-| `src/adapters/recursaToolSchemas.ts` | src | reachable | 145 |
+| `src/adapters/recursaToolSchemas.ts` | src | reachable | 146 |
 | `src/adapters/recursaToolSupport.ts` | src | reachable | 250 |
 | `src/adapters/RestRouter.ts` | src | reachable | 751 |
 | `src/agent/AccessTracker.ts` | src | reachable | 479 |
@@ -85,7 +85,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/bootstrap/CorpusMapper.ts` | src | reachable | 550 |
 | `src/agent/bootstrap/ExplorationNotes.ts` | src | reachable | 396 |
 | `src/agent/bootstrap/index.ts` | src | reachable | 20 |
-| `src/agent/bootstrap/PracticeTaskGenerator.ts` | src | reachable | 351 |
+| `src/agent/bootstrap/PracticeTaskGenerator.ts` | src | reachable | 358 |
 | `src/agent/causal/CausalReasoner.ts` | src | reachable | 254 |
 | `src/agent/causal/index.ts` | src | reachable | 15 |
 | `src/agent/CognitiveLoadAnalyzer.ts` | src | reachable | 332 |
@@ -107,9 +107,9 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/EpisodicMemoryManager.ts` | src | reachable | 531 |
 | `src/agent/evaluation/DeterministicJudge.ts` | src | reachable | 227 |
 | `src/agent/evaluation/Evaluator.ts` | src | reachable | 277 |
-| `src/agent/evaluation/feedbackScoring.ts` | src | reachable | 158 |
+| `src/agent/evaluation/feedbackScoring.ts` | src | reachable | 175 |
 | `src/agent/evaluation/index.ts` | src | reachable | 10 |
-| `src/agent/evaluation/LLMRubricJudge.ts` | src | reachable | 233 |
+| `src/agent/evaluation/LLMRubricJudge.ts` | src | reachable | 237 |
 | `src/agent/evaluation/RubricAudit.ts` | src | reachable | 224 |
 | `src/agent/events/EventManager.ts` | src | reachable | 513 |
 | `src/agent/events/index.ts` | src | reachable | 20 |
@@ -140,7 +140,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/knowledge/ScratchKnowledge.ts` | src | reachable | 150 |
 | `src/agent/knowledgeContext.ts` | src | reachable | 116 |
 | `src/agent/learning/ChildKnowledgeOverlay.ts` | src | reachable | 291 |
-| `src/agent/learning/Diagnoser.ts` | src | reachable | 537 |
+| `src/agent/learning/Diagnoser.ts` | src | reachable | 541 |
 | `src/agent/learning/index.ts` | src | reachable | 63 |
 | `src/agent/learning/InProcessLearnHandler.ts` | src | reachable | 76 |
 | `src/agent/learning/KeyedMutex.ts` | src | reachable | 41 |
@@ -149,7 +149,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/LeafLearner.ts` | src | reachable | 414 |
 | `src/agent/learning/LeafLearnerContext.ts` | src | reachable | 296 |
 | `src/agent/learning/LeafLearnerDeps.ts` | src | reachable | 114 |
-| `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 191 |
+| `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 199 |
 | `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 281 |
 | `src/agent/learning/LeafRound.ts` | src | reachable | 295 |
 | `src/agent/learning/LeafValidation.ts` | src | reachable | 232 |
@@ -655,7 +655,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/KnowledgeEditor.test.ts` | tests | test | 308 |
 | `tests/unit/agent/learning/LeafAbortDedup.test.ts` | tests | test | 125 |
 | `tests/unit/agent/learning/LeafApply.test.ts` | tests | test | 233 |
-| `tests/unit/agent/learning/LeafCriterionIds.test.ts` | tests | test | 116 |
+| `tests/unit/agent/learning/LeafCriterionIds.test.ts` | tests | test | 122 |
 | `tests/unit/agent/learning/leafFixtures.ts` | tests | test | 196 |
 | `tests/unit/agent/learning/LeafLearner.test.ts` | tests | test | 210 |
 | `tests/unit/agent/learning/LeafLearnerBounds.test.ts` | tests | test | 113 |
