@@ -12,5 +12,7 @@ const pgModule = process.env.MEMORYJS_TEST_PG_MODULE;
 // than the 30 s of the default config.
 export default mergeConfig(base, defineConfig({
   resolve: { alias: pgModule ? { pg: pgModule } : {} },
-  test: { testTimeout: 120_000, hookTimeout: 120_000 },
+  // One test file at a time: a test may stop the server (postgres-resilience), which would break any
+  // file that runs at the same moment.
+  test: { testTimeout: 120_000, hookTimeout: 120_000, fileParallelism: false },
 }));

@@ -93,8 +93,8 @@ export async function terminateConnections(url: string): Promise<number> {
 
 function runPgCtl(args: string[]): void {
   if (!canControlServer) throw new Error('the test run does not control the server (use bun run test:postgres)');
-  const log = join(dirname(PG_DATA), 'server.log');
-  const fd = openSync(log, 'a');
+  // Not server.log: the running server holds that file open, and Windows refuses a second open.
+  const fd = openSync(join(dirname(PG_DATA), 'pg_ctl.test.log'), 'a');
   try {
     // Output goes to a file: a pipe would stay open while the server runs.
     const result = spawnSync(PG_CTL, ['-D', PG_DATA, ...args], { stdio: ['ignore', fd, fd], windowsHide: true, timeout: 90_000 });
