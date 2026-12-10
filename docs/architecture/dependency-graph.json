@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 433,
     "totalModules": 12,
-    "totalExports": 3139
+    "totalExports": 3142
   },
   "entryPoints": [
     {
@@ -8686,6 +8686,12 @@
             ]
           },
           {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
+          },
+          {
             "file": "../../types/skills.js",
             "imports": [
               "InstructionSetRecord",
@@ -11460,7 +11466,8 @@
           {
             "file": "../evaluation/feedbackScoring.js",
             "imports": [
-              "firstResultFor"
+              "firstResultFor",
+              "UNCATEGORIZED"
             ]
           },
           {
@@ -11524,6 +11531,12 @@
             "file": "../../utils/ownValue.js",
             "imports": [
               "ownValue"
+            ]
+          },
+          {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "UNCATEGORIZED"
             ]
           }
         ],
@@ -13342,6 +13355,12 @@
               "PGSnapshot"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../../../utils/ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
           }
         ],
         "exports": [
@@ -17353,13 +17372,16 @@
           {
             "module": "fs",
             "imports": [
-              "promises"
+              "promises",
+              "readFileSync",
+              "readdirSync"
             ]
           },
           {
             "module": "path",
             "imports": [
-              "dirname"
+              "dirname",
+              "join"
             ]
           }
         ],
@@ -17426,7 +17448,8 @@
             "file": "../utils/errors.js",
             "imports": [
               "EntityNotFoundError",
-              "DuplicateEntityError"
+              "DuplicateEntityError",
+              "StorageNotLoadedError"
             ]
           },
           {
@@ -29427,6 +29450,7 @@
           "InsufficientEntitiesError",
           "RefConflictError",
           "RefNotFoundError",
+          "StorageNotLoadedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "LowEntropyContentError",
@@ -29448,6 +29472,7 @@
           "InsufficientEntitiesError",
           "RefConflictError",
           "RefNotFoundError",
+          "StorageNotLoadedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "LowEntropyContentError",
@@ -29525,7 +29550,14 @@
         "description": "Graph copy and ownership helpers.",
         "externalDependencies": [],
         "nodeDependencies": [],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./ownValue.js",
+            "imports": [
+              "setOwnValue"
+            ]
+          }
+        ],
         "exports": [
           "deepCopyPlain",
           "deepFreeze",
@@ -29595,6 +29627,7 @@
               "OperationCancelledError",
               "RefConflictError",
               "RefNotFoundError",
+              "StorageNotLoadedError",
               "AttributionRequiredError",
               "VersionConflictError",
               "ErrorOptions"
@@ -30128,6 +30161,7 @@
           "OperationCancelledError",
           "RefConflictError",
           "RefNotFoundError",
+          "StorageNotLoadedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "ErrorOptions",
@@ -30441,6 +30475,7 @@
           "OperationCancelledError",
           "RefConflictError",
           "RefNotFoundError",
+          "StorageNotLoadedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "ErrorOptions",
@@ -30913,9 +30948,11 @@
         "internalDependencies": [],
         "exports": [
           "UNSAFE_RECORD_KEYS",
+          "setOwnValue",
           "ownValue"
         ],
         "functions": [
+          "setOwnValue",
           "ownValue"
         ],
         "constants": [
@@ -32250,15 +32287,15 @@
   "statistics": {
     "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 139175,
-    "totalExports": 3139,
-    "totalClasses": 310,
+    "totalLinesOfCode": 139317,
+    "totalExports": 3142,
+    "totalClasses": 311,
     "totalInterfaces": 884,
-    "totalFunctions": 746,
+    "totalFunctions": 747,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 210,
-    "totalReExports": 1867,
+    "totalReExports": 1868,
     "totalTypeOnlyImports": 887,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,

@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 433
   totalModules: 12
-  totalExports: 3139
+  totalExports: 3142
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -6044,6 +6044,9 @@ modules:
         - file: ../../utils/tokenEstimate.js
           imports:
             - estimateTokensFromText
+        - file: ../../utils/ownValue.js
+          imports:
+            - setOwnValue
         - file: ../../types/skills.js
           imports:
             - InstructionSetRecord
@@ -7877,6 +7880,7 @@ modules:
         - file: ../evaluation/feedbackScoring.js
           imports:
             - firstResultFor
+            - UNCATEGORIZED
         - file: ../harness/ConcurrencyLimiter.js
           imports:
             - AbortError
@@ -7921,6 +7925,9 @@ modules:
         - file: ../../utils/ownValue.js
           imports:
             - ownValue
+        - file: ../evaluation/feedbackScoring.js
+          imports:
+            - UNCATEGORIZED
       exports:
         - CONCRETE_SPLITS
         - preferredSplitOf
@@ -9164,6 +9171,9 @@ modules:
           imports:
             - PGSnapshot
           typeOnly: true
+        - file: ../../../utils/ownValue.js
+          imports:
+            - setOwnValue
       exports:
         - canonicalJson
         - sha256Hex
@@ -11861,9 +11871,12 @@ modules:
         - module: fs
           imports:
             - promises
+            - readFileSync
+            - readdirSync
         - module: path
           imports:
             - dirname
+            - join
       internalDependencies:
         - file: ../utils/graphCopy.js
           imports:
@@ -11906,6 +11919,7 @@ modules:
           imports:
             - EntityNotFoundError
             - DuplicateEntityError
+            - StorageNotLoadedError
         - file: ../utils/logger.js
           imports:
             - logger
@@ -20363,6 +20377,7 @@ modules:
         - InsufficientEntitiesError
         - RefConflictError
         - RefNotFoundError
+        - StorageNotLoadedError
         - AttributionRequiredError
         - VersionConflictError
         - LowEntropyContentError
@@ -20383,6 +20398,7 @@ modules:
         - InsufficientEntitiesError
         - RefConflictError
         - RefNotFoundError
+        - StorageNotLoadedError
         - AttributionRequiredError
         - VersionConflictError
         - LowEntropyContentError
@@ -20442,7 +20458,10 @@ modules:
       description: Graph copy and ownership helpers.
       externalDependencies: []
       nodeDependencies: []
-      internalDependencies: []
+      internalDependencies:
+        - file: ./ownValue.js
+          imports:
+            - setOwnValue
       exports:
         - deepCopyPlain
         - deepFreeze
@@ -20498,6 +20517,7 @@ modules:
             - OperationCancelledError
             - RefConflictError
             - RefNotFoundError
+            - StorageNotLoadedError
             - AttributionRequiredError
             - VersionConflictError
             - ErrorOptions
@@ -20920,6 +20940,7 @@ modules:
         - OperationCancelledError
         - RefConflictError
         - RefNotFoundError
+        - StorageNotLoadedError
         - AttributionRequiredError
         - VersionConflictError
         - ErrorOptions
@@ -21232,6 +21253,7 @@ modules:
         - OperationCancelledError
         - RefConflictError
         - RefNotFoundError
+        - StorageNotLoadedError
         - AttributionRequiredError
         - VersionConflictError
         - ErrorOptions
@@ -21656,8 +21678,10 @@ modules:
       internalDependencies: []
       exports:
         - UNSAFE_RECORD_KEYS
+        - setOwnValue
         - ownValue
       functions:
+        - setOwnValue
         - ownValue
       constants:
         - UNSAFE_RECORD_KEYS
@@ -22753,15 +22777,15 @@ reachability:
 statistics:
   totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 139175
-  totalExports: 3139
-  totalClasses: 310
+  totalLinesOfCode: 139317
+  totalExports: 3142
+  totalClasses: 311
   totalInterfaces: 884
-  totalFunctions: 746
+  totalFunctions: 747
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 210
-  totalReExports: 1867
+  totalReExports: 1868
   totalTypeOnlyImports: 887
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
