@@ -22,6 +22,7 @@ import { EntitySchema, CreateEntitySchema, RelationSchema, type SafeParseSchema 
 import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/persistedEntityFields.js';
 import { setOwnValue } from '../utils/ownValue.js';
 import { CSV_ENTITY_HEADER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow, joinList, splitList } from './csvFormat.js';
+import { mdCode, mdText } from './markdownText.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { durableWriteFile } from '../utils/durableWriteFile.js';
 import { SkillManager } from '../agent/skills/SkillManager.js';
@@ -993,12 +994,12 @@ export class IOManager {
     ];
 
     for (const entity of graph.entities) {
-      lines.push(`### ${entity.name}`, '', `- **Type:** ${entity.entityType}`);
-      if (entity.tags?.length) lines.push(`- **Tags:** ${entity.tags.map(t => `\`${t}\``).join(', ')}`);
+      lines.push(`### ${mdText(entity.name)}`, '', `- **Type:** ${mdText(entity.entityType)}`);
+      if (entity.tags?.length) lines.push(`- **Tags:** ${entity.tags.map(mdCode).join(', ')}`);
       if (entity.importance !== undefined) lines.push(`- **Importance:** ${entity.importance}/10`);
       if (entity.observations.length > 0) {
         lines.push('', '**Observations:**');
-        for (const obs of entity.observations) lines.push(`- ${obs}`);
+        for (const obs of entity.observations) lines.push(`- ${mdText(obs)}`);
       }
       lines.push('');
     }
@@ -1006,7 +1007,7 @@ export class IOManager {
     if (graph.relations.length > 0) {
       lines.push('## Relations', '');
       for (const relation of graph.relations) {
-        lines.push(`- **${relation.from}** → *${relation.relationType}* → **${relation.to}**`);
+        lines.push(`- **${mdText(relation.from)}** → *${mdText(relation.relationType)}* → **${mdText(relation.to)}**`);
       }
       lines.push('');
     }
