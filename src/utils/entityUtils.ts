@@ -704,11 +704,20 @@ export function sanitizeObject<T extends Record<string, unknown>>(obj: T): Parti
  * CSV formula injection dangerous characters.
  * These can cause spreadsheet applications to execute formulas.
  */
-const CSV_FORMULA_CHARS = new Set(['=', '+', '-', '@', '\t', '\r']);
+const CSV_FORMULA_CHARS = new Set(['=', '+', '-', '@', '\t', '\r', '\n']);
+
+/** True when the text is a run of apostrophes (maybe empty) and then a formula character. */
+function hasGuardedStart(str: string): boolean {
+  let i = 0;
+  while (str[i] === "'") i++;
+  return i < str.length && CSV_FORMULA_CHARS.has(str[i]);
+}
 
 /**
  * Escapes a CSV field to prevent formula injection attacks.
  * Prepends a single quote to values that start with dangerous characters.
+ * A value that starts with apostrophes and then a dangerous character gets one more apostrophe,
+ * so that `unescapeCsvFormula` can tell a value that has the guard from one that does not.
  *
  * @param field - The field value to escape
  * @returns Escaped field value safe for CSV export
@@ -716,18 +725,26 @@ const CSV_FORMULA_CHARS = new Set(['=', '+', '-', '@', '\t', '\r']);
  * @example
  * ```typescript
  * escapeCsvFormula('=SUM(A1:A10)'); // "'=SUM(A1:A10)"
+ * escapeCsvFormula("'=x"); // "''=x"
  * escapeCsvFormula('normal text'); // 'normal text'
  * ```
  */
 export function escapeCsvFormula(field: string | undefined | null): string {
   if (field === undefined || field === null) return '';
   const str = String(field);
+  return hasGuardedStart(str) ? "'" + str : str;
+}
 
-  // Prefix with single quote if starts with dangerous character
-  if (str.length > 0 && CSV_FORMULA_CHARS.has(str[0])) {
-    return "'" + str;
-  }
-  return str;
+/**
+ * Undoes `escapeCsvFormula`: removes one leading apostrophe from a value that has apostrophes and
+ * then a dangerous character. Every other value is returned as it is, so
+ * `unescapeCsvFormula(escapeCsvFormula(x)) === x` for every string `x`.
+ *
+ * @param cell - The cell text that a CSV reader returns
+ * @returns The value that the writer escaped
+ */
+export function unescapeCsvFormula(cell: string): string {
+  return cell[0] === "'" && hasGuardedStart(cell) ? cell.slice(1) : cell;
 }
 
 /**
@@ -742,7 +759,8 @@ export function escapeCsvFormula(field: string | undefined | null): string {
  */
 export function escapeCsvCell(value: string | undefined | null, options?: { alwaysQuote?: boolean }): string {
   const s = escapeCsvFormula(value);
-  if (options?.alwaysQuote || s.includes(',') || s.includes('"') || s.includes('\n')) {
+  // A cell with a separator, a quote, a line break or white space at an edge is quoted, so a reader keeps it whole.
+  if (options?.alwaysQuote || s.includes(',') || s.includes('"') || s.includes('\n') || /^\s|\s$/.test(s)) {
     return `"${s.replace(/"/g, '""')}"`;
   }
   return s;

@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1138,
+  "totalFiles": 1168,
   "byDisposition": {
-    "reachable": 429,
+    "reachable": 432,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 672,
+    "test": 699,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 433,
-    "tests": 672,
+    "src": 436,
+    "tests": 699,
     "tools": 10,
     "config": 3
   },
@@ -1852,7 +1852,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2040
+      "loc": 1981
     },
     {
       "file": "src/core/GraphTraversal.ts",
@@ -1916,6 +1916,13 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 196
+    },
+    {
+      "file": "src/core/persistedEntityFields.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 74
     },
     {
       "file": "src/core/PostgreSQLStorage.ts",
@@ -1992,7 +1999,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 763
+      "loc": 766
     },
     {
       "file": "src/core/TransitionLedger.ts",
@@ -2107,6 +2114,13 @@
       "loc": 211
     },
     {
+      "file": "src/features/csvFormat.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 104
+    },
+    {
       "file": "src/features/FactExtractor.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
@@ -2139,7 +2153,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1444
+      "loc": 1707
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -2147,6 +2161,13 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 150
+    },
+    {
+      "file": "src/features/markdownText.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 44
     },
     {
       "file": "src/features/ObservableDataModelAdapter.ts",
@@ -2174,7 +2195,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 168
+      "loc": 191
     },
     {
       "file": "src/features/TagManager.ts",
@@ -2769,7 +2790,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2610
+      "loc": 2616
     },
     {
       "file": "src/utils/AsyncMutex.ts",
@@ -2874,7 +2895,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 894
+      "loc": 912
     },
     {
       "file": "src/utils/EntityValidator.ts",
@@ -3077,14 +3098,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1658
+      "loc": 1663
     },
     {
       "file": "src/utils/schemas.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 855
+      "loc": 922
     },
     {
       "file": "src/utils/SchemaValidator.ts",
@@ -3203,7 +3224,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 496
+      "loc": 493
     },
     {
       "file": "tests/examples/examples.test.ts",
@@ -3441,7 +3462,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 227
+      "loc": 229
     },
     {
       "file": "tests/integration/transaction-isolation.test.ts",
@@ -5439,6 +5460,13 @@
       "loc": 115
     },
     {
+      "file": "tests/unit/core/batch-prospective-fields.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 48
+    },
+    {
       "file": "tests/unit/core/BatchTransaction.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6195,6 +6223,13 @@
       "loc": 521
     },
     {
+      "file": "tests/unit/core/update-entity-prospective-fields.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 145
+    },
+    {
       "file": "tests/unit/core/write-path-delta.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6349,6 +6384,13 @@
       "loc": 747
     },
     {
+      "file": "tests/unit/features/helpers/strictXml.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 43
+    },
+    {
       "file": "tests/unit/features/ingest-provenance-modes.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6377,6 +6419,48 @@
       "loc": 83
     },
     {
+      "file": "tests/unit/features/IOManager.backendRoundTrip.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 74
+    },
+    {
+      "file": "tests/unit/features/IOManager.csvEdgeCases.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 89
+    },
+    {
+      "file": "tests/unit/features/IOManager.csvRoundTrip.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 233
+    },
+    {
+      "file": "tests/unit/features/IOManager.dotLabels.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 93
+    },
+    {
+      "file": "tests/unit/features/IOManager.formatVersion.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 102
+    },
+    {
+      "file": "tests/unit/features/IOManager.gexfAttributes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 26
+    },
+    {
       "file": "tests/unit/features/IOManager.graphmlDataValue.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6391,11 +6475,88 @@
       "loc": 83
     },
     {
+      "file": "tests/unit/features/IOManager.importWarnings.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 73
+    },
+    {
+      "file": "tests/unit/features/IOManager.jsonRoundTrip.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 163
+    },
+    {
+      "file": "tests/unit/features/IOManager.largeGraph.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 92
+    },
+    {
+      "file": "tests/unit/features/IOManager.legacyFormat.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 89
+    },
+    {
+      "file": "tests/unit/features/IOManager.listEscaping.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 73
+    },
+    {
+      "file": "tests/unit/features/IOManager.markdownEscaping.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 92
+    },
+    {
+      "file": "tests/unit/features/IOManager.markupEscaping.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 129
+    },
+    {
+      "file": "tests/unit/features/IOManager.mermaidSafety.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 89
+    },
+    {
+      "file": "tests/unit/features/IOManager.nodeIds.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 150
+    },
+    {
+      "file": "tests/unit/features/IOManager.propertyRoundTrip.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 197
+    },
+    {
       "file": "tests/unit/features/IOManager.rdf-export.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
       "loc": 290
+    },
+    {
+      "file": "tests/unit/features/IOManager.relationProperties.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 70
     },
     {
       "file": "tests/unit/features/IOManager.test.ts",
@@ -6405,11 +6566,25 @@
       "loc": 1778
     },
     {
+      "file": "tests/unit/features/IOManager.visualizePathGuard.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 77
+    },
+    {
       "file": "tests/unit/features/IOManager.xmlGoldens.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 236
+      "loc": 242
+    },
+    {
+      "file": "tests/unit/features/IOManager.xmlIllegalChars.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 81
     },
     {
       "file": "tests/unit/features/ObservableDataModelAdapter.test.ts",
@@ -6459,6 +6634,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 184
+    },
+    {
+      "file": "tests/unit/features/StreamingExporter.importable.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 77
     },
     {
       "file": "tests/unit/features/StreamingExporter.test.ts",
@@ -7343,6 +7525,13 @@
       "loc": 672
     },
     {
+      "file": "tests/unit/utils/blankNames.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 67
+    },
+    {
       "file": "tests/unit/utils/boundedTopK.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -7397,6 +7586,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 551
+    },
+    {
+      "file": "tests/unit/utils/csvFormulaGuard.linefeed.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 32
     },
     {
       "file": "tests/unit/utils/definedOnly.test.ts",
@@ -7543,7 +7739,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 640
+      "loc": 656
     },
     {
       "file": "tests/unit/utils/helpers/schemaParityFormat.ts",
@@ -7665,6 +7861,13 @@
       "loc": 105
     },
     {
+      "file": "tests/unit/utils/prospectiveSchemas.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 25
+    },
+    {
       "file": "tests/unit/utils/protoKeyCopies.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -7733,6 +7936,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 221
+    },
+    {
+      "file": "tests/unit/utils/schema.shape.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 38
     },
     {
       "file": "tests/unit/utils/schemas.safeParseSchema.test.ts",

@@ -15,10 +15,17 @@ import {
   compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress,
   validateFilePath, sanitizeObject, formatZodErrors,
 } from '../utils/index.js';
-import { escapeCsvCell, escapeRegExp } from '../utils/entityUtils.js';
+import { escapeRegExp, unescapeCsvFormula } from '../utils/entityUtils.js';
 import { StreamingExporter, type StreamResult } from './StreamingExporter.js';
 import { BackupManager } from './BackupManager.js';
-import { EntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
+import { EntitySchema, CreateEntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
+import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/persistedEntityFields.js';
+import { setOwnValue } from '../utils/ownValue.js';
+import {
+  CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, newerFormatWarning,
+  csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy,
+} from './csvFormat.js';
+import { mdCode, mdText } from './markdownText.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { durableWriteFile } from '../utils/durableWriteFile.js';
 import { SkillManager } from '../agent/skills/SkillManager.js';
@@ -110,7 +117,7 @@ export interface SplitResult {
   sessions: Array<{ index: number; messageCount: number; preview: string }>;
 }
 
-/** Options for the HTML graph visualization; without `outputPath` the HTML is only returned. */
+/** Options for the HTML graph visualization; without `outputPath` the HTML is only returned, and a `..` segment in it is refused. */
 export interface VisualizeOptions { maxEntities?: number; projectId?: string; outputPath?: string; title?: string }
 
 /** Optional managers and governance hooks that an `IOManager` uses for writes. */
@@ -126,6 +133,7 @@ const MAX_IMPORT_ITEMS = 100000;
 const TURTLE_ECHARS: Record<string, string> = { '\n': '\\n', '\r': '\\r', '\t': '\\t', '\b': '\\b', '\f': '\\f' };
 // [id, scope, attr.name, attr.type] of the GraphML <key> elements.
 const GRAPHML_KEYS = [
+  [GRAPHML_FORMAT_KEY, 'graph', GRAPHML_FORMAT_NAME, 'int'],
   ['d0', 'node', 'entityType', 'string'], ['d1', 'node', 'observations', 'string'],
   ['d2', 'node', 'createdAt', 'string'], ['d3', 'node', 'lastModified', 'string'],
   ['d4', 'node', 'tags', 'string'], ['d5', 'node', 'importance', 'double'],
@@ -133,6 +141,8 @@ const GRAPHML_KEYS = [
   ['e2', 'edge', 'lastModified', 'string'],
 ];
 
+/** A parsed import: the graph, and one message for each record that was read but not kept. */
+type ParsedImport = KnowledgeGraph & { errors?: string[]; warnings?: string[] };
 type Chunk = IngestInput['messages'];
 type Distiller = import('../agent/reconstruction/MemoryDistiller.js').MemoryDistiller;
 
@@ -159,10 +169,44 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-/** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`. */
-function escapeXml(str: string | undefined | null): string {
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+// eslint-disable-next-line no-control-regex -- the XML 1.0 Char production is the point
+const XML_ILLEGAL = /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
+/** XML 1.0 refuses U+0000 to U+0008, U+000B, U+000C, U+000E to U+001F, U+FFFE, U+FFFF and a lone surrogate, even as a character reference: each becomes U+FFFD. */
+const xmlLegal = (text: string): string => text.replace(XML_ILLEGAL, '\uFFFD');
+
+/** URI component of a name; a lone surrogate becomes U+FFFD first, because `encodeURIComponent` throws on it. */
+const uriPart = (text: string): string => encodeURIComponent(text.replace(LONE_SURROGATE, '\uFFFD'));
+
+/** Words that the Mermaid flowchart grammar reads as a keyword when they stand where a node id stands, in any letter case. */
+const MERMAID_KEYWORD = /^(end|graph|subgraph|flowchart|class|classDef|click|style|linkStyle|default|direction)$/i;
+
+/** A node id that the flowchart grammar can misread: a keyword, or a first character that is a digit. */
+const isFragileMermaidId = (id: string): boolean => MERMAID_KEYWORD.test(id) || /^[0-9]/.test(id);
+
+// Characters that a quoted Mermaid label must write as an entity code (`#59;`, `#quot;`).
+const MERMAID_ENTITY: Record<string, string> = {
+  '"': 'quot', '#': '35', '&': 'amp', ';': '59', '`': '96', '[': '91', ']': '93', '(': '40', ')': '41',
+  '{': '123', '}': '125', '<': 'lt', '>': 'gt',
+};
+
+/** Text of a quoted Mermaid label: each line break becomes `<br/>` and each fragile character becomes its entity code. */
+const escapeMermaidLabel = (text: string): string =>
+  text.split(/\r\n|[\r\n]/).map(part => part.replace(/["#&;`[\](){}<>]/g, c => `#${MERMAID_ENTITY[c]};`)).join('<br/>');
+
+const XML_ATTR_WHITESPACE: Record<string, string> = { '\t': '&#9;', '\n': '&#10;', '\r': '&#13;' };
+
+/**
+ * Escape an XML attribute value: as `escapeXml`, and a tab, a line feed or a carriage return becomes a character
+ * reference, because an XML parser replaces each of them with a space in an attribute value.
+ */
+const escapeXmlAttr = (str: string): string => escapeXml(str).replace(/[\t\n\r]/g, c => XML_ATTR_WHITESPACE[c]);
+
+/** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`, a number keeps its digits. */
+function escapeXml(str: string | number | undefined | null): string {
   if (str === undefined || str === null) return '';
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return xmlLegal(String(str)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 }
 
@@ -176,10 +220,9 @@ function stringifyForInlineScript(value: unknown): string {
 }
 
 const errorMessage = (err: unknown): string => (err instanceof Error ? err.message : String(err));
-const splitList = (text: string): string[] => text.split(';').map(item => item.trim()).filter(item => item);
 const relationKey = (r: Relation): string => `${r.from}|${r.to}|${r.relationType}`;
-const importResult = (errors: string[] = []): ImportResult => ({
-  entitiesAdded: 0, entitiesSkipped: 0, entitiesUpdated: 0, relationsAdded: 0, relationsSkipped: 0, errors,
+const importResult = (errors: string[] = [], warnings: string[] = []): ImportResult => ({
+  entitiesAdded: 0, entitiesSkipped: 0, entitiesUpdated: 0, relationsAdded: 0, relationsSkipped: 0, errors, warnings,
 });
 
 /** Name and type line, plus a tag line when tags exist; the DOT and Mermaid exporters join these. */
@@ -204,27 +247,93 @@ function importCountError(kind: string, what: 'entity' | 'relation'): FileOperat
   return importLimitError(kind, `exceeds maximum ${what} count of ${MAX_IMPORT_ITEMS}`);
 }
 
-/** Split one CSV line into fields; quotes work within the line only. */
-function parseCsvLine(line: string): string[] {
-  const fields: string[] = [];
+/** True when the text has a line feed outside quotes: then LF is its line end, and a lone CR is data. */
+function hasLineFeedOutsideQuotes(data: string): boolean {
+  let quoted = false;
+  for (let i = 0; i < data.length; i++) {
+    if (data[i] === '"') quoted = !quoted;
+    else if (data[i] === '\n' && !quoted) return true;
+  }
+  return false;
+}
+
+/** One CSV record: its fields, the line where it starts, its trimmed raw text and a read error, if any. */
+interface CsvRecord { fields: string[]; line: number; raw: string; error?: string }
+
+/**
+ * Split CSV text into records (RFC 4180). A quoted field can hold commas, line breaks (CR, LF or CRLF) and
+ * doubled quotes. LF and CRLF end a record outside quotes; a lone CR does too when `crEndsLine` is set (a file
+ * with no LF outside quotes), and is data otherwise, as the released reader read it. A quote opens a quoted field only at the start of a field; elsewhere it is data.
+ * Space around a record is dropped. A record that ends inside a quote has `error` set.
+ */
+function parseCsvRecords(data: string, crEndsLine = false): CsvRecord[] {
+  const records: CsvRecord[] = [];
+  let fields: string[] = [];
   let field = '';
   let quoted = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"' && quoted && line[i + 1] === '"') {
-      field += '"';
-      i++;
-    } else if (ch === '"') {
-      quoted = !quoted;
-    } else if (ch === ',' && !quoted) {
+  let fieldStart = true;
+  let kept = 0; // length of `field` up to its last closing quote: only space after it is dropped at the record end
+  let recordStart = 0;
+  let recordLine = 1;
+  let line = 1;
+  const endRecord = (end: number, error?: string): void => {
+    fields.push(field.slice(0, kept) + field.slice(kept).trimEnd());
+    records.push({ fields, line: recordLine, raw: data.slice(recordStart, end).trim(), error });
+    fields = [];
+    field = '';
+    quoted = false;
+    fieldStart = true;
+    kept = 0;
+    recordStart = end + 1;
+    recordLine = line;
+  };
+  for (let i = 0; i < data.length; i++) {
+    const ch = data[i];
+    if (quoted) {
+      if (ch !== '"') {
+        if (ch === '\n') line++;
+        field += ch;
+      } else if (data[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else {
+        quoted = false;
+        kept = field.length;
+      }
+    } else if (ch === '"' && fieldStart) {
+      quoted = true;
+      fieldStart = false;
+    } else if (ch === ',') {
       fields.push(field);
       field = '';
+      fieldStart = true;
+      kept = 0;
+    } else if (ch === '\n' || (ch === '\r' && crEndsLine)) {
+      if (ch === '\r' && data[i + 1] === '\n') i++;
+      line++;
+      endRecord(i);
+    } else if (fieldStart && fields.length === 0 && /\s/.test(ch)) {
+      continue; // leading space of a record
     } else {
       field += ch;
+      fieldStart = false;
     }
   }
-  fields.push(field);
-  return fields;
+  if (quoted) endRecord(data.length, 'unterminated quote');
+  else if (recordStart < data.length) endRecord(data.length);
+  return records;
+}
+
+/**
+ * Id of the graph-level GraphML key named `memoryjs_format`, in any attribute order and with either quote, so a
+ * tool that saves the file again with other key ids keeps the marker; `undefined` when there is no such key.
+ */
+function graphMlFormatKeyId(head: string): string | undefined {
+  for (const [tag] of head.matchAll(/<key\b[^>]*>/g)) {
+    const attrs = new Map([...tag.matchAll(/([\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(m => [m[1], m[2] ?? m[3]]));
+    if (attrs.get('attr.name') === GRAPHML_FORMAT_NAME && attrs.get('for') === 'graph' && attrs.get('id')) return attrs.get('id');
+  }
+  return undefined;
 }
 
 /** Decoded text of the `<data>` element with key `id` or else `name`; `fallback` when both are empty or absent. */
@@ -232,7 +341,11 @@ function graphMlField(content: string, id: string, name: string, fallback = ''):
   return decodeXmlEntities(readGraphMlDataValue(content, id) || readGraphMlDataValue(content, name) || fallback);
 }
 
-/** Apply the merge strategy to an entity that already exists in the graph. */
+/**
+ * Apply the merge strategy to an entity that already exists in the graph. `merge` unions the observations and
+ * the tags and takes the importance; every other field of the existing entity stays, the lifecycle of a prospective
+ * intention included. `replace` copies every field, so it restores an intention from a backup.
+ */
 function mergeEntity(
   existing: Entity, importedEntity: Entity, strategy: MergeStrategy, dryRun: boolean, result: ImportResult,
 ): void {
@@ -244,7 +357,8 @@ function mergeEntity(
     result.entitiesUpdated++;
     if (dryRun) return;
     if (strategy === 'replace') {
-      Object.assign(existing, sanitizeObject(importedEntity as unknown as Record<string, unknown>));
+      // Own data properties: a key such as `__proto__` inside a stored value stays data and sets no prototype.
+      for (const [key, value] of Object.entries(importedEntity)) setOwnValue(existing as unknown as Record<string, unknown>, key, value);
       return;
     }
     existing.observations = [...new Set([...existing.observations, ...importedEntity.observations])];
@@ -252,6 +366,99 @@ function mergeEntity(
     if (importedEntity.importance !== undefined) existing.importance = importedEntity.importance;
     existing.lastModified = new Date().toISOString();
   }
+}
+
+const ENTITY_CORE_KEYS: ReadonlySet<string> = new Set(Object.keys(EntitySchema.shape));
+// The fields that the storage backends persist besides the core ones, as the exporter writes them.
+const ENTITY_STORED_KEYS: ReadonlySet<string> = new Set(OPTIONAL_PERSISTED_ENTITY_FIELDS);
+const STORED_FIELD_SCHEMAS: Record<string, SafeParseSchema<unknown> | undefined> = CreateEntitySchema.shape;
+const RELATION_KEYS: ReadonlySet<string> = new Set(Object.keys(RelationSchema.shape));
+
+/**
+ * Read one JSON entity. The core fields go through `EntitySchema`, a stored extension field through its create
+ * schema (when it has one). A key that no backend persists is ignored and named in `warnings`. An entity that fails
+ * a schema is dropped and named in `errors`. A key such as `__proto__` is never copied as an own key of the entity.
+ */
+function readJsonEntity(raw: unknown, index: number, errors: string[], warnings: string[]): Entity | undefined {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    errors.push(`Entity ${index + 1}: not an object`);
+    return undefined;
+  }
+  const source = raw as Record<string, unknown>;
+  const label = typeof source.name === 'string' ? `Entity "${source.name}"` : `Entity ${index + 1}`;
+  const core: Record<string, unknown> = {};
+  const stored: string[] = [];
+  const unknown: string[] = [];
+  for (const key of Object.keys(source)) {
+    if (ENTITY_CORE_KEYS.has(key)) setOwnValue(core, key, source[key]);
+    else if (ENTITY_STORED_KEYS.has(key)) stored.push(key);
+    else unknown.push(key);
+  }
+  const parsed = EntitySchema.safeParse(core);
+  if (!parsed.success) {
+    errors.push(`${label}: ${formatZodErrors(parsed.error).join('; ')}`);
+    return undefined;
+  }
+  const entity = parsed.data as Entity;
+  for (const key of stored) {
+    const checked = STORED_FIELD_SCHEMAS[key]?.safeParse(source[key]);
+    if (checked && !checked.success) {
+      errors.push(`${label}: ${key}: ${formatZodErrors(checked.error).join('; ')}`);
+      return undefined;
+    }
+    setOwnValue(entity as unknown as Record<string, unknown>, key, checked ? checked.data : source[key]);
+  }
+  for (const key of unknown) warnings.push(`${label}: unknown field "${key}" ignored`);
+  return entity;
+}
+
+/**
+ * Read one JSON relation like `readJsonEntity`: a key outside `RelationSchema` is ignored and named in `warnings`,
+ * and every nested key of `properties` stays, because the storage backends keep the whole object.
+ */
+function readJsonRelation(raw: unknown, index: number, errors: string[], warnings: string[]): Relation | undefined {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    errors.push(`Relation ${index + 1}: not an object`);
+    return undefined;
+  }
+  const source = raw as Record<string, unknown>;
+  const label = typeof source.from === 'string' && typeof source.to === 'string'
+    ? `Relation "${source.from}" -> "${source.to}"` : `Relation ${index + 1}`;
+  const known: Record<string, unknown> = {};
+  const unknown: string[] = [];
+  let metadata: unknown;
+  for (const key of Object.keys(source)) {
+    if (key === 'metadata') metadata = source[key];
+    else if (RELATION_KEYS.has(key)) setOwnValue(known, key, source[key]);
+    else unknown.push(key);
+  }
+  const parsed = RelationSchema.safeParse(known);
+  if (!parsed.success) {
+    errors.push(`${label}: ${formatZodErrors(parsed.error).join('; ')}`);
+    return undefined;
+  }
+  const relation = parsed.data as Relation;
+  if (metadata !== undefined) {
+    // The record schema leaves out an own `__proto__` key, so a plain record is copied here, key by key, as own data.
+    if (metadata === null || typeof metadata !== 'object' || Array.isArray(metadata)) {
+      errors.push(`${label}: metadata: expected a record`);
+      return undefined;
+    }
+    const copy: Record<string, unknown> = {};
+    for (const key of Object.keys(metadata)) setOwnValue(copy, key, (metadata as Record<string, unknown>)[key]);
+    relation.metadata = copy;
+  }
+  // Both storage backends keep the whole `properties` object, so a nested key that the schema does not list stays,
+  // as own data (the schema checks the keys that it lists).
+  const rawProperties = source.properties;
+  if (relation.properties && rawProperties !== null && typeof rawProperties === 'object') {
+    const kept = relation.properties as Record<string, unknown>;
+    for (const key of Object.keys(rawProperties)) {
+      if (!Object.hasOwn(kept, key)) setOwnValue(kept, key, (rawProperties as Record<string, unknown>)[key]);
+    }
+  }
+  for (const key of unknown) warnings.push(`${label}: unknown field "${key}" ignored`);
+  return relation;
 }
 
 /** Plain write of an export that cannot stream, reported like a stream result. */
@@ -523,11 +730,11 @@ export class IOManager {
   }
 
   private entityIri(name: string): string {
-    return `urn:memoryjs:entity:${encodeURIComponent(name)}`;
+    return `urn:memoryjs:entity:${uriPart(name)}`;
   }
 
   private relationIri(type: string): string {
-    return `urn:memoryjs:rel:${encodeURIComponent(type)}`;
+    return `urn:memoryjs:rel:${uriPart(type)}`;
   }
 
   /** Escape for a Turtle string literal; C0 controls without a named escape become `\uXXXX`, U+007F stays. */
@@ -553,7 +760,7 @@ export class IOManager {
 
     for (const entity of graph.entities) {
       const block = [
-        `<${this.entityIri(entity.name)}> a <urn:memoryjs:type:${encodeURIComponent(entity.entityType)}> ;`,
+        `<${this.entityIri(entity.name)}> a <urn:memoryjs:type:${uriPart(entity.entityType)}> ;`,
         `  rdfs:label "${this.turtleEscape(entity.name)}" ;`,
       ];
       for (const obs of entity.observations) block.push(`  rdfs:comment "${this.turtleEscape(obs)}" ;`);
@@ -577,7 +784,7 @@ export class IOManager {
    */
   private exportAsRdfXml(graph: ReadonlyKnowledgeGraph): string {
     const xmlEscape = (s: string): string =>
-      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      xmlLegal(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const out = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<rdf:RDF',
@@ -590,7 +797,7 @@ export class IOManager {
     for (const entity of graph.entities) {
       const block = [
         `  <rdf:Description rdf:about="${xmlEscape(this.entityIri(entity.name))}">`,
-        `    <rdf:type rdf:resource="urn:memoryjs:type:${xmlEscape(encodeURIComponent(entity.entityType))}"/>`,
+        `    <rdf:type rdf:resource="urn:memoryjs:type:${xmlEscape(uriPart(entity.entityType))}"/>`,
         `    <rdfs:label>${xmlEscape(entity.name)}</rdfs:label>`,
       ];
       for (const obs of entity.observations) block.push(`    <rdfs:comment>${xmlEscape(obs)}</rdfs:comment>`);
@@ -639,14 +846,14 @@ export class IOManager {
     const entityNodes = graph.entities.map(entity => ({
       '@id': this.entityIri(entity.name),
       name: entity.name,
-      entityType: `urn:memoryjs:type:${encodeURIComponent(entity.entityType)}`,
+      entityType: `urn:memoryjs:type:${uriPart(entity.entityType)}`,
       observations: entity.observations,
       ...(entity.tags && entity.tags.length > 0 ? { tags: entity.tags } : {}),
       ...(entity.createdAt ? { createdAt: entity.createdAt } : {}),
       ...(entity.lastModified ? { lastModified: entity.lastModified } : {}),
     }));
     const relationNodes = graph.relations.map(relation => ({
-      '@id': 'urn:memoryjs:relation:' + [relation.from, relation.relationType, relation.to].map(encodeURIComponent).join(':'),
+      '@id': 'urn:memoryjs:relation:' + [relation.from, relation.relationType, relation.to].map(uriPart).join(':'),
       from: this.entityIri(relation.from),
       to: this.entityIri(relation.to),
       relationType: relation.relationType,
@@ -701,7 +908,7 @@ export class IOManager {
     const { redactPii } = options;
 
     const stats = format === 'json' ? await exporter.streamJSONL(graph, { redactPii })
-      : format === 'csv' ? await exporter.streamCSV(graph, { redactPii })
+      : format === 'csv' ? await exporter.streamCSV(graph, { redactPii, importable: true })
       : await writeWhole(path, this.exportGraph(graph, format, { redactPii }), graph);
 
     return {
@@ -724,28 +931,10 @@ export class IOManager {
   }
 
   private exportAsCsv(graph: ReadonlyKnowledgeGraph): string {
-    // Each value is read and escaped in turn, so a throwing getter or `toString` hits at the same step as before.
-    const cell = (value: string | undefined): string => escapeCsvCell(value);
-    const lines = ['# ENTITIES', 'name,entityType,observations,createdAt,lastModified,tags,importance'];
-
-    for (const entity of graph.entities) {
-      const observationsStr = entity.observations.join('; ');
-      const tagsStr = entity.tags ? entity.tags.join('; ') : '';
-      const importanceStr = entity.importance !== undefined ? String(entity.importance) : '';
-      lines.push([
-        cell(entity.name), cell(entity.entityType), cell(observationsStr), cell(entity.createdAt),
-        cell(entity.lastModified), cell(tagsStr), cell(importanceStr),
-      ].join(','));
-    }
-
-    lines.push('', '# RELATIONS', 'from,to,relationType,createdAt,lastModified');
-    for (const relation of graph.relations) {
-      lines.push([
-        cell(relation.from), cell(relation.to), cell(relation.relationType),
-        cell(relation.createdAt), cell(relation.lastModified),
-      ].join(','));
-    }
-    return lines.join('\n');
+    return [
+      CSV_FORMAT_MARKER, '# ENTITIES', CSV_ENTITY_HEADER, ...graph.entities.map(csvEntityRow),
+      '', '# RELATIONS', CSV_RELATION_HEADER, ...graph.relations.map(csvRelationRow),
+    ].join('\n');
   }
 
   // Entities first, then relations; ids are escaped here, the edge id counters stay with the writers.
@@ -753,9 +942,10 @@ export class IOManager {
     graph: ReadonlyKnowledgeGraph,
     writeNode: (entity: Entity, id: string) => void,
     writeEdge: (relation: Relation, from: string, to: string) => void,
+    escapeId: (name: string) => string = escapeXml,
   ): void {
-    for (const entity of graph.entities) writeNode(entity, escapeXml(entity.name));
-    for (const relation of graph.relations) writeEdge(relation, escapeXml(relation.from), escapeXml(relation.to));
+    for (const entity of graph.entities) writeNode(entity, escapeId(entity.name));
+    for (const relation of graph.relations) writeEdge(relation, escapeId(relation.from), escapeId(relation.to));
   }
 
   private exportAsGraphML(graph: ReadonlyKnowledgeGraph): string {
@@ -764,9 +954,10 @@ export class IOManager {
       '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">',
       ...GRAPHML_KEYS.map(([id, scope, name, type]) => `  <key id="${id}" for="${scope}" attr.name="${name}" attr.type="${type}"/>`),
       '  <graph id="G" edgedefault="directed">',
+      `    <data key="${GRAPHML_FORMAT_KEY}">${FORMAT_VERSION}</data>`,
     ];
-    // `text` is written as given: the importance (d5) is not escaped.
-    const data = (key: string, text: string | number | undefined): string => `      <data key="${key}">${text}</data>`;
+    // `text` is written as given, so every caller escapes it.
+    const data = (key: string, text: string): string => `      <data key="${key}">${text}</data>`;
 
     let edgeId = 0;
     this.mapGraphXml(
@@ -775,12 +966,13 @@ export class IOManager {
         lines.push(
           `    <node id="${nodeId}">`,
           data('d0', escapeXml(entity.entityType)),
-          data('d1', escapeXml(entity.observations.join('; '))),
+          data('d1', escapeXml(joinList(entity.observations.map(xmlLegal)))),
         );
         if (entity.createdAt) lines.push(data('d2', escapeXml(entity.createdAt)));
         if (entity.lastModified) lines.push(data('d3', escapeXml(entity.lastModified)));
-        if (entity.tags?.length) lines.push(data('d4', escapeXml(entity.tags.join('; '))));
-        if (entity.importance !== undefined) lines.push(data('d5', entity.importance));
+        if (entity.tags?.length) lines.push(data('d4', escapeXml(joinList(entity.tags.map(xmlLegal)))));
+        // `importance` is typed as a number, but a stored or hand-built value can be a string.
+        if (entity.importance !== undefined) lines.push(data('d5', escapeXml(entity.importance)));
         lines.push('    </node>');
       },
       (relation, sourceId, targetId) => {
@@ -821,31 +1013,33 @@ export class IOManager {
         nodeLines.push(
           `      <node id="${nodeId}" label="${nodeId}">`,
           '        <attvalues>',
-          `          <attvalue for="0" value="${escapeXml(entity.entityType)}"/>`,
-          `          <attvalue for="1" value="${escapeXml(entity.observations.join('; '))}"/>`,
+          `          <attvalue for="0" value="${escapeXmlAttr(entity.entityType)}"/>`,
+          `          <attvalue for="1" value="${escapeXmlAttr(entity.observations.join('; '))}"/>`,
           '        </attvalues>',
           '      </node>',
         );
       },
       (relation, sourceId, targetId) => {
-        edgeLines.push(`      <edge id="${edgeId++}" source="${sourceId}" target="${targetId}" label="${escapeXml(relation.relationType)}"/>`);
+        edgeLines.push(`      <edge id="${edgeId++}" source="${sourceId}" target="${targetId}" label="${escapeXmlAttr(relation.relationType)}"/>`);
       },
+      escapeXmlAttr,
     );
 
-    lines.push('    <nodes>', ...nodeLines, '    </nodes>');
-    lines.push('    <edges>', ...edgeLines, '    </edges>');
-    lines.push('  </graph>', '</gexf>');
-    return lines.join('\n');
+    // Array literals spread without a call, so the graph size does not limit the stack.
+    return [
+      ...lines, '    <nodes>', ...nodeLines, '    </nodes>',
+      '    <edges>', ...edgeLines, '    </edges>', '  </graph>', '</gexf>',
+    ].join('\n');
   }
 
   private exportAsDOT(graph: ReadonlyKnowledgeGraph): string {
-    const escapeDot = (str: string): string =>
-      '"' + str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n') + '"';
+    const escapeText = (str: string): string => str.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+    const escapeDot = (str: string): string => '"' + escapeText(str) + '"';
     const lines = ['digraph KnowledgeGraph {', '  rankdir=LR;', '  node [shape=box, style=rounded];', ''];
 
     for (const entity of graph.entities) {
-      // The parts join with a backslash and "n"; escapeDot then doubles that backslash.
-      lines.push(`  ${escapeDot(entity.name)} [label=${escapeDot(entityLabelParts(entity).join('\\n'))}];`);
+      // Each part is escaped alone, then the parts join with `\n`, the DOT line break.
+      lines.push(`  ${escapeDot(entity.name)} [label="${entityLabelParts(entity).map(escapeText).join('\\n')}"];`);
     }
     lines.push('');
     for (const relation of graph.relations) {
@@ -868,12 +1062,12 @@ export class IOManager {
     ];
 
     for (const entity of graph.entities) {
-      lines.push(`### ${entity.name}`, '', `- **Type:** ${entity.entityType}`);
-      if (entity.tags?.length) lines.push(`- **Tags:** ${entity.tags.map(t => `\`${t}\``).join(', ')}`);
+      lines.push(`### ${mdText(entity.name)}`, '', `- **Type:** ${mdText(entity.entityType)}`);
+      if (entity.tags?.length) lines.push(`- **Tags:** ${entity.tags.map(mdCode).join(', ')}`);
       if (entity.importance !== undefined) lines.push(`- **Importance:** ${entity.importance}/10`);
       if (entity.observations.length > 0) {
         lines.push('', '**Observations:**');
-        for (const obs of entity.observations) lines.push(`- ${obs}`);
+        for (const obs of entity.observations) lines.push(`- ${mdText(obs)}`);
       }
       lines.push('');
     }
@@ -881,7 +1075,7 @@ export class IOManager {
     if (graph.relations.length > 0) {
       lines.push('## Relations', '');
       for (const relation of graph.relations) {
-        lines.push(`- **${relation.from}** → *${relation.relationType}* → **${relation.to}**`);
+        lines.push(`- **${mdText(relation.from)}** → *${mdText(relation.relationType)}* → **${mdText(relation.to)}**`);
       }
       lines.push('');
     }
@@ -890,28 +1084,45 @@ export class IOManager {
 
   private exportAsMermaid(graph: ReadonlyKnowledgeGraph): string {
     const sanitizeId = (str: string): string => str.replace(/[^a-zA-Z0-9_]/g, '_');
-    const escapeLabel = (str: string): string => str.replace(/"/g, '#quot;');
     const lines = ['graph LR', '  %% Knowledge Graph', ''];
 
-    // First pass: one unique id per entity; a repeated name keeps the id of its last occurrence.
-    const nodeIds = new Map<string, string>();
+    // One unique id per entity. The first entity with a sanitised name takes that name as its id, so a graph
+    // without a collision keeps its ids. Every other entity (a repeated name, a name that sanitises alike,
+    // an empty name) takes a numbered suffix that no other id has. An edge refers to the first entity of a name.
+    const ids: string[] = [];
     const usedIds = new Set<string>();
-    for (const entity of graph.entities) {
+    graph.entities.forEach((entity, i) => {
       const base = sanitizeId(entity.name);
-      let id = base;
-      for (let n = 2; usedIds.has(id); n++) id = `${base}_${n}`;
+      if (base && !isFragileMermaidId(base) && !usedIds.has(base)) {
+        usedIds.add(base);
+        ids[i] = base;
+      }
+    });
+    graph.entities.forEach((entity, i) => {
+      if (ids[i] !== undefined) return;
+      const base = sanitizeId(entity.name) || 'node';
+      const stem = isFragileMermaidId(base) ? `n_${base}` : base;
+      let id = stem;
+      for (let n = 2; usedIds.has(id); n++) id = `${stem}_${n}`;
       usedIds.add(id);
-      nodeIds.set(entity.name, id);
-    }
+      ids[i] = id;
+    });
+    const nodeIds = new Map<string, string>();
+    graph.entities.forEach((entity, i) => {
+      if (!nodeIds.has(entity.name)) nodeIds.set(entity.name, ids[i]);
+    });
 
-    for (const entity of graph.entities) {
-      lines.push(`  ${nodeIds.get(entity.name)}["${escapeLabel(entityLabelParts(entity).join('<br/>'))}"]`);
-    }
+    graph.entities.forEach((entity, i) => {
+      lines.push(`  ${ids[i]}["${entityLabelParts(entity).map(escapeMermaidLabel).join('<br/>')}"]`);
+    });
     lines.push('');
     for (const relation of graph.relations) {
       const fromId = nodeIds.get(relation.from);
       const toId = nodeIds.get(relation.to);
-      if (fromId && toId) lines.push(`  ${fromId} -->|"${escapeLabel(relation.relationType)}"| ${toId}`);
+      if (!fromId || !toId) continue;
+      // The grammar refuses an empty quoted label, so an empty relation type is an edge without a label.
+      const label = escapeMermaidLabel(relation.relationType);
+      lines.push(`  ${fromId} ${label ? `-->|"${label}"|` : '-->'} ${toId}`);
     }
     return lines.join('\n');
   }
@@ -929,7 +1140,7 @@ export class IOManager {
     const report = createProgressReporter(options?.onProgress);
     report?.(createProgress(0, 100, 'importGraph'));
 
-    let parsed: KnowledgeGraph;
+    let parsed: ParsedImport;
     try {
       report?.(createProgress(5, 100, 'parsing data'));
       checkCancellation(options?.signal, 'importGraph');
@@ -947,7 +1158,7 @@ export class IOManager {
     return await this.mergeImportedGraph(parsed, mergeStrategy, dryRun, options);
   }
 
-  private parseJsonImport(data: string): KnowledgeGraph {
+  private parseJsonImport(data: string): ParsedImport {
     assertImportSize(data, 'JSON');
     const parsed = JSON.parse(data);
 
@@ -960,16 +1171,20 @@ export class IOManager {
     if (parsed.entities.length > MAX_IMPORT_ITEMS) throw importCountError('JSON', 'entity');
     if (parsed.relations.length > MAX_IMPORT_ITEMS) throw importCountError('JSON', 'relation');
 
-    // Items that fail their schema are dropped silently (best-effort import).
-    const keepValid = <T>(raws: Record<string, unknown>[], schema: SafeParseSchema<unknown>): T[] =>
-      raws.flatMap(raw => {
-        const result = schema.safeParse(sanitizeObject(raw));
-        return result.success ? [result.data as T] : [];
+    // An item that fails its schema is dropped and named in `errors`; an unknown field is ignored and named in `warnings`.
+    const errors: string[] = [];
+    const warnings: string[] = [];
+    const keep = <T>(raws: unknown[], read: (raw: unknown, index: number, errors: string[], warnings: string[]) => T | undefined): T[] =>
+      raws.flatMap((raw, i) => {
+        const item = read(raw, i, errors, warnings);
+        return item === undefined ? [] : [item];
       });
 
     return {
-      entities: keepValid<Entity>(parsed.entities, EntitySchema),
-      relations: keepValid<Relation>(parsed.relations, RelationSchema),
+      entities: keep(parsed.entities, readJsonEntity),
+      relations: keep(parsed.relations, readJsonRelation),
+      errors,
+      warnings,
     };
   }
 
@@ -992,41 +1207,75 @@ export class IOManager {
     return parsed.data as T;
   }
 
-  private parseCsvImport(data: string): KnowledgeGraph {
+  private parseCsvImport(data: string): ParsedImport {
     assertImportSize(data, 'CSV');
 
     const entities: Entity[] = [];
     const relations: Relation[] = [];
+    const errors: string[] = [];
+    const warnings: string[] = [];
     let section: 'entities' | 'relations' | null = null;
     let awaitingHeader = false;
+    // The writer's first line is the format marker. A file without it is read as the released reader read it.
+    let version = 1;
+    let first = true;
 
-    for (const line of data.split('\n').map(text => text.trim()).filter(text => text)) {
-      const heading = line.startsWith('# ENTITIES') ? 'entities' : line.startsWith('# RELATIONS') ? 'relations' : null;
+    for (const record of parseCsvRecords(data, !hasLineFeedOutsideQuotes(data))) {
+      const { raw } = record;
+      if (!raw) continue;
+      if (first) {
+        first = false;
+        const marker = CSV_FORMAT_MARKER_PATTERN.exec(raw);
+        if (marker) {
+          version = Number(marker[1]);
+          if (version > FORMAT_VERSION) warnings.push(newerFormatWarning('CSV', marker[1]));
+          continue;
+        }
+      }
+      const heading = raw.startsWith('# ENTITIES') ? 'entities' : raw.startsWith('# RELATIONS') ? 'relations' : null;
       if (heading) {
         section = heading;
         awaitingHeader = true;
         continue;
       }
-      if (!section || line.startsWith('#')) continue;
+      if (!section || raw.startsWith('#')) continue;
       if (awaitingHeader) {
         awaitingHeader = false;
         continue;
       }
+      if (record.fields.join(',') === (section === 'entities' ? CSV_ENTITY_HEADER : CSV_RELATION_HEADER)) {
+        warnings.push(`CSV record at line ${record.line}: repeated header row skipped`);
+        continue;
+      }
+      if (record.error) {
+        errors.push(`CSV record at line ${record.line}: ${record.error}`);
+        continue;
+      }
 
-      const fields = parseCsvLine(line);
-      if (section === 'entities' && fields.length >= 2) {
+      // A marked file holds guarded cells (`escapeCsvCell`) and escaped lists; take both off again.
+      const fields = version >= FORMAT_VERSION ? record.fields.map(unescapeCsvFormula) : record.fields;
+      const list = version >= FORMAT_VERSION ? splitList : splitListLegacy;
+      const [min, max] = section === 'entities' ? [2, 7] : [3, 5];
+      if (fields.length < min || fields.length > max) {
+        errors.push(
+          `CSV ${section === 'entities' ? 'entity' : 'relation'} record at line ${record.line}: ` +
+          `${fields.length} ${fields.length === 1 ? 'field' : 'fields'}, expected ${min} to ${max}`,
+        );
+        continue;
+      }
+      if (section === 'entities') {
         if (entities.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'entity');
         const rawImportance = fields[6]?.trim();
         entities.push(this.validateImportedEntity({
           name: fields[0],
           entityType: fields[1],
-          observations: fields[2] ? splitList(fields[2]) : [],
+          observations: fields[2] ? list(fields[2]) : [],
           createdAt: fields[3] || undefined,
           lastModified: fields[4] || undefined,
-          tags: fields[5] ? splitList(fields[5]) : undefined,
+          tags: fields[5] ? list(fields[5]) : undefined,
           importance: rawImportance ? Number(rawImportance) : undefined,
         }, 'CSV', entities.length + 1));
-      } else if (section === 'relations' && fields.length >= 3) {
+      } else {
         if (relations.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'relation');
         relations.push(this.validateImportedRelation({
           from: fields[0],
@@ -1038,14 +1287,26 @@ export class IOManager {
       }
     }
 
-    return { entities, relations };
+    return { entities, relations, errors, warnings };
   }
 
-  private parseGraphMLImport(data: string): KnowledgeGraph {
+  private parseGraphMLImport(data: string): ParsedImport {
     const entities: Entity[] = [];
     const relations: Relation[] = [];
+    const warnings: string[] = [];
     assertImportSize(data, 'GraphML');
 
+    // The writer's graph-level data element is the format marker, and its key is declared with the name
+    // `memoryjs_format`. A file without both is read as the released reader read it.
+    const text = String(data);
+    const firstItem = text.search(/<(?:node|edge)[\s>]/);
+    const head = firstItem < 0 ? text : text.slice(0, firstItem);
+    const keyId = graphMlFormatKeyId(head);
+    const marker = keyId === undefined ? null
+      : new RegExp(`<data\\s+key=["']${escapeRegExp(keyId)}["']\\s*>\\s*(\\d+)\\s*</data>`).exec(head);
+    const version = marker ? Number(marker[1]) : 1;
+    if (marker && version > FORMAT_VERSION) warnings.push(newerFormatWarning('GraphML', marker[1]));
+    const list = version >= FORMAT_VERSION ? splitList : splitListLegacy;
     // `exec` coerces `data` to a string on every call, as a non-string `data` needs; `matchAll` would not.
     const nodeRegex = /<node\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/node>/g;
     let nodeCount = 0;
@@ -1057,10 +1318,10 @@ export class IOManager {
       entities.push(this.validateImportedEntity({
         name: decodeXmlEntities(nodeId),
         entityType: graphMlField(body, 'd0', 'entityType', 'unknown'),
-        observations: splitList(graphMlField(body, 'd1', 'observations')),
+        observations: list(graphMlField(body, 'd1', 'observations')),
         createdAt: graphMlField(body, 'd2', 'createdAt') || undefined,
         lastModified: graphMlField(body, 'd3', 'lastModified') || undefined,
-        tags: splitList(graphMlField(body, 'd4', 'tags')),
+        tags: list(graphMlField(body, 'd4', 'tags')),
         importance: rawImportance ? Number(rawImportance) : undefined,
       }, 'GraphML', entities.length + 1));
     }
@@ -1082,11 +1343,11 @@ export class IOManager {
       }, 'GraphML', relations.length + 1));
     }
 
-    return { entities, relations };
+    return { entities, relations, warnings };
   }
 
   private async mergeImportedGraph(
-    importedGraph: KnowledgeGraph,
+    importedGraph: ParsedImport,
     mergeStrategy: MergeStrategy,
     dryRun: boolean,
     options?: LongRunningOperationOptions
@@ -1096,7 +1357,7 @@ export class IOManager {
 
     const beforeGraph = await this.storage.loadGraph();
     const existingGraph = await this.storage.getGraphForMutation();
-    const result = importResult();
+    const result = importResult([...(importedGraph.errors ?? [])], [...(importedGraph.warnings ?? [])]);
 
     const entitiesByName = new Map<string, Entity>();
     for (const entity of existingGraph.entities) entitiesByName.set(entity.name, entity);
@@ -1114,10 +1375,9 @@ export class IOManager {
         mergeEntity(existing, importedEntity, mergeStrategy, dryRun, result);
       } else {
         result.entitiesAdded++;
-        if (!dryRun) {
-          existingGraph.entities.push(importedEntity);
-          entitiesByName.set(importedEntity.name, importedEntity);
-        }
+        // A dry run records the name as well, so the later items of the import count as in a real run.
+        entitiesByName.set(importedEntity.name, importedEntity);
+        if (!dryRun) existingGraph.entities.push(importedEntity);
       }
       report?.(createProgress(Math.round(20 + ((i + 1) / totalEntities) * 40), 100, 'importing entities'));
     }
@@ -1139,10 +1399,8 @@ export class IOManager {
 
       if (!knownRelations.has(key)) {
         result.relationsAdded++;
-        if (!dryRun) {
-          existingGraph.relations.push(importedRelation);
-          knownRelations.add(key);
-        }
+        knownRelations.add(key);
+        if (!dryRun) existingGraph.relations.push(importedRelation);
       } else if (mergeStrategy === 'fail') {
         result.errors.push(`Relation "${key}" already exists`);
       } else {
@@ -1301,7 +1559,7 @@ export class IOManager {
     result.chunkCount = chunkNo;
     if (tokenUsage) result.tokenUsage = tokenUsage;
 
-    const createdRelations: Relation[] = [];
+    let createdRelations: Relation[] = [];
     if (!dryRun && manifestLines.length > 0) {
       try {
         await em.createEntities([{
@@ -1316,11 +1574,11 @@ export class IOManager {
       }
       if (createdEntities.length > 0) {
         const rm = this.relationManager ?? new RelationManager(this.storage);
-        createdRelations.push(...await rm.createRelations(createdEntities.map(e => ({
+        createdRelations = await rm.createRelations(createdEntities.map(e => ({
           from: e.name,
           to: manifestEntity,
           relationType: INGEST_DERIVED_FROM_RELATION,
-        }))));
+        })));
       }
     }
 
@@ -1402,8 +1660,13 @@ export class IOManager {
     };
   }
 
-  /** Generate a self-contained D3 HTML page of the graph; `outputPath` is written as given, with no path guard. */
+  /**
+   * Generate a self-contained D3 HTML page of the graph.
+   * `outputPath` gets the check of the export writers: a `..` segment throws a `FileOperationError`
+   * before any work, and the path is not confined to a base directory.
+   */
   async visualizeGraph(options?: VisualizeOptions): Promise<string> {
+    const outputPath = options?.outputPath ? validateFilePath(options.outputPath, undefined, false) : undefined;
     const maxEntities = options?.maxEntities ?? 100;
     const title = options?.title ?? 'Knowledge Graph';
     const escapedTitle = escapeHtml(title);
@@ -1437,7 +1700,7 @@ export class IOManager {
       .map(r => ({ source: r.from, target: r.to, type: r.relationType }));
 
     const html = renderGraphHtml(escapedTitle, stringifyForInlineScript(nodes), stringifyForInlineScript(links));
-    if (options?.outputPath) await durableWriteFile(options.outputPath, html);
+    if (outputPath) await durableWriteFile(outputPath, html);
     return html;
   }
 }

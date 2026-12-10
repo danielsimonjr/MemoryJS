@@ -218,7 +218,7 @@ Full example: [`examples/04-import-export.ts`](../../examples/04-import-export.t
 
 `exportGraph(graph, format, options?)` is synchronous and returns text. Formats: `json`, `csv`, `graphml`, `gexf`, `dot`, `markdown`,
 `mermaid`, `turtle`, `rdf-xml`, `json-ld`. `importGraph(format, data, mergeStrategy = 'skip', dryRun = false, options?)` takes `json`,
-`csv` or `graphml` and returns an `ImportResult` (`entitiesAdded`, `entitiesSkipped`, `entitiesUpdated`, `relationsAdded`, `errors`).
+`csv` or `graphml` and returns an `ImportResult` (`entitiesAdded`, `entitiesSkipped`, `entitiesUpdated`, `relationsAdded`, `relationsSkipped`, `errors`, `warnings`).
 
 Backups:
 

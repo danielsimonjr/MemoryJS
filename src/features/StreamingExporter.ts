@@ -10,11 +10,12 @@ import { createWriteStream } from 'fs';
 import type { Entity, ReadonlyKnowledgeGraph, LongRunningOperationOptions } from '../types/types.js';
 import { checkCancellation, createProgressReporter, createProgress, validateFilePath } from '../utils/index.js';
 import { escapeCsvCell } from '../utils/entityUtils.js';
+import { CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow } from './csvFormat.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { restrictSensitiveFilePermissions } from '../utils/durableWriteFile.js';
 
-/** Per-call options for streaming exports; `redactPii` masks PII in a per-entity copy and never changes the graph. */
-export type StreamingExportOptions = LongRunningOperationOptions & { redactPii?: boolean };
+/** Per-call options for streaming exports; `redactPii` masks PII in a per-entity copy and never changes the graph; `importable` makes `streamCSV` write the CSV that `IOManager.importGraph` reads. */
+export type StreamingExportOptions = LongRunningOperationOptions & { redactPii?: boolean; importable?: boolean };
 
 type Bucket = 'entities' | 'relations';
 /** Writes one line; a line with a bucket is an item (cancellable, counted, reported), one without is raw output. */
@@ -77,11 +78,14 @@ export class StreamingExporter {
   }
 
   /**
-   * Stream the entities as CSV; relations are not written.
+   * Stream the entities as CSV; relations are not written. With `importable` the output is the text of
+   * `IOManager.exportGraph(graph, 'csv')` (entity and relation sections, the same header and quoting), which
+   * `IOManager.importGraph` reads back.
    *
    * @throws OperationCancelledError If operation is cancelled via signal (Phase 9B)
    */
   async streamCSV(graph: ReadonlyKnowledgeGraph, options?: StreamingExportOptions): Promise<StreamResult> {
+    if (options?.importable) return this.streamImportableCSV(graph, options);
     return this.writeStreamed({
       operationName: 'streamCSV',
       total: graph.entities.length,
@@ -91,6 +95,21 @@ export class StreamingExporter {
         for (const entity of graph.entities) {
           emit(this.entityToCSVRow(outputEntity(entity, options?.redactPii)) + '\n', 'entities');
         }
+      },
+    });
+  }
+
+  private async streamImportableCSV(graph: ReadonlyKnowledgeGraph, options: StreamingExportOptions): Promise<StreamResult> {
+    return this.writeStreamed({
+      operationName: 'streamCSV',
+      total: graph.entities.length + graph.relations.length,
+      options,
+      // The lines join with a line feed and the text has no final one, as `exportGraph(graph, 'csv')` has.
+      writeBody: emit => {
+        emit(`${CSV_FORMAT_MARKER}\n# ENTITIES\n${CSV_ENTITY_HEADER}`);
+        for (const entity of graph.entities) emit('\n' + csvEntityRow(outputEntity(entity, options.redactPii)), 'entities');
+        emit(`\n\n# RELATIONS\n${CSV_RELATION_HEADER}`);
+        for (const relation of graph.relations) emit('\n' + csvRelationRow(relation), 'relations');
       },
     });
   }
@@ -150,7 +169,11 @@ export class StreamingExporter {
     };
   }
 
-  /** A fully quoted CSV row; observations and tags join with `'; '`. */
+  /**
+   * A fully quoted CSV row; observations and tags join with `'; '`.
+   *
+   * @private Helper of `streamCSV`; it is not part of the public API.
+   */
   private entityToCSVRow(entity: Entity): string {
     const quote = (s: string) => escapeCsvCell(s, { alwaysQuote: true });
 

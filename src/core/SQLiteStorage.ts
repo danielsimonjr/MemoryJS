@@ -814,7 +814,7 @@ export class SQLiteStorage implements IGraphStorage {
    * Native columns (importance, projectId, version, contentHash, etc.) are
    * stored separately for SQL-side queryability. Everything else lives in
    * the blob to avoid schema-migration drift as the type system evolves.
-   * Mirrors `OPTIONAL_PERSISTED_ENTITY_FIELDS` in GraphStorage.ts minus
+   * Mirrors `OPTIONAL_PERSISTED_ENTITY_FIELDS` (persistedEntityFields.ts) minus
    * the fields that already have native columns.
    */
   private static readonly EXTENSION_FIELDS: ReadonlyArray<string> = [

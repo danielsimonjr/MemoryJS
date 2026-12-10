@@ -1,0 +1,1063 @@
+{
+  "cases": [
+    {
+      "label": "backslashes",
+      "graph": {
+        "entities": [
+          {
+            "name": "E1",
+            "entityType": "type",
+            "observations": [
+              "D:\\Data\\x",
+              "regex \\d+",
+              "a\\;b",
+              "trail\\",
+              "\\\\server\\share\\f",
+              "\\alpha + \\beta",
+              "double \\\\ here",
+              "single \\ mid",
+              "\\\\d+",
+              "end\\\\"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "t\\1",
+              "a\\;b",
+              "p\\\\q"
+            ],
+            "importance": 3
+          },
+          {
+            "name": "E2",
+            "entityType": "type",
+            "observations": [
+              "one; two",
+              "a;b;c",
+              "plain"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z"
+          }
+        ],
+        "relations": [
+          {
+            "from": "E1",
+            "to": "E2",
+            "relationType": "path\\rel",
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z"
+          }
+        ]
+      },
+      "csv": "# ENTITIES\nname,entityType,observations,createdAt,lastModified,tags,importance\nE1,type,D:\\Data\\x; regex \\d+; a\\;b; trail\\; \\\\server\\share\\f; \\alpha + \\beta; double \\\\ here; single \\ mid; \\\\d+; end\\\\,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,t\\1; a\\;b; p\\\\q,3\nE2,type,one; two; a;b;c; plain,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,,\n\n# RELATIONS\nfrom,to,relationType,createdAt,lastModified\nE1,E2,path\\rel,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z",
+      "graphml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<graphml xmlns=\"http://graphml.graphdrawing.org/xmlns\">\n  <key id=\"d0\" for=\"node\" attr.name=\"entityType\" attr.type=\"string\"/>\n  <key id=\"d1\" for=\"node\" attr.name=\"observations\" attr.type=\"string\"/>\n  <key id=\"d2\" for=\"node\" attr.name=\"createdAt\" attr.type=\"string\"/>\n  <key id=\"d3\" for=\"node\" attr.name=\"lastModified\" attr.type=\"string\"/>\n  <key id=\"d4\" for=\"node\" attr.name=\"tags\" attr.type=\"string\"/>\n  <key id=\"d5\" for=\"node\" attr.name=\"importance\" attr.type=\"double\"/>\n  <key id=\"e0\" for=\"edge\" attr.name=\"relationType\" attr.type=\"string\"/>\n  <key id=\"e1\" for=\"edge\" attr.name=\"createdAt\" attr.type=\"string\"/>\n  <key id=\"e2\" for=\"edge\" attr.name=\"lastModified\" attr.type=\"string\"/>\n  <graph id=\"G\" edgedefault=\"directed\">\n    <node id=\"E1\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">D:\\Data\\x; regex \\d+; a\\;b; trail\\; \\\\server\\share\\f; \\alpha + \\beta; double \\\\ here; single \\ mid; \\\\d+; end\\\\</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">t\\1; a\\;b; p\\\\q</data>\n      <data key=\"d5\">3</data>\n    </node>\n    <node id=\"E2\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">one; two; a;b;c; plain</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n    </node>\n    <edge id=\"e0\" source=\"E1\" target=\"E2\">\n      <data key=\"e0\">path\\rel</data>\n      <data key=\"e1\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"e2\">2026-01-02T03:04:05.000Z</data>\n    </edge>\n  </graph>\n</graphml>",
+      "csvReadByOld": {
+        "entities": [
+          {
+            "name": "E1",
+            "entityType": "type",
+            "observations": [
+              "D:\\Data\\x",
+              "regex \\d+",
+              "a\\",
+              "b",
+              "trail\\",
+              "\\\\server\\share\\f",
+              "\\alpha + \\beta",
+              "double \\\\ here",
+              "single \\ mid",
+              "\\\\d+",
+              "end\\\\"
+            ],
+            "tags": [
+              "t\\1",
+              "a\\",
+              "b",
+              "p\\\\q"
+            ],
+            "importance": 3
+          },
+          {
+            "name": "E2",
+            "entityType": "type",
+            "observations": [
+              "one",
+              "two",
+              "a",
+              "b",
+              "c",
+              "plain"
+            ],
+            "tags": null,
+            "importance": null
+          }
+        ],
+        "relations": [
+          {
+            "from": "E1",
+            "to": "E2",
+            "relationType": "path\\rel"
+          }
+        ],
+        "errors": []
+      },
+      "graphmlReadByOld": {
+        "entities": [
+          {
+            "name": "E1",
+            "entityType": "type",
+            "observations": [
+              "D:\\Data\\x",
+              "regex \\d+",
+              "a\\",
+              "b",
+              "trail\\",
+              "\\\\server\\share\\f",
+              "\\alpha + \\beta",
+              "double \\\\ here",
+              "single \\ mid",
+              "\\\\d+",
+              "end\\\\"
+            ],
+            "tags": [
+              "t\\1",
+              "a\\",
+              "b",
+              "p\\\\q"
+            ],
+            "importance": 3
+          },
+          {
+            "name": "E2",
+            "entityType": "type",
+            "observations": [
+              "one",
+              "two",
+              "a",
+              "b",
+              "c",
+              "plain"
+            ],
+            "tags": [],
+            "importance": null
+          }
+        ],
+        "relations": [
+          {
+            "from": "E1",
+            "to": "E2",
+            "relationType": "path\\rel"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "label": "apostrophes",
+      "graph": {
+        "entities": [
+          {
+            "name": "'=x",
+            "entityType": "type",
+            "observations": [
+              "'=o0",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "'+1",
+            "entityType": "type",
+            "observations": [
+              "'=o1",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "''=y",
+            "entityType": "type",
+            "observations": [
+              "'=o2",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "'-z",
+            "entityType": "type",
+            "observations": [
+              "'=o3",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "'@u",
+            "entityType": "type",
+            "observations": [
+              "'=o4",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "=x",
+            "entityType": "type",
+            "observations": [
+              "'=o5",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "+1",
+            "entityType": "type",
+            "observations": [
+              "'=o6",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "-1",
+            "entityType": "type",
+            "observations": [
+              "'=o7",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "@a",
+            "entityType": "type",
+            "observations": [
+              "'=o8",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "'plain",
+            "entityType": "type",
+            "observations": [
+              "'=o9",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "'",
+            "entityType": "type",
+            "observations": [
+              "'=o10",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "''",
+            "entityType": "type",
+            "observations": [
+              "'=o11",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "'''=w",
+            "entityType": "type",
+            "observations": [
+              "'=o12",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          },
+          {
+            "name": "'\ttab",
+            "entityType": "type",
+            "observations": [
+              "'=o13",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'=tag",
+              "=tag"
+            ]
+          }
+        ],
+        "relations": [
+          {
+            "from": "'=x",
+            "to": "''=y",
+            "relationType": "'=r",
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z"
+          },
+          {
+            "from": "=x",
+            "to": "'+1",
+            "relationType": "=r2",
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z"
+          },
+          {
+            "from": "'plain",
+            "to": "'",
+            "relationType": "''=r3",
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z"
+          }
+        ]
+      },
+      "csv": "# ENTITIES\nname,entityType,observations,createdAt,lastModified,tags,importance\n'=x,type,'=o0; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'+1,type,'=o1; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n''=y,type,'=o2; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'-z,type,'=o3; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'@u,type,'=o4; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'=x,type,'=o5; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'+1,type,'=o6; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'-1,type,'=o7; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'@a,type,'=o8; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'plain,type,'=o9; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n',type,'=o10; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'',type,'=o11; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'''=w,type,'=o12; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n'\ttab,type,'=o13; ''+p; 'plain; =eq; +plus; '\rcr,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'=tag; =tag,\n\n# RELATIONS\nfrom,to,relationType,createdAt,lastModified\n'=x,''=y,'=r,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z\n'=x,'+1,'=r2,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z\n'plain,',''=r3,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z",
+      "graphml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<graphml xmlns=\"http://graphml.graphdrawing.org/xmlns\">\n  <key id=\"d0\" for=\"node\" attr.name=\"entityType\" attr.type=\"string\"/>\n  <key id=\"d1\" for=\"node\" attr.name=\"observations\" attr.type=\"string\"/>\n  <key id=\"d2\" for=\"node\" attr.name=\"createdAt\" attr.type=\"string\"/>\n  <key id=\"d3\" for=\"node\" attr.name=\"lastModified\" attr.type=\"string\"/>\n  <key id=\"d4\" for=\"node\" attr.name=\"tags\" attr.type=\"string\"/>\n  <key id=\"d5\" for=\"node\" attr.name=\"importance\" attr.type=\"double\"/>\n  <key id=\"e0\" for=\"edge\" attr.name=\"relationType\" attr.type=\"string\"/>\n  <key id=\"e1\" for=\"edge\" attr.name=\"createdAt\" attr.type=\"string\"/>\n  <key id=\"e2\" for=\"edge\" attr.name=\"lastModified\" attr.type=\"string\"/>\n  <graph id=\"G\" edgedefault=\"directed\">\n    <node id=\"&apos;=x\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o0; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"&apos;+1\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o1; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"&apos;&apos;=y\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o2; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"&apos;-z\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o3; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"&apos;@u\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o4; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"=x\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o5; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"+1\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o6; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"-1\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o7; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"@a\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o8; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"&apos;plain\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o9; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"&apos;\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o10; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"&apos;&apos;\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o11; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"&apos;&apos;&apos;=w\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o12; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <node id=\"&apos;\ttab\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=o13; &apos;&apos;+p; &apos;plain; =eq; +plus; &apos;\rcr</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;=tag; =tag</data>\n    </node>\n    <edge id=\"e0\" source=\"&apos;=x\" target=\"&apos;&apos;=y\">\n      <data key=\"e0\">&apos;=r</data>\n      <data key=\"e1\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"e2\">2026-01-02T03:04:05.000Z</data>\n    </edge>\n    <edge id=\"e1\" source=\"=x\" target=\"&apos;+1\">\n      <data key=\"e0\">=r2</data>\n      <data key=\"e1\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"e2\">2026-01-02T03:04:05.000Z</data>\n    </edge>\n    <edge id=\"e2\" source=\"&apos;plain\" target=\"&apos;\">\n      <data key=\"e0\">&apos;&apos;=r3</data>\n      <data key=\"e1\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"e2\">2026-01-02T03:04:05.000Z</data>\n    </edge>\n  </graph>\n</graphml>",
+      "csvReadByOld": {
+        "entities": [
+          {
+            "name": "'=x",
+            "entityType": "type",
+            "observations": [
+              "'=o0",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'+1",
+            "entityType": "type",
+            "observations": [
+              "'=o1",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "''=y",
+            "entityType": "type",
+            "observations": [
+              "'=o2",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'-z",
+            "entityType": "type",
+            "observations": [
+              "'=o3",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'@u",
+            "entityType": "type",
+            "observations": [
+              "'=o4",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'-1",
+            "entityType": "type",
+            "observations": [
+              "'=o7",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'@a",
+            "entityType": "type",
+            "observations": [
+              "'=o8",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'plain",
+            "entityType": "type",
+            "observations": [
+              "'=o9",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'",
+            "entityType": "type",
+            "observations": [
+              "'=o10",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "''",
+            "entityType": "type",
+            "observations": [
+              "'=o11",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'''=w",
+            "entityType": "type",
+            "observations": [
+              "'=o12",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'\ttab",
+            "entityType": "type",
+            "observations": [
+              "'=o13",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          }
+        ],
+        "relations": [
+          {
+            "from": "'=x",
+            "to": "''=y",
+            "relationType": "'=r"
+          },
+          {
+            "from": "'=x",
+            "to": "'+1",
+            "relationType": "'=r2"
+          },
+          {
+            "from": "'plain",
+            "to": "'",
+            "relationType": "''=r3"
+          }
+        ],
+        "errors": []
+      },
+      "graphmlReadByOld": {
+        "entities": [
+          {
+            "name": "'=x",
+            "entityType": "type",
+            "observations": [
+              "'=o0",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'+1",
+            "entityType": "type",
+            "observations": [
+              "'=o1",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "''=y",
+            "entityType": "type",
+            "observations": [
+              "'=o2",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'-z",
+            "entityType": "type",
+            "observations": [
+              "'=o3",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'@u",
+            "entityType": "type",
+            "observations": [
+              "'=o4",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "=x",
+            "entityType": "type",
+            "observations": [
+              "'=o5",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "+1",
+            "entityType": "type",
+            "observations": [
+              "'=o6",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "-1",
+            "entityType": "type",
+            "observations": [
+              "'=o7",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "@a",
+            "entityType": "type",
+            "observations": [
+              "'=o8",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'plain",
+            "entityType": "type",
+            "observations": [
+              "'=o9",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'",
+            "entityType": "type",
+            "observations": [
+              "'=o10",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "''",
+            "entityType": "type",
+            "observations": [
+              "'=o11",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'''=w",
+            "entityType": "type",
+            "observations": [
+              "'=o12",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          },
+          {
+            "name": "'\ttab",
+            "entityType": "type",
+            "observations": [
+              "'=o13",
+              "''+p",
+              "'plain",
+              "=eq",
+              "+plus",
+              "'\rcr"
+            ],
+            "tags": [
+              "'=tag",
+              "=tag"
+            ],
+            "importance": null
+          }
+        ],
+        "relations": [
+          {
+            "from": "'=x",
+            "to": "''=y",
+            "relationType": "'=r"
+          },
+          {
+            "from": "=x",
+            "to": "'+1",
+            "relationType": "=r2"
+          },
+          {
+            "from": "'plain",
+            "to": "'",
+            "relationType": "''=r3"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "label": "mixed",
+      "graph": {
+        "entities": [
+          {
+            "name": "M",
+            "entityType": "type",
+            "observations": [
+              "'=a\\;b",
+              "\\'=c;\\",
+              "q\"uote",
+              "com,ma",
+              "#hash",
+              "x'y"
+            ],
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "lastModified": "2026-01-02T03:04:05.000Z",
+            "tags": [
+              "'t\\",
+              "#tag"
+            ]
+          }
+        ],
+        "relations": []
+      },
+      "csv": "# ENTITIES\nname,entityType,observations,createdAt,lastModified,tags,importance\nM,type,\"'=a\\;b; \\'=c;\\; q\"\"uote; com,ma; #hash; x'y\",2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,'t\\; #tag,\n\n# RELATIONS\nfrom,to,relationType,createdAt,lastModified",
+      "graphml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<graphml xmlns=\"http://graphml.graphdrawing.org/xmlns\">\n  <key id=\"d0\" for=\"node\" attr.name=\"entityType\" attr.type=\"string\"/>\n  <key id=\"d1\" for=\"node\" attr.name=\"observations\" attr.type=\"string\"/>\n  <key id=\"d2\" for=\"node\" attr.name=\"createdAt\" attr.type=\"string\"/>\n  <key id=\"d3\" for=\"node\" attr.name=\"lastModified\" attr.type=\"string\"/>\n  <key id=\"d4\" for=\"node\" attr.name=\"tags\" attr.type=\"string\"/>\n  <key id=\"d5\" for=\"node\" attr.name=\"importance\" attr.type=\"double\"/>\n  <key id=\"e0\" for=\"edge\" attr.name=\"relationType\" attr.type=\"string\"/>\n  <key id=\"e1\" for=\"edge\" attr.name=\"createdAt\" attr.type=\"string\"/>\n  <key id=\"e2\" for=\"edge\" attr.name=\"lastModified\" attr.type=\"string\"/>\n  <graph id=\"G\" edgedefault=\"directed\">\n    <node id=\"M\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">&apos;=a\\;b; \\&apos;=c;\\; q&quot;uote; com,ma; #hash; x&apos;y</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">&apos;t\\; #tag</data>\n    </node>\n  </graph>\n</graphml>",
+      "csvReadByOld": {
+        "entities": [
+          {
+            "name": "M",
+            "entityType": "type",
+            "observations": [
+              "'=a\\",
+              "b",
+              "\\'=c",
+              "\\",
+              "q\"uote",
+              "com,ma",
+              "#hash",
+              "x'y"
+            ],
+            "tags": [
+              "'t\\",
+              "#tag"
+            ],
+            "importance": null
+          }
+        ],
+        "relations": [],
+        "errors": []
+      },
+      "graphmlReadByOld": {
+        "entities": [
+          {
+            "name": "M",
+            "entityType": "type",
+            "observations": [
+              "'=a\\",
+              "b",
+              "\\'=c",
+              "\\",
+              "q\"uote",
+              "com,ma",
+              "#hash",
+              "x'y"
+            ],
+            "tags": [
+              "'t\\",
+              "#tag"
+            ],
+            "importance": null
+          }
+        ],
+        "relations": [],
+        "errors": []
+      }
+    }
+  ],
+  "forward": {
+    "simple": {
+      "entities": [
+        {
+          "name": "E",
+          "entityType": "type",
+          "observations": [
+            "one",
+            "two"
+          ],
+          "createdAt": "2026-01-02T03:04:05.000Z",
+          "lastModified": "2026-01-02T03:04:05.000Z",
+          "tags": [
+            "t"
+          ]
+        }
+      ],
+      "relations": []
+    },
+    "markedCsv": "# memoryjs-csv v2\n# ENTITIES\nname,entityType,observations,createdAt,lastModified,tags,importance\nE,type,one; two,2026-01-02T03:04:05.000Z,2026-01-02T03:04:05.000Z,t,\n\n# RELATIONS\nfrom,to,relationType,createdAt,lastModified",
+    "markedGraphml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<graphml xmlns=\"http://graphml.graphdrawing.org/xmlns\">\n  <key id=\"g0\" for=\"graph\" attr.name=\"memoryjs_format\" attr.type=\"int\"/>\n  <key id=\"d0\" for=\"node\" attr.name=\"entityType\" attr.type=\"string\"/>\n  <key id=\"d1\" for=\"node\" attr.name=\"observations\" attr.type=\"string\"/>\n  <key id=\"d2\" for=\"node\" attr.name=\"createdAt\" attr.type=\"string\"/>\n  <key id=\"d3\" for=\"node\" attr.name=\"lastModified\" attr.type=\"string\"/>\n  <key id=\"d4\" for=\"node\" attr.name=\"tags\" attr.type=\"string\"/>\n  <key id=\"d5\" for=\"node\" attr.name=\"importance\" attr.type=\"double\"/>\n  <key id=\"e0\" for=\"edge\" attr.name=\"relationType\" attr.type=\"string\"/>\n  <key id=\"e1\" for=\"edge\" attr.name=\"createdAt\" attr.type=\"string\"/>\n  <key id=\"e2\" for=\"edge\" attr.name=\"lastModified\" attr.type=\"string\"/>\n  <graph id=\"G\" edgedefault=\"directed\">\n    <data key=\"g0\">2</data>\n    <node id=\"E\">\n      <data key=\"d0\">type</data>\n      <data key=\"d1\">one; two</data>\n      <data key=\"d2\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d3\">2026-01-02T03:04:05.000Z</data>\n      <data key=\"d4\">t</data>\n    </node>\n  </graph>\n</graphml>",
+    "markedCsvReadByOld": {
+      "entities": [
+        {
+          "name": "E",
+          "entityType": "type",
+          "observations": [
+            "one",
+            "two"
+          ],
+          "tags": [
+            "t"
+          ],
+          "importance": null
+        }
+      ],
+      "relations": [],
+      "errors": []
+    },
+    "markedGraphmlReadByOld": {
+      "entities": [
+        {
+          "name": "E",
+          "entityType": "type",
+          "observations": [
+            "one",
+            "two"
+          ],
+          "tags": [
+            "t"
+          ],
+          "importance": null
+        }
+      ],
+      "relations": [],
+      "errors": []
+    }
+  }
+}

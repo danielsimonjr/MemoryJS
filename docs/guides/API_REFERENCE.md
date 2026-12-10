@@ -1796,14 +1796,19 @@ interface SearchOptions {
 
 ```typescript
 interface ImportResult {
-  entitiesCreated: number;
-  entitiesUpdated: number;
+  entitiesAdded: number;
   entitiesSkipped: number;
-  relationsCreated: number;
+  entitiesUpdated: number;
+  relationsAdded: number;
   relationsSkipped: number;
-  errors: string[];
+  errors: string[];   // failures; with the `fail` strategy any error prevents the save
+  warnings: string[]; // non-fatal notes; a warning never prevents a save
 }
 ```
+
+`errors` holds an item that fails its schema, a missing relation endpoint and, under `fail`, an existing item.
+`warnings` holds a field that the JSON import ignores, a repeated CSV header row and a format marker with a newer version.
+A dry run reports the same counts, errors and warnings as the real run.
 
 ---
 

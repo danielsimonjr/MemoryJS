@@ -27,11 +27,59 @@ const MAX_IMPORTANCE = IMPORTANCE_RANGE.MAX;
  */
 const isoDateSchema = z.string().datetime({ message: 'Must be a valid ISO 8601 date string' });
 
+// ==================== Prospective memory (types/agent-memory.ts) ====================
+
+/** `TriggerCondition`: at least one of the four fields, no other key. */
+const triggerConditionSchema = z.object({
+  text: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  entityType: z.string().optional(),
+  sessionId: z.string().optional(),
+}).strict().refine(condition => Object.values(condition).some(value => value !== undefined), {
+  message: 'A trigger condition needs at least one field',
+});
+
+const fireCountSchema = z.number().int().min(0);
+
+/** `ProspectiveTrigger`: when an intention fires. */
+const prospectiveTriggerSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('time'), at: isoDateSchema }).strict(),
+  z.object({ kind: z.literal('time-window'), from: isoDateSchema, until: isoDateSchema.optional() }).strict(),
+  z.object({ kind: z.literal('event'), condition: triggerConditionSchema }).strict(),
+  z.object({ kind: z.literal('conditional'), predicate: z.string(), checkIntervalMs: z.number().int().min(1).optional() }).strict(),
+]);
+
+/** `ProspectiveAction`: what happens when an intention fires. */
+const prospectiveActionSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('inject-context'), targetSession: z.string().optional(), format: z.enum(['brief', 'full']).optional() }).strict(),
+  z.object({ kind: z.literal('invoke'), procedureId: z.string() }).strict(),
+  z.object({ kind: z.literal('tag-related'), tagsToAdd: z.array(z.string()), relatedEntityFilter: triggerConditionSchema }).strict(),
+]);
+
+/** `ProspectiveLifecycle`: the state machine; each variant has only the fields that are valid for its state. */
+const prospectiveLifecycleSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('pending'), fireCount: fireCountSchema, firedAt: isoDateSchema.optional(), lastCheckedAt: isoDateSchema.optional() }).strict(),
+  // A fired intention has fired at least once.
+  z.object({ status: z.literal('fired'), firedAt: isoDateSchema, fireCount: z.number().int().min(1) }).strict(),
+  z.object({ status: z.literal('expired'), firedAt: isoDateSchema.optional(), fireCount: fireCountSchema, expiredAt: isoDateSchema }).strict(),
+  z.object({ status: z.literal('cancelled'), cancelledAt: isoDateSchema, fireCount: fireCountSchema }).strict(),
+]);
+
 /**
  * Entity name validation.
  * Must be a non-empty string with reasonable length constraints.
  */
+// The trim comes first in these name schemas, so a value of white space only is empty and refused.
 const entityNameSchema = z.string()
+  .trim()
+  .min(1, 'Entity name cannot be empty')
+  .max(500, 'Entity name cannot exceed 500 characters');
+
+/**
+ * Name of an entity that may already exist: the length check runs before the trim, so an entity that an earlier
+ * release stored under a name of white space only can still be found, linked and deleted.
+ */
+const entityNameRefSchema = z.string()
   .min(1, 'Entity name cannot be empty')
   .max(500, 'Entity name cannot exceed 500 characters')
   .trim();
@@ -41,9 +89,9 @@ const entityNameSchema = z.string()
  * Must be a non-empty string (e.g., "person", "project", "concept").
  */
 const entityTypeSchema = z.string()
+  .trim()
   .min(1, 'Entity type cannot be empty')
-  .max(100, 'Entity type cannot exceed 100 characters')
-  .trim();
+  .max(100, 'Entity type cannot exceed 100 characters');
 
 /**
  * Observation validation.
@@ -58,9 +106,9 @@ const observationSchema = z.string()
  * Tags are normalized to lowercase and must be non-empty.
  */
 const tagSchema = z.string()
+  .trim()
   .min(1, 'Tag cannot be empty')
   .max(100, 'Tag cannot exceed 100 characters')
-  .trim()
   .toLowerCase();
 
 /**
@@ -77,9 +125,9 @@ const importanceSchema = z.number()
  * Should be in snake_case format (e.g., "works_at", "manages").
  */
 const relationTypeSchema = z.string()
+  .trim()
   .min(1, 'Relation type cannot be empty')
-  .max(100, 'Relation type cannot exceed 100 characters')
-  .trim();
+  .max(100, 'Relation type cannot exceed 100 characters');
 
 // ==================== Entity Schemas ====================
 
@@ -97,7 +145,7 @@ export const EntitySchema = z.object({
   lastModified: isoDateSchema.optional(),
   tags: z.array(tagSchema).optional(),
   importance: importanceSchema.optional(),
-  parentId: entityNameSchema.optional(),
+  parentId: entityNameRefSchema.optional(),
   contentHash: z.string().length(64).optional(),
 }).strict();
 
@@ -114,7 +162,7 @@ export const CreateEntitySchema = z.object({
   observations: z.array(observationSchema),
   tags: z.array(tagSchema).optional(),
   importance: importanceSchema.optional(),
-  parentId: entityNameSchema.optional(),
+  parentId: entityNameRefSchema.optional(),
   projectId: z.string().optional(),
   createdAt: isoDateSchema.optional(),
   lastModified: isoDateSchema.optional(),
@@ -159,6 +207,12 @@ export const CreateEntitySchema = z.object({
   confirmationCount: z.number().optional(),
   accessCount: z.number().optional(),
   source: z.unknown().optional(),
+  // ProspectiveEntity (types/agent-memory.ts)
+  trigger: prospectiveTriggerSchema.optional(),
+  action: prospectiveActionSchema.optional(),
+  lifecycle: prospectiveLifecycleSchema.optional(),
+  maxFireCount: z.number().int().min(1).optional(),
+  cancelOnEvent: triggerConditionSchema.optional(),
 }).strict();
 
 /**
@@ -178,7 +232,7 @@ export const CreateEntitySchema = z.object({
  * **Maintenance contract:** when adding a new persisted Entity /
  * AgentEntity / SessionEntity / ArtifactEntity / subclass-record field,
  * add it BOTH to `OPTIONAL_PERSISTED_ENTITY_FIELDS` in
- * `src/core/GraphStorage.ts` (persistence allow-list) AND here (update
+ * `src/core/persistedEntityFields.ts` (persistence allow-list) AND here (update
  * allow-list) — otherwise updates carrying the new field are silently
  * stripped before they reach storage. The two lists intentionally mirror
  * each other; this one additionally admits `createdAt` / `lastModified`
@@ -193,7 +247,7 @@ export const UpdateEntitySchema = z.object({
   observations: z.array(observationSchema).optional(),
   tags: z.array(tagSchema).optional(),
   importance: importanceSchema.optional(),
-  parentId: entityNameSchema.optional(),
+  parentId: entityNameRefSchema.optional(),
   // Timestamps (subclass managers pass lastModified explicitly; loose
   // z.string() rather than .datetime() to avoid failing formats that the
   // pre-Sec7 passthrough admitted unvalidated)
@@ -209,8 +263,8 @@ export const UpdateEntitySchema = z.object({
   // v1.8.0: Memory versioning fields
   isLatest: z.boolean().optional(),
   supersededBy: z.string().optional(),
-  rootEntityName: entityNameSchema.optional(),
-  parentEntityName: entityNameSchema.optional(),
+  rootEntityName: entityNameRefSchema.optional(),
+  parentEntityName: entityNameRefSchema.optional(),
   version: z.number().int().min(1).optional(),
   causedByFailureId: z.string().optional(),
   // v1.11.0: Memory Engine dedup
@@ -273,6 +327,9 @@ export const UpdateEntitySchema = z.object({
   projectContextRecord: z.unknown().optional(),
   toolAffordanceRecord: z.unknown().optional(),
   prospectiveRecord: z.unknown().optional(),
+  // `trigger`, `action`, `lifecycle`, `maxFireCount` and `cancelOnEvent` are not listed on purpose. This schema
+  // strips unknown keys, so a generic update drops them without a message, and ProspectiveMemoryManager stays the only
+  // writer of an intention's state machine.
   failureRecord: z.unknown().optional(),
   planRecord: z.unknown().optional(),
   reflectionRecord: z.unknown().optional(),
@@ -315,10 +372,14 @@ export const RelationSchema = z.object({
  * Used for validating user input when creating new relations.
  * Timestamps are optional and will be auto-generated if not provided.
  */
-export const CreateRelationSchema = z.object({
-  from: entityNameSchema,
-  to: entityNameSchema,
-  relationType: relationTypeSchema,
+export const CreateRelationSchema = z.object(createRelationFields(entityNameSchema, relationTypeSchema)).strict();
+
+/** Fields of `CreateRelationSchema`, with the given schemas for the endpoints and for the relation type. */
+function createRelationFields<N, T>(name: N, type: T) {
+  return {
+  from: name,
+  to: name,
+  relationType: type,
   createdAt: isoDateSchema.optional(),
   lastModified: isoDateSchema.optional(),
   weight: z.number().min(0).max(1).optional(),
@@ -330,7 +391,8 @@ export const CreateRelationSchema = z.object({
     provenance: z.string().optional(),
   }).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
-}).strict();
+  };
+}
 
 // ==================== Search Schemas ====================
 
@@ -392,14 +454,19 @@ export const BatchCreateRelationsSchema = z.array(CreateRelationSchema)
 /**
  * Entity name array validation for batch deletion.
  */
-export const EntityNamesSchema = z.array(entityNameSchema)
+export const EntityNamesSchema = z.array(entityNameRefSchema)
   .min(1, 'Must specify at least one entity name')
   .max(1000, 'Cannot delete more than 1000 entities in a single batch');
 
 /**
  * Relation array validation for batch deletion.
  */
-export const DeleteRelationsSchema = z.array(CreateRelationSchema)
+// A stored relation can have an endpoint or a type of white space only, so the length check runs before the trim.
+const relationTypeRefSchema = z.string()
+  .min(1, 'Relation type cannot be empty')
+  .max(100, 'Relation type cannot exceed 100 characters')
+  .trim();
+export const DeleteRelationsSchema = z.array(z.object(createRelationFields(entityNameRefSchema, relationTypeRefSchema)).strict())
   .min(1, 'Must specify at least one relation')
   .max(1000, 'Cannot delete more than 1000 relations in a single batch');
 
@@ -410,7 +477,7 @@ export const DeleteRelationsSchema = z.array(CreateRelationSchema)
  * Empty contents array is allowed (no-op).
  */
 export const AddObservationInputSchema = z.object({
-  entityName: entityNameSchema,
+  entityName: entityNameRefSchema,
   contents: z.array(observationSchema),
 }).strict();
 
@@ -427,7 +494,7 @@ export const AddObservationsInputSchema = z.array(AddObservationInputSchema)
  * Non-existent entities are silently skipped by the manager.
  */
 export const DeleteObservationInputSchema = z.object({
-  entityName: entityNameSchema,
+  entityName: entityNameRefSchema,
   observations: z.array(observationSchema),
 }).strict();
 
@@ -523,7 +590,7 @@ export const OptionalTagsSchema = z.array(tagSchema).optional();
 /**
  * Optional entity names array validation.
  */
-export const OptionalEntityNamesSchema = z.array(entityNameSchema).optional();
+export const OptionalEntityNamesSchema = z.array(entityNameRefSchema).optional();
 
 // ==================== Schema Type Exports ====================
 

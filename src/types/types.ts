@@ -828,8 +828,14 @@ export interface ImportResult {
   /** Number of relations skipped (duplicates or invalid) */
   relationsSkipped: number;
 
-  /** Array of error messages encountered during import */
+  /** Array of error messages encountered during import. With the `fail` strategy any error prevents the save. */
   errors: string[];
+
+  /**
+   * Non-fatal notes: a field that the import ignored, a repeated header row, a newer format version. A warning
+   * never prevents a save, and a dry run and a real run report the same warnings. Empty when there is none.
+   */
+  warnings: string[];
 }
 
 /**

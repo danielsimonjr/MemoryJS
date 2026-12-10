@@ -13,6 +13,7 @@ import type {
 } from '../types/index.js';
 import type { GraphStorage } from './GraphStorage.js';
 import { hasWriteLock } from './storageCapabilities.js';
+import { PROSPECTIVE_STATE_FIELDS } from './persistedEntityFields.js';
 import { IOManager } from '../features/IOManager.js';
 import { KnowledgeGraphError } from '../utils/errors.js';
 import { checkCancellation, createProgressReporter, createProgress, sanitizeObject } from '../utils/index.js';
@@ -128,8 +129,10 @@ function applyGraphOperation(graph: KnowledgeGraph, operation: GraphOperation, t
       if (!entity) {
         throw new KnowledgeGraphError(`Entity "${name}" not found`, 'ENTITY_NOT_FOUND');
       }
-      // Sanitize updates to prevent prototype pollution
-      Object.assign(entity, sanitizeObject(updates as Record<string, unknown>));
+      // Sanitize updates to prevent prototype pollution. The state machine of a prospective intention stays as it is.
+      const safe = sanitizeObject(updates as Record<string, unknown>) as Record<string, unknown>;
+      if (safe) for (const key of PROSPECTIVE_STATE_FIELDS) delete safe[key];
+      Object.assign(entity, safe);
       entity.lastModified = timestamp;
       return 'entitiesUpdated';
     }

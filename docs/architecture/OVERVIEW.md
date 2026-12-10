@@ -281,13 +281,13 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1155 | repo-tools map |
-| totalLinesOfCode | 334332 | repo-tools map |
-| totalExports | 4491 | repo-tools map |
-| totalTypeOnlyImports | 1355 | repo-tools map |
+| totalSourceFiles | 1185 | repo-tools map |
+| totalLinesOfCode | 337338 | repo-tools map |
+| totalExports | 4512 | repo-tools map |
+| totalTypeOnlyImports | 1377 | repo-tools map |
 | totalModules | 7 | repo-tools map |
 | entryRoots | 13 | repo-tools map |
-| reachableFiles | 433 | repo-tools map |
+| reachableFiles | 436 | repo-tools map |
 | dormantFiles | 0 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |
 | typeOnlyCircularDeps | 41 | repo-tools map |
