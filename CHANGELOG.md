@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Behaviour change: an entity name, an entity type, a tag, a relation endpoint or a relation type of white space only is refused (`... cannot be empty`) by the create schemas and by each import format. The schemas trim before the length check; before, `'  '` passed and was stored as an empty name.
+- Behaviour change: an entity name, an entity type, a tag, a relation endpoint or a relation type of white space only is refused (`... cannot be empty`) by the create schemas and by each import format. The schemas trim before the length check; before, `'  '` passed. The schemas that name an existing entity or relation (delete, observation, parent and version fields) keep the earlier rule, so an entity that an earlier release stored under a blank name can still be read, changed, linked and deleted. The GEXF test of the XML-forbidden characters and the edge-case test of a blank name now state the new behaviour.
 - Behaviour change: an update in `ctx.batch()` or `TransactionManager` leaves `trigger`, `action`, `lifecycle`, `maxFireCount` and `cancelOnEvent` as they are, as `EntityManager.updateEntity` does; before, a batch update could put a cancelled intention back to `pending`. The list is `PROSPECTIVE_STATE_FIELDS` (`src/core/persistedEntityFields.ts`).
 - The create schema refuses a prospective lifecycle `fired` with `fireCount` 0.
 - A dry run of `importGraph` gives the same counts and errors as the real run: a relation to an entity of the same import and a repeated name or relation were counted differently before.

@@ -481,7 +481,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/relationValidation.ts` | src | reachable | 257 |
 | `src/utils/RunExclusiveMutex.ts` | src | reachable | 44 |
 | `src/utils/schema.ts` | src | reachable | 1663 |
-| `src/utils/schemas.ts` | src | reachable | 903 |
+| `src/utils/schemas.ts` | src | reachable | 922 |
 | `src/utils/SchemaValidator.ts` | src | reachable | 373 |
 | `src/utils/searchAlgorithms.ts` | src | reachable | 252 |
 | `src/utils/searchCache.ts` | src | reachable | 523 |
@@ -498,7 +498,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/WorkerTaskManager.ts` | src | reachable | 360 |
 | `src/workers/levenshteinWorker.ts` | src | build-entry | 135 |
 | `tests/consumer/validate-consumer.ts` | tests | test | 54 |
-| `tests/edge-cases/edge-cases.test.ts` | tests | test | 496 |
+| `tests/edge-cases/edge-cases.test.ts` | tests | test | 493 |
 | `tests/examples/examples.test.ts` | tests | test | 254 |
 | `tests/file-path.test.ts` | tests | test | 235 |
 | `tests/helpers/__tests__/mockStorage.test.ts` | tests | test | 101 |
@@ -978,7 +978,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/IOManager.test.ts` | tests | test | 1778 |
 | `tests/unit/features/IOManager.visualizePathGuard.test.ts` | tests | test | 77 |
 | `tests/unit/features/IOManager.xmlGoldens.test.ts` | tests | test | 242 |
-| `tests/unit/features/IOManager.xmlIllegalChars.test.ts` | tests | test | 80 |
+| `tests/unit/features/IOManager.xmlIllegalChars.test.ts` | tests | test | 81 |
 | `tests/unit/features/ObservableDataModelAdapter.test.ts` | tests | test | 446 |
 | `tests/unit/features/ObservationNormalizer.names.test.ts` | tests | test | 78 |
 | `tests/unit/features/ObservationNormalizer.test.ts` | tests | test | 339 |
@@ -1113,7 +1113,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/types/trust-level.test.ts` | tests | test | 108 |
 | `tests/unit/utils/AsyncMutex.test.ts` | tests | test | 232 |
 | `tests/unit/utils/BatchProcessor.test.ts` | tests | test | 672 |
-| `tests/unit/utils/blankNames.test.ts` | tests | test | 50 |
+| `tests/unit/utils/blankNames.test.ts` | tests | test | 67 |
 | `tests/unit/utils/boundedTopK.test.ts` | tests | test | 18 |
 | `tests/unit/utils/CachePressureCoordinator.test.ts` | tests | test | 108 |
 | `tests/unit/utils/clamp.test.ts` | tests | test | 31 |

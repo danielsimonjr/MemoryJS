@@ -3105,7 +3105,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 903
+      "loc": 922
     },
     {
       "file": "src/utils/SchemaValidator.ts",
@@ -3224,7 +3224,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 496
+      "loc": 493
     },
     {
       "file": "tests/examples/examples.test.ts",
@@ -6584,7 +6584,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 80
+      "loc": 81
     },
     {
       "file": "tests/unit/features/ObservableDataModelAdapter.test.ts",
@@ -7529,7 +7529,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 50
+      "loc": 67
     },
     {
       "file": "tests/unit/utils/boundedTopK.test.ts",

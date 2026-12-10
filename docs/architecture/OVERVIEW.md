@@ -282,7 +282,7 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 | Claim | Value | Source |
 |---|---|---|
 | totalSourceFiles | 1185 | repo-tools map |
-| totalLinesOfCode | 337304 | repo-tools map |
+| totalLinesOfCode | 337338 | repo-tools map |
 | totalExports | 4512 | repo-tools map |
 | totalTypeOnlyImports | 1377 | repo-tools map |
 | totalModules | 7 | repo-tools map |
