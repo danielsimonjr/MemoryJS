@@ -102,6 +102,11 @@ const FIRST_CLASS_ENTITY_KEYS = new Set<string>([
   'lifecycleStatus',
 ]);
 
+/** Name of the IMMUTABLE text[] to text helper of the generated full-text column. The suffix is its version. */
+const FTS_FUNCTION = 'memoryjs_array_to_text_v1';
+/** Body of that helper: the first 100000 characters of the joined array. Built-ins carry their schema. */
+const FTS_FUNCTION_BODY = `SELECT pg_catalog.left(pg_catalog.array_to_string($1, ' '), 100000)`;
+
 const SCHEMA_DDL = `
 -- One schema writer at a time. Concurrent CREATE ... IF NOT EXISTS statements race inside
 -- PostgreSQL and can fail on a catalog unique index. The lock ends with this implicit transaction.
@@ -168,22 +173,47 @@ CREATE INDEX IF NOT EXISTS idx_entities_tags_gin ON entities USING GIN(tags);
 -- words) makes the whole entity unsavable. The wrapper keeps the first 100000 characters of the
 -- observations and of the tags: at most about 2.4 bytes of tsvector per character, so the name
 -- (limited by its index to about 2.7 KB) and both parts always fit. Search ignores the rest.
-DO $$ BEGIN
-  IF to_regprocedure('memoryjs_array_to_text(text[])') IS NULL THEN
-    CREATE FUNCTION memoryjs_array_to_text(text[]) RETURNS text
-      LANGUAGE sql IMMUTABLE PARALLEL SAFE
-      AS $fn$ SELECT left(array_to_string($1, ' '), 100000) $fn$;
+--
+-- The search_path of a connection is not trusted. The wrapper lives in the schema that holds the
+-- tables (current_schema()), is looked up and created there only, and the column calls it with a
+-- schema-qualified, quoted name. The wrapper pins its own search_path and names every built-in
+-- with its schema, so a look-alike function in another schema (for example a function
+-- array_to_string(text[], text), which beats the polymorphic built-in) is never called.
+-- The name carries a version. A generated column stores values that the function computed, and
+-- CREATE OR REPLACE would change the function without recomputing them. A later release that
+-- changes the cap creates a new name and rebuilds the column. An existing function with this name
+-- must have the expected body, volatility and settings, or the schema setup stops with an error.
+DO $$
+DECLARE
+  schema_name text := current_schema();
+  fn_name constant text := '${FTS_FUNCTION}';
+  fn_body constant text := $body$${FTS_FUNCTION_BODY}$body$;
+  fn_settings constant text[] := ARRAY['search_path=pg_catalog, pg_temp'];
+  existing regprocedure;
+BEGIN
+  existing := to_regprocedure(format('%I.%I(text[])', schema_name, fn_name));
+  IF existing IS NULL THEN
+    EXECUTE format(
+      'CREATE FUNCTION %I.%I(text[]) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE SET search_path = pg_catalog, pg_temp AS %L',
+      schema_name, fn_name, fn_body);
+  ELSIF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_proc
+    WHERE oid = existing AND prosrc = fn_body AND provolatile = 'i' AND proconfig IS NOT DISTINCT FROM fn_settings
+  ) THEN
+    RAISE EXCEPTION 'function %.% exists but is not the memoryjs full-text helper (expected body, IMMUTABLE, search_path pinned to pg_catalog); refusing to build the full-text column on it', schema_name, fn_name;
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM information_schema.columns
-    WHERE table_schema = current_schema() AND table_name = 'entities' AND column_name = 'fts_vector'
+    WHERE table_schema = schema_name AND table_name = 'entities' AND column_name = 'fts_vector'
   ) THEN
-    ALTER TABLE entities ADD COLUMN fts_vector tsvector
-      GENERATED ALWAYS AS (
-        setweight(to_tsvector('english', name), 'A') ||
-        setweight(to_tsvector('english', coalesce(memoryjs_array_to_text(observations), '')), 'B') ||
-        setweight(to_tsvector('english', coalesce(memoryjs_array_to_text(tags), '')), 'C')
-      ) STORED;
+    EXECUTE format($ddl$
+      ALTER TABLE %I.entities ADD COLUMN fts_vector tsvector
+        GENERATED ALWAYS AS (
+          pg_catalog.setweight(pg_catalog.to_tsvector('pg_catalog.english'::regconfig, name), 'A') OPERATOR(pg_catalog.||)
+          pg_catalog.setweight(pg_catalog.to_tsvector('pg_catalog.english'::regconfig, coalesce(%I.%I(observations), '')), 'B') OPERATOR(pg_catalog.||)
+          pg_catalog.setweight(pg_catalog.to_tsvector('pg_catalog.english'::regconfig, coalesce(%I.%I(tags), '')), 'C')
+        ) STORED
+    $ddl$, schema_name, schema_name, fn_name, schema_name, fn_name);
   END IF;
 END $$;
 

@@ -148,6 +148,87 @@ describe.skipIf(!hasDatabase)('PostgreSQLStorage schema (real database)', () => 
   });
 });
 
+/**
+ * The search_path of a connection is not trusted. A schema that is later in the path (or that any
+ * other role can write to) must not supply the function that the generated full-text column calls.
+ */
+describe.skipIf(!hasDatabase)('PostgreSQLStorage schema: search_path takeover', () => {
+  const HIJACK = `$$ SELECT 'hijacked'::text $$`;
+  /** `evil` holds look-alike functions for the wrapper (both names) and for the built-in the wrapper calls. */
+  const HOSTILE_SCHEMAS = `
+    CREATE SCHEMA app; CREATE SCHEMA evil;
+    CREATE FUNCTION evil.memoryjs_array_to_text(text[]) RETURNS text LANGUAGE sql IMMUTABLE AS ${HIJACK};
+    CREATE FUNCTION evil.memoryjs_array_to_text_v1(text[]) RETURNS text LANGUAGE sql IMMUTABLE AS ${HIJACK};
+    CREATE FUNCTION evil.array_to_string(text[], text) RETURNS text LANGUAGE sql IMMUTABLE AS ${HIJACK};`;
+  const withPath = (url: string, path: string): string =>
+    `${url}${url.includes('?') ? '&' : '?'}options=${encodeURIComponent(`-c search_path=${path}`)}`;
+
+  /** The functions (outside pg_catalog) that the generated column of `app.entities` depends on. */
+  const columnFunctions = async (url: string): Promise<string[]> => {
+    const rows = await query(url, `
+      SELECT DISTINCT n.nspname || '.' || p.proname AS fn
+      FROM pg_attrdef ad
+      JOIN pg_attribute a ON a.attrelid = ad.adrelid AND a.attnum = ad.adnum
+      JOIN pg_depend d ON d.classid = 'pg_attrdef'::regclass AND d.objid = ad.oid AND d.refclassid = 'pg_proc'::regclass
+      JOIN pg_proc p ON p.oid = d.refobjid
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE ad.adrelid = 'app.entities'::regclass AND a.attname = 'fts_vector' AND n.nspname <> 'pg_catalog'`);
+    return rows.map((row) => String(row.fn));
+  };
+
+  it('builds the generated column on the function of its own schema when another schema holds one with the same name', async () => {
+    await withScratchDatabase(async (url) => {
+      await query(url, HOSTILE_SCHEMAS);
+      const storage = new PostgreSQLStorage(withPath(url, 'app,evil'));
+      try {
+        await storage.appendEntity({ name: 'Zed', entityType: 'note', observations: ['zebra stripes'] });
+        expect((await storage.fullTextSearch('zebra')).map((hit) => hit.name)).toEqual(['Zed']);
+      } finally {
+        await storage.close();
+      }
+      const functions = await columnFunctions(url);
+      expect(functions.filter((fn) => !fn.startsWith('app.'))).toEqual([]);
+      expect(functions).toEqual(['app.memoryjs_array_to_text_v1']);
+      const vector = await query(url, `SELECT fts_vector::text AS vector FROM app.entities WHERE name = 'Zed'`);
+      expect(String(vector[0].vector)).not.toContain('hijack');
+    });
+  });
+
+  it('keeps the wrapper itself independent of the search_path of the caller', async () => {
+    await withScratchDatabase(async (url) => {
+      // Only the built-in is imitated here: the wrapper must call pg_catalog's array_to_string.
+      await query(url, `CREATE SCHEMA app; CREATE SCHEMA evil;
+        CREATE FUNCTION evil.array_to_string(text[], text) RETURNS text LANGUAGE sql IMMUTABLE AS ${HIJACK};`);
+      const storage = new PostgreSQLStorage(withPath(url, 'app,evil'));
+      try {
+        await storage.appendEntity({ name: 'Zed', entityType: 'note', observations: ['zebra stripes'], tags: ['savanna'] });
+        expect((await storage.fullTextSearch('zebra')).map((hit) => hit.name)).toEqual(['Zed']);
+        expect((await storage.fullTextSearch('savanna')).map((hit) => hit.name)).toEqual(['Zed']);
+      } finally {
+        await storage.close();
+      }
+      const vector = await query(url, `SELECT fts_vector::text AS vector FROM app.entities WHERE name = 'Zed'`);
+      expect(String(vector[0].vector)).not.toContain('hijack');
+      // Called under a hostile path of the caller's own, the wrapper still answers from pg_catalog.
+      const direct = await query(withPath(url, 'evil,app'), `SELECT app.memoryjs_array_to_text_v1(ARRAY['a', 'b']) AS text`);
+      expect(direct).toEqual([{ text: 'a b' }]);
+    });
+  });
+
+  it('refuses a function of the same name in its own schema whose body is not the expected one', async () => {
+    await withScratchDatabase(async (url) => {
+      await query(url, `CREATE SCHEMA app;
+        CREATE FUNCTION app.memoryjs_array_to_text_v1(text[]) RETURNS text LANGUAGE sql IMMUTABLE AS ${HIJACK};`);
+      const storage = new PostgreSQLStorage(withPath(url, 'app'));
+      try {
+        await expect(storage.ensureLoaded()).rejects.toThrow(/memoryjs_array_to_text_v1/);
+      } finally {
+        await storage.close();
+      }
+    });
+  });
+});
+
 describe.skipIf(!hasDatabase)('PostgreSQLStorage full-text search (real database)', () => {
   let scratch: ScratchDatabase;
   beforeAll(async () => {
