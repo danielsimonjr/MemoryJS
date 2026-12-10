@@ -37,7 +37,7 @@ This document provides a comprehensive dependency graph of all files, components
 The codebase is organized into the following modules:
 
 - **adapters**: 12 files
-- **agent**: 179 files
+- **agent**: 180 files
 - **cli**: 35 files
 - **core**: 36 files
 - **features**: 26 files
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **432** of 432 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **433** of 433 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -2278,6 +2278,13 @@ Reachable from a root: **432** of 432 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/agent/learning/KeyedMutex.ts` - Per-key async serialization shared by the recursive learner and the learning trace.
+
+**Exports:**
+- Classes: `KeyedMutex`
+
+---
+
 ### `src/agent/learning/KnowledgeEditor.ts` - KnowledgeEditor (spec RS-16): turns diagnoses into one knowledge revision.
 
 **Node.js Built-in Dependencies:**
@@ -2436,6 +2443,7 @@ Reachable from a root: **432** of 432 files. Dormant: **0** (0 orphaned, 0 test-
 | `./LeafLearnerStore.js` | `CappedAnswer, LeafRun, capAnswer, feedbackFromCriteria, failedFeedback, summarize` | Import |
 | `./LeafLearnerContext.js` | `Ctx, LeafEnv, enterPhase, failedTasks, knowledgeFor, knowledgeForTasks, recordAction, saveCtx, stopRun, tokenTimeStop` | Import |
 | `./types.js` | `JudgeAnswer` | Import (type-only) |
+| `../../utils/ownValue.js` | `ownValue` | Import |
 
 **Exports:**
 - Types: `FullAnswers`
@@ -2453,6 +2461,7 @@ Reachable from a root: **432** of 432 files. Dormant: **0** (0 orphaned, 0 test-
 | `./types.js` | `StepRequest` | Import (type-only) |
 | `./LeafLearnerStore.js` | `LeafRun, PersistedPlan, capAnswer` | Import |
 | `./LeafRound.js` | `FullAnswers, judgeInput` | Import |
+| `../../utils/ownValue.js` | `ownValue` | Import |
 | `./LeafLearnerContext.js` | `Ctx, LeafEnv, enterPhase, planOptions, recordAction, saveCtx, stopRun, tokenTimeStop` | Import |
 
 **Exports:**
@@ -2511,6 +2520,7 @@ Reachable from a root: **432** of 432 files. Dormant: **0** (0 orphaned, 0 test-
 | `../knowledge/privateRecordEntity.js` | `privateRecordEntity` | Import |
 | `../WorkThreadManager.js` | `CHILD_OF_RELATION` | Import |
 | `./observationChunks.js` | `decodeChunks, encodeChunks, isTagged` | Import |
+| `./KeyedMutex.js` | `KeyedMutex` | Import |
 
 **Exports:**
 - Classes: `LearningTrace`
@@ -2562,11 +2572,12 @@ Reachable from a root: **432** of 432 files. Dormant: **0** (0 orphaned, 0 test-
 | `./RecursivePlan.js` | `childPhaseBudgetStop` | Import |
 | `./types.js` | `LearningDeps` | Import (type-only) |
 | `./RecursiveLearner.js` | `MergeDeps, RecursiveLearner, RecursiveStartOptions` | Import (type-only) |
+| `./KeyedMutex.js` | `KeyedMutex` | Re-export |
 
 **Exports:**
-- Classes: `KeyedMutex`
 - Interfaces: `CheckedStart`
 - Functions: `driveRun`, `assertChildDone`, `runLeafTrace`, `mergeDepsOf`, `failedSummary`, `wallClockStop`, `checkStartOptions`, `initialRecursiveState`, `summarizeChild`, `resetForNextRound`
+- Re-exports: `KeyedMutex`
 
 ---
 
@@ -7937,9 +7948,9 @@ Reachable from a root: **432** of 432 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/context/LearningFacade` | 22 files | 3 files |
 | `src/agent/ContextWindowManager` | 18 files | 6 files |
 | `src/cli/formatters` | 4 files | 20 files |
+| `src/agent/learning/LearningTrace` | 12 files | 11 files |
 | `src/agent/skills/SkillManager` | 13 files | 10 files |
 | `src/utils/envConfig` | 1 file | 22 files |
-| `src/agent/learning/LearningTrace` | 11 files | 11 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
 | `src/search/SearchManager` | 17 files | 5 files |
 | `src/search/RankedSearch` | 12 files | 9 files |
@@ -8007,7 +8018,7 @@ graph TD
         N18[CollaborativeSynthesis]
         N19[ConflictResolver]
         N20[ConsolidationPipeline]
-        N21[...169 more]
+        N21[...170 more]
     end
 
     subgraph Cli
@@ -8198,11 +8209,11 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 432 |
+| Total TypeScript Files | 433 |
 | Total Modules | 12 |
-| Total Lines of Code | 140767 |
-| Total Exports | 3133 |
-| Total Re-exports | 1865 |
+| Total Lines of Code | 140765 |
+| Total Exports | 3134 |
+| Total Re-exports | 1866 |
 | Total Classes | 310 |
 | Total Interfaces | 884 |
 | Total Functions | 744 |
@@ -8212,7 +8223,7 @@ graph TD
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 432 |
+| Reachable Files | 433 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

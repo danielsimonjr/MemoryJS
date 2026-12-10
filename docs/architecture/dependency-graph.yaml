@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 432
+  totalFiles: 433
   totalModules: 12
-  totalExports: 3133
+  totalExports: 3134
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -6408,6 +6408,15 @@ modules:
         - createInProcessLearnHandler
       constants:
         - DEFAULT_CHILD_CONCURRENCY
+    src/agent/learning/KeyedMutex.ts:
+      description: Per-key async serialization shared by the recursive learner and the learning trace.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - KeyedMutex
+      classes:
+        - KeyedMutex
     src/agent/learning/KnowledgeEditor.ts:
       description: "KnowledgeEditor (spec RS-16): turns diagnoses into one knowledge revision."
       externalDependencies: []
@@ -6894,6 +6903,9 @@ modules:
           imports:
             - JudgeAnswer
           typeOnly: true
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
       exports:
         - resultsFor
         - runDedup
@@ -6946,6 +6958,9 @@ modules:
           imports:
             - FullAnswers
             - judgeInput
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
         - file: ./LeafLearnerContext.js
           imports:
             - Ctx
@@ -7089,6 +7104,9 @@ modules:
             - decodeChunks
             - encodeChunks
             - isTagged
+        - file: ./KeyedMutex.js
+          imports:
+            - KeyedMutex
       exports:
         - TRACE_RECORD_BYTE_BUDGET
         - DEFAULT_TRACE_MAX_ACTIONS
@@ -7227,7 +7245,12 @@ modules:
             - RecursiveLearner
             - RecursiveStartOptions
           typeOnly: true
+        - file: ./KeyedMutex.js
+          imports:
+            - KeyedMutex
+          reExport: true
       exports:
+        - KeyedMutex
         - driveRun
         - assertChildDone
         - runLeafTrace
@@ -7238,8 +7261,7 @@ modules:
         - initialRecursiveState
         - summarizeChild
         - resetForNextRound
-        - KeyedMutex
-      classes:
+      reExported:
         - KeyedMutex
       interfaces:
         - CheckedStart
@@ -22327,6 +22349,7 @@ dependencyGraph:
         - src/agent/learning/ChildKnowledgeOverlay.ts
         - src/agent/learning/Diagnoser.ts
         - src/agent/learning/InProcessLearnHandler.ts
+        - src/agent/learning/KeyedMutex.ts
         - src/agent/learning/KnowledgeEditor.ts
         - src/agent/learning/LeafApply.ts
         - src/agent/learning/LeafLearner.ts
@@ -22677,27 +22700,27 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 432
+  reachableCount: 433
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 432
+  totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 140767
-  totalExports: 3133
+  totalLinesOfCode: 140765
+  totalExports: 3134
   totalClasses: 310
   totalInterfaces: 884
   totalFunctions: 744
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 208
-  totalReExports: 1865
+  totalReExports: 1866
   totalTypeOnlyImports: 887
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
   entryRoots: 4
-  reachableFiles: 432
+  reachableFiles: 433
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0

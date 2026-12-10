@@ -9,22 +9,22 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1113
+**Total files**: 1115
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 428 | A `src/` file in the module graph, reachable from a root. |
+| `reachable` | 429 | A `src/` file in the module graph, reachable from a root. |
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 649 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 650 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 2 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1113** | |
+| **Total** | **1115** | |
 
 ## Per-area counts
 
@@ -33,8 +33,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `benchmarks` | 5 |
 | `config` | 2 |
 | `examples` | 15 |
-| `src` | 432 |
-| `tests` | 649 |
+| `src` | 433 |
+| `tests` | 650 |
 | `tools` | 10 |
 
 ## All files
@@ -143,6 +143,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/Diagnoser.ts` | src | reachable | 537 |
 | `src/agent/learning/index.ts` | src | reachable | 63 |
 | `src/agent/learning/InProcessLearnHandler.ts` | src | reachable | 76 |
+| `src/agent/learning/KeyedMutex.ts` | src | reachable | 41 |
 | `src/agent/learning/KnowledgeEditor.ts` | src | reachable | 375 |
 | `src/agent/learning/LeafApply.ts` | src | reachable | 93 |
 | `src/agent/learning/LeafLearner.ts` | src | reachable | 414 |
@@ -150,15 +151,15 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/LeafLearnerDeps.ts` | src | reachable | 114 |
 | `src/agent/learning/LeafLearnerOptions.ts` | src | reachable | 184 |
 | `src/agent/learning/LeafLearnerStore.ts` | src | reachable | 281 |
-| `src/agent/learning/LeafRound.ts` | src | reachable | 294 |
-| `src/agent/learning/LeafValidation.ts` | src | reachable | 231 |
+| `src/agent/learning/LeafRound.ts` | src | reachable | 295 |
+| `src/agent/learning/LeafValidation.ts` | src | reachable | 232 |
 | `src/agent/learning/LearningAccountant.ts` | src | reachable | 329 |
 | `src/agent/learning/LearningReflector.ts` | src | reachable | 229 |
-| `src/agent/learning/LearningTrace.ts` | src | reachable | 683 |
+| `src/agent/learning/LearningTrace.ts` | src | reachable | 671 |
 | `src/agent/learning/llmJson.ts` | src | reachable | 163 |
 | `src/agent/learning/observationChunks.ts` | src | reachable | 85 |
 | `src/agent/learning/RecursiveChildren.ts` | src | reachable | 117 |
-| `src/agent/learning/RecursiveDrive.ts` | src | reachable | 454 |
+| `src/agent/learning/RecursiveDrive.ts` | src | reachable | 421 |
 | `src/agent/learning/RecursiveEvaluate.ts` | src | reachable | 82 |
 | `src/agent/learning/RecursiveLearner.ts` | src | reachable | 489 |
 | `src/agent/learning/RecursiveLearnerState.ts` | src | reachable | 430 |
@@ -648,8 +649,9 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/learning/ChildKnowledgeOverlay.race.test.ts` | tests | test | 148 |
 | `tests/unit/agent/learning/Diagnoser.test.ts` | tests | test | 254 |
 | `tests/unit/agent/learning/DiagnoserBatchDurability.challenger.test.ts` | tests | test | 146 |
-| `tests/unit/agent/learning/InheritedTaskIds.test.ts` | tests | test | 82 |
+| `tests/unit/agent/learning/InheritedTaskIds.test.ts` | tests | test | 103 |
 | `tests/unit/agent/learning/InProcessLearnHandler.concurrency.test.ts` | tests | test | 61 |
+| `tests/unit/agent/learning/KeyedMutex.test.ts` | tests | test | 64 |
 | `tests/unit/agent/learning/KnowledgeEditor.test.ts` | tests | test | 308 |
 | `tests/unit/agent/learning/LeafAbortDedup.test.ts` | tests | test | 125 |
 | `tests/unit/agent/learning/LeafApply.test.ts` | tests | test | 233 |

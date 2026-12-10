@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1113,
+  "totalFiles": 1115,
   "byDisposition": {
-    "reachable": 428,
+    "reachable": 429,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 649,
+    "test": 650,
     "tool": 10,
     "config": 2,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 432,
-    "tests": 649,
+    "src": 433,
+    "tests": 650,
     "tools": 10,
     "config": 2
   },
@@ -735,6 +735,13 @@
       "loc": 76
     },
     {
+      "file": "src/agent/learning/KeyedMutex.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 41
+    },
+    {
       "file": "src/agent/learning/KnowledgeEditor.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
@@ -788,14 +795,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 294
+      "loc": 295
     },
     {
       "file": "src/agent/learning/LeafValidation.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 231
+      "loc": 232
     },
     {
       "file": "src/agent/learning/LearningAccountant.ts",
@@ -816,7 +823,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 683
+      "loc": 671
     },
     {
       "file": "src/agent/learning/llmJson.ts",
@@ -844,7 +851,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 454
+      "loc": 421
     },
     {
       "file": "src/agent/learning/RecursiveEvaluate.ts",
@@ -4274,7 +4281,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 82
+      "loc": 103
     },
     {
       "file": "tests/unit/agent/learning/InProcessLearnHandler.concurrency.test.ts",
@@ -4282,6 +4289,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 61
+    },
+    {
+      "file": "tests/unit/agent/learning/KeyedMutex.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 64
     },
     {
       "file": "tests/unit/agent/learning/KnowledgeEditor.test.ts",

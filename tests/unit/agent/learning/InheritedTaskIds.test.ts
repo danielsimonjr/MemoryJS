@@ -4,7 +4,7 @@
  * The learning code keeps per-task data in plain objects keyed by task id. A lookup for a task
  * without an entry must read as "absent" and must not return `Object.prototype` members.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { summarize } from '../../../../src/agent/learning/LeafLearnerStore.js';
 import { split } from '../../../../src/agent/learning/SplitStrategies.js';
 import {
@@ -15,7 +15,13 @@ import {
   type RecursiveState,
 } from '../../../../src/agent/learning/RecursiveLearnerState.js';
 import { summarizeChild } from '../../../../src/agent/learning/RecursiveDrive.js';
+import { LeafLearner } from '../../../../src/agent/learning/LeafLearner.js';
+import { GraphStorage } from '../../../../src/core/GraphStorage.js';
 import type { Feedback, TaskRecord } from '../../../../src/types/learning.js';
+import { cleanupTempDirs, makeTempJsonlPath } from '../../../helpers/tempStorage.js';
+import { makeRepo, makeTraces, scriptedEditor, stubDiagnoser, taskFor } from './leafFixtures.js';
+
+afterEach(() => cleanupTempDirs());
 
 const IDS = ['constructor', '__proto__', 'toString', 'hasOwnProperty'];
 
@@ -77,5 +83,20 @@ describe('task ids that name an inherited object member', () => {
     expect(Object.keys(summary.beforePass)).toEqual([]);
     expect(Object.keys(summary.beforeCriteria ?? {})).toEqual([]);
     expect(Object.keys(summary.afterCriteria ?? {})).toEqual([]);
+  });
+
+  it('a failed solve of a task named toString is a failed task, not an answered one', async () => {
+    const storage = new GraphStorage(makeTempJsonlPath());
+    const learner = new LeafLearner({
+      repository: makeRepo(storage),
+      traces: makeTraces(storage),
+      diagnoser: stubDiagnoser,
+      editor: scriptedEditor([]),
+    });
+    const { traceId } = await learner.start({ taskIds: ['toString'], tasks: [taskFor('toString', 'x')], budget: { maxRounds: 1 } });
+    await learner.next(traceId);
+    await learner.submit(traceId, 'solve', { toString: null });
+    const step = await learner.next(traceId);
+    expect(step.kind).not.toBe('judge');
   });
 });

@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 432,
+    "totalFiles": 433,
     "totalModules": 12,
-    "totalExports": 3133
+    "totalExports": 3134
   },
   "entryPoints": [
     {
@@ -9227,6 +9227,18 @@
           "DEFAULT_CHILD_CONCURRENCY"
         ]
       },
+      "src/agent/learning/KeyedMutex.ts": {
+        "description": "Per-key async serialization shared by the recursive learner and the learning trace.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "KeyedMutex"
+        ],
+        "classes": [
+          "KeyedMutex"
+        ]
+      },
       "src/agent/learning/KnowledgeEditor.ts": {
         "description": "KnowledgeEditor (spec RS-16): turns diagnoses into one knowledge revision.",
         "externalDependencies": [],
@@ -9938,6 +9950,12 @@
               "JudgeAnswer"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
+            ]
           }
         ],
         "exports": [
@@ -10008,6 +10026,12 @@
             "imports": [
               "FullAnswers",
               "judgeInput"
+            ]
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
             ]
           },
           {
@@ -10228,6 +10252,12 @@
               "decodeChunks",
               "encodeChunks",
               "isTagged"
+            ]
+          },
+          {
+            "file": "./KeyedMutex.js",
+            "imports": [
+              "KeyedMutex"
             ]
           }
         ],
@@ -10451,9 +10481,17 @@
               "RecursiveStartOptions"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./KeyedMutex.js",
+            "imports": [
+              "KeyedMutex"
+            ],
+            "reExport": true
           }
         ],
         "exports": [
+          "KeyedMutex",
           "driveRun",
           "assertChildDone",
           "runLeafTrace",
@@ -10463,10 +10501,9 @@
           "checkStartOptions",
           "initialRecursiveState",
           "summarizeChild",
-          "resetForNextRound",
-          "KeyedMutex"
+          "resetForNextRound"
         ],
-        "classes": [
+        "reExported": [
           "KeyedMutex"
         ],
         "interfaces": [
@@ -31737,6 +31774,7 @@
           "src/agent/learning/ChildKnowledgeOverlay.ts",
           "src/agent/learning/Diagnoser.ts",
           "src/agent/learning/InProcessLearnHandler.ts",
+          "src/agent/learning/KeyedMutex.ts",
           "src/agent/learning/KnowledgeEditor.ts",
           "src/agent/learning/LeafApply.ts",
           "src/agent/learning/LeafLearner.ts",
@@ -32122,28 +32160,28 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 432,
+    "reachableCount": 433,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 432,
+    "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 140767,
-    "totalExports": 3133,
+    "totalLinesOfCode": 140765,
+    "totalExports": 3134,
     "totalClasses": 310,
     "totalInterfaces": 884,
     "totalFunctions": 744,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 208,
-    "totalReExports": 1865,
+    "totalReExports": 1866,
     "totalTypeOnlyImports": 887,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
     "entryRoots": 4,
-    "reachableFiles": 432,
+    "reachableFiles": 433,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,

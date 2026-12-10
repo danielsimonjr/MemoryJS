@@ -15,6 +15,7 @@ import { passesRubric, decideValidation, planValidation, type ValidationPlan } f
 import type { StepRequest } from './types.js';
 import { type LeafRun, type PersistedPlan, capAnswer } from './LeafLearnerStore.js';
 import { type FullAnswers, judgeInput } from './LeafRound.js';
+import { ownValue } from '../../utils/ownValue.js';
 import {
   type Ctx,
   type LeafEnv,
@@ -144,7 +145,7 @@ export async function submitValidationSolve(
     await stopRun(env, ctx, stop);
     return;
   }
-  const answered = Object.keys(v.passes).filter((id) => v.answers[id]);
+  const answered = Object.keys(v.passes).filter((id) => ownValue(v.answers, id));
   if (answered.length === 0) {
     await finishRepeat(env, ctx);
     return;

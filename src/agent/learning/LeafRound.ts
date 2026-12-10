@@ -36,6 +36,7 @@ import {
   tokenTimeStop,
 } from './LeafLearnerContext.js';
 import type { JudgeAnswer } from './types.js';
+import { ownValue } from '../../utils/ownValue.js';
 
 /** Full solver answer text of the current round (and of the validation repeat), by task id. Process-local. */
 export type FullAnswers = Map<string, string>;
@@ -148,9 +149,9 @@ export async function submitRoundSolve(env: LeafEnv, ctx: Ctx, payload: Record<s
     return;
   }
   for (const task of run.tasks) {
-    if (!run.state.results[task.id]) run.state.feedback[task.id] = failedFeedback(task, 'solver failed');
+    if (!ownValue(run.state.results, task.id)) run.state.feedback[task.id] = failedFeedback(task, 'solver failed');
   }
-  const answered = run.tasks.filter((t) => run.state.results[t.id] !== undefined).map((t) => t.id);
+  const answered = run.tasks.filter((t) => ownValue(run.state.results, t.id) !== undefined).map((t) => t.id);
   if (answered.length === 0) {
     await completeEvaluation(env, ctx);
     return;
@@ -237,13 +238,13 @@ export async function diagnoseRound(env: LeafEnv, ctx: Ctx, diagnoser: Diagnoser
     failed.map((task) => ({
       task,
       feedback: run.state.feedback[task.id]!,
-      ...(results[task.id] ? { answer: results[task.id] } : {}),
+      ...(ownValue(results, task.id) ? { answer: ownValue(results, task.id) } : {}),
     })),
     knowledge,
     signal,
     callContextOf(run, full, runDedup(env, ctx)),
   );
-  acct.recordSolverSignal(failed.length + failed.reduce((n, t) => n + (results[t.id]?.traceAddrs.length ?? 0), 0));
+  acct.recordSolverSignal(failed.length + failed.reduce((n, t) => n + (ownValue(results, t.id)?.traceAddrs.length ?? 0), 0));
   for (const diagnosis of diagnoses) {
     if (diagnosis.relatedFailureId) acct.recordDiagnosis(diagnosis.relatedFailureId);
   }
@@ -289,5 +290,5 @@ export async function editRound(env: LeafEnv, ctx: Ctx, editor: KnowledgeEditorL
 export function pendingJudgeAnswers(run: LeafRun, full: FullAnswers): JudgeAnswer[] {
   return run.tasks
     .filter((t) => run.state.pending.includes(t.id))
-    .map((task) => ({ task, ...judgeInput(full, task.id, run.answers?.[task.id]) }));
+    .map((task) => ({ task, ...judgeInput(full, task.id, ownValue(run.answers, task.id)) }));
 }
