@@ -8,9 +8,13 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import { cleanupTempDirs, makeTempJsonlPath, makeTempSqlitePath } from '../../helpers/tempStorage.js';
 
-/** `segments` is JSONL with `MEMORY_STORAGE_SEGMENT_COUNT=2`, where a sync read cannot load the file. */
-type Backend = 'jsonl' | 'sqlite' | 'segments';
-const BACKENDS: readonly Backend[] = ['jsonl', 'sqlite', 'segments'];
+/**
+ * `segments` is JSONL with `MEMORY_STORAGE_SEGMENT_COUNT=2`, where a sync read cannot load the file.
+ * `mmap` is JSONL with `MEMORY_USE_MMAP=true` and a 1 byte threshold, so a small file loads by mmap,
+ * which is async, and a sync read cannot load it either.
+ */
+type Backend = 'jsonl' | 'sqlite' | 'segments' | 'mmap';
+const BACKENDS: readonly Backend[] = ['jsonl', 'sqlite', 'segments', 'mmap'];
 
 /** A fresh storage path for `backend`. */
 function pathFor(backend: Backend): string {
@@ -54,13 +58,35 @@ const failureInput = {
 
 for (const backend of BACKENDS) {
   describe(`agent managers on a fresh context [${backend}]`, () => {
-    const savedSegments = process.env.MEMORY_STORAGE_SEGMENT_COUNT;
+    const ENV_KEYS = ['MEMORY_STORAGE_SEGMENT_COUNT', 'MEMORY_USE_MMAP', 'MEMORY_MMAP_THRESHOLD_BYTES'] as const;
+    const saved = new Map<string, string | undefined>(ENV_KEYS.map((key) => [key, process.env[key]]));
     beforeEach(() => {
+      for (const key of ENV_KEYS) delete process.env[key];
       if (backend === 'segments') process.env.MEMORY_STORAGE_SEGMENT_COUNT = '2';
+      if (backend === 'mmap') {
+        process.env.MEMORY_USE_MMAP = 'true';
+        process.env.MEMORY_MMAP_THRESHOLD_BYTES = '1';
+      }
     });
     afterEach(() => {
-      if (savedSegments === undefined) delete process.env.MEMORY_STORAGE_SEGMENT_COUNT;
-      else process.env.MEMORY_STORAGE_SEGMENT_COUNT = savedSegments;
+      for (const [key, value] of saved) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    });
+
+    it('the lane reads the stored file the way its name says', async () => {
+      const { ctx } = await reopen(backend, async (c) => {
+        await c.entityManager.createEntities([{ name: 'probe', entityType: 'note', observations: ['x'] }]);
+      });
+      const sync = (): unknown => ctx.storage.getEntityByName('probe');
+      if (backend === 'segments' || backend === 'mmap') {
+        expect(sync).toThrow(expect.objectContaining({ name: 'StorageNotLoadedError' }));
+      } else {
+        expect((sync() as { name: string } | undefined)?.name).toBe('probe');
+      }
+      await ctx.storage.ensureLoaded();
+      expect((sync() as { name: string } | undefined)?.name).toBe('probe');
     });
 
     it('SessionManager.startSession refuses a stored session id', async () => {
