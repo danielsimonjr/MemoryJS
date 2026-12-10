@@ -4164,7 +4164,16 @@
           "accessCount": {
             "type": "number"
           },
-          "source": {}
+          "source": {},
+          "trigger": {},
+          "action": {},
+          "lifecycle": {},
+          "maxFireCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "cancelOnEvent": {}
         },
         "required": [
           "name",
@@ -4425,6 +4434,15 @@
           "projectContextRecord": {},
           "toolAffordanceRecord": {},
           "prospectiveRecord": {},
+          "trigger": {},
+          "action": {},
+          "lifecycle": {},
+          "maxFireCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "cancelOnEvent": {},
           "failureRecord": {},
           "planRecord": {},
           "reflectionRecord": {},
@@ -4706,7 +4724,16 @@
             "accessCount": {
               "type": "number"
             },
-            "source": {}
+            "source": {},
+            "trigger": {},
+            "action": {},
+            "lifecycle": {},
+            "maxFireCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "cancelOnEvent": {}
           },
           "required": [
             "name",

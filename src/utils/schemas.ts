@@ -159,6 +159,12 @@ export const CreateEntitySchema = z.object({
   confirmationCount: z.number().optional(),
   accessCount: z.number().optional(),
   source: z.unknown().optional(),
+  // ProspectiveEntity (types/agent-memory.ts): the shapes belong to ProspectiveMemoryManager
+  trigger: z.unknown().optional(),
+  action: z.unknown().optional(),
+  lifecycle: z.unknown().optional(),
+  maxFireCount: z.number().int().min(1).optional(),
+  cancelOnEvent: z.unknown().optional(),
 }).strict();
 
 /**
@@ -273,6 +279,12 @@ export const UpdateEntitySchema = z.object({
   projectContextRecord: z.unknown().optional(),
   toolAffordanceRecord: z.unknown().optional(),
   prospectiveRecord: z.unknown().optional(),
+  // ProspectiveEntity (types/agent-memory.ts): the shapes belong to ProspectiveMemoryManager
+  trigger: z.unknown().optional(),
+  action: z.unknown().optional(),
+  lifecycle: z.unknown().optional(),
+  maxFireCount: z.number().int().min(1).optional(),
+  cancelOnEvent: z.unknown().optional(),
   failureRecord: z.unknown().optional(),
   planRecord: z.unknown().optional(),
   reflectionRecord: z.unknown().optional(),

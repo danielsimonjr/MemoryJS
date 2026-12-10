@@ -278,7 +278,10 @@ function graphMlField(content: string, id: string, name: string, fallback = ''):
   return decodeXmlEntities(readGraphMlDataValue(content, id) || readGraphMlDataValue(content, name) || fallback);
 }
 
-/** Apply the merge strategy to an entity that already exists in the graph. */
+/**
+ * Apply the merge strategy to an entity that already exists in the graph. `merge` unions the observations and
+ * the tags and takes the importance; every other field of the existing entity stays. `replace` copies every field.
+ */
 function mergeEntity(
   existing: Entity, importedEntity: Entity, strategy: MergeStrategy, dryRun: boolean, result: ImportResult,
 ): void {
