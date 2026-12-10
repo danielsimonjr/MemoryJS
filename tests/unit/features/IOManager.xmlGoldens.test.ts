@@ -71,6 +71,7 @@ describe('GraphML export golden', () => {
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">',
+        '  <key id="g0" for="graph" attr.name="memoryjs_format" attr.type="int"/>',
         '  <key id="d0" for="node" attr.name="entityType" attr.type="string"/>',
         '  <key id="d1" for="node" attr.name="observations" attr.type="string"/>',
         '  <key id="d2" for="node" attr.name="createdAt" attr.type="string"/>',
@@ -81,6 +82,7 @@ describe('GraphML export golden', () => {
         '  <key id="e1" for="edge" attr.name="createdAt" attr.type="string"/>',
         '  <key id="e2" for="edge" attr.name="lastModified" attr.type="string"/>',
         '  <graph id="G" edgedefault="directed">',
+        '    <data key="g0">2</data>',
         '    <node id="Alice">',
         '      <data key="d0">person</data>',
         '      <data key="d1">Developer; Works remotely</data>',
@@ -116,6 +118,7 @@ describe('GraphML export golden', () => {
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">',
+        '  <key id="g0" for="graph" attr.name="memoryjs_format" attr.type="int"/>',
         '  <key id="d0" for="node" attr.name="entityType" attr.type="string"/>',
         '  <key id="d1" for="node" attr.name="observations" attr.type="string"/>',
         '  <key id="d2" for="node" attr.name="createdAt" attr.type="string"/>',
@@ -126,6 +129,7 @@ describe('GraphML export golden', () => {
         '  <key id="e1" for="edge" attr.name="createdAt" attr.type="string"/>',
         '  <key id="e2" for="edge" attr.name="lastModified" attr.type="string"/>',
         '  <graph id="G" edgedefault="directed">',
+        '    <data key="g0">2</data>',
         '    <node id="Solo">',
         '      <data key="d0">thing</data>',
         '      <data key="d1"></data>',
@@ -144,6 +148,7 @@ describe('GraphML export golden', () => {
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">',
+        '  <key id="g0" for="graph" attr.name="memoryjs_format" attr.type="int"/>',
         '  <key id="d0" for="node" attr.name="entityType" attr.type="string"/>',
         '  <key id="d1" for="node" attr.name="observations" attr.type="string"/>',
         '  <key id="d2" for="node" attr.name="createdAt" attr.type="string"/>',
@@ -154,6 +159,7 @@ describe('GraphML export golden', () => {
         '  <key id="e1" for="edge" attr.name="createdAt" attr.type="string"/>',
         '  <key id="e2" for="edge" attr.name="lastModified" attr.type="string"/>',
         '  <graph id="G" edgedefault="directed">',
+        '    <data key="g0">2</data>',
         '  </graph>',
         '</graphml>',
       ].join('\n'),

@@ -131,13 +131,14 @@ describe('Streaming Export Integration', () => {
     // The streamed file is the importable CSV of the in-memory export: section marker, header, 100 rows,
     // then the empty relation section.
     expect(fileContent).toBe(ioManager.exportGraph(graph, 'csv'));
-    expect(lines.length).toBe(105);
-    expect(lines[0]).toBe('# ENTITIES');
-    expect(lines[1]).toBe('name,entityType,observations,createdAt,lastModified,tags,importance');
+    expect(lines.length).toBe(106);
+    expect(lines[0]).toBe('# memoryjs-csv v2');
+    expect(lines[1]).toBe('# ENTITIES');
+    expect(lines[2]).toBe('name,entityType,observations,createdAt,lastModified,tags,importance');
 
     // Verify first data row contains expected values
-    expect(lines[2]).toContain('Entity0');
-    expect(lines[2]).toContain('test');
+    expect(lines[3]).toContain('Entity0');
+    expect(lines[3]).toContain('test');
   });
 
   it('should fallback to in-memory for unsupported streaming formats', async () => {

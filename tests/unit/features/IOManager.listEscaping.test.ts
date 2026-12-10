@@ -58,9 +58,15 @@ describe('IOManager: a ";" or "\\" inside an observation or a tag survives CSV a
     expect(csv).toContain('\nE,t,a\\;b; c\\\\d,');
   });
 
-  it('reads a file of an earlier release: a backslash before another character stays, "\\\\" and "\\;" are escapes', async () => {
+  it('reads the escapes of a file with the format marker: a backslash before another character stays', async () => {
+    const target = fresh();
+    await target.ioManager.importGraph('csv', `# memoryjs-csv v2\n${HEAD}E,t,C:\\temp; x\\\\y; a\\;b,,,,\n`);
+    expect((await target.storage.loadGraph()).entities[0].observations).toEqual(['C:\\temp', 'x\\y', 'a;b']);
+  });
+
+  it('splits a file without the marker at every semicolon and keeps every backslash, as the released reader did', async () => {
     const target = fresh();
     await target.ioManager.importGraph('csv', `${HEAD}E,t,C:\\temp; x\\\\y; a\\;b,,,,\n`);
-    expect((await target.storage.loadGraph()).entities[0].observations).toEqual(['C:\\temp', 'x\\y', 'a;b']);
+    expect((await target.storage.loadGraph()).entities[0].observations).toEqual(['C:\\temp', 'x\\\\y', 'a\\', 'b']);
   });
 });

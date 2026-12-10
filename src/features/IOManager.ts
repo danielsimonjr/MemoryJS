@@ -21,7 +21,10 @@ import { BackupManager } from './BackupManager.js';
 import { EntitySchema, CreateEntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
 import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/persistedEntityFields.js';
 import { setOwnValue } from '../utils/ownValue.js';
-import { CSV_ENTITY_HEADER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow, joinList, splitList } from './csvFormat.js';
+import {
+  CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY,
+  csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy,
+} from './csvFormat.js';
 import { mdCode, mdText } from './markdownText.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { durableWriteFile } from '../utils/durableWriteFile.js';
@@ -130,6 +133,7 @@ const MAX_IMPORT_ITEMS = 100000;
 const TURTLE_ECHARS: Record<string, string> = { '\n': '\\n', '\r': '\\r', '\t': '\\t', '\b': '\\b', '\f': '\\f' };
 // [id, scope, attr.name, attr.type] of the GraphML <key> elements.
 const GRAPHML_KEYS = [
+  [GRAPHML_FORMAT_KEY, 'graph', 'memoryjs_format', 'int'],
   ['d0', 'node', 'entityType', 'string'], ['d1', 'node', 'observations', 'string'],
   ['d2', 'node', 'createdAt', 'string'], ['d3', 'node', 'lastModified', 'string'],
   ['d4', 'node', 'tags', 'string'], ['d5', 'node', 'importance', 'double'],
@@ -895,7 +899,7 @@ export class IOManager {
 
   private exportAsCsv(graph: ReadonlyKnowledgeGraph): string {
     return [
-      '# ENTITIES', CSV_ENTITY_HEADER, ...graph.entities.map(csvEntityRow),
+      CSV_FORMAT_MARKER, '# ENTITIES', CSV_ENTITY_HEADER, ...graph.entities.map(csvEntityRow),
       '', '# RELATIONS', CSV_RELATION_HEADER, ...graph.relations.map(csvRelationRow),
     ].join('\n');
   }
@@ -916,6 +920,7 @@ export class IOManager {
       '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">',
       ...GRAPHML_KEYS.map(([id, scope, name, type]) => `  <key id="${id}" for="${scope}" attr.name="${name}" attr.type="${type}"/>`),
       '  <graph id="G" edgedefault="directed">',
+      `    <data key="${GRAPHML_FORMAT_KEY}">${FORMAT_VERSION}</data>`,
     ];
     // `text` is written as given, so every caller escapes it.
     const data = (key: string, text: string): string => `      <data key="${key}">${text}</data>`;
@@ -1173,10 +1178,21 @@ export class IOManager {
     const errors: string[] = [];
     let section: 'entities' | 'relations' | null = null;
     let awaitingHeader = false;
+    // The writer's first line is the format marker. A file without it is read as the released reader read it.
+    let version = 1;
+    let first = true;
 
     for (const record of parseCsvRecords(data)) {
       const { raw } = record;
       if (!raw) continue;
+      if (first) {
+        first = false;
+        const marker = CSV_FORMAT_MARKER_PATTERN.exec(raw);
+        if (marker) {
+          version = Number(marker[1]);
+          continue;
+        }
+      }
       const heading = raw.startsWith('# ENTITIES') ? 'entities' : raw.startsWith('# RELATIONS') ? 'relations' : null;
       if (heading) {
         section = heading;
@@ -1193,8 +1209,9 @@ export class IOManager {
         continue;
       }
 
-      // The exporter guards each cell against a formula (`escapeCsvCell`); take the guard off again.
-      const fields = record.fields.map(unescapeCsvFormula);
+      // A marked file holds guarded cells (`escapeCsvCell`) and escaped lists; take both off again.
+      const fields = version >= FORMAT_VERSION ? record.fields.map(unescapeCsvFormula) : record.fields;
+      const list = version >= FORMAT_VERSION ? splitList : splitListLegacy;
       const [min, max] = section === 'entities' ? [2, 7] : [3, 5];
       if (fields.length < min || fields.length > max) {
         errors.push(
@@ -1209,10 +1226,10 @@ export class IOManager {
         entities.push(this.validateImportedEntity({
           name: fields[0],
           entityType: fields[1],
-          observations: fields[2] ? splitList(fields[2]) : [],
+          observations: fields[2] ? list(fields[2]) : [],
           createdAt: fields[3] || undefined,
           lastModified: fields[4] || undefined,
-          tags: fields[5] ? splitList(fields[5]) : undefined,
+          tags: fields[5] ? list(fields[5]) : undefined,
           importance: rawImportance ? Number(rawImportance) : undefined,
         }, 'CSV', entities.length + 1));
       } else {
@@ -1235,6 +1252,11 @@ export class IOManager {
     const relations: Relation[] = [];
     assertImportSize(data, 'GraphML');
 
+    // The writer's graph-level data element is the format marker. A file without it is read as the released reader read it.
+    const text = String(data);
+    const firstItem = text.search(/<(?:node|edge)[\s>]/);
+    const marker = new RegExp(`<data\\s+key="${GRAPHML_FORMAT_KEY}"\\s*>\\s*(\\d+)\\s*</data>`).exec(firstItem < 0 ? text : text.slice(0, firstItem));
+    const list = marker && Number(marker[1]) >= FORMAT_VERSION ? splitList : splitListLegacy;
     // `exec` coerces `data` to a string on every call, as a non-string `data` needs; `matchAll` would not.
     const nodeRegex = /<node\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/node>/g;
     let nodeCount = 0;
@@ -1246,10 +1268,10 @@ export class IOManager {
       entities.push(this.validateImportedEntity({
         name: decodeXmlEntities(nodeId),
         entityType: graphMlField(body, 'd0', 'entityType', 'unknown'),
-        observations: splitList(graphMlField(body, 'd1', 'observations')),
+        observations: list(graphMlField(body, 'd1', 'observations')),
         createdAt: graphMlField(body, 'd2', 'createdAt') || undefined,
         lastModified: graphMlField(body, 'd3', 'lastModified') || undefined,
-        tags: splitList(graphMlField(body, 'd4', 'tags')),
+        tags: list(graphMlField(body, 'd4', 'tags')),
         importance: rawImportance ? Number(rawImportance) : undefined,
       }, 'GraphML', entities.length + 1));
     }

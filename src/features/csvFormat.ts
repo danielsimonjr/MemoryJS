@@ -9,6 +9,15 @@
 import type { Entity, Relation } from '../types/index.js';
 import { escapeCsvCell } from '../utils/entityUtils.js';
 
+/** Version of the list escaping and of the formula guard that this module writes. */
+export const FORMAT_VERSION = 2;
+/** First line of every CSV that the writer writes: it tells the reader to undo the list escapes and the formula guard. */
+export const CSV_FORMAT_MARKER = `# memoryjs-csv v${FORMAT_VERSION}`;
+/** A CSV format marker line; the capture is the version number. */
+export const CSV_FORMAT_MARKER_PATTERN = /^# memoryjs-csv v(\d+)$/;
+/** Key id of the GraphML graph-level data element that holds `FORMAT_VERSION`. */
+export const GRAPHML_FORMAT_KEY = 'g0';
+
 /** Header line of the entity section of the importable CSV. */
 export const CSV_ENTITY_HEADER = 'name,entityType,observations,createdAt,lastModified,tags,importance';
 /** Header line of the relation section of the importable CSV. */
@@ -45,6 +54,9 @@ export function csvRelationRow(relation: Relation): string {
 export function joinList(items: readonly string[]): string {
   return items.map(item => item.replace(/[\\;]/g, '\\$&')).join('; ');
 }
+
+/** The list reader of a file without the format marker: split at every semicolon, trim, drop empty items. */
+export const splitListLegacy = (text: string): string[] => text.split(';').map(item => item.trim()).filter(item => item);
 
 /**
  * Split list text at each semicolon that has no backslash in front of it. Each item is trimmed and an empty

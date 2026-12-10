@@ -201,9 +201,15 @@ describe('IOManager CSV import and export', () => {
       expect(graph.relations.map(r => [r.from, r.to, r.relationType])).toEqual([['=cmd', "'=genuine", '@r']]);
     });
 
-    it('strips one apostrophe from a value that an earlier release exported with the guard', async () => {
-      const { graph } = await importCsv(`${HEAD}'=cmd,'plain,o,,,,\n`);
+    it('strips one apostrophe from a guarded value in a file that carries the format marker', async () => {
+      const { graph } = await importCsv(`# memoryjs-csv v2\n${HEAD}'=cmd,'plain,o,,,,\n`);
       expect(graph.entities[0].name).toBe('=cmd');
+      expect(graph.entities[0].entityType).toBe("'plain");
+    });
+
+    it('keeps every apostrophe of a file without the marker, as the released reader did', async () => {
+      const { graph } = await importCsv(`${HEAD}'=cmd,'plain,o,,,,\n`);
+      expect(graph.entities[0].name).toBe("'=cmd");
       expect(graph.entities[0].entityType).toBe("'plain");
     });
 

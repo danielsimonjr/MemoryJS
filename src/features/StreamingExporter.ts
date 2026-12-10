@@ -10,7 +10,7 @@ import { createWriteStream } from 'fs';
 import type { Entity, ReadonlyKnowledgeGraph, LongRunningOperationOptions } from '../types/types.js';
 import { checkCancellation, createProgressReporter, createProgress, validateFilePath } from '../utils/index.js';
 import { escapeCsvCell } from '../utils/entityUtils.js';
-import { CSV_ENTITY_HEADER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow } from './csvFormat.js';
+import { CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow } from './csvFormat.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { restrictSensitiveFilePermissions } from '../utils/durableWriteFile.js';
 
@@ -106,7 +106,7 @@ export class StreamingExporter {
       options,
       // The lines join with a line feed and the text has no final one, as `exportGraph(graph, 'csv')` has.
       writeBody: emit => {
-        emit(`# ENTITIES\n${CSV_ENTITY_HEADER}`);
+        emit(`${CSV_FORMAT_MARKER}\n# ENTITIES\n${CSV_ENTITY_HEADER}`);
         for (const entity of graph.entities) emit('\n' + csvEntityRow(outputEntity(entity, options.redactPii)), 'entities');
         emit(`\n\n# RELATIONS\n${CSV_RELATION_HEADER}`);
         for (const relation of graph.relations) emit('\n' + csvRelationRow(relation), 'relations');
