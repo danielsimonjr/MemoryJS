@@ -329,7 +329,7 @@ describe('PostgreSQLStorage', () => {
       expect(await storage.getGraphForMutation()).toEqual(before);
     });
 
-    it('cannot overwrite canonical fields or prototypes through stored extra data', async () => {
+    it('cannot overwrite canonical fields or prototypes through stored extra data, and keeps prototype-named keys as own data', async () => {
       memEntities.set('A', {
         name: 'A', entity_type: 'note', observations: [],
         extra: JSON.parse('{"name":"evil","entityType":"evil","__proto__":{"polluted":true},"constructor":"evil","extension":"ok"}'),
@@ -345,9 +345,24 @@ describe('PostgreSQLStorage', () => {
       expect(relation).toMatchObject({ from: 'A', to: 'B', relationType: 'r', extension: 'ok' });
       for (const record of [entity, relation]) {
         expect(Object.getPrototypeOf(record)).toBe(Object.prototype);
-        expect(Object.hasOwn(record, '__proto__')).toBe(false);
-        expect(Object.hasOwn(record, 'constructor')).toBe(false);
+        expect(Object.getOwnPropertyDescriptor(record, '__proto__')).toEqual({
+          value: { polluted: true }, writable: true, enumerable: true, configurable: true,
+        });
+        expect(Object.getOwnPropertyDescriptor(record, 'constructor')).toEqual({
+          value: 'evil', writable: true, enumerable: true, configurable: true,
+        });
+        expect((record as { polluted?: boolean }).polluted).toBeUndefined();
       }
+      expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+    });
+
+    it('writes extension keys named constructor, prototype and __proto__ to the JSONB extra column', async () => {
+      const entity = JSON.parse('{"name":"E","entityType":"t","observations":[],"constructor":"c","prototype":"p","__proto__":{"k":1}}') as Entity;
+      await storage.appendEntity(entity);
+      const [params] = insertedParams;
+      expect(Object.getPrototypeOf(JSON.parse(String(params[21])))).toBe(Object.prototype);
+      expect(JSON.parse(String(params[21]))).toEqual(JSON.parse('{"constructor":"c","prototype":"p","__proto__":{"k":1}}'));
+      expect(Object.keys(JSON.parse(String(params[21]))).sort()).toEqual(['__proto__', 'constructor', 'prototype']);
     });
 
     it('duplicate relation appends preserve the first stored metadata before and after reload', async () => {

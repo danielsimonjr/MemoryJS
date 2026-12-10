@@ -32,6 +32,7 @@ import { relationKeyOf } from './storageCache.js';
 import { borrowGraphView, deepCopyPlain } from '../utils/graphCopy.js';
 import { computeLowercase } from '../utils/indexes.js';
 import { logger } from '../utils/logger.js';
+import { setOwnValue } from '../utils/ownValue.js';
 import type {
   Entity,
   Relation,
@@ -92,7 +93,6 @@ const RELATION_COLUMNS = ['from_name', 'to_name', 'relation_type', 'metadata', '
 
 const FIRST_CLASS_RELATION_KEYS = new Set(['from', 'to', 'relationType', 'metadata', 'createdAt',
   'lastModified', 'weight', 'confidence', 'properties']);
-const UNSAFE_EXTENSION_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
 const FIRST_CLASS_ENTITY_KEYS = new Set<string>([
   'name', 'entityType', 'observations', 'parentId', 'tags', 'importance',
@@ -335,8 +335,10 @@ export class PostgreSQLStorage implements IGraphStorage {
   private entityToRow(entity: Entity): Record<string, unknown> {
     const extra: Record<string, unknown> = {};
     for (const key of Object.keys(entity)) {
-      if (!FIRST_CLASS_ENTITY_KEYS.has(key) && !UNSAFE_EXTENSION_KEYS.has(key)) {
-        extra[key] = (entity as unknown as Record<string, unknown>)[key];
+      // Own keys only. A key named like a prototype member is data: setOwnValue stores it as an own
+      // property of `extra` and never changes the prototype of `extra`.
+      if (!FIRST_CLASS_ENTITY_KEYS.has(key)) {
+        setOwnValue(extra, key, (entity as unknown as Record<string, unknown>)[key]);
       }
     }
     return {
@@ -940,11 +942,15 @@ function applyOptionalColumns<T extends object>(
   mergeExtensionFields(target, row.extra, reserved);
 }
 
-/** Merge only extension data: canonical columns and object internals win. */
+/**
+ * Merge only extension data: canonical columns win. Every other key, also one named `constructor`,
+ * `prototype` or `__proto__`, becomes an own data property: defineProperty never runs the
+ * `__proto__` setter, so no prototype changes.
+ */
 function mergeExtensionFields(target: object, extra: unknown, reserved: ReadonlySet<string>): void {
   if (extra === null || typeof extra !== 'object' || Array.isArray(extra)) return;
   for (const [key, value] of Object.entries(extra)) {
-    if (reserved.has(key) || UNSAFE_EXTENSION_KEYS.has(key)) continue;
+    if (reserved.has(key)) continue;
     Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
   }
 }

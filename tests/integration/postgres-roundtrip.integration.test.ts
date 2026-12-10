@@ -420,17 +420,53 @@ describe.skipIf(!hasDatabase)('keys named constructor, prototype and __proto__ (
     expect(result.tags).toEqual([undefined, ['__proto__'], ['constructor'], ['prototype']]);
   });
 
-  it('does not let an extension key change a prototype, and drops the three unsafe keys', async () => {
+  /** The value of an own property, or a marker when the record has no own property of that name. */
+  const own = (record: object, key: string): unknown =>
+    Object.hasOwn(record, key) ? Object.getOwnPropertyDescriptor(record, key)?.value : '<no own property>';
+
+  it('keeps extension keys named constructor, prototype and __proto__ as own data properties and changes no prototype', async () => {
     const storage = fresh(new PostgreSQLStorage(scratch.url));
     await storage.saveGraph(hostile());
-    const result = await summary(fresh(new PostgreSQLStorage(scratch.url)));
-    expect(result).toMatchObject({
-      entityKeys: ['entityType', 'name', 'nested', 'observations', 'plain'],
-      relationKeys: ['from', 'plain', 'relationType', 'to'],
-      entityPrototypeIsObject: true,
-      relationPrototypeIsObject: true,
-      polluted: false,
-    });
+    const graph = await fresh(new PostgreSQLStorage(scratch.url)).getGraphForMutation();
+    const entity = graph.entities[0] as unknown as Record<string, unknown>;
+    const relation = graph.relations[0] as unknown as Record<string, unknown>;
+
+    expect(Object.keys(entity).sort()).toEqual(['__proto__', 'constructor', 'entityType', 'name', 'nested', 'observations', 'plain', 'prototype']);
+    expect(Object.getOwnPropertyDescriptor(entity, 'constructor')).toEqual({ value: 'c', writable: true, enumerable: true, configurable: true });
+    expect(own(entity, 'prototype')).toBe('p');
+    expect(own(entity, '__proto__')).toEqual({ polluted: true });
+    const nested = entity.nested as Record<string, unknown>;
+    expect(own(nested, 'constructor')).toBe('n');
+    expect(own(nested, '__proto__')).toEqual({ polluted: true });
+
+    expect(Object.keys(relation).sort()).toEqual(['__proto__', 'constructor', 'from', 'plain', 'relationType', 'to']);
+    expect(own(relation, 'constructor')).toBe('c');
+    expect(own(relation, '__proto__')).toEqual({ polluted: true });
+
+    // Own properties named like prototype members changed no prototype.
+    for (const record of [entity, relation, nested]) {
+      expect(Object.getPrototypeOf(record)).toBe(Object.prototype);
+      expect(record.polluted).toBeUndefined();
+    }
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined();
+  });
+
+  it('does the same for an entity that is built with Object.defineProperty and saved with appendEntity', async () => {
+    const entity = { name: 'D', entityType: 'thing', observations: [] } as unknown as Entity;
+    for (const [key, value] of [['constructor', { kind: 'c' }], ['prototype', ['p']], ['__proto__', { polluted: 'yes' }]] as const) {
+      Object.defineProperty(entity, key, { value, enumerable: true, writable: true, configurable: true });
+    }
+    const storage = fresh(new PostgreSQLStorage(scratch.url));
+    await storage.appendEntity(entity);
+    const loaded = fresh(new PostgreSQLStorage(scratch.url));
+    await loaded.ensureLoaded();
+    const result = loaded.getEntityByName('D') as unknown as Record<string, unknown>;
+    expect(own(result, 'constructor')).toEqual({ kind: 'c' });
+    expect(own(result, 'prototype')).toEqual(['p']);
+    expect(own(result, '__proto__')).toEqual({ polluted: 'yes' });
+    expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+    expect(result.polluted).toBeUndefined();
+    expect(({} as { polluted?: string }).polluted).toBeUndefined();
   });
 
   it('shows what JSONL and SQLite do with the same graph', async () => {
