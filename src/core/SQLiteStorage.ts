@@ -139,6 +139,20 @@ import { EntityNotFoundError, DuplicateEntityError, StorageNotLoadedError } from
 import { setOwnValue } from '../utils/ownValue.js';
 import { logger } from '../utils/logger.js';
 import { readEnvPositiveIntOrDefault } from '../utils/envConfig.js';
+
+/** Busy timeout of the writer connection, in milliseconds. */
+const OPEN_BUSY_TIMEOUT_MS = 5000;
+
+/**
+ * Default busy timeout, in milliseconds, of an open that a sync read starts.
+ * `MEMORY_SQLITE_SYNC_OPEN_BUSY_TIMEOUT_MS` overrides it.
+ */
+const SYNC_OPEN_BUSY_TIMEOUT_MS = 250;
+
+/** Busy timeout of an open that a sync read starts. */
+function syncReadBusyTimeoutMs(): number {
+  return readEnvPositiveIntOrDefault('MEMORY_SQLITE_SYNC_OPEN_BUSY_TIMEOUT_MS', SYNC_OPEN_BUSY_TIMEOUT_MS);
+}
 import { randomUUID } from 'node:crypto';
 import { PartialIndexAdvisor, type FilterObservation } from '../search/PartialIndexAdvisor.js';
 import { GraphEventEmitter } from './GraphEventEmitter.js';
@@ -244,6 +258,9 @@ export class SQLiteStorage implements IGraphStorage {
 
   /** True after `close()`. A sync read then serves the retained cache and opens nothing. */
   private closed = false;
+
+  /** True while `initialize()` runs, so a re-entrant call opens nothing. */
+  private opening = false;
 
   /**
    * In-memory cache for fast read operations.
@@ -444,20 +461,27 @@ export class SQLiteStorage implements IGraphStorage {
    * Open the database, create the schema and load the cache when the
    * database is not open yet.
    */
-  private initialize(): void {
-    if (this.initialized) return;
+  private initialize(busyTimeoutMs = OPEN_BUSY_TIMEOUT_MS): void {
+    if (this.initialized || this.opening) return;
+    this.opening = true;
+    let counts: { entities: number; relations: number };
     try {
-      this.openAndPrepare();
+      counts = this.openAndPrepare(busyTimeoutMs);
     } catch (error) {
       // A failed start must not leave the writer or read pool open.
       // The next call opens a new set. Open handles keep the file locked on Windows.
       // The storage is not closed, so the next sync read tries the open again.
       this.releaseHandles();
       throw error;
+    } finally {
+      this.opening = false;
     }
+    // The storage is fully usable before the event fires, so a listener
+    // that reads the storage opens nothing again.
+    this.eventEmitter.emitGraphLoaded(counts.entities, counts.relations);
   }
 
-  private openAndPrepare(): void {
+  private openAndPrepare(busyTimeoutMs: number): { entities: number; relations: number } {
     // Open database (creates file if it doesn't exist). The native addon is
     // loaded lazily here — see loadDatabaseCtor.
     const Database = loadDatabaseCtor();
@@ -490,7 +514,7 @@ export class SQLiteStorage implements IGraphStorage {
     // - cache_size: 64 MB page cache (negative value = KiB)
     // - temp_store: keep temp tables/indices in memory
     this.db.pragma(`synchronous = ${SQLiteStorage.resolveSynchronousMode()}`);
-    this.db.pragma('busy_timeout = 5000');
+    this.db.pragma(`busy_timeout = ${busyTimeoutMs}`);
     this.db.pragma('cache_size = -64000');
     this.db.pragma('temp_store = MEMORY');
 
@@ -505,28 +529,34 @@ export class SQLiteStorage implements IGraphStorage {
     this.repairFullTextIndex();
 
     // Load cache from database
-    this.loadCache();
+    const counts = this.loadCache();
+    if (busyTimeoutMs !== OPEN_BUSY_TIMEOUT_MS) {
+      this.db.pragma(`busy_timeout = ${OPEN_BUSY_TIMEOUT_MS}`);
+    }
 
     this.initialized = true;
     this.closed = false;
+    return counts;
   }
 
   /**
-   * Open the database for a sync read when it was never opened, or after
-   * `clearCache()`. Every sync accessor calls this method first, so a sync
-   * read on a fresh storage sees the stored records. The method opens
-   * nothing after `close()`, so a read serves the retained cache. It opens
-   * nothing when the database file does not exist, so a read returns
-   * not-found and creates no file.
+   * Open the database for a sync read when the storage was never opened.
+   * Every sync accessor calls this method first, so a sync read on a fresh
+   * storage sees the stored records. The method opens nothing after
+   * `close()`, whatever was called since; only `ensureLoaded()` reopens a
+   * closed storage. It opens nothing while an open runs, and nothing when
+   * the database file does not exist, so a read returns not-found and
+   * creates no file. The open waits at most the sync-read busy timeout for
+   * a lock that another connection holds.
    *
    * @throws StorageNotLoadedError with the cause attached when the database
    *   cannot be opened.
    */
   private openForSyncRead(): void {
-    if (this.initialized || this.closed) return;
+    if (this.initialized || this.closed || this.opening) return;
     if (!existsSync(this.validatedDbFilePath)) return;
     try {
-      this.initialize();
+      this.initialize(syncReadBusyTimeoutMs());
     } catch (error) {
       throw new StorageNotLoadedError(this.validatedDbFilePath, 'the database cannot be opened', error);
     }
@@ -852,7 +882,7 @@ export class SQLiteStorage implements IGraphStorage {
   /**
    * Load all data from SQLite into memory cache.
    */
-  private loadCache(): void {
+  private loadCache(): { entities: number; relations: number } {
     if (!this.db) throw new Error('Database not initialized');
 
     const entities: Entity[] = [];
@@ -879,8 +909,8 @@ export class SQLiteStorage implements IGraphStorage {
     this.typeIndex.build(entities);
     this.rebuildRelationIndexes(relations);
 
-    // Emit graph:loaded (parity with GraphStorage.loadFromDisk)
-    this.eventEmitter.emitGraphLoaded(entities.length, relations.length);
+    // initialize() emits graph:loaded once the storage is fully open.
+    return { entities: entities.length, relations: relations.length };
   }
 
   /**
@@ -1011,16 +1041,16 @@ export class SQLiteStorage implements IGraphStorage {
     return deepCopyPlain(this.cache!);
   }
 
-  /**
-   * Ensure the storage is loaded/initialized.
-   *
-   * @returns Promise resolving when ready
-   */
   /** Report whether the database is open and the cache is loaded. */
   isLoaded(): boolean {
     return this.initialized;
   }
 
+  /**
+   * Ensure the storage is loaded/initialized.
+   *
+   * @returns Promise resolving when ready
+   */
   async ensureLoaded(): Promise<void> {
     if (!this.initialized) {
       this.initialize();
@@ -1915,7 +1945,6 @@ export class SQLiteStorage implements IGraphStorage {
     this.relationIndex.clear();
     this.relationKeyMap.clear();
     this.initialized = false;
-    this.closed = false;
     // Close the read pool first so its connections can't outlive the
     // writer connection (reproducible test re-init was leaking handles).
     this.closeReadPool();

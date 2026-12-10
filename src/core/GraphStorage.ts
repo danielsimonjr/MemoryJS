@@ -562,17 +562,17 @@ export class GraphStorage implements IGraphStorage {
     return deepCopyPlain(this.cache!);
   }
 
+  /** Report whether the cache is loaded. */
+  isLoaded(): boolean {
+    return this.cache !== null;
+  }
+
   /**
    * Ensure the cache is loaded from disk. Concurrent callers share
    * the same in-flight promise so `loadFromDisk` runs at most once
    * per cold-cache window. On error, the in-flight promise is
    * cleared (not the cache) so the next caller retries from disk.
    */
-  /** Report whether the cache is loaded. */
-  isLoaded(): boolean {
-    return this.cache !== null;
-  }
-
   async ensureLoaded(): Promise<void> {
     if (this.cache !== null) return;
     if (this.loadingPromise !== null) {

@@ -1387,13 +1387,14 @@ export interface IGraphStorage {
 
   // ==================== Index Operations ====================
   //
-  // Contract of every sync index read below: the read answers from the loaded
-  // graph, or it throws. A JSONL or SQLite storage that has not loaded yet loads
-  // itself synchronously first. When a sync load is not possible (JSONL segment
-  // mode with segment files, a JSONL file read by mmap, a file that cannot be
-  // read), the read throws `StorageNotLoadedError`. A PostgreSQL storage cannot
-  // load synchronously: call `await ensureLoaded()` before a sync read. Async
-  // callers call `await ensureLoaded()` first on every backend.
+  // Contract of every sync index read below. On JSONL and SQLite the read
+  // answers from the loaded graph, or it throws: a storage that has not loaded
+  // yet loads itself synchronously first, and when a sync load is not possible
+  // (JSONL segment mode with segment files, a JSONL file read by mmap, a file
+  // that cannot be read) the read throws `StorageNotLoadedError`. PostgreSQL
+  // answers from its loaded index only: a caller must `await ensureLoaded()`
+  // first, and a cold read returns not-found. The async manager methods await
+  // `ensureLoaded()` before their first sync read on every backend.
 
   /**
    * Get an entity by name in O(1) time.
