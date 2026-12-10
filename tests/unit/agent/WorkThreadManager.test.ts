@@ -1190,6 +1190,8 @@ describe('WorkThreadManager complete and cancel', () => {
 
     it('a missing thread rejects after the expected number of turns', async () => {
       const manager = new WorkThreadManager(createMockStorage());
+      // The first public call of a fresh manager loads the stored threads; count the turns after it.
+      await manager.load();
       const pending = manager.cancel('thread_missing');
       expect(await microtaskTicks(pending)).toBe(THREAD_TICKS.notFound);
       await expect(pending).rejects.toThrow('Thread not found: thread_missing');

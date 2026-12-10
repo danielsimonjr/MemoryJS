@@ -8,7 +8,7 @@
  * @module core/TransitionLedger
  */
 
-import { promises as fs } from 'fs';
+import { promises as fs, readFileSync } from 'fs';
 import { randomBytes } from 'crypto';
 import * as path from 'path';
 import type { GraphEventEmitter } from './GraphEventEmitter.js';
@@ -95,6 +95,8 @@ export interface TransitionFilter {
 export class TransitionLedger {
   private events: TransitionEvent[] = [];
   private readonly filePath: string;
+  /** True after the events were read from the file. */
+  private loaded = false;
 
   /**
    * Create a new TransitionLedger.
@@ -127,6 +129,7 @@ export class TransitionLedger {
       timestamp: new Date().toISOString(),
     };
 
+    this.loadSyncIfCold();
     this.events.push(fullEvent);
 
     try {
@@ -154,6 +157,7 @@ export class TransitionLedger {
    * @returns Matching transition events
    */
   query(filter: TransitionFilter): TransitionEvent[] {
+    this.loadSyncIfCold();
     let results = this.events;
 
     if (filter.entityId) {
@@ -203,6 +207,7 @@ export class TransitionLedger {
    * @returns Transition events that represent regression (revert-back) transitions
    */
   detectRegressions(entityId: string): TransitionEvent[] {
+    this.loadSyncIfCold();
     const history = this.events.filter(e => e.entityId === entityId);
     const regressions: TransitionEvent[] = [];
 
@@ -246,6 +251,7 @@ export class TransitionLedger {
    * @returns Number of compacted (removed) entries
    */
   async compact(olderThan: Date): Promise<number> {
+    this.loadSyncIfCold();
     const threshold = olderThan.toISOString();
     const before = this.events.length;
     this.events = this.events.filter(e => e.timestamp >= threshold);
@@ -266,33 +272,40 @@ export class TransitionLedger {
    * Invalid JSON lines are silently skipped to handle partial writes.
    */
   async load(): Promise<void> {
+    let content: string;
     try {
-      const content = await fs.readFile(this.filePath, 'utf-8');
-      this.events = [];
-
-      for (const line of content.split('\n')) {
-        const trimmed = line.trim();
-        if (!trimmed) continue;
-        try {
-          this.events.push(JSON.parse(trimmed) as TransitionEvent);
-        } catch {
-          // Skip malformed lines (partial writes, corruption)
-        }
-      }
+      content = await fs.readFile(this.filePath, 'utf-8');
     } catch (error: unknown) {
-      if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
-        // File doesn't exist yet — start empty
-        this.events = [];
-      } else {
-        throw error;
-      }
+      if (!isMissingFile(error)) throw error;
+      content = '';
     }
+    this.events = parseEvents(content);
+    this.loaded = true;
+  }
+
+  /**
+   * Read the events from the file once, before the first method reads or
+   * writes them, so a new ledger over a stored file sees its events with no
+   * explicit `load()`.
+   */
+  private loadSyncIfCold(): void {
+    if (this.loaded) return;
+    let content: string;
+    try {
+      content = readFileSync(this.filePath, 'utf-8');
+    } catch (error: unknown) {
+      if (!isMissingFile(error)) throw error;
+      content = '';
+    }
+    this.events = [...parseEvents(content), ...this.events];
+    this.loaded = true;
   }
 
   /**
    * Get the number of events in the ledger.
    */
   get size(): number {
+    this.loadSyncIfCold();
     return this.events.length;
   }
 
@@ -424,4 +437,24 @@ export class TransitionLedger {
 
     return JSON.stringify(a) === JSON.stringify(b);
   }
+}
+
+/** Report whether an error is a missing-file error. */
+function isMissingFile(error: unknown): boolean {
+  return error instanceof Error && (error as NodeJS.ErrnoException).code === 'ENOENT';
+}
+
+/** Parse ledger lines. A malformed line (a partial write) is skipped. */
+function parseEvents(content: string): TransitionEvent[] {
+  const events: TransitionEvent[] = [];
+  for (const line of content.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    try {
+      events.push(JSON.parse(trimmed) as TransitionEvent);
+    } catch {
+      // Skip malformed lines (partial writes, corruption)
+    }
+  }
+  return events;
 }

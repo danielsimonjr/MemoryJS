@@ -148,7 +148,33 @@ const META_PREFIX = '[meta]: ';
 export class WorkThreadManager {
   private threads: Map<string, WorkThread> = new Map();
 
+  /** True after a load filled `threads` from storage. */
+  private loaded = false;
+
+  /** The first load that a public method started, shared by later calls. */
+  private firstLoad: Promise<number> | null = null;
+
   constructor(private storage: IGraphStorage) {}
+
+  /** Load the stored threads once before an async method reads or writes them. */
+  private async ready(): Promise<void> {
+    if (this.loaded) return;
+    this.firstLoad ??= this.load();
+    await this.firstLoad;
+  }
+
+  /**
+   * Fill `threads` from the sync index reads of the storage before a sync
+   * method reads them. This path decodes legacy threads but does not rewrite
+   * them; `load()` does the rewrite.
+   */
+  private readySync(): void {
+    if (this.loaded) return;
+    const entities = this.storage.getEntitiesByType(WORK_THREAD_ENTITY_TYPE);
+    const relations = entities.flatMap((entity) => this.storage.getRelationsFrom(entity.name));
+    this.hydrate(entities, relations);
+    this.loaded = true;
+  }
 
   /**
    * Load existing work threads from storage into memory.
@@ -168,7 +194,42 @@ export class WorkThreadManager {
    */
   async load(): Promise<number> {
     const graph = await this.storage.loadGraph();
+    const { loaded, legacyThreads, existingRelations } = this.hydrate(graph.entities, graph.relations);
+    this.loaded = true;
 
+    // Auto-migrate legacy blobs in place: rewrite observations to the
+    // decomposed shape and ensure the relations the payload implied exist
+    // (they normally already do — the old code also created them).
+    for (const thread of legacyThreads) {
+      await this.persistThread(thread);
+      const implied: Relation[] = [];
+      if (thread.parentId !== undefined) {
+        implied.push({ from: thread.id, to: thread.parentId, relationType: CHILD_OF_RELATION });
+      }
+      for (const blockerId of thread.blockedBy ?? []) {
+        implied.push({ from: thread.id, to: blockerId, relationType: BLOCKED_BY_RELATION });
+      }
+      for (const relation of implied) {
+        const key = relationKey(relation);
+        if (!existingRelations.has(key)) {
+          await this.storage.appendRelation(relation);
+          existingRelations.add(key);
+        }
+      }
+    }
+
+    return loaded;
+  }
+
+  /**
+   * Decode the thread entities into `threads`. Returns the count, the threads
+   * stored in the legacy shape and the keys of the relations seen.
+   */
+  private hydrate(
+    entities: readonly Entity[],
+    relations: readonly Relation[],
+  ): { loaded: number; legacyThreads: WorkThread[]; existingRelations: Set<string> } {
+    const graph = { entities, relations };
     // Index relations once: parent + blockers per thread entity, plus a
     // presence set so legacy migration can append only missing relations.
     const threadNames = new Set<string>();
@@ -213,29 +274,7 @@ export class WorkThreadManager {
       this.threads.set(entity.name, thread);
       loaded++;
     }
-
-    // Auto-migrate legacy blobs in place: rewrite observations to the
-    // decomposed shape and ensure the relations the payload implied exist
-    // (they normally already do — the old code also created them).
-    for (const thread of legacyThreads) {
-      await this.persistThread(thread);
-      const implied: Relation[] = [];
-      if (thread.parentId !== undefined) {
-        implied.push({ from: thread.id, to: thread.parentId, relationType: CHILD_OF_RELATION });
-      }
-      for (const blockerId of thread.blockedBy ?? []) {
-        implied.push({ from: thread.id, to: blockerId, relationType: BLOCKED_BY_RELATION });
-      }
-      for (const relation of implied) {
-        const key = relationKey(relation);
-        if (!existingRelations.has(key)) {
-          await this.storage.appendRelation(relation);
-          existingRelations.add(key);
-        }
-      }
-    }
-
-    return loaded;
+    return { loaded, legacyThreads, existingRelations };
   }
 
   /**
@@ -247,6 +286,7 @@ export class WorkThreadManager {
    * @throws Error if parentId references a non-existent thread
    */
   async create(title: string, options?: CreateWorkThreadOptions): Promise<WorkThread> {
+    if (!this.loaded) await this.ready();
     // Validate parent exists if specified
     if (options?.parentId && !this.threads.has(options.parentId)) {
       throw new Error(`Parent thread not found: ${options.parentId}`);
@@ -367,6 +407,7 @@ export class WorkThreadManager {
    * @throws Error if thread not found, invalid transition, or cycle detected
    */
   async block(threadId: string, blockedBy: string[]): Promise<WorkThread> {
+    if (!this.loaded) await this.ready();
     const thread = this.threads.get(threadId);
     if (!thread) {
       throw new Error(`Thread not found: ${threadId}`);
@@ -417,6 +458,7 @@ export class WorkThreadManager {
    * @throws Error if thread not found, not blocked, or blockers still pending
    */
   async unblock(threadId: string): Promise<WorkThread> {
+    if (!this.loaded) await this.ready();
     const thread = this.threads.get(threadId);
     if (!thread) {
       throw new Error(`Thread not found: ${threadId}`);
@@ -474,6 +516,7 @@ export class WorkThreadManager {
    * @returns Work thread or undefined if not found
    */
   get(threadId: string): WorkThread | undefined {
+    this.readySync();
     const thread = this.threads.get(threadId);
     return thread ? { ...thread } : undefined;
   }
@@ -485,6 +528,7 @@ export class WorkThreadManager {
    * @returns Array of matching work threads
    */
   list(filter?: WorkThreadFilter): WorkThread[] {
+    this.readySync();
     let results = Array.from(this.threads.values());
 
     if (filter?.status) {
@@ -521,6 +565,7 @@ export class WorkThreadManager {
    * @returns True if transition is valid
    */
   canTransition(threadId: string, newStatus: WorkThreadStatus): boolean {
+    this.readySync();
     const thread = this.threads.get(threadId);
     if (!thread) {
       return false;
@@ -555,6 +600,7 @@ export class WorkThreadManager {
     threadId: string,
     apply: (thread: WorkThread) => void,
   ): Promise<WorkThread> {
+    if (!this.loaded) await this.ready();
     const thread = this.threads.get(threadId);
     if (!thread) {
       throw new Error(`Thread not found: ${threadId}`);
