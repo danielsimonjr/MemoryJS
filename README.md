@@ -131,7 +131,7 @@ Full example: [`examples/01-quick-start.ts`](examples/01-quick-start.ts)
 |---|---|---|---|
 | JSONL (default) | nothing, or `MEMORY_STORAGE_TYPE=jsonl` | File path | Human-readable. Single process only. |
 | SQLite | `storageType: 'sqlite'`, or `MEMORY_STORAGE_TYPE=sqlite` | Database file | FTS5 with BM25, WAL mode. Runs on Node's built-in `node:sqlite`; needs Node >= 22.16.0. No native addon to install or rebuild. |
-| PostgreSQL | `MEMORY_STORAGE_TYPE=postgres` (or `postgresql`) | Connection string, such as `postgres://user:pass@host:5432/db` | Needs `pg`. The pool opens on first use and the schema is created then. `fullTextSearch` uses a tsvector column; it indexes the first 100000 characters of the observations and of the tags. |
+| PostgreSQL | `MEMORY_STORAGE_TYPE=postgres` (or `postgresql`) | Connection string, such as `postgres://user:pass@host:5432/db` | Needs `pg` and PostgreSQL 12 or later (the full-text column is a generated column); the tests run on PostgreSQL 18. The pool opens on first use and the schema is created then, in the schema that the connection's `search_path` selects first. `fullTextSearch` uses a tsvector column; it indexes the first 100000 characters of the observations and of the tags. Each storage object keeps the graph in memory: it does not see a write of another process until `clearCache()` and a new load. |
 
 The `storageType` option takes `jsonl` or `sqlite`. A set `MEMORY_STORAGE_TYPE` overrides it, so deployments can switch
 backends without code changes. PostgreSQL is selected only through the environment. Its unit tests mock the `pg` client; `bun run test:postgres` runs
@@ -866,7 +866,9 @@ context window, freshness, mmap, segments, SQLite pool, prospective memory, memo
 - `memory doctor [--json]` checks the Node version, that `node:sqlite` loads with FTS5, the worker bundle, the storage
   file, env-var typos and embedding-provider reachability.
 - SQLite errors naming FTS5 (`no such module: fts5`): the Node runtime is older than 22.16.0. Upgrade Node.
-- JSONL is single-process. For several processes, use SQLite or PostgreSQL.
+- JSONL is single-process. For several processes, use SQLite. PostgreSQL accepts writes from several processes (each
+  row is stored once), but a storage object keeps the graph in memory and does not see another process's write until
+  `clearCache()` and a new load.
 - `ctx.semanticSearch` is `null`: no embedding provider is available. See the optional peer dependencies above.
 
 The full guide is [docs/development/DEBUGGING_GUIDE.md](docs/development/DEBUGGING_GUIDE.md).
@@ -910,11 +912,16 @@ The command needs no PostgreSQL install, no service and no Docker. It downloads 
 from Maven Central once and keeps them in a per-user cache folder. It starts a server on `127.0.0.1` with a free port,
 a new data folder and a random password, runs the tests, and stops the server. It deletes the data folder after every
 run, also after a failure or Ctrl-C. The `pg` client stays an optional peer dependency: the command installs a copy in
-the cache folder when the repository has none.
+the cache folder when the repository has none. The script pins the SHA-256 of the default jar for each supported platform
+and architecture and refuses a jar with another hash. If a run was killed hard, the next run stops the server that was
+left (by the data folder in `postmaster.pid`, never by process name) and deletes its folder. Windows x64 is tested end to
+end; Linux and macOS use the same code and are not tested end to end.
 
 Each setting is an argument or an environment variable: `--pg-version` or `MEMORYJS_PG_VERSION` (default `18.7.0`),
 `--cache-dir` or `MEMORYJS_PG_CACHE`, `--port` or `MEMORYJS_PG_PORT` (default: a free port), `--mirror` or
-`MEMORYJS_PG_MIRROR`. Other arguments go to vitest, for example `bun run test:postgres tests/integration/postgres-schema`.
+`MEMORYJS_PG_MIRROR` (https only; `--allow-insecure-mirror` allows http). Another PostgreSQL version has no pinned hash:
+pass `--sha256 <hex>` (`MEMORYJS_PG_SHA256`), or `--trust-mirror-checksum` to accept the checksum that the mirror
+serves. Other arguments go to vitest, for example `bun run test:postgres tests/integration/postgres-schema`.
 
 To use your own server, set `MEMORYJS_TEST_PG_URL` to a connection string of a user that can create databases. Then run
 `bunx vitest run --config vitest.postgres.config.ts tests/integration/postgres-`. Each test file makes its own scratch
