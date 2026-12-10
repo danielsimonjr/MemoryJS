@@ -13,6 +13,7 @@
  */
 
 import type { Entity } from '../types/index.js';
+import { setOwnValue } from '../utils/ownValue.js';
 import type { GraphStorage } from '../core/GraphStorage.js';
 import { AuditLog, type AuditEntry, type AuditOperation } from './AuditLog.js';
 import { KnowledgeGraphError } from '../utils/errors.js';
@@ -631,7 +632,7 @@ function redactObjectStrings<T>(value: T, redactor: PiiRedactor): T {
     if (proto === Object.prototype || proto === null) {
       const out: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-        out[k] = redactObjectStrings(v, redactor);
+        setOwnValue(out, k, redactObjectStrings(v, redactor));
       }
       return out as unknown as T;
     }
