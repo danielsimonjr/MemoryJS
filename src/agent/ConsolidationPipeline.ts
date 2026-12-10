@@ -520,6 +520,10 @@ export class ConsolidationPipeline {
   /**
    * Check if an entity is eligible for promotion.
    *
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+   *
    * @param entityName - Entity to check
    * @param options - Criteria for eligibility
    * @returns True if eligible

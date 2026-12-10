@@ -839,6 +839,10 @@ export class MultiAgentMemoryManager extends EventEmitter {
    *
    * Used for audit trail when cross-agent access occurs.
    *
+   *
+   * On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not
+   * loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+   *
    * @param memoryName - Memory that was accessed
    * @param requestingAgentId - Agent that accessed the memory
    * @param accessType - Type of access (view, search, copy)
