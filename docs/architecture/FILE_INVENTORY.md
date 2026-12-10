@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1157
+**Total files**: 1159
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 688 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 690 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1157** | |
+| **Total** | **1159** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 3 |
 | `examples` | 15 |
 | `src` | 436 |
-| `tests` | 688 |
+| `tests` | 690 |
 | `tools` | 10 |
 
 ## All files
@@ -345,7 +345,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/features/FreshnessManager.ts` | src | reachable | 309 |
 | `src/features/GovernanceManager.ts` | src | reachable | 718 |
 | `src/features/index.ts` | src | reachable | 184 |
-| `src/features/IOManager.ts` | src | reachable | 1607 |
+| `src/features/IOManager.ts` | src | reachable | 1638 |
 | `src/features/KeywordExtractor.ts` | src | reachable | 150 |
 | `src/features/markdownText.ts` | src | reachable | 43 |
 | `src/features/ObservableDataModelAdapter.ts` | src | reachable | 360 |
@@ -963,9 +963,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/IOManager.largeGraph.test.ts` | tests | test | 92 |
 | `tests/unit/features/IOManager.listEscaping.test.ts` | tests | test | 67 |
 | `tests/unit/features/IOManager.markdownEscaping.test.ts` | tests | test | 92 |
-| `tests/unit/features/IOManager.markupEscaping.test.ts` | tests | test | 127 |
+| `tests/unit/features/IOManager.markupEscaping.test.ts` | tests | test | 129 |
+| `tests/unit/features/IOManager.mermaidSafety.test.ts` | tests | test | 89 |
 | `tests/unit/features/IOManager.nodeIds.test.ts` | tests | test | 150 |
 | `tests/unit/features/IOManager.rdf-export.test.ts` | tests | test | 290 |
+| `tests/unit/features/IOManager.relationProperties.test.ts` | tests | test | 70 |
 | `tests/unit/features/IOManager.test.ts` | tests | test | 1778 |
 | `tests/unit/features/IOManager.visualizePathGuard.test.ts` | tests | test | 77 |
 | `tests/unit/features/IOManager.xmlGoldens.test.ts` | tests | test | 236 |

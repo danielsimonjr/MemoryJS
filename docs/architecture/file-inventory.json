@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1157,
+  "totalFiles": 1159,
   "byDisposition": {
     "reachable": 432,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 688,
+    "test": 690,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 436,
-    "tests": 688,
+    "tests": 690,
     "tools": 10,
     "config": 3
   },
@@ -2153,7 +2153,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1607
+      "loc": 1638
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -6479,7 +6479,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 127
+      "loc": 129
+    },
+    {
+      "file": "tests/unit/features/IOManager.mermaidSafety.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 89
     },
     {
       "file": "tests/unit/features/IOManager.nodeIds.test.ts",
@@ -6494,6 +6501,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 290
+    },
+    {
+      "file": "tests/unit/features/IOManager.relationProperties.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 70
     },
     {
       "file": "tests/unit/features/IOManager.test.ts",
