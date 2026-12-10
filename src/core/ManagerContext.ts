@@ -190,6 +190,9 @@ export class ManagerContext {
     this.observationManager.setMemoryValidator(() => this.memoryValidator);
   }
 
+  /** Wires the contradiction detector to the observation manager when an embedding provider is available.
+   * @internal
+   */
   private initContradictionDetection(threshold?: number): void {
     try {
       const semantic = this.semanticSearch;
@@ -456,12 +459,30 @@ export class ManagerContext {
 
   // ==================== Test probes: peek without building ====================
 
+  /** Returns the skill manager if the context already built it.
+   * @internal test probe; never constructs.
+   */
   protected get _skillManager() { return this.knowledgeFacade.peekSkillManager(); }
+  /** Returns the instruction sets if the context already built them.
+   * @internal test probe; never constructs.
+   */
   protected get _instructionSets() { return this.knowledgeFacade.peekInstructionSets(); }
+  /** Returns the knowledge repository if the context already built it.
+   * @internal test probe; never constructs.
+   */
   protected get _knowledgeRepository() { return this.knowledgeFacade.peekKnowledgeRepository(); }
+  /** Returns the skill publisher if the context already built it.
+   * @internal test probe; never constructs.
+   */
   protected get _skillPublisher() { return this.knowledgeFacade.peekSkillPublisher(); }
+  /** Returns the prospective memory manager if the context already built it.
+   * @internal test probe; never constructs.
+   */
   protected get _prospectiveMemory() { return this.cognitionFacade.peekProspectiveMemory(); }
 
+  /** Reads a bounded number from an environment variable and returns the default for an invalid value.
+   * @internal
+   */
   protected getEnvNumber(key: string, defaultValue: number, bounds?: EnvNumberBounds): number {
     return readEnvNumber(key, defaultValue, bounds);
   }

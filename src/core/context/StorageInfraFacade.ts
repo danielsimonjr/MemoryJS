@@ -37,7 +37,9 @@ export interface StorageInfraDeps {
   onBloomScreenerReady?: (screener: BloomPreScreener) => void;
 }
 
-/** Owns the env-gated optional storage structures; each member resolves once, on first read. */
+/** Owns the env-gated optional storage structures; each member resolves once, on first read.
+ * @internal
+ */
 export class StorageInfraFacade {
   private readonly storage: GraphStorage;
   private readonly cachePressure: CachePressureCoordinator;
@@ -58,6 +60,10 @@ export class StorageInfraFacade {
     this.onBloomScreenerReady = deps.onBloomScreenerReady;
   }
 
+  /** Provides the shadow column store for observations; `MEMORY_OBSERVATIONS_COLUMNAR=true` enables it.
+   * @experimental Phase 8 — call signature stable; the underlying sidecar format may grow new
+   *   fields in non-breaking ways.
+   */
   get observationColumnStore(): IColumnStore<ObservationColumn> | null {
     if (this._observationColumnStore === undefined) {
       this._observationColumnStore = readEnvStrictFlag('MEMORY_OBSERVATIONS_COLUMNAR')
@@ -67,6 +73,14 @@ export class StorageInfraFacade {
     return this._observationColumnStore;
   }
 
+  /** Provides the hot, warm and cold posting-list index; `MEMORY_TIERED_INDEX=true` enables it.
+   * @internal Until `OptimizedInvertedIndex` (or another concrete index implementation) actually
+   *   consumes this property, the typing `TieredIndex<unknown>` is loose and the property has no
+   *   in-tree caller. Marked `@internal` per Phase 9 review #5 so external adopters don't lock
+   *   themselves to a surface that may grow stricter generics once a concrete consumer lands. The
+   *   `@experimental` notes still apply: tier sizing defaults and the `stats()` shape may change in
+   *   non-breaking ways.
+   */
   get tieredPostingsIndex(): TieredIndex<unknown> | null {
     if (this._tieredPostingsIndex === undefined) {
       if (!readEnvStrictFlag('MEMORY_TIERED_INDEX')) {
@@ -85,6 +99,11 @@ export class StorageInfraFacade {
     return this._tieredPostingsIndex;
   }
 
+  /** Provides the compressed entity map; `MEMORY_CACHE_COMPRESS=true` enables it.
+   * @internal Until `GraphStorage.cache` is restructured to use per-entity caching, the property
+   *   has no in-tree consumer. Marked `@internal` per Phase 9 precedent so external adopters don't
+   *   lock themselves to a surface that may grow stricter typing once a concrete consumer lands.
+   */
   get compressedEntityCache(): CompressedMap<string, Entity> | null {
     if (this._compressedEntityCache === undefined) {
       if (!readEnvStrictFlag('MEMORY_CACHE_COMPRESS')) {
@@ -107,6 +126,9 @@ export class StorageInfraFacade {
     return this._compressedEntityCache;
   }
 
+  /** Provides the Bloom-filter pre-screen for fuzzy search; `MEMORY_FUZZY_BLOOM_PRESCREEN=true` enables it.
+   * @experimental
+   */
   get bloomPreScreener(): BloomPreScreener | null {
     if (this._bloomPreScreener === undefined) {
       if (!readEnvStrictFlag('MEMORY_FUZZY_BLOOM_PRESCREEN')) {

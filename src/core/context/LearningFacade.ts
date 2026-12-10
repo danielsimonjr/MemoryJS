@@ -82,7 +82,9 @@ export function usesRecursiveLearner(opts: { tasks: TaskRecord[]; split?: unknow
   return opts.tasks.length > leafThresholdOf(opts) || (opts.split !== undefined && opts.tasks.length > 1);
 }
 
-/** Builds learning loops over the owning context's managers; holds only its dependency getters. */
+/** Builds learning loops over the owning context's managers; holds only its dependency getters.
+ * @internal
+ */
 export class LearningFacade {
   constructor(private readonly deps: LearningFacadeDeps) {}
 

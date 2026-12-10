@@ -32,7 +32,9 @@ export interface KnowledgeGovernanceFacadeDeps {
   skillPublishRoot?: string;
 }
 
-/** Owns the governance, knowledge and RBAC managers; each member resolves once, on first read. */
+/** Owns the governance, knowledge and RBAC managers; each member resolves once, on first read.
+ * @internal
+ */
 export class KnowledgeGovernanceFacade {
   private readonly deps: KnowledgeGovernanceFacadeDeps;
 
@@ -59,7 +61,9 @@ export class KnowledgeGovernanceFacade {
     return this._governanceManager;
   }
 
-  /** Returns the shared hooks, or `undefined` unless `MEMORY_GOVERNANCE_ENABLED` is `'true'`; the flag is re-read on every call. */
+  /** Returns the shared hooks, or `undefined` unless `MEMORY_GOVERNANCE_ENABLED` is `'true'`; the flag is re-read on every call.
+   * @internal
+   */
   getGovernanceHooks(): GovernanceHooks | undefined {
     if (process.env.MEMORY_GOVERNANCE_ENABLED !== 'true') return undefined;
     if (!this._governanceHooks) {

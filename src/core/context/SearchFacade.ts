@@ -46,7 +46,9 @@ export interface SearchFacadeDeps {
   getBloomPreScreener: () => BloomPreScreener | null;
 }
 
-/** Owns the search stack; each member resolves once, on first read, and env flags are read at that moment. */
+/** Owns the search stack; each member resolves once, on first read, and env flags are read at that moment.
+ * @internal
+ */
 export class SearchFacade {
   private readonly deps: SearchFacadeDeps;
 
@@ -101,6 +103,9 @@ export class SearchFacade {
     return this._rankedSearch;
   }
 
+  /** Provides the cached graph-connectivity ranking signal.
+   * @experimental
+   */
   get graphRankPrior(): GraphRankPrior {
     return (this._graphRankPrior ??= new GraphRankPrior(this.deps.getGraphTraversal(), {
       events: this.deps.storage.events,

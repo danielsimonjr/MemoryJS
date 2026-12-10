@@ -56,7 +56,9 @@ export interface AgentMemoryFacadeDeps {
   getRefIndex: () => RefIndex;
 }
 
-/** Owns the agent-memory managers; each member resolves once, on first read, and env flags are read at that moment. */
+/** Owns the agent-memory managers; each member resolves once, on first read, and env flags are read at that moment.
+ * @internal
+ */
 export class AgentMemoryFacade {
   private readonly deps: AgentMemoryFacadeDeps;
 

@@ -39,7 +39,9 @@ export interface BootstrapperOptions {
   learner?: BootstrapLearner;
 }
 
-/** Builds bootstrappers over the owning context's managers; holds only its dependency getters. */
+/** Builds bootstrappers over the owning context's managers; holds only its dependency getters.
+ * @internal
+ */
 export class BootstrapFacade {
   constructor(private readonly deps: BootstrapFacadeDeps) {}
 

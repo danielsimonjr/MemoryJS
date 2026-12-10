@@ -60,7 +60,9 @@ export interface ProceduralGraphConfig {
   paperCompatible?: boolean;
 }
 
-/** Owns the agent reasoning managers; each member resolves once, on first read, and env flags are read at that moment. */
+/** Owns the agent reasoning managers; each member resolves once, on first read, and env flags are read at that moment.
+ * @internal
+ */
 export class AgentCognitionFacade {
   private readonly deps: AgentCognitionFacadeDeps;
 

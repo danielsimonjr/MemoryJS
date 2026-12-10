@@ -30,7 +30,9 @@ export interface AgentBookkeepingFacadeDeps {
   getSemanticSearch: () => SemanticSearch | null;
 }
 
-/** Owns the agent record-keeping managers; each member resolves once, on first read. */
+/** Owns the agent record-keeping managers; each member resolves once, on first read.
+ * @internal
+ */
 export class AgentBookkeepingFacade {
   private readonly deps: AgentBookkeepingFacadeDeps;
 
