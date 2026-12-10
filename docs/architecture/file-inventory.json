@@ -4253,7 +4253,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 130
+      "loc": 148
     },
     {
       "file": "tests/unit/agent/learning/Diagnoser.test.ts",
@@ -4729,7 +4729,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 74
+      "loc": 63
     },
     {
       "file": "tests/unit/agent/ProcedureManager.test.ts",

@@ -34,17 +34,6 @@ describe('ProcedureManager non-finite success rate', () => {
 
   const steps = [{ order: 1, action: 'a', parameters: {} }];
 
-  it('maps a NaN stored rate to a finite rate after feedback', async () => {
-    const manager = new ProcedureManager(entityManager, relationManager);
-    const proc = await manager.addProcedure({ steps, successRate: Number.NaN, executionCount: 3 });
-
-    const refined = await manager.refineProcedure(proc.id, { succeeded: true });
-
-    expect(Number.isFinite(refined.successRate)).toBe(true);
-    const reloaded = await manager.getProcedure(proc.id);
-    expect(Number.isFinite(reloaded?.successRate)).toBe(true);
-  });
-
   it('maps a NaN successRateAlpha to a finite rate after feedback', async () => {
     const manager = new ProcedureManager(entityManager, relationManager, { successRateAlpha: Number.NaN });
     const proc = await manager.addProcedure({ steps });

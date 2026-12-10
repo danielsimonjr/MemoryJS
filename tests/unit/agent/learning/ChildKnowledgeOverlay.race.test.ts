@@ -18,7 +18,12 @@ import { cleanupTempDirs, makeTempJsonlPath } from '../../../helpers/tempStorage
 afterEach(() => cleanupTempDirs());
 
 /** Base whose `cloneForValidation` waits until the test releases it. */
-function controlledBase(): { base: OverlayBase; waiting: () => number; release: () => void } {
+function controlledBase(): {
+  base: OverlayBase;
+  waiting: () => number;
+  release: () => void;
+  releaseLastFirst: () => void;
+} {
   const pending: Array<() => void> = [];
   const base: OverlayBase = {
     cloneForValidation: () =>
@@ -27,7 +32,12 @@ function controlledBase(): { base: OverlayBase; waiting: () => number; release: 
       }),
     liveDigest: async () => 'digest',
   };
-  return { base, waiting: () => pending.length, release: () => pending.splice(0).forEach((resolve) => resolve()) };
+  return {
+    base,
+    waiting: () => pending.length,
+    release: () => pending.splice(0).forEach((resolve) => resolve()),
+    releaseLastFirst: () => pending.splice(0).reverse().forEach((resolve) => resolve()),
+  };
 }
 
 async function until(condition: () => boolean): Promise<void> {
@@ -35,7 +45,12 @@ async function until(condition: () => boolean): Promise<void> {
   expect(condition()).toBe(true);
 }
 
-async function openOverlay(): Promise<{ overlay: ChildKnowledgeOverlay; release: () => void; waiting: () => number }> {
+async function openOverlay(): Promise<{
+  overlay: ChildKnowledgeOverlay;
+  release: () => void;
+  releaseLastFirst: () => void;
+  waiting: () => number;
+}> {
   const storage = new GraphStorage(makeTempJsonlPath());
   const traces = new LearningTrace(storage, {
     entityManager: new EntityManager(storage as never),
@@ -49,11 +64,11 @@ async function openOverlay(): Promise<{ overlay: ChildKnowledgeOverlay; release:
     revisionIds: [],
     metrics: { tasks: 0, allPass: 0, meanCriteria: 0, byCategory: {} },
   });
-  const { base, waiting, release } = controlledBase();
+  const { base, waiting, release, releaseLastFirst } = controlledBase();
   const opening = ChildKnowledgeOverlay.open(base, storage, new EntityManager(storage as never), traceId);
   await until(() => waiting() === 1);
   release();
-  return { overlay: await opening, release, waiting };
+  return { overlay: await opening, release, releaseLastFirst, waiting };
 }
 
 const addSkill = makeRevision('rev-good', 'base', [
@@ -81,14 +96,17 @@ describe('ChildKnowledgeOverlay overlapping calls', () => {
     expect(loaded.skillIds).toHaveLength(1);
   });
 
-  it('keeps an applied revision visible when a skill lookup starts before the apply', async () => {
-    const { overlay, release, waiting } = await openOverlay();
+  it('keeps an applied revision visible when a skill lookup starts before the apply and the apply build ends first', async () => {
+    const { overlay, releaseLastFirst, waiting } = await openOverlay();
     expect((await overlay.applyRevision(badRevision)).status).toBe('rejected');
 
+    // The lookup starts first. Without one shared build, each call clones the base and the apply's
+    // clone ends first; the lookup's clone then ends last and would replace the scratch that holds
+    // the applied revision.
     const looking = overlay.skillIdsForTasks(['t1']);
     const applying = overlay.applyRevision(addSkill);
     await until(() => waiting() >= 1);
-    release();
+    releaseLastFirst();
     await Promise.all([looking, applying]);
 
     expect(await overlay.skillIdsForTasks(['t1'])).toHaveLength(1);

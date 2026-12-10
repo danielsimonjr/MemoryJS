@@ -645,7 +645,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/knowledge/KnowledgeRepository.rollback.test.ts` | tests | test | 135 |
 | `tests/unit/agent/knowledge/KnowledgeRepository.test.ts` | tests | test | 220 |
 | `tests/unit/agent/knowledgeContext.sections.test.ts` | tests | test | 63 |
-| `tests/unit/agent/learning/ChildKnowledgeOverlay.race.test.ts` | tests | test | 130 |
+| `tests/unit/agent/learning/ChildKnowledgeOverlay.race.test.ts` | tests | test | 148 |
 | `tests/unit/agent/learning/Diagnoser.test.ts` | tests | test | 254 |
 | `tests/unit/agent/learning/DiagnoserBatchDurability.challenger.test.ts` | tests | test | 146 |
 | `tests/unit/agent/learning/InheritedTaskIds.test.ts` | tests | test | 82 |
@@ -713,7 +713,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/procedural/graph/ProcedureGraphAdapter.test.ts` | tests | test | 135 |
 | `tests/unit/agent/procedural/graph/prompts.test.ts` | tests | test | 49 |
 | `tests/unit/agent/procedural/graph/tokenTail.test.ts` | tests | test | 93 |
-| `tests/unit/agent/ProcedureManager.nan.test.ts` | tests | test | 74 |
+| `tests/unit/agent/ProcedureManager.nan.test.ts` | tests | test | 63 |
 | `tests/unit/agent/ProcedureManager.test.ts` | tests | test | 565 |
 | `tests/unit/agent/ProcedureStore.test.ts` | tests | test | 666 |
 | `tests/unit/agent/profile-manager-basics.test.ts` | tests | test | 79 |
