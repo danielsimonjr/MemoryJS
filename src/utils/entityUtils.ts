@@ -704,7 +704,7 @@ export function sanitizeObject<T extends Record<string, unknown>>(obj: T): Parti
  * CSV formula injection dangerous characters.
  * These can cause spreadsheet applications to execute formulas.
  */
-const CSV_FORMULA_CHARS = new Set(['=', '+', '-', '@', '\t', '\r']);
+const CSV_FORMULA_CHARS = new Set(['=', '+', '-', '@', '\t', '\r', '\n']);
 
 /** True when the text is a run of apostrophes (maybe empty) and then a formula character. */
 function hasGuardedStart(str: string): boolean {
