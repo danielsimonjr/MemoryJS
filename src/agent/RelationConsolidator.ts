@@ -258,6 +258,24 @@ function toTriple(r: Relation): Relation {
 }
 
 /**
+ * Copy of the declared `Relation` fields (from, to, relationType, createdAt, lastModified, weight,
+ * confidence, properties, metadata), each copied only when it is defined. A relation that the file
+ * loader returned can carry the on-disk `type: 'relation'` key, and `CreateRelationSchema` is strict
+ * and rejects it, so a restore copies this whitelist, not the object. `weight` and `confidence` are
+ * clamped to [0, 1] because the schema rejects other values and an older file can hold one.
+ */
+function copyDeclaredFields(r: Relation): Relation {
+  const out: Relation = { from: r.from, to: r.to, relationType: r.relationType };
+  if (r.createdAt !== undefined) out.createdAt = r.createdAt;
+  if (r.lastModified !== undefined) out.lastModified = r.lastModified;
+  if (r.weight !== undefined) out.weight = clamp01(r.weight);
+  if (r.confidence !== undefined) out.confidence = clamp01(r.confidence);
+  if (r.properties !== undefined) out.properties = { ...r.properties };
+  if (r.metadata !== undefined) out.metadata = { ...r.metadata };
+  return out;
+}
+
+/**
  * Reduce a merged relation to the fields a merge sets: the ends, `createdAt`,
  * the clamped `weight` and `confidence`, and `properties`. `metadata` and
  * `lastModified` are left out on purpose: a merge has no rule for free-form
@@ -618,8 +636,7 @@ export class RelationConsolidator {
     if (replaced.length === 0) return;
     let restored: Relation[];
     try {
-      // A full copy: `CreateRelationSchema` accepts every `Relation` field, `metadata` and `lastModified` included.
-      restored = await this.relationOps.createRelations(replaced.map((r) => ({ ...r })));
+      restored = await this.relationOps.createRelations(replaced.map(copyDeclaredFields));
     } catch (err) {
       const lost = replaced.map(relationKey).join(', ');
       for (const m of replaced) dead.add(relationKey(m));

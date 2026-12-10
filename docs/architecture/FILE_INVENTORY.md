@@ -223,7 +223,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/reconstruction/MemoryToolkit.ts` | src | reachable | 111 |
 | `src/agent/reconstruction/ReconstructiveMemory.ts` | src | reachable | 151 |
 | `src/agent/recordQuery.ts` | src | reachable | 30 |
-| `src/agent/RelationConsolidator.ts` | src | reachable | 1030 |
+| `src/agent/RelationConsolidator.ts` | src | reachable | 1047 |
 | `src/agent/retrieval/ActiveRetrievalController.ts` | src | reachable | 205 |
 | `src/agent/retrieval/index.ts` | src | reachable | 20 |
 | `src/agent/retrieval/QueryRewriter.ts` | src | reachable | 83 |
@@ -736,7 +736,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/recordQuery.test.ts` | tests | test | 23 |
 | `tests/unit/agent/ReflectionStage.test.ts` | tests | test | 344 |
 | `tests/unit/agent/RelationConsolidator.nan.test.ts` | tests | test | 91 |
-| `tests/unit/agent/RelationConsolidator.test.ts` | tests | test | 853 |
+| `tests/unit/agent/RelationConsolidator.test.ts` | tests | test | 978 |
 | `tests/unit/agent/removeOnFreshStorage.test.ts` | tests | test | 72 |
 | `tests/unit/agent/RoleProfiles.test.ts` | tests | test | 255 |
 | `tests/unit/agent/RuleEvaluator.test.ts` | tests | test | 310 |

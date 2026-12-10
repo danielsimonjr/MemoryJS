@@ -1299,7 +1299,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1030
+      "loc": 1047
     },
     {
       "file": "src/agent/retrieval/ActiveRetrievalController.ts",
@@ -4890,7 +4890,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 853
+      "loc": 978
     },
     {
       "file": "tests/unit/agent/removeOnFreshStorage.test.ts",
