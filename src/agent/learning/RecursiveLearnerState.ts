@@ -26,6 +26,7 @@ import type { LearningTrace } from './LearningTrace.js';
 import type { AccountantState } from './LearningAccountant.js';
 import type { LeafPhase } from './types.js';
 import { loadRun, loadTasksByIds, summarize } from './LeafLearnerStore.js';
+import { ownValue } from '../../utils/ownValue.js';
 
 /** Default maximum number of nested recursion levels below the root. */
 export const DEFAULT_MAX_DEPTH = 2;
@@ -306,7 +307,7 @@ export function feedbackOf(
   return Object.fromEntries(
     tasks.map((t) => {
       const allPass = pass[t.id] === true;
-      return [t.id, { taskId: t.id, criteria: criteriaFor(t, allPass, criteria[t.id]), allPass, source: 'test' as const }];
+      return [t.id, { taskId: t.id, criteria: criteriaFor(t, allPass, ownValue(criteria, t.id)), allPass, source: 'test' as const }];
     }),
   );
 }
@@ -322,8 +323,10 @@ export function feedbackOf(
 export function absorbChildCriteria(state: RecursiveState, taskIds: readonly string[], child: ChildSummary): void {
   const criteria = (state.criteria ??= { baseline: {}, current: {} });
   for (const id of taskIds) {
-    if (!(id in criteria.baseline) && child.beforeCriteria?.[id]) criteria.baseline[id] = child.beforeCriteria[id]!;
-    if (child.afterCriteria?.[id]) criteria.current[id] = child.afterCriteria[id]!;
+    const before = ownValue(child.beforeCriteria, id);
+    if (!Object.hasOwn(criteria.baseline, id) && before) criteria.baseline[id] = before;
+    const after = ownValue(child.afterCriteria, id);
+    if (after) criteria.current[id] = after;
   }
 }
 
@@ -335,7 +338,7 @@ export function absorbChildCriteria(state: RecursiveState, taskIds: readonly str
  * @returns A new map with those ids that are present in `pass`.
  */
 export function pick(pass: Readonly<Record<string, boolean>>, ids: readonly string[]): Record<string, boolean> {
-  return Object.fromEntries(ids.filter((id) => id in pass).map((id) => [id, pass[id] === true]));
+  return Object.fromEntries(ids.filter((id) => Object.hasOwn(pass, id)).map((id) => [id, pass[id] === true]));
 }
 
 /**

@@ -228,10 +228,7 @@ export class AgentMemoryFacade {
    * reusable representations. Wraps `compressForContext`. Lazy.
    */
   get trajectoryCompressor(): TrajectoryCompressor {
-    if (!this._trajectoryCompressor) {
-      this._trajectoryCompressor = new TrajectoryCompressor(this.contextWindowManager);
-    }
-    return this._trajectoryCompressor;
+    return (this._trajectoryCompressor ??= new TrajectoryCompressor(this.contextWindowManager));
   }
 
   /**
@@ -240,10 +237,7 @@ export class AgentMemoryFacade {
    * for zero-shot transfer. Wraps `PatternDetector`. Lazy.
    */
   get experienceExtractor(): ExperienceExtractor {
-    if (!this._experienceExtractor) {
-      this._experienceExtractor = new ExperienceExtractor(this.patternDetector);
-    }
-    return this._experienceExtractor;
+    return (this._experienceExtractor ??= new ExperienceExtractor(this.patternDetector));
   }
 
   /**
@@ -252,10 +246,7 @@ export class AgentMemoryFacade {
    * Experience-stage wrapper.
    */
   get patternDetector(): PatternDetector {
-    if (!this._patternDetector) {
-      this._patternDetector = new PatternDetector();
-    }
-    return this._patternDetector;
+    return (this._patternDetector ??= new PatternDetector());
   }
 
   /**
@@ -276,22 +267,19 @@ export class AgentMemoryFacade {
    * DecayEngine - memory importance decay calculations.
    */
   get decayEngine(): DecayEngine {
-    if (!this._decayEngine) {
-      this._decayEngine = new DecayEngine(this.deps.storage, this.accessTracker, {
-        halfLifeHours: readEnvNumber('MEMORY_DECAY_HALF_LIFE_HOURS', 168, { min: 0 }),
-        minImportance: readEnvNumber('MEMORY_DECAY_MIN_IMPORTANCE', 0.1, { min: 0 }),
-        importanceModulation: readEnvLooseFlag('MEMORY_DECAY_IMPORTANCE_MOD', true),
-        accessModulation: readEnvLooseFlag('MEMORY_DECAY_ACCESS_MOD', true),
-        connectivityProtection: readEnvNumber('MEMORY_DECAY_CONNECTIVITY_PROTECTION', 0, PROBABILITY),
-        // PRD MEM-01 (v1.12.0). decayRate is auto-derived from halfLifeHours
-        // when env-var unset (NaN check avoids overriding the auto-derive).
-        decayRate: readEnvNumberOrUndefined('MEMORY_PRD_DECAY_RATE'),
-        freshnessCoefficient: readEnvNumber('MEMORY_PRD_FRESHNESS_COEFFICIENT', 0.01, { min: 0 }),
-        relevanceWeight: readEnvNumber('MEMORY_PRD_RELEVANCE_WEIGHT', 0.35, PROBABILITY),
-        minImportanceThreshold: readEnvNumber('MEMORY_PRD_MIN_IMPORTANCE_THRESHOLD', 0.1, { min: 0 }),
-      });
-    }
-    return this._decayEngine;
+    return (this._decayEngine ??= new DecayEngine(this.deps.storage, this.accessTracker, {
+      halfLifeHours: readEnvNumber('MEMORY_DECAY_HALF_LIFE_HOURS', 168, { min: 0 }),
+      minImportance: readEnvNumber('MEMORY_DECAY_MIN_IMPORTANCE', 0.1, { min: 0 }),
+      importanceModulation: readEnvLooseFlag('MEMORY_DECAY_IMPORTANCE_MOD', true),
+      accessModulation: readEnvLooseFlag('MEMORY_DECAY_ACCESS_MOD', true),
+      connectivityProtection: readEnvNumber('MEMORY_DECAY_CONNECTIVITY_PROTECTION', 0, PROBABILITY),
+      // PRD MEM-01 (v1.12.0). decayRate is auto-derived from halfLifeHours
+      // when env-var unset (NaN check avoids overriding the auto-derive).
+      decayRate: readEnvNumberOrUndefined('MEMORY_PRD_DECAY_RATE'),
+      freshnessCoefficient: readEnvNumber('MEMORY_PRD_FRESHNESS_COEFFICIENT', 0.01, { min: 0 }),
+      relevanceWeight: readEnvNumber('MEMORY_PRD_RELEVANCE_WEIGHT', 0.35, PROBABILITY),
+      minImportanceThreshold: readEnvNumber('MEMORY_PRD_MIN_IMPORTANCE_THRESHOLD', 0.1, { min: 0 }),
+    }));
   }
 
   /**
@@ -396,22 +384,19 @@ export class AgentMemoryFacade {
    * - MEMORY_SALIENCE_CONNECTIVITY_WEIGHT (default: 0 = disabled)
    */
   get salienceEngine(): SalienceEngine {
-    if (!this._salienceEngine) {
-      this._salienceEngine = new SalienceEngine(
-        this.deps.storage,
-        this.accessTracker,
-        this.decayEngine,
-        {
-          importanceWeight: readEnvNumber('MEMORY_SALIENCE_IMPORTANCE_WEIGHT', 0.25, PROBABILITY),
-          recencyWeight: readEnvNumber('MEMORY_SALIENCE_RECENCY_WEIGHT', 0.25, PROBABILITY),
-          frequencyWeight: readEnvNumber('MEMORY_SALIENCE_FREQUENCY_WEIGHT', 0.2, PROBABILITY),
-          contextWeight: readEnvNumber('MEMORY_SALIENCE_CONTEXT_WEIGHT', 0.2, PROBABILITY),
-          noveltyWeight: readEnvNumber('MEMORY_SALIENCE_NOVELTY_WEIGHT', 0.1, PROBABILITY),
-          connectivityWeight: readEnvNumber('MEMORY_SALIENCE_CONNECTIVITY_WEIGHT', 0, PROBABILITY),
-        }
-      );
-    }
-    return this._salienceEngine;
+    return (this._salienceEngine ??= new SalienceEngine(
+      this.deps.storage,
+      this.accessTracker,
+      this.decayEngine,
+      {
+        importanceWeight: readEnvNumber('MEMORY_SALIENCE_IMPORTANCE_WEIGHT', 0.25, PROBABILITY),
+        recencyWeight: readEnvNumber('MEMORY_SALIENCE_RECENCY_WEIGHT', 0.25, PROBABILITY),
+        frequencyWeight: readEnvNumber('MEMORY_SALIENCE_FREQUENCY_WEIGHT', 0.2, PROBABILITY),
+        contextWeight: readEnvNumber('MEMORY_SALIENCE_CONTEXT_WEIGHT', 0.2, PROBABILITY),
+        noveltyWeight: readEnvNumber('MEMORY_SALIENCE_NOVELTY_WEIGHT', 0.1, PROBABILITY),
+        connectivityWeight: readEnvNumber('MEMORY_SALIENCE_CONNECTIVITY_WEIGHT', 0, PROBABILITY),
+      }
+    ));
   }
 
   /**
@@ -455,13 +440,10 @@ export class AgentMemoryFacade {
    * MemoryFormatter - format memories for LLM consumption.
    */
   get memoryFormatter(): MemoryFormatter {
-    if (!this._memoryFormatter) {
-      this._memoryFormatter = new MemoryFormatter({
-        includeTimestamps: readEnvLooseFlag('MEMORY_FORMAT_TIMESTAMPS', true),
-        includeMemoryType: readEnvLooseFlag('MEMORY_FORMAT_MEMORY_TYPE', true),
-      });
-    }
-    return this._memoryFormatter;
+    return (this._memoryFormatter ??= new MemoryFormatter({
+      includeTimestamps: readEnvLooseFlag('MEMORY_FORMAT_TIMESTAMPS', true),
+      includeMemoryType: readEnvLooseFlag('MEMORY_FORMAT_MEMORY_TYPE', true),
+    }));
   }
 
   /**
@@ -492,9 +474,6 @@ export class AgentMemoryFacade {
    * names and ref registration.
    */
   get artifactManager(): ArtifactManager {
-    if (!this._artifactManager) {
-      this._artifactManager = new ArtifactManager(this.deps.storage, this.deps.getEntityManager(), this.deps.getRefIndex());
-    }
-    return this._artifactManager;
+    return (this._artifactManager ??= new ArtifactManager(this.deps.storage, this.deps.getEntityManager(), this.deps.getRefIndex()));
   }
 }

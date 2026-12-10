@@ -28,6 +28,7 @@ import { shortId } from '../knowledge/knowledgeDigest.js';
 import { privateRecordEntity } from '../knowledge/privateRecordEntity.js';
 import { CHILD_OF_RELATION } from '../WorkThreadManager.js';
 import { decodeChunks, encodeChunks, isTagged } from './observationChunks.js';
+import { KeyedMutex } from './KeyedMutex.js';
 
 /** Serialized-size budget for the trace record payload (the entity envelope adds about 1 KiB). */
 export const TRACE_RECORD_BYTE_BUDGET = 14 * 1024;
@@ -187,7 +188,7 @@ export class LearningTrace {
   /** Queued writes per trace id, flushed when that trace's outermost {@link batch} ends. */
   private readonly pending = new Map<string, PendingTrace>();
   /** Serializes flushes of one trace id so a flush never overlaps another. */
-  private readonly flushTails = new Map<string, Promise<unknown>>();
+  private readonly flushMutex = new KeyedMutex();
   /** Open {@link batch} depth per trace id; absent/0 means every write flushes immediately. */
   private readonly batchDepth = new Map<string, number>();
 
@@ -360,10 +361,7 @@ export class LearningTrace {
    * @returns The JSON text, or `undefined` when the trace is unknown or has no state.
    */
   async readState(id: string): Promise<string | undefined> {
-    await this.storage.ensureLoaded();
-    const entity = this.readEntity(id);
-    if (!isLearningTraceEntity(entity)) return undefined;
-    return decodeChunks(entity.observations, STATE_TAG);
+    return this.readChunks(id, STATE_TAG);
   }
 
   /**
@@ -385,10 +383,21 @@ export class LearningTrace {
    * @returns The JSON text, or `undefined` when the trace is unknown or has no task records.
    */
   async readTasks(id: string): Promise<string | undefined> {
+    return this.readChunks(id, TASKS_TAG);
+  }
+
+  /**
+   * Read the chunked text stored under one observation tag of a trace.
+   *
+   * @param id - Trace id.
+   * @param tag - Observation tag, such as the state or tasks tag.
+   * @returns The joined text, or `undefined` when the trace is unknown or has no such record.
+   */
+  private async readChunks(id: string, tag: string): Promise<string | undefined> {
     await this.storage.ensureLoaded();
     const entity = this.readEntity(id);
     if (!isLearningTraceEntity(entity)) return undefined;
-    return decodeChunks(entity.observations, TASKS_TAG);
+    return decodeChunks(entity.observations, tag);
   }
 
   /**
@@ -508,20 +517,7 @@ export class LearningTrace {
     const queued = this.pending.get(id);
     if (queued === undefined) return Promise.resolve();
     this.pending.delete(id);
-    const previous = this.flushTails.get(id) ?? Promise.resolve();
-    const run = previous.then(
-      () => this.writeOps(id, queued.ops),
-      () => this.writeOps(id, queued.ops),
-    );
-    const settled = run.then(
-      () => undefined,
-      () => undefined,
-    );
-    this.flushTails.set(id, settled);
-    void settled.then(() => {
-      if (this.flushTails.get(id) === settled) this.flushTails.delete(id);
-    });
-    return run;
+    return this.flushMutex.run(id, () => this.writeOps(id, queued.ops));
   }
 
   /**

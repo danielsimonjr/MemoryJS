@@ -33,6 +33,7 @@ import type {
 import { isHeuristicMemory, toIsoDateTime } from '../types/agent-memory.js';
 import type { EntityManager } from '../core/EntityManager.js';
 import { VersionConflictError, EntityNotFoundError } from '../utils/errors.js';
+import { clamp01 } from '../utils/clamp.js';
 
 /** Input shape for `add`. */
 export interface AddHeuristicOptions {
@@ -111,8 +112,11 @@ export class HeuristicManager {
   /** Register a new heuristic. Returns the generated `HeuristicId`. */
   async add(options: AddHeuristicOptions): Promise<HeuristicId> {
     const id = options.id ?? (`h_${randomUUID()}` as HeuristicId);
-    if (options.id !== undefined && isHeuristicMemory(this.storage.getEntityByName(id))) {
-      return id; // content-addressed idempotent path
+    if (options.id !== undefined) {
+      await this.storage.ensureLoaded();
+      if (isHeuristicMemory(this.storage.getEntityByName(id))) {
+        return id; // content-addressed idempotent path
+      }
     }
     const now = toIsoDateTime(new Date());
     const record: Heuristic = {
@@ -150,7 +154,11 @@ export class HeuristicManager {
     return id;
   }
 
-  /** Look up by id. Synchronous via the storage name-index. */
+  /**
+   * Look up by id. Synchronous via the storage name-index. The storage must have loaded its file
+   * before the call: on a storage that has not, the index is empty and the lookup returns `undefined`.
+   * Every async method of this class loads first.
+   */
   get(id: HeuristicId | string): Heuristic | undefined {
     const entity = this.storage.getEntityByName(id);
     return isHeuristicMemory(entity) ? entity.heuristicRecord : undefined;
@@ -164,6 +172,7 @@ export class HeuristicManager {
 
   /** Remove a heuristic. Returns true if it existed. */
   async remove(id: HeuristicId | string): Promise<boolean> {
+    await this.storage.ensureLoaded();
     if (!isHeuristicMemory(this.storage.getEntityByName(id))) return false;
     await this.entityManager.deleteEntities([id]);
     return true;
@@ -277,6 +286,7 @@ export class HeuristicManager {
     id: HeuristicId | string,
     mutate: (h: Heuristic) => Heuristic,
   ): Promise<HeuristicUpdateResult> {
+    await this.storage.ensureLoaded();
     const entity = this.storage.getEntityByName(id);
     if (!isHeuristicMemory(entity)) return 'not-found';
     const updated: Heuristic = {
@@ -316,11 +326,6 @@ export class HeuristicManager {
 
 function tokenSet(s: string): Set<string> {
   return tokenSetWithoutStopwords(s, ENGLISH_STOPWORDS_SMALL, 2);
-}
-
-function clamp01(n: number): number {
-  if (!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(1, n));
 }
 
 /**

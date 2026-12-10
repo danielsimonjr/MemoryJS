@@ -118,6 +118,32 @@ withBothBackends('PracticeTaskGenerator', (backend) => {
     expect(tasks.every((t) => ['locate', 'reconcile', 'enumerate'].includes(t.category ?? ''))).toBe(true);
   });
 
+  it('treats a draft whose rubric repeats a criterion id as malformed and retries, then uses the templates', async () => {
+    const storage = backend.create();
+    const repeating = JSON.stringify({
+      tasks: [
+        {
+          input: 'Summarise the ledger entries.',
+          sources: ['doc-a.md'],
+          rubric: [
+            { id: 'c1', text: 'names the ledger', kind: 'fact', expected: 'ledger' },
+            { id: 'c1', text: 'names the vendor', kind: 'fact', expected: 'vendor' },
+          ],
+        },
+      ],
+    });
+    const llm = scriptedLlm([repeating, repeating]);
+    const { tasks } = await new PracticeTaskGenerator({ storage }).generate({
+      nodes: nodesWithOverlap(),
+      sources: SOURCES,
+      llmProvider: llm,
+    });
+    expect(llm.calls).toBe(2);
+    expect(tasks.length).toBeGreaterThan(0);
+    expect(tasks.every((t) => ['locate', 'reconcile', 'enumerate'].includes(t.category ?? ''))).toBe(true);
+    for (const t of tasks) expect(new Set(t.rubric.map((c) => c.id)).size).toBe(t.rubric.length);
+  });
+
   it('rejects when the signal is already aborted', async () => {
     const storage = backend.create();
     const controller = new AbortController();

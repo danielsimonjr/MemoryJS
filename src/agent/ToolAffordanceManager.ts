@@ -114,6 +114,7 @@ export class ToolAffordanceManager {
       timestamp: now,
     };
     const name = entityNameFor(toolName);
+    await this.storage.ensureLoaded();
     const existing = this.storage.getEntityByName(name);
 
     if (!existing || !isToolAffordanceMemory(existing)) {
@@ -189,7 +190,10 @@ export class ToolAffordanceManager {
     return merged;
   }
 
-  /** Sync lookup. */
+  /**
+   * Sync lookup. The storage must have loaded its file before the call: on a storage that has not,
+   * the name index is empty and the lookup returns `undefined`. Every async method of this class loads first.
+   */
   get(toolName: string): ToolAffordanceRecord | undefined {
     const entity = this.storage.getEntityByName(entityNameFor(toolName));
     return isToolAffordanceMemory(entity) ? entity.toolAffordanceRecord : undefined;
@@ -247,6 +251,7 @@ export class ToolAffordanceManager {
 
   /** Drop the record for a tool. Returns `true` if it existed. */
   async remove(toolName: string): Promise<boolean> {
+    await this.storage.ensureLoaded();
     const name = entityNameFor(toolName);
     if (!isToolAffordanceMemory(this.storage.getEntityByName(name))) return false;
     await this.entityManager.deleteEntities([name]);

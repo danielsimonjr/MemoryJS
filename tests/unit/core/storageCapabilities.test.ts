@@ -3,18 +3,20 @@
  * instances must satisfy the delta/lock guards; a minimal fake must not.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { GraphStorage } from '../../../src/core/GraphStorage.js';
 import { SQLiteStorage } from '../../../src/core/SQLiteStorage.js';
 import {
+  appendEntitiesWithFallback,
+  appendRelationsWithFallback,
   hasDeltaPrimitives,
   hasWriteLock,
   withStorageWriteLock,
 } from '../../../src/core/storageCapabilities.js';
-import type { IGraphStorage } from '../../../src/types/index.js';
+import type { Entity, IGraphStorage, Relation } from '../../../src/types/index.js';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -117,6 +119,123 @@ describe('storageCapabilities (DES-1)', () => {
       const fake = {} as IGraphStorage;
       const value = await withStorageWriteLock(fake, async () => 42);
       expect(value).toBe(42);
+    });
+  });
+
+  describe('appendEntitiesWithFallback', () => {
+    const entities: Entity[] = [
+      { name: 'A', entityType: 't', observations: [] },
+      { name: 'B', entityType: 't', observations: [] },
+    ];
+
+    it('calls the batch primitive once and skips the single-item method', async () => {
+      const appendEntities = vi.fn(async (_batch: Entity[]) => undefined);
+      const appendEntity = vi.fn(async (_entity: Entity) => undefined);
+      const storage = { appendEntities, appendEntity } as unknown as IGraphStorage;
+
+      await appendEntitiesWithFallback(storage, entities);
+
+      expect(appendEntities).toHaveBeenCalledTimes(1);
+      expect(appendEntities).toHaveBeenCalledWith(entities);
+      expect(appendEntity).not.toHaveBeenCalled();
+    });
+
+    it('appends one entity at a time, in order, when the batch primitive is absent', async () => {
+      const order: string[] = [];
+      const appendEntity = vi.fn(async (entity: Entity) => {
+        order.push(`start:${entity.name}`);
+        await sleep(entity.name === 'A' ? 10 : 0);
+        order.push(`end:${entity.name}`);
+      });
+      const storage = { appendEntity } as unknown as IGraphStorage;
+
+      await appendEntitiesWithFallback(storage, entities);
+
+      expect(order).toEqual(['start:A', 'end:A', 'start:B', 'end:B']);
+    });
+
+    it('stops at the first single-item failure and rejects with that error', async () => {
+      const appendEntity = vi.fn(async (entity: Entity) => {
+        if (entity.name === 'A') throw new Error('append failed');
+      });
+      const storage = { appendEntity } as unknown as IGraphStorage;
+
+      await expect(appendEntitiesWithFallback(storage, entities)).rejects.toThrow('append failed');
+      expect(appendEntity).toHaveBeenCalledTimes(1);
+    });
+
+    it('propagates a batch rejection without calling the single-item method', async () => {
+      const appendEntities = vi.fn(async () => {
+        throw new Error('batch failed');
+      });
+      const appendEntity = vi.fn(async () => undefined);
+      const storage = { appendEntities, appendEntity } as unknown as IGraphStorage;
+
+      await expect(appendEntitiesWithFallback(storage, entities)).rejects.toThrow('batch failed');
+      expect(appendEntity).not.toHaveBeenCalled();
+    });
+
+    it('is a no-op for an empty list on a storage without the batch primitive', async () => {
+      const appendEntity = vi.fn(async () => undefined);
+      const storage = { appendEntity } as unknown as IGraphStorage;
+
+      await appendEntitiesWithFallback(storage, []);
+
+      expect(appendEntity).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('appendRelationsWithFallback', () => {
+    const relations: Relation[] = [
+      { from: 'A', to: 'B', relationType: 'r' },
+      { from: 'B', to: 'C', relationType: 'r' },
+    ];
+
+    it('calls the batch primitive once and skips the single-item method', async () => {
+      const appendRelations = vi.fn(async (_batch: Relation[]) => undefined);
+      const appendRelation = vi.fn(async (_relation: Relation) => undefined);
+      const storage = { appendRelations, appendRelation } as unknown as IGraphStorage;
+
+      await appendRelationsWithFallback(storage, relations);
+
+      expect(appendRelations).toHaveBeenCalledTimes(1);
+      expect(appendRelations).toHaveBeenCalledWith(relations);
+      expect(appendRelation).not.toHaveBeenCalled();
+    });
+
+    it('appends one relation at a time, in order, when the batch primitive is absent', async () => {
+      const order: string[] = [];
+      const appendRelation = vi.fn(async (relation: Relation) => {
+        order.push(`start:${relation.from}`);
+        await sleep(relation.from === 'A' ? 10 : 0);
+        order.push(`end:${relation.from}`);
+      });
+      const storage = { appendRelation } as unknown as IGraphStorage;
+
+      await appendRelationsWithFallback(storage, relations);
+
+      expect(order).toEqual(['start:A', 'end:A', 'start:B', 'end:B']);
+    });
+
+    it('stops at the first single-item failure and rejects with that error', async () => {
+      const appendRelation = vi.fn(async (relation: Relation) => {
+        if (relation.from === 'A') throw new Error('append failed');
+      });
+      const storage = { appendRelation } as unknown as IGraphStorage;
+
+      await expect(appendRelationsWithFallback(storage, relations)).rejects.toThrow('append failed');
+      expect(appendRelation).toHaveBeenCalledTimes(1);
+    });
+
+    it('propagates a batch rejection without calling the single-item method', async () => {
+      const appendRelations = vi.fn(async () => {
+        throw new Error('batch failed');
+      });
+      const appendRelation = vi.fn(async () => undefined);
+      const storage = { appendRelations, appendRelation } as unknown as IGraphStorage;
+
+      await expect(appendRelationsWithFallback(storage, relations)).rejects.toThrow('batch failed');
+      expect(appendRelation).not.toHaveBeenCalled();
     });
   });
 });

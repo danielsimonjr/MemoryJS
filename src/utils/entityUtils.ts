@@ -542,12 +542,7 @@ export function filterByCreatedDate(
   startDate?: string,
   endDate?: string
 ): Entity[] {
-  if (!startDate && !endDate) {
-    return entities;
-  }
-  return entities.filter(e =>
-    isWithinDateRange(e.createdAt, startDate, endDate)
-  );
+  return filterByDateField(entities, 'createdAt', startDate, endDate);
 }
 
 /**
@@ -563,11 +558,21 @@ export function filterByModifiedDate(
   startDate?: string,
   endDate?: string
 ): Entity[] {
+  return filterByDateField(entities, 'lastModified', startDate, endDate);
+}
+
+/** Filters entities by a date range on one timestamp field; no range returns the input array itself. */
+function filterByDateField(
+  entities: Entity[],
+  field: 'createdAt' | 'lastModified',
+  startDate?: string,
+  endDate?: string
+): Entity[] {
   if (!startDate && !endDate) {
     return entities;
   }
   return entities.filter(e =>
-    isWithinDateRange(e.lastModified, startDate, endDate)
+    isWithinDateRange(e[field], startDate, endDate)
   );
 }
 

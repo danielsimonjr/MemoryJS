@@ -33,7 +33,6 @@
 import { promises as fs } from 'fs';
 import { compress, decompress } from '../../utils/compressionUtil.js';
 import { durableWriteFile } from '../../utils/durableWriteFile.js';
-import { mutateMapWithFlushRollback } from '../../utils/mutateMapWithFlushRollback.js';
 import { MapFileTier } from './MapFileTier.js';
 
 /**
@@ -90,13 +89,6 @@ export class BrotliColdTier<V> extends MapFileTier<V> {
     this.filePath = options.filePath;
     this.name = options.name ?? 'cold';
     this.quality = quality;
-  }
-
-  async put(key: string, value: V): Promise<void> {
-    return this.mutex.runExclusive(async () => {
-      const cache = await this.ensureLoaded();
-      await mutateMapWithFlushRollback(cache, key, value, (c) => this.flush(c));
-    });
   }
 
   /**

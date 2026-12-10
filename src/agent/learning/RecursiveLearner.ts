@@ -34,6 +34,7 @@ import { KeyedMutex, checkStartOptions, resetForNextRound, summarizeChild, asser
 import { driveRun, failedSummary, initialRecursiveState, wallClockStop } from './RecursiveDrive.js';
 import { buildChildOutcomes, mergeOutcomeOf, publishAccepted, reflectChildrenOf, settleRound, validateAndApplyMerge } from './RecursiveMerge.js';
 import { evaluateLive } from './RecursiveEvaluate.js';
+import { ownValue } from '../../utils/ownValue.js';
 import { type ChildFactoryContext, createChildRun, leafOver, recursiveOver } from './RecursiveChildren.js';
 
 /** Split function used for each round (the 5A strategies by default). */
@@ -288,8 +289,9 @@ export class RecursiveLearner {
         absorbChildCriteria(state, subset.taskIds, summary);
         acct.addTokens('solve', summary.tokens.input, summary.tokens.output);
         for (const id of subset.taskIds) {
-          state.baseline[id] ??= summary.beforePass[id] === true;
-          state.current[id] = summary.afterPass[id] === true;
+          // Own-property checks: an id such as `toString` finds an inherited function, which `??=` would keep.
+          if (!Object.hasOwn(state.baseline, id)) state.baseline[id] = ownValue(summary.beforePass, id) === true;
+          state.current[id] = ownValue(summary.afterPass, id) === true;
         }
       }
       state.completedChildIds.push(childTraceId);

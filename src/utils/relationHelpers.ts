@@ -143,7 +143,7 @@ export class RelationBuilder {
    * @throws Error if weight is out of range
    */
   withWeight(weight: number): this {
-    if (weight < 0 || weight > 1) {
+    if (!(weight >= 0 && weight <= 1)) {
       throw new Error('Weight must be between 0 and 1');
     }
     this.relation.weight = weight;
@@ -157,7 +157,7 @@ export class RelationBuilder {
    * @throws Error if confidence is out of range
    */
   withConfidence(confidence: number): this {
-    if (confidence < 0 || confidence > 1) {
+    if (!(confidence >= 0 && confidence <= 1)) {
       throw new Error('Confidence must be between 0 and 1');
     }
     this.relation.confidence = confidence;

@@ -26,13 +26,16 @@
  *   decides what to do with the feedback. No provider = tier skipped.
  *
  * Merge semantics on `consolidate({ apply: true })` (tiers 1+2 only):
- * each merge group is applied as `deleteRelations(members)` followed by
- * `createRelations([merged])`. The merged relation carries the earliest
+ * each merge group is applied as `createRelations([merged])` followed by
+ * `deleteRelations(redundant members)`. A member that shares the merged
+ * relation's key is deleted first and restored when the create fails, so a
+ * failed merge keeps the group. The merged relation carries the earliest
  * `createdAt`, the max `weight`/`confidence`, the survivor's `properties`
  * with `confirmationCount` summed across the group. Free-form
- * `Relation.metadata` is NOT carried over (the relation-creation schema
- * rejects it); flagged groups with load-bearing metadata should be merged
- * manually from the dry-run report.
+ * `Relation.metadata` of the members is NOT merged into the survivor (a merge
+ * has no rule for free-form keys); flagged groups with load-bearing metadata
+ * should be merged manually from the dry-run report. A member that a failed
+ * merge replaced is restored with all its fields, `metadata` included.
  *
  * @module agent/RelationConsolidator
  * @experimental
@@ -45,6 +48,7 @@ import { cosineParts } from '../utils/textSimilarity.js';
 import type { PipelineStage, StageResult } from './ConsolidationPipeline.js';
 import type { AgentEntity, ConsolidateOptions } from '../types/agent-memory.js';
 import { fillDefaults } from '../utils/fillDefaults.js';
+import { clamp01 } from '../utils/clamp.js';
 
 // ==================== Structural dependency interfaces ====================
 
@@ -253,12 +257,29 @@ function toTriple(r: Relation): Relation {
   return { from: r.from, to: r.to, relationType: r.relationType };
 }
 
-const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
+/**
+ * Copy of the declared `Relation` fields (from, to, relationType, createdAt, lastModified, weight,
+ * confidence, properties, metadata), each copied only when it is defined. A relation that the file
+ * loader returned can carry the on-disk `type: 'relation'` key, and `CreateRelationSchema` is strict
+ * and rejects it, so a restore copies this whitelist, not the object. `weight` and `confidence` are
+ * clamped to [0, 1] because the schema rejects other values and an older file can hold one.
+ */
+function copyDeclaredFields(r: Relation): Relation {
+  const out: Relation = { from: r.from, to: r.to, relationType: r.relationType };
+  if (r.createdAt !== undefined) out.createdAt = r.createdAt;
+  if (r.lastModified !== undefined) out.lastModified = r.lastModified;
+  if (r.weight !== undefined) out.weight = clamp01(r.weight);
+  if (r.confidence !== undefined) out.confidence = clamp01(r.confidence);
+  if (r.properties !== undefined) out.properties = { ...r.properties };
+  if (r.metadata !== undefined) out.metadata = { ...r.metadata };
+  return out;
+}
 
 /**
- * Strip a merged relation down to the fields `CreateRelationSchema`
- * accepts (`metadata` and unknown top-level keys are rejected by the
- * strict schema; `properties` sub-keys pass through in strip mode).
+ * Reduce a merged relation to the fields a merge sets: the ends, `createdAt`,
+ * the clamped `weight` and `confidence`, and `properties`. `metadata` and
+ * `lastModified` are left out on purpose: a merge has no rule for free-form
+ * `metadata` keys, and the relation manager stamps `lastModified` on create.
  */
 function sanitizeForCreate(r: Relation): Relation {
   const out: Relation = { from: r.from, to: r.to, relationType: r.relationType };
@@ -550,23 +571,87 @@ export class RelationConsolidator {
 
   // ==================== Internals ====================
 
-  /** Delete a group's members and create the merged survivor. */
+  /**
+   * Create the merged survivor, then delete the redundant members. The
+   * create call skips a relation whose key already exists, so a member that
+   * shares the survivor's key is replaced first; it is restored when the
+   * create fails. Every other member stays until the survivor exists, so a
+   * failure never leaves the group without a survivor.
+   */
   private async applyMerge(
     members: Relation[],
     merged: Relation,
     dead: Set<string>,
     result: RelationConsolidationResult
   ): Promise<void> {
+    const survivorKey = relationKey(merged);
+    const replaced = members.filter((m) => relationKey(m) === survivorKey);
+    const redundant = members.filter((m) => relationKey(m) !== survivorKey);
+
+    if (replaced.length > 0) {
+      try {
+        await this.relationOps.deleteRelations(replaced.map(toTriple));
+      } catch (err) {
+        result.errors.push(`RelationConsolidator: merge failed for ${survivorKey}: ${errMsg(err)}`);
+        return;
+      }
+      result.relationsDeleted += replaced.length;
+    }
+
+    let created: Relation[];
     try {
-      await this.relationOps.deleteRelations(members.map(toTriple));
-      result.relationsDeleted += members.length;
-      for (const m of members) dead.add(relationKey(m));
-      await this.relationOps.createRelations([sanitizeForCreate(merged)]);
-      result.relationsCreated += 1;
-      dead.delete(relationKey(merged));
+      created = await this.relationOps.createRelations([sanitizeForCreate(merged)]);
+    } catch (err) {
+      result.errors.push(`RelationConsolidator: merge failed for ${survivorKey}: ${errMsg(err)}`);
+      await this.restoreReplaced(replaced, dead, result);
+      return;
+    }
+    if (created.length === 0) {
+      // `createRelations` returns [] without throwing when the key exists. No survivor means no delete.
+      result.errors.push(`RelationConsolidator: merge failed for ${survivorKey}: the survivor was not created`);
+      await this.restoreReplaced(replaced, dead, result);
+      return;
+    }
+    result.relationsCreated += 1;
+
+    if (redundant.length === 0) return;
+    try {
+      await this.relationOps.deleteRelations(redundant.map(toTriple));
     } catch (err) {
       result.errors.push(
-        `RelationConsolidator: merge failed for ${relationKey(merged)}: ${errMsg(err)}`
+        `RelationConsolidator: merge incomplete for ${survivorKey}: redundant relations not deleted: ${errMsg(err)}`
+      );
+      return;
+    }
+    result.relationsDeleted += redundant.length;
+    for (const m of redundant) dead.add(relationKey(m));
+  }
+
+  /** Re-create the members a failed merge replaced; report any that stay lost. */
+  private async restoreReplaced(
+    replaced: Relation[],
+    dead: Set<string>,
+    result: RelationConsolidationResult
+  ): Promise<void> {
+    if (replaced.length === 0) return;
+    let restored: Relation[];
+    try {
+      restored = await this.relationOps.createRelations(replaced.map(copyDeclaredFields));
+    } catch (err) {
+      const lost = replaced.map(relationKey).join(', ');
+      for (const m of replaced) dead.add(relationKey(m));
+      result.errors.push(
+        `RelationConsolidator: restore failed, relations lost: ${lost}: ${errMsg(err)}`
+      );
+      return;
+    }
+    result.relationsDeleted -= restored.length;
+    const back = new Set(restored.map(relationKey));
+    const missing = replaced.filter((m) => !back.has(relationKey(m)));
+    if (missing.length > 0) {
+      for (const m of missing) dead.add(relationKey(m));
+      result.errors.push(
+        `RelationConsolidator: restore incomplete, relations not restored: ${missing.map(relationKey).join(', ')}`
       );
     }
   }

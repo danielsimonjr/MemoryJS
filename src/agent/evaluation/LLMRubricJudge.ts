@@ -179,7 +179,11 @@ export class LLMRubricJudge implements RubricJudge {
   async judge(task: TaskRecord, answer: string, signal?: AbortSignal): Promise<CriterionResult[]> {
     const ids = new Set(task.rubric.map((c) => c.id));
     const fallbackResults = await this.fallback.judge(task, answer, signal);
-    const fallbackById = new Map(fallbackResults.map((r) => [r.criterionId, r]));
+    // First result wins for an id, as in `firstResultFor`: a stored rubric can still repeat an id.
+    const fallbackById = new Map<string, CriterionResult>();
+    for (const r of fallbackResults) {
+      if (!fallbackById.has(r.criterionId)) fallbackById.set(r.criterionId, r);
+    }
 
     const degrade = (reason: string): CriterionResult[] =>
       task.rubric.map((c) => this.fallbackFor(c.id, fallbackById, reason));

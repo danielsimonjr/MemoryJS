@@ -118,10 +118,7 @@ export class AgentCognitionFacade {
    * Composes `EntityManager` (persists procedures as `entityType: 'procedure'`).
    */
   get procedureManager(): ProcedureManager {
-    if (!this._procedureManager) {
-      this._procedureManager = new ProcedureManager(this.deps.getEntityManager(), this.deps.getRelationManager());
-    }
-    return this._procedureManager;
+    return (this._procedureManager ??= new ProcedureManager(this.deps.getEntityManager(), this.deps.getRelationManager()));
   }
 
   /**
@@ -194,10 +191,7 @@ export class AgentCognitionFacade {
    * grouping tags. Lazy. Missing endpoints auto-create as `'concept'` stubs by default.
    */
   get eventManager(): EventManager {
-    if (!this._eventManager) {
-      this._eventManager = new EventManager(this.deps.getEntityManager(), this.deps.getRelationManager());
-    }
-    return this._eventManager;
+    return (this._eventManager ??= new EventManager(this.deps.getEntityManager(), this.deps.getRelationManager()));
   }
 
   /**
@@ -229,13 +223,10 @@ export class AgentCognitionFacade {
    * Type 9. The pre-task `lookupForTask` is the headline retrieval mode.
    */
   get failureManager(): FailureManager {
-    if (!this._failureManager) {
-      this._failureManager = new FailureManager(this.deps.storage, this.deps.getEntityManager(), {
-        defaultLookupLimit: readEnvNumber('MEMORY_FAILURE_LOOKUP_LIMIT', 5, { integer: true, min: 1 }),
-        findPlanNodeOwners: (nodeId) => this.plan.findNodeOwners(nodeId),
-      });
-    }
-    return this._failureManager;
+    return (this._failureManager ??= new FailureManager(this.deps.storage, this.deps.getEntityManager(), {
+      defaultLookupLimit: readEnvNumber('MEMORY_FAILURE_LOOKUP_LIMIT', 5, { integer: true, min: 1 }),
+      findPlanNodeOwners: (nodeId) => this.plan.findNodeOwners(nodeId),
+    }));
   }
 
   /**
@@ -245,10 +236,7 @@ export class AgentCognitionFacade {
    * decomposition.
    */
   get plan(): PlanManager {
-    if (!this._plan) {
-      this._plan = new PlanManager(this.deps.storage);
-    }
-    return this._plan;
+    return (this._plan ??= new PlanManager(this.deps.storage));
   }
 
   /**
@@ -260,10 +248,7 @@ export class AgentCognitionFacade {
    * from session-end handlers, or register it on a `ConsolidationPipeline`.
    */
   get reflectionManager(): AgentReflectionManager {
-    if (!this._reflectionManager) {
-      this._reflectionManager = new AgentReflectionManager(this.deps.storage, this.deps.getEntityManager());
-    }
-    return this._reflectionManager;
+    return (this._reflectionManager ??= new AgentReflectionManager(this.deps.storage, this.deps.getEntityManager()));
   }
 
   /**
@@ -271,10 +256,7 @@ export class AgentCognitionFacade {
    * inference over the causal subgraph. Wraps `GraphTraversal`. Lazy.
    */
   get causalReasoner(): CausalReasoner {
-    if (!this._causalReasoner) {
-      this._causalReasoner = new CausalReasoner(this.deps.getGraphTraversal());
-    }
-    return this._causalReasoner;
+    return (this._causalReasoner ??= new CausalReasoner(this.deps.getGraphTraversal()));
   }
 
   /**
@@ -284,14 +266,11 @@ export class AgentCognitionFacade {
    * Lazy. Methods that need an unconfigured dependency return null or empty.
    */
   get worldModelManager(): WorldModelManager {
-    if (!this._worldModelManager) {
-      this._worldModelManager = new WorldModelManager(
-        this.deps.getEntityManager(),
-        this.causalReasoner,
-        this.deps.getMemoryValidator(),
-      );
-    }
-    return this._worldModelManager;
+    return (this._worldModelManager ??= new WorldModelManager(
+      this.deps.getEntityManager(),
+      this.causalReasoner,
+      this.deps.getMemoryValidator(),
+    ));
   }
 
   /**
@@ -300,10 +279,7 @@ export class AgentCognitionFacade {
    * decomposition use the context's `llmQueryPlanner`.
    */
   get activeRetrieval(): ActiveRetrievalController {
-    if (!this._activeRetrieval) {
-      this._activeRetrieval = new ActiveRetrievalController(this.deps.getRankedSearch());
-    }
-    return this._activeRetrieval;
+    return (this._activeRetrieval ??= new ActiveRetrievalController(this.deps.getRankedSearch()));
   }
 
   /**

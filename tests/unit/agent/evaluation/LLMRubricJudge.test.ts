@@ -125,4 +125,17 @@ describe('LLMRubricJudge', () => {
     await new LLMRubricJudge({ provider: p }).judge(task, answer, controller.signal);
     expect(p.complete.mock.calls[0]![1]).toEqual({ signal: controller.signal });
   });
+
+  it('takes the first fallback result for a criterion id that a stored rubric repeats', async () => {
+    const repeating: TaskRecord = {
+      id: 't2',
+      input: 'q',
+      rubric: [
+        { id: 'c', text: 'says yes', kind: 'fact', expected: 'yes' },
+        { id: 'c', text: 'says no', kind: 'fact', expected: 'no' },
+      ],
+    };
+    const results = await new LLMRubricJudge({ provider: provider('not json') }).judge(repeating, 'yes');
+    expect(results.map((r) => r.pass)).toEqual([true, true]);
+  });
 });

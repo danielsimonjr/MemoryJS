@@ -21,6 +21,8 @@
 import { jaccard } from '../../utils/textSimilarity.js';
 import { estimateTokensFromText } from '../../utils/tokenEstimate.js';
 import { readEnvNumber } from '../../utils/envConfig.js';
+import { definedOnly } from '../../utils/definedOnly.js';
+import { clamp01 } from '../../utils/clamp.js';
 import { ValidationError, VersionConflictError } from '../../utils/errors.js';
 import { EntityManager } from '../../core/EntityManager.js';
 import type { GraphStorage } from '../../core/GraphStorage.js';
@@ -440,11 +442,3 @@ function validateRecord(record: SkillRecord): void {
   if (errors.length > 0) throw new ValidationError('Invalid skill', errors);
 }
 
-function definedOnly<T extends object>(patch: T): Partial<T> {
-  return Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) as Partial<T>;
-}
-
-function clamp01(n: number): number {
-  if (!Number.isFinite(n)) return 0;
-  return Math.max(0, Math.min(1, n));
-}

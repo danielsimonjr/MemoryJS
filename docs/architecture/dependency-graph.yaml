@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 427
+  totalFiles: 433
   totalModules: 12
-  totalExports: 3119
+  totalExports: 3138
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -472,6 +472,12 @@ modules:
         - file: ../agent/harness/InteractionLogFormat.js
           imports:
             - INTERACTION_KINDS
+        - file: ../utils/ownValue.js
+          imports:
+            - UNSAFE_RECORD_KEYS
+        - file: ../agent/evaluation/feedbackScoring.js
+          imports:
+            - firstDuplicateCriterionId
       exports:
         - knowledgeLoadSchema
         - skillsPublishSchema
@@ -513,7 +519,14 @@ modules:
         - file: ../agent/skills/skillTreeFs.js
           imports:
             - resolveConfinedTreeDir
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
+        - file: ../utils/ownValue.js
+          imports:
+            - UNSAFE_RECORD_KEYS
       exports:
+        - definedOnly
         - defineTool
         - makeToolSet
         - messageOf
@@ -522,7 +535,6 @@ modules:
         - issuesOf
         - jsonSchemaOf
         - reservedKeyPath
-        - definedOnly
         - publishTargetOf
         - ToolFailure
       classes:
@@ -541,7 +553,6 @@ modules:
         - issuesOf
         - jsonSchemaOf
         - reservedKeyPath
-        - definedOnly
         - publishTargetOf
   agent:
     src/agent/AccessTracker.ts:
@@ -698,6 +709,9 @@ modules:
           imports:
             - ProfileManagerConfig
           typeOnly: true
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
         - loadConfigFromEnv
         - mergeConfig
@@ -1362,6 +1376,9 @@ modules:
         - file: ../core/storageCapabilities.js
           imports:
             - hasDeltaPrimitives
+        - file: ../core/storageCache.js
+          imports:
+            - omitNamedEndpoints
         - file: ../types/agent-memory.js
           imports:
             - DecayResult
@@ -1793,6 +1810,9 @@ modules:
           imports:
             - EntityManager
           typeOnly: true
+        - file: ../core/storageCapabilities.js
+          imports:
+            - appendEntitiesWithFallback
         - file: ./versionedWriteFailure.js
           imports:
             - patchVersionedRecord
@@ -1939,6 +1959,9 @@ modules:
           imports:
             - VersionConflictError
             - EntityNotFoundError
+        - file: ../utils/clamp.js
+          imports:
+            - clamp01
       exports:
         - HeuristicManager
       classes:
@@ -2430,6 +2453,9 @@ modules:
         - file: ../utils/fillDefaults.js
           imports:
             - fillDefaults
+        - file: ../utils/clamp.js
+          imports:
+            - clamp01
       exports:
         - normalizeRelationType
         - relationKey
@@ -3285,6 +3311,9 @@ modules:
           imports:
             - auditRubrics
             - RubricIssue
+        - file: ../evaluation/feedbackScoring.js
+          imports:
+            - firstDuplicateCriterionId
         - file: ../learning/llmJson.js
           imports:
             - ABORTED
@@ -3646,7 +3675,6 @@ modules:
       internalDependencies:
         - file: ../../types/learning.js
           imports:
-            - CriterionResult
             - EvalMetrics
             - Feedback
             - TaskRecord
@@ -3658,6 +3686,14 @@ modules:
           imports:
             - RubricJudge
           typeOnly: true
+        - file: ./feedbackScoring.js
+          imports:
+            - aggregate
+            - effectiveWeight
+            - failedFeedback
+            - feedbackFromCriteria
+            - scoreTask
+            - UNCATEGORIZED
       exports:
         - stratifiedSplit
         - Evaluator
@@ -3729,6 +3765,41 @@ modules:
         - RubricAuditOptions
       functions:
         - auditRubrics
+    src/agent/evaluation/feedbackScoring.ts:
+      description: Shared scoring of judged feedback for `Evaluator` and the leaf-learner store.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: ../../types/learning.js
+          imports:
+            - CriterionResult
+            - EvalMetrics
+            - Feedback
+            - TaskRecord
+          typeOnly: true
+      exports:
+        - UNCATEGORIZED
+        - failedFeedback
+        - firstResultFor
+        - firstDuplicateCriterionId
+        - feedbackFromCriteria
+        - effectiveWeight
+        - mean
+        - scoreTask
+        - aggregate
+      interfaces:
+        - TaskScore
+      functions:
+        - failedFeedback
+        - firstResultFor
+        - firstDuplicateCriterionId
+        - feedbackFromCriteria
+        - effectiveWeight
+        - mean
+        - scoreTask
+        - aggregate
+      constants:
+        - UNCATEGORIZED
     src/agent/evaluation/index.ts:
       description: "Recursa evaluation layer (RS-25, RS-26): rubric judges, the task"
       externalDependencies: []
@@ -6301,6 +6372,9 @@ modules:
         - file: ../harness/ConcurrencyLimiter.js
           imports:
             - AbortError
+        - file: ../evaluation/feedbackScoring.js
+          imports:
+            - firstResultFor
       exports:
         - classifyFallback
         - buildDiagnosisPrompt
@@ -6351,6 +6425,15 @@ modules:
         - createInProcessLearnHandler
       constants:
         - DEFAULT_CHILD_CONCURRENCY
+    src/agent/learning/KeyedMutex.ts:
+      description: Per-key async serialization shared by the recursive learner and the learning trace.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - KeyedMutex
+      classes:
+        - KeyedMutex
     src/agent/learning/KnowledgeEditor.ts:
       description: "KnowledgeEditor (spec RS-16): turns diagnoses into one knowledge revision."
       externalDependencies: []
@@ -6393,6 +6476,9 @@ modules:
         - file: ../../utils/logger.js
           imports:
             - logger
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
         - file: ../../utils/textSimilarity.js
           imports:
             - ENGLISH_STOPWORDS_SMALL
@@ -6507,6 +6593,7 @@ modules:
             - LeafLearnerOptions
             - LeafStartOptions
             - assertPayload
+            - assertScorableTaskIds
             - resolveOptions
         - file: ./LeafLearnerOptions.js
           imports:
@@ -6652,6 +6739,9 @@ modules:
           imports:
             - KnowledgeRevisionRecord
           typeOnly: true
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
       exports:
         - createLeafLearnerDeps
       interfaces:
@@ -6690,6 +6780,12 @@ modules:
           imports:
             - LeafRunOptions
           typeOnly: true
+        - file: ../../utils/ownValue.js
+          imports:
+            - UNSAFE_RECORD_KEYS
+        - file: ../evaluation/feedbackScoring.js
+          imports:
+            - firstDuplicateCriterionId
         - file: ./Diagnoser.js
           imports:
             - FailureDedupStore
@@ -6699,6 +6795,8 @@ modules:
             - LoadedKnowledge
           typeOnly: true
       exports:
+        - DERIVED_START
+        - assertScorableTaskIds
         - resolveOptions
         - assertPayload
       interfaces:
@@ -6707,8 +6805,11 @@ modules:
         - KnowledgeEditorLike
         - LeafLearnerOptions
       functions:
+        - assertScorableTaskIds
         - resolveOptions
         - assertPayload
+      constants:
+        - DERIVED_START
     src/agent/learning/LeafLearnerStore.ts:
       description: Persisted run record and pure helpers for {@link LeafLearner} (Recursa RS-18).
       externalDependencies: []
@@ -6732,6 +6833,15 @@ modules:
           imports:
             - IsoDateTime
           typeOnly: true
+        - file: ../evaluation/feedbackScoring.js
+          imports:
+            - aggregate
+            - failedFeedback
+            - feedbackFromCriteria
+            - scoreTask
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
         - file: ./LearningTrace.js
           imports:
             - LearningTrace
@@ -6745,11 +6855,11 @@ modules:
             - LoadedKnowledge
           typeOnly: true
       exports:
+        - feedbackFromCriteria
+        - failedFeedback
         - ANSWER_CAP_BYTES
         - EMPTY_METRICS
         - capAnswer
-        - feedbackFromCriteria
-        - failedFeedback
         - summarize
         - accountantFrom
         - syncAccounting
@@ -6765,8 +6875,6 @@ modules:
         - LeafRun
       functions:
         - capAnswer
-        - feedbackFromCriteria
-        - failedFeedback
         - summarize
         - accountantFrom
         - syncAccounting
@@ -6830,6 +6938,9 @@ modules:
           imports:
             - JudgeAnswer
           typeOnly: true
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
       exports:
         - resultsFor
         - runDedup
@@ -6882,6 +6993,9 @@ modules:
           imports:
             - FullAnswers
             - judgeInput
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
         - file: ./LeafLearnerContext.js
           imports:
             - Ctx
@@ -7025,6 +7139,9 @@ modules:
             - decodeChunks
             - encodeChunks
             - isTagged
+        - file: ./KeyedMutex.js
+          imports:
+            - KeyedMutex
       exports:
         - TRACE_RECORD_BYTE_BUDGET
         - DEFAULT_TRACE_MAX_ACTIONS
@@ -7063,6 +7180,9 @@ modules:
         - file: ./ChildKnowledgeOverlay.js
           imports:
             - ChildKnowledgeOverlay
+        - file: ./LeafLearnerOptions.js
+          imports:
+            - DERIVED_START
         - file: ./RecursiveLearner.js
           imports:
             - RecursiveLearner
@@ -7163,7 +7283,12 @@ modules:
             - RecursiveLearner
             - RecursiveStartOptions
           typeOnly: true
+        - file: ./KeyedMutex.js
+          imports:
+            - KeyedMutex
+          reExport: true
       exports:
+        - KeyedMutex
         - driveRun
         - assertChildDone
         - runLeafTrace
@@ -7174,8 +7299,7 @@ modules:
         - initialRecursiveState
         - summarizeChild
         - resetForNextRound
-        - KeyedMutex
-      classes:
+      reExported:
         - KeyedMutex
       interfaces:
         - CheckedStart
@@ -7341,6 +7465,9 @@ modules:
         - file: ./RecursiveEvaluate.js
           imports:
             - evaluateLive
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
         - file: ./RecursiveChildren.js
           imports:
             - ChildFactoryContext
@@ -7398,6 +7525,9 @@ modules:
             - loadRun
             - loadTasksByIds
             - summarize
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
       exports:
         - DEFAULT_MAX_DEPTH
         - DEFAULT_LEAF_THRESHOLD
@@ -7744,6 +7874,9 @@ modules:
           imports:
             - RubricJudge
           typeOnly: true
+        - file: ../evaluation/feedbackScoring.js
+          imports:
+            - firstResultFor
         - file: ../harness/ConcurrencyLimiter.js
           imports:
             - AbortError
@@ -7785,6 +7918,9 @@ modules:
             - SplitStrategyName
             - TaskRecord
           typeOnly: true
+        - file: ../../utils/ownValue.js
+          imports:
+            - ownValue
       exports:
         - CONCRETE_SPLITS
         - preferredSplitOf
@@ -8275,6 +8411,9 @@ modules:
           imports:
             - jaccard
             - tokenizeToSet
+        - file: ../../utils/clamp.js
+          imports:
+            - clamp01
       exports:
         - ProcedureManager
       classes:
@@ -9685,6 +9824,9 @@ modules:
             - DistilledSentence
             - PersonalFact
           typeOnly: true
+        - file: ../../utils/promptData.js
+          imports:
+            - escapePromptData
         - file: ./CueTagContentGraph.js
           imports:
             - CueTagContentGraph
@@ -9756,6 +9898,9 @@ modules:
             - TraversalActionType
             - TraversalStep
           typeOnly: true
+        - file: ../../utils/promptData.js
+          imports:
+            - escapePromptData
         - file: ./CueTagContentGraph.js
           imports:
             - CueTagContentGraph
@@ -10064,6 +10209,12 @@ modules:
         - file: ../../utils/envConfig.js
           imports:
             - readEnvNumber
+        - file: ../../utils/definedOnly.js
+          imports:
+            - definedOnly
+        - file: ../../utils/clamp.js
+          imports:
+            - clamp01
         - file: ../../utils/errors.js
           imports:
             - ValidationError
@@ -11623,6 +11774,9 @@ modules:
         - file: ./storageCache.js
           imports:
             - deleteNamesFromSnapshot
+        - file: ./storageCapabilities.js
+          imports:
+            - appendEntitiesWithFallback
         - file: ../utils/index.js
           imports:
             - BatchCreateEntitiesSchema
@@ -11690,16 +11844,8 @@ modules:
             - IGraphEventEmitter
             - Entity
             - Relation
-            - EntityCreatedEvent
-            - EntityUpdatedEvent
-            - EntityDeletedEvent
-            - EntityRenamedEvent
-            - RelationCreatedEvent
-            - RelationDeletedEvent
             - ObservationAddedEvent
             - ObservationDeletedEvent
-            - GraphSavedEvent
-            - GraphLoadedEvent
           typeOnly: true
         - file: ../utils/logger.js
           imports:
@@ -11841,6 +11987,9 @@ modules:
         - file: ../utils/relationHelpers.js
           imports:
             - walkParents
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
         - DEFAULT_ALL_PATHS_MAX_PATHS
         - DEFAULT_ALL_PATHS_MAX_EXPANSIONS
@@ -12444,6 +12593,9 @@ modules:
         - file: ../utils/constants.js
           imports:
             - GRAPH_LIMITS
+        - file: ./storageCapabilities.js
+          imports:
+            - appendRelationsWithFallback
         - file: ./EntityManager.js
           imports:
             - fireGovernanceAudits
@@ -12687,11 +12839,6 @@ modules:
           imports:
             - parseJsonlMapLines
             - serializeJsonlMap
-        - file: ../../utils/mutateMapWithFlushRollback.js
-          imports:
-            - clearMapWithFlushRollback
-            - deleteFromMapWithFlushRollback
-            - mutateMapWithFlushRollback
         - file: ./IColumnStore.js
           imports:
             - IColumnStore
@@ -13799,15 +13946,21 @@ modules:
       internalDependencies:
         - file: ../types/index.js
           imports:
+            - Entity
             - IGraphStorage
+            - Relation
           typeOnly: true
       exports:
         - hasDeltaPrimitives
         - hasWriteLock
+        - appendEntitiesWithFallback
+        - appendRelationsWithFallback
         - withStorageWriteLock
       functions:
         - hasDeltaPrimitives
         - hasWriteLock
+        - appendEntitiesWithFallback
+        - appendRelationsWithFallback
         - withStorageWriteLock
   features:
     src/features/AnalyticsManager.ts:
@@ -14223,6 +14376,7 @@ modules:
           imports:
             - EntitySchema
             - RelationSchema
+            - SafeParseSchema
         - file: ../security/PiiRedactor.js
           imports:
             - PiiRedactor
@@ -16001,7 +16155,10 @@ modules:
       description: LLM Query Planner
       externalDependencies: []
       nodeDependencies: []
-      internalDependencies: []
+      internalDependencies:
+        - file: ../utils/promptData.js
+          imports:
+            - escapePromptData
       exports:
         - LLMQueryPlanner
       classes:
@@ -16275,6 +16432,9 @@ modules:
         - file: ../utils/envConfig.js
           imports:
             - readEnvStrictFlag
+        - file: ../utils/definedOnly.js
+          imports:
+            - definedOnly
       exports:
         - QueryLogger
       classes:
@@ -16492,7 +16652,7 @@ modules:
           imports:
             - normalizeTags
             - hasMatchingTag
-            - isWithinImportanceRange
+            - filterByImportance
             - entityPassesFilters
             - validatePagination
             - applyPagination
@@ -17849,9 +18009,6 @@ modules:
         - file: ../../utils/durableWriteFile.js
           imports:
             - durableWriteFile
-        - file: ../../utils/mutateMapWithFlushRollback.js
-          imports:
-            - mutateMapWithFlushRollback
         - file: ./MapFileTier.js
           imports:
             - MapFileTier
@@ -17933,6 +18090,7 @@ modules:
           imports:
             - clearMapWithFlushRollback
             - deleteFromMapWithFlushRollback
+            - mutateMapWithFlushRollback
         - file: ../../utils/RunExclusiveMutex.js
           imports:
             - RunExclusiveMutex
@@ -19806,6 +19964,15 @@ modules:
         - BoundedTopK
       classes:
         - BoundedTopK
+    src/utils/clamp.ts:
+      description: Numeric clamp helper for unit-interval scores.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - clamp01
+      functions:
+        - clamp01
     src/utils/compressedCache.ts:
       description: Compressed Cache Utility
       externalDependencies: []
@@ -19984,6 +20151,15 @@ modules:
         - SEMANTIC_SEARCH_LIMITS
         - OPENAI_API_CONFIG
         - STREAMING_CONFIG
+    src/utils/definedOnly.ts:
+      description: Object helper that drops keys whose value is `undefined`.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - definedOnly
+      functions:
+        - definedOnly
     src/utils/durableWriteFile.ts:
       description: Durable file write helper
       externalDependencies: []
@@ -21471,6 +21647,18 @@ modules:
         - createProgress
         - executeWithPhases
         - processBatchesWithProgress
+    src/utils/ownValue.ts:
+      description: "Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup and the"
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - UNSAFE_RECORD_KEYS
+        - ownValue
+      functions:
+        - ownValue
+      constants:
+        - UNSAFE_RECORD_KEYS
     src/utils/parallelUtils.ts:
       description: Parallel Utilities
       externalDependencies: []
@@ -21498,6 +21686,15 @@ modules:
         - removeIdFromPostings
       functions:
         - removeIdFromPostings
+    src/utils/promptData.ts:
+      description: Escaping of untrusted text that goes into a fenced block of an LLM prompt.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - escapePromptData
+      functions:
+        - escapePromptData
     src/utils/relationHelpers.ts:
       description: Relation Helper Utilities
       externalDependencies: []
@@ -22171,6 +22368,7 @@ dependencyGraph:
         - src/agent/evaluation/Evaluator.ts
         - src/agent/evaluation/LLMRubricJudge.ts
         - src/agent/evaluation/RubricAudit.ts
+        - src/agent/evaluation/feedbackScoring.ts
         - src/agent/evaluation/index.ts
         - src/agent/events/EventManager.ts
         - src/agent/events/index.ts
@@ -22195,6 +22393,7 @@ dependencyGraph:
         - src/agent/learning/ChildKnowledgeOverlay.ts
         - src/agent/learning/Diagnoser.ts
         - src/agent/learning/InProcessLearnHandler.ts
+        - src/agent/learning/KeyedMutex.ts
         - src/agent/learning/KnowledgeEditor.ts
         - src/agent/learning/LeafApply.ts
         - src/agent/learning/LeafLearner.ts
@@ -22490,12 +22689,14 @@ dependencyGraph:
         - src/utils/WorkerPoolManager.ts
         - src/utils/WorkerTaskManager.ts
         - src/utils/boundedTopK.ts
+        - src/utils/clamp.ts
         - src/utils/compressedCache.ts
         - src/utils/compression/CompressedMap.ts
         - src/utils/compression/ICompressionAdapter.ts
         - src/utils/compressionUtil.ts
         - src/utils/confinedPath.ts
         - src/utils/constants.ts
+        - src/utils/definedOnly.ts
         - src/utils/durableWriteFile.ts
         - src/utils/entityUtils.ts
         - src/utils/envConfig.ts
@@ -22515,8 +22716,10 @@ dependencyGraph:
         - src/utils/mutateMapWithFlushRollback.ts
         - src/utils/nextMonotonicIsoTimestamp.ts
         - src/utils/operationUtils.ts
+        - src/utils/ownValue.ts
         - src/utils/parallelUtils.ts
         - src/utils/postingIndex.ts
+        - src/utils/promptData.ts
         - src/utils/relationHelpers.ts
         - src/utils/relationValidation.ts
         - src/utils/schema.ts
@@ -22541,29 +22744,29 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 427
+  reachableCount: 433
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 427
+  totalTypeScriptFiles: 433
   totalModules: 12
-  totalLinesOfCode: 140797
-  totalExports: 3119
+  totalLinesOfCode: 140911
+  totalExports: 3138
   totalClasses: 310
-  totalInterfaces: 883
-  totalFunctions: 734
+  totalInterfaces: 884
+  totalFunctions: 746
   totalTypeGuards: 52
   totalEnums: 4
-  totalConstants: 207
-  totalReExports: 1865
-  totalTypeOnlyImports: 886
+  totalConstants: 210
+  totalReExports: 1866
+  totalTypeOnlyImports: 887
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
   entryRoots: 4
-  reachableFiles: 427
+  reachableFiles: 433
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
   unusedFilesCount: 0
-  unusedExportsCount: 184
+  unusedExportsCount: 185

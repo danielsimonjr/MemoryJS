@@ -17,6 +17,7 @@ import type {
   SplitStrategyName,
   TaskRecord,
 } from '../../types/learning.js';
+import { ownValue } from '../../utils/ownValue.js';
 
 /** One subset of a partition. */
 export interface TaskSubset {
@@ -151,9 +152,9 @@ function byTool(tasks: TaskRecord[]): TaskSubset[] {
  * @returns Failure-mode label
  */
 function failureModeOf(task: TaskRecord, ctx: SplitContext): string {
-  const feedback = ctx.feedback?.[task.id];
+  const feedback = ownValue(ctx.feedback, task.id);
   if (feedback?.allPass) return 'passing';
-  const diagnosis = ctx.diagnoses?.[task.id];
+  const diagnosis = ownValue(ctx.diagnoses, task.id);
   if (!feedback || !diagnosis) return 'undiagnosed';
   const kinds = new Set<string>();
   for (const criterion of feedback.criteria) {

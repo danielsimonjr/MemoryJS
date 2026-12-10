@@ -608,6 +608,306 @@ describe('RelationConsolidator (R3)', () => {
     expect(report.errors.some((e) => e.startsWith('[info]'))).toBe(true);
   });
 
+  // ==================== Apply failures never lose a group ====================
+
+  describe('apply failures', () => {
+    /** Wrap the real manager; `failCreate(n)` decides whether the n-th create (1-based) throws. */
+    function flaky(
+      opts: {
+        failCreate?: (n: number) => boolean;
+        failDelete?: (n: number) => boolean;
+        /** Return [] without creating, as `createRelations` does for an existing key. */
+        skipCreate?: (n: number) => boolean;
+      },
+      manager: RelationManager = relationManager,
+    ) {
+      let creates = 0;
+      let deletes = 0;
+      return {
+        getRelations: (name: string) => manager.getRelations(name),
+        createRelations: async (rels: Relation[]) => {
+          creates += 1;
+          if (opts.failCreate?.(creates)) throw new Error('create boom');
+          if (opts.skipCreate?.(creates)) return [];
+          return manager.createRelations(rels);
+        },
+        deleteRelations: async (rels: Relation[]) => {
+          deletes += 1;
+          if (opts.failDelete?.(deletes)) throw new Error('delete boom');
+          return manager.deleteRelations(rels);
+        },
+      };
+    }
+
+    async function seedNewSurvivorGroup(): Promise<void> {
+      await seedEntities(['Bob', 'Initech', 'Dana', 'Eve']);
+      await relationManager.createRelations([
+        { from: 'Bob', to: 'Initech', relationType: 'works-at', properties: { confirmationCount: 2 } },
+        { from: 'Bob', to: 'Initech', relationType: 'WorksAt', properties: { confirmationCount: 3 } },
+        { from: 'Dana', to: 'Initech', relationType: 'works_at' },
+        { from: 'Eve', to: 'Initech', relationType: 'works_at' },
+      ]);
+    }
+
+    async function seedSameKeySurvivorGroup(): Promise<void> {
+      await seedEntities(['Alice', 'Acme', 'Carol']);
+      await relationManager.createRelations([
+        { from: 'Alice', to: 'Acme', relationType: 'works_at', properties: { confirmationCount: 1 } },
+        { from: 'Alice', to: 'Acme', relationType: 'works-at', properties: { confirmationCount: 2 } },
+        { from: 'Carol', to: 'Acme', relationType: 'works_at' },
+      ]);
+    }
+
+    const keys = (rels: Relation[]): string[] => rels.map(relationKey).sort();
+
+    it('keeps every member when the survivor create fails (new survivor key)', async () => {
+      await seedNewSurvivorGroup();
+      const before = keys(await allRelations());
+      const consolidator = new RelationConsolidator(
+        flaky({ failCreate: () => true }),
+        entityManager
+      );
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.errors).toContain(
+        'RelationConsolidator: merge failed for Bob|works_at|Initech: create boom'
+      );
+      expect(result.relationsDeleted).toBe(0);
+      expect(result.relationsCreated).toBe(0);
+      expect(keys(await allRelations())).toEqual(before);
+    });
+
+    it('keeps every member when the survivor create fails (survivor key equals a member)', async () => {
+      await seedSameKeySurvivorGroup();
+      const before = await allRelations();
+      const consolidator = new RelationConsolidator(
+        flaky({ failCreate: (n) => n === 1 }),
+        entityManager
+      );
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.errors).toContain(
+        'RelationConsolidator: merge failed for Alice|works_at|Acme: create boom'
+      );
+      expect(result.relationsDeleted).toBe(0);
+      expect(result.relationsCreated).toBe(0);
+      const after = await allRelations();
+      expect(keys(after)).toEqual(keys(before));
+      const survivor = after.find((r) => relationKey(r) === 'Alice|works_at|Acme');
+      expect(survivor?.properties?.confirmationCount).toBe(1);
+    });
+
+    it('restores a replaced member with all its fields, metadata and lastModified included', async () => {
+      await seedEntities(['Alice', 'Acme', 'Carol']);
+      await relationManager.createRelations([
+        { from: 'Carol', to: 'Acme', relationType: 'works_at' },
+        {
+          from: 'Alice',
+          to: 'Acme',
+          relationType: 'works_at',
+          lastModified: '2020-01-01T00:00:00.000Z',
+          metadata: { source: 'hr', note: 'kept' },
+          properties: { confirmationCount: 1 },
+        },
+        { from: 'Alice', to: 'Acme', relationType: 'works-at' },
+      ]);
+      const original = (await allRelations()).find((r) => relationKey(r) === 'Alice|works_at|Acme');
+      expect(original?.metadata).toEqual({ source: 'hr', note: 'kept' });
+      expect(original?.lastModified).toBe('2020-01-01T00:00:00.000Z');
+      const consolidator = new RelationConsolidator(flaky({ failCreate: (n) => n === 1 }), entityManager);
+
+      await consolidator.consolidate({ apply: true });
+
+      const restored = (await allRelations()).find((r) => relationKey(r) === 'Alice|works_at|Acme');
+      expect(restored).toEqual(original);
+    });
+
+    it('does not count or delete after a create that returned nothing (new survivor key)', async () => {
+      await seedNewSurvivorGroup();
+      const before = keys(await allRelations());
+      const consolidator = new RelationConsolidator(flaky({ skipCreate: () => true }), entityManager);
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.errors.some((e) => e.includes('Bob|works_at|Initech') && e.includes('not created'))).toBe(true);
+      expect(result.relationsCreated).toBe(0);
+      expect(result.relationsDeleted).toBe(0);
+      expect(keys(await allRelations())).toEqual(before);
+    });
+
+    it('reports a replaced member that the restore did not bring back', async () => {
+      await seedSameKeySurvivorGroup();
+      const consolidator = new RelationConsolidator(flaky({ skipCreate: () => true }), entityManager);
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.relationsCreated).toBe(0);
+      expect(result.errors.some((e) => e.includes('restore') && e.includes('Alice|works_at|Acme'))).toBe(true);
+      expect(result.relationsDeleted).toBe(1);
+      expect(keys(await allRelations())).toContain('Alice|works-at|Acme');
+    });
+
+    it('names the lost relation when the restore also fails', async () => {
+      await seedSameKeySurvivorGroup();
+      const consolidator = new RelationConsolidator(
+        flaky({ failCreate: () => true }),
+        entityManager
+      );
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(
+        result.errors.some(
+          (e) => e.includes('restore failed') && e.includes('Alice|works_at|Acme')
+        )
+      ).toBe(true);
+      // The redundant member was never touched.
+      expect(keys(await allRelations())).toContain('Alice|works-at|Acme');
+    });
+
+    it('keeps the redundant members when their delete fails after the survivor exists', async () => {
+      await seedNewSurvivorGroup();
+      const consolidator = new RelationConsolidator(
+        flaky({ failDelete: () => true }),
+        entityManager
+      );
+
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.errors.some((e) => e.includes('delete boom'))).toBe(true);
+      expect(result.relationsCreated).toBe(1);
+      expect(result.relationsDeleted).toBe(0);
+      const after = keys(await allRelations());
+      expect(after).toContain('Bob|works_at|Initech');
+      expect(after).toContain('Bob|works-at|Initech');
+      expect(after).toContain('Bob|WorksAt|Initech');
+    });
+
+    // The writers add the on-disk `type: 'relation'` key to a relation, and a loaded relation keeps it.
+    // `CreateRelationSchema` is strict, so a restore that copies a loaded relation as it is fails.
+    describe.each([
+      ['single file', undefined],
+      ['4 segments', '4'],
+    ])('a relation loaded from a file that a new storage reopened (%s)', (_label, segments) => {
+      let savedSegments: string | undefined;
+      let file: string;
+
+      beforeEach(() => {
+        savedSegments = process.env.MEMORY_STORAGE_SEGMENT_COUNT;
+        if (segments === undefined) delete process.env.MEMORY_STORAGE_SEGMENT_COUNT;
+        else process.env.MEMORY_STORAGE_SEGMENT_COUNT = segments;
+        file = join(testDir, 'reopened.jsonl');
+      });
+
+      afterEach(() => {
+        if (savedSegments === undefined) delete process.env.MEMORY_STORAGE_SEGMENT_COUNT;
+        else process.env.MEMORY_STORAGE_SEGMENT_COUNT = savedSegments;
+      });
+
+      const open = () => {
+        const opened = new GraphStorage(file);
+        return { storage: opened, entities: new EntityManager(opened), relations: new RelationManager(opened) };
+      };
+
+      /** The declared `Relation` fields, each present only when defined. */
+      const declared = (r: Relation): Relation => {
+        const out: Relation = { from: r.from, to: r.to, relationType: r.relationType };
+        for (const key of ['createdAt', 'lastModified', 'weight', 'confidence', 'properties', 'metadata'] as const) {
+          if (r[key] !== undefined) (out as unknown as Record<string, unknown>)[key] = r[key];
+        }
+        return out;
+      };
+
+      /** Write the group with the real writers, then open the file again with a new storage. */
+      async function writeThenReopen() {
+        const writer = open();
+        await writer.entities.createEntities(
+          ['Alice', 'Acme', 'Carol'].map((name) => ({ name, entityType: 'test', observations: [] })),
+        );
+        await writer.relations.createRelations([
+          { from: 'Carol', to: 'Acme', relationType: 'works_at' },
+          {
+            from: 'Alice',
+            to: 'Acme',
+            relationType: 'works_at',
+            createdAt: '2019-05-05T00:00:00.000Z',
+            lastModified: '2020-01-01T00:00:00.000Z',
+            weight: 0.4,
+            confidence: 0.9,
+            properties: { confirmationCount: 1, validFrom: '2019-01-01' },
+            metadata: { source: 'hr', note: 'kept' },
+          },
+          { from: 'Alice', to: 'Acme', relationType: 'works-at' },
+        ]);
+        const reader = open();
+        const original = (await reader.storage.loadGraph()).relations.find((r) => relationKey(r) === 'Alice|works_at|Acme');
+        expect(original).toBeDefined();
+        // The single-file loader keeps the on-disk key; the segment loader drops it. Both must restore.
+        if (segments === undefined) expect(original).toHaveProperty('type', 'relation');
+        return { reader, original: original! };
+      }
+
+      async function reloadedRestored() {
+        const third = new GraphStorage(file);
+        return (await third.loadGraph()).relations.find((r) => relationKey(r) === 'Alice|works_at|Acme');
+      }
+
+      it('is restored with every declared field when the survivor create fails', async () => {
+        const { reader, original } = await writeThenReopen();
+        const consolidator = new RelationConsolidator(flaky({ failCreate: (n) => n === 1 }, reader.relations), reader.entities);
+
+        const result = await consolidator.consolidate({ apply: true });
+
+        expect(result.errors.filter((e) => e.includes('restore'))).toEqual([]);
+        const restored = await reloadedRestored();
+        expect(restored).toBeDefined();
+        expect(declared(restored!)).toEqual(declared(original));
+      });
+
+      it('is restored with every declared field when the survivor create returns nothing', async () => {
+        const { reader, original } = await writeThenReopen();
+        const consolidator = new RelationConsolidator(flaky({ skipCreate: (n) => n === 1 }, reader.relations), reader.entities);
+
+        const result = await consolidator.consolidate({ apply: true });
+
+        expect(result.errors.some((e) => e.includes('not created'))).toBe(true);
+        expect(result.errors.filter((e) => e.includes('restore'))).toEqual([]);
+        const restored = await reloadedRestored();
+        expect(restored).toBeDefined();
+        expect(declared(restored!)).toEqual(declared(original));
+      });
+    });
+
+    it('clamps a legacy out-of-range weight and confidence on restore, so the restore does not fail', async () => {
+      const file = join(testDir, 'legacy.jsonl');
+      const writer = new GraphStorage(file);
+      const writerEntities = new EntityManager(writer);
+      await writerEntities.createEntities(['Alice', 'Acme', 'Carol'].map((name) => ({ name, entityType: 'test', observations: [] })));
+      await new RelationManager(writer).createRelations([
+        { from: 'Carol', to: 'Acme', relationType: 'works_at' },
+        { from: 'Alice', to: 'Acme', relationType: 'works_at', weight: 0.4, confidence: 0.9 },
+        { from: 'Alice', to: 'Acme', relationType: 'works-at' },
+      ]);
+      const text = await fs.readFile(file, 'utf8');
+      expect(text).toContain('"weight":0.4');
+      await fs.writeFile(file, text.replace('"weight":0.4', '"weight":1.5').replace('"confidence":0.9', '"confidence":-2'));
+
+      const reader = new GraphStorage(file);
+      const consolidator = new RelationConsolidator(
+        flaky({ failCreate: (n) => n === 1 }, new RelationManager(reader)),
+        new EntityManager(reader),
+      );
+      const result = await consolidator.consolidate({ apply: true });
+
+      expect(result.errors.filter((e) => e.includes('restore'))).toEqual([]);
+      const restored = (await new GraphStorage(file).loadGraph()).relations.find((r) => relationKey(r) === 'Alice|works_at|Acme');
+      expect(restored?.weight).toBe(1);
+      expect(restored?.confidence).toBe(0);
+    });
+  });
+
   // ==================== RelationConsolidationStage ====================
 
   describe('RelationConsolidationStage', () => {

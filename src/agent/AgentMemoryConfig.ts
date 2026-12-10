@@ -18,6 +18,7 @@ import type { ConflictResolverConfig } from './ConflictResolver.js';
 import type { CollaborativeSynthesisConfig } from './CollaborativeSynthesis.js';
 import type { GraphTraversal } from '../core/GraphTraversal.js';
 import type { ProfileManagerConfig } from './ProfileManager.js';
+import { definedOnly } from '../utils/definedOnly.js';
 
 /** All sub-configurations are optional — defaults applied by each component. */
 export interface AgentMemoryConfig {
@@ -246,19 +247,9 @@ function mergeSubConfig<T extends object>(
   env: T | undefined
 ): T | undefined {
   if (!user && !env) return undefined;
-  if (!user) return removeUndefined(env!) as T;
+  if (!user) return definedOnly(env!) as T;
   if (!env) return user;
 
-  const envClean = removeUndefined(env);
+  const envClean = definedOnly(env);
   return { ...envClean, ...user };
-}
-
-function removeUndefined<T extends object>(obj: T): Partial<T> {
-  const result: Partial<T> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    if (value !== undefined) {
-      (result as Record<string, unknown>)[key] = value;
-    }
-  }
-  return result;
 }

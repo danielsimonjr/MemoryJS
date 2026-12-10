@@ -12,15 +12,15 @@
 
 import { z } from '../utils/schema.js';
 import { INTERACTION_KINDS } from '../agent/harness/InteractionLogFormat.js';
+import { UNSAFE_RECORD_KEYS } from '../utils/ownValue.js';
+import { firstDuplicateCriterionId } from '../agent/evaluation/feedbackScoring.js';
 
 /** Longest free text accepted for answers, content and notes (characters). */
 const MAX_TEXT_CHARS = 200_000;
-/** Keys that could reach `Object.prototype` when a record is copied. */
-const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 const idSchema = z.string().min(1).max(200);
 /** Id usable as a record key: never a prototype-polluting name. */
-const safeIdSchema = idSchema.refine((k) => !FORBIDDEN_KEYS.has(k), 'reserved key (__proto__, constructor, prototype)');
+const safeIdSchema = idSchema.refine((k) => !UNSAFE_RECORD_KEYS.has(k), `reserved key (${[...UNSAFE_RECORD_KEYS].join(', ')})`);
 const textSchema = z.string().max(MAX_TEXT_CHARS);
 const countSchema = z.number().int().min(0).max(1_000_000);
 const tokensSchema = z.object({ input: countSchema, output: countSchema }).strict();
@@ -42,8 +42,11 @@ const taskSchema = z
     tags: z.array(z.string().max(200)).max(100).optional(),
     tools: z.array(z.string().max(200)).max(100).optional(),
     difficulty: z.string().max(100).optional(),
-    sources: z.array(z.record(z.string().max(200).refine((k) => !FORBIDDEN_KEYS.has(k), 'reserved key'), z.unknown())).max(100).optional(),
-    rubric: z.array(criterionSchema).max(200),
+    sources: z.array(z.record(z.string().max(200).refine((k) => !UNSAFE_RECORD_KEYS.has(k), 'reserved key'), z.unknown())).max(100).optional(),
+    rubric: z
+      .array(criterionSchema)
+      .max(200)
+      .refine((rubric) => firstDuplicateCriterionId(rubric) === undefined, 'criterion ids must be unique within a rubric'),
   })
   .strict();
 const tasksSchema = z

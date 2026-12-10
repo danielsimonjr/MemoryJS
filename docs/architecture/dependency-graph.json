@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 427,
+    "totalFiles": 433,
     "totalModules": 12,
-    "totalExports": 3119
+    "totalExports": 3138
   },
   "entryPoints": [
     {
@@ -689,6 +689,18 @@
             "imports": [
               "INTERACTION_KINDS"
             ]
+          },
+          {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "UNSAFE_RECORD_KEYS"
+            ]
+          },
+          {
+            "file": "../agent/evaluation/feedbackScoring.js",
+            "imports": [
+              "firstDuplicateCriterionId"
+            ]
           }
         ],
         "exports": [
@@ -747,9 +759,22 @@
             "imports": [
               "resolveConfinedTreeDir"
             ]
+          },
+          {
+            "file": "../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
+            ]
+          },
+          {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "UNSAFE_RECORD_KEYS"
+            ]
           }
         ],
         "exports": [
+          "definedOnly",
           "defineTool",
           "makeToolSet",
           "messageOf",
@@ -758,7 +783,6 @@
           "issuesOf",
           "jsonSchemaOf",
           "reservedKeyPath",
-          "definedOnly",
           "publishTargetOf",
           "ToolFailure"
         ],
@@ -780,7 +804,6 @@
           "issuesOf",
           "jsonSchemaOf",
           "reservedKeyPath",
-          "definedOnly",
           "publishTargetOf"
         ]
       }
@@ -1031,6 +1054,12 @@
               "ProfileManagerConfig"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
+            ]
           }
         ],
         "exports": [
@@ -2126,6 +2155,12 @@
             ]
           },
           {
+            "file": "../core/storageCache.js",
+            "imports": [
+              "omitNamedEndpoints"
+            ]
+          },
+          {
             "file": "../types/agent-memory.js",
             "imports": [
               "DecayResult",
@@ -2808,6 +2843,12 @@
             "typeOnly": true
           },
           {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "appendEntitiesWithFallback"
+            ]
+          },
+          {
             "file": "./versionedWriteFailure.js",
             "imports": [
               "patchVersionedRecord"
@@ -3042,6 +3083,12 @@
             "imports": [
               "VersionConflictError",
               "EntityNotFoundError"
+            ]
+          },
+          {
+            "file": "../utils/clamp.js",
+            "imports": [
+              "clamp01"
             ]
           }
         ],
@@ -3811,6 +3858,12 @@
             "file": "../utils/fillDefaults.js",
             "imports": [
               "fillDefaults"
+            ]
+          },
+          {
+            "file": "../utils/clamp.js",
+            "imports": [
+              "clamp01"
             ]
           }
         ],
@@ -5178,6 +5231,12 @@
             ]
           },
           {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "firstDuplicateCriterionId"
+            ]
+          },
+          {
             "file": "../learning/llmJson.js",
             "imports": [
               "ABORTED",
@@ -5664,7 +5723,6 @@
           {
             "file": "../../types/learning.js",
             "imports": [
-              "CriterionResult",
               "EvalMetrics",
               "Feedback",
               "TaskRecord"
@@ -5683,6 +5741,17 @@
               "RubricJudge"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./feedbackScoring.js",
+            "imports": [
+              "aggregate",
+              "effectiveWeight",
+              "failedFeedback",
+              "feedbackFromCriteria",
+              "scoreTask",
+              "UNCATEGORIZED"
+            ]
           }
         ],
         "exports": [
@@ -5792,6 +5861,50 @@
         ],
         "functions": [
           "auditRubrics"
+        ]
+      },
+      "src/agent/evaluation/feedbackScoring.ts": {
+        "description": "Shared scoring of judged feedback for `Evaluator` and the leaf-learner store.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../../types/learning.js",
+            "imports": [
+              "CriterionResult",
+              "EvalMetrics",
+              "Feedback",
+              "TaskRecord"
+            ],
+            "typeOnly": true
+          }
+        ],
+        "exports": [
+          "UNCATEGORIZED",
+          "failedFeedback",
+          "firstResultFor",
+          "firstDuplicateCriterionId",
+          "feedbackFromCriteria",
+          "effectiveWeight",
+          "mean",
+          "scoreTask",
+          "aggregate"
+        ],
+        "interfaces": [
+          "TaskScore"
+        ],
+        "functions": [
+          "failedFeedback",
+          "firstResultFor",
+          "firstDuplicateCriterionId",
+          "feedbackFromCriteria",
+          "effectiveWeight",
+          "mean",
+          "scoreTask",
+          "aggregate"
+        ],
+        "constants": [
+          "UNCATEGORIZED"
         ]
       },
       "src/agent/evaluation/index.ts": {
@@ -9059,6 +9172,12 @@
             "imports": [
               "AbortError"
             ]
+          },
+          {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "firstResultFor"
+            ]
           }
         ],
         "exports": [
@@ -9140,6 +9259,18 @@
           "DEFAULT_CHILD_CONCURRENCY"
         ]
       },
+      "src/agent/learning/KeyedMutex.ts": {
+        "description": "Per-key async serialization shared by the recursive learner and the learning trace.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "KeyedMutex"
+        ],
+        "classes": [
+          "KeyedMutex"
+        ]
+      },
       "src/agent/learning/KnowledgeEditor.ts": {
         "description": "KnowledgeEditor (spec RS-16): turns diagnoses into one knowledge revision.",
         "externalDependencies": [],
@@ -9208,6 +9339,12 @@
             "file": "../../utils/logger.js",
             "imports": [
               "logger"
+            ]
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
             ]
           },
           {
@@ -9377,6 +9514,7 @@
               "LeafLearnerOptions",
               "LeafStartOptions",
               "assertPayload",
+              "assertScorableTaskIds",
               "resolveOptions"
             ]
           },
@@ -9581,6 +9719,12 @@
               "KnowledgeRevisionRecord"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
+            ]
           }
         ],
         "exports": [
@@ -9641,6 +9785,18 @@
             "typeOnly": true
           },
           {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "UNSAFE_RECORD_KEYS"
+            ]
+          },
+          {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "firstDuplicateCriterionId"
+            ]
+          },
+          {
             "file": "./Diagnoser.js",
             "imports": [
               "FailureDedupStore"
@@ -9656,6 +9812,8 @@
           }
         ],
         "exports": [
+          "DERIVED_START",
+          "assertScorableTaskIds",
           "resolveOptions",
           "assertPayload"
         ],
@@ -9666,8 +9824,12 @@
           "LeafLearnerOptions"
         ],
         "functions": [
+          "assertScorableTaskIds",
           "resolveOptions",
           "assertPayload"
+        ],
+        "constants": [
+          "DERIVED_START"
         ]
       },
       "src/agent/learning/LeafLearnerStore.ts": {
@@ -9703,6 +9865,21 @@
             "typeOnly": true
           },
           {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "aggregate",
+              "failedFeedback",
+              "feedbackFromCriteria",
+              "scoreTask"
+            ]
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
+            ]
+          },
+          {
             "file": "./LearningTrace.js",
             "imports": [
               "LearningTrace"
@@ -9725,11 +9902,11 @@
           }
         ],
         "exports": [
+          "feedbackFromCriteria",
+          "failedFeedback",
           "ANSWER_CAP_BYTES",
           "EMPTY_METRICS",
           "capAnswer",
-          "feedbackFromCriteria",
-          "failedFeedback",
           "summarize",
           "accountantFrom",
           "syncAccounting",
@@ -9747,8 +9924,6 @@
         ],
         "functions": [
           "capAnswer",
-          "feedbackFromCriteria",
-          "failedFeedback",
           "summarize",
           "accountantFrom",
           "syncAccounting",
@@ -9838,6 +10013,12 @@
               "JudgeAnswer"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
+            ]
           }
         ],
         "exports": [
@@ -9908,6 +10089,12 @@
             "imports": [
               "FullAnswers",
               "judgeInput"
+            ]
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
             ]
           },
           {
@@ -10129,6 +10316,12 @@
               "encodeChunks",
               "isTagged"
             ]
+          },
+          {
+            "file": "./KeyedMutex.js",
+            "imports": [
+              "KeyedMutex"
+            ]
           }
         ],
         "exports": [
@@ -10185,6 +10378,12 @@
             "file": "./ChildKnowledgeOverlay.js",
             "imports": [
               "ChildKnowledgeOverlay"
+            ]
+          },
+          {
+            "file": "./LeafLearnerOptions.js",
+            "imports": [
+              "DERIVED_START"
             ]
           },
           {
@@ -10351,9 +10550,17 @@
               "RecursiveStartOptions"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "./KeyedMutex.js",
+            "imports": [
+              "KeyedMutex"
+            ],
+            "reExport": true
           }
         ],
         "exports": [
+          "KeyedMutex",
           "driveRun",
           "assertChildDone",
           "runLeafTrace",
@@ -10363,10 +10570,9 @@
           "checkStartOptions",
           "initialRecursiveState",
           "summarizeChild",
-          "resetForNextRound",
-          "KeyedMutex"
+          "resetForNextRound"
         ],
-        "classes": [
+        "reExported": [
           "KeyedMutex"
         ],
         "interfaces": [
@@ -10632,6 +10838,12 @@
             ]
           },
           {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
+            ]
+          },
+          {
             "file": "./RecursiveChildren.js",
             "imports": [
               "ChildFactoryContext",
@@ -10715,6 +10927,12 @@
               "loadRun",
               "loadTasksByIds",
               "summarize"
+            ]
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
             ]
           }
         ],
@@ -11240,6 +11458,12 @@
             "typeOnly": true
           },
           {
+            "file": "../evaluation/feedbackScoring.js",
+            "imports": [
+              "firstResultFor"
+            ]
+          },
+          {
             "file": "../harness/ConcurrencyLimiter.js",
             "imports": [
               "AbortError",
@@ -11295,6 +11519,12 @@
               "TaskRecord"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../../utils/ownValue.js",
+            "imports": [
+              "ownValue"
+            ]
           }
         ],
         "exports": [
@@ -11943,6 +12173,12 @@
             "imports": [
               "jaccard",
               "tokenizeToSet"
+            ]
+          },
+          {
+            "file": "../../utils/clamp.js",
+            "imports": [
+              "clamp01"
             ]
           }
         ],
@@ -13951,6 +14187,12 @@
             "typeOnly": true
           },
           {
+            "file": "../../utils/promptData.js",
+            "imports": [
+              "escapePromptData"
+            ]
+          },
+          {
             "file": "./CueTagContentGraph.js",
             "imports": [
               "CueTagContentGraph"
@@ -14059,6 +14301,12 @@
               "TraversalStep"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../../utils/promptData.js",
+            "imports": [
+              "escapePromptData"
+            ]
           },
           {
             "file": "./CueTagContentGraph.js",
@@ -14518,6 +14766,18 @@
             "file": "../../utils/envConfig.js",
             "imports": [
               "readEnvNumber"
+            ]
+          },
+          {
+            "file": "../../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
+            ]
+          },
+          {
+            "file": "../../utils/clamp.js",
+            "imports": [
+              "clamp01"
             ]
           },
           {
@@ -16970,6 +17230,12 @@
             ]
           },
           {
+            "file": "./storageCapabilities.js",
+            "imports": [
+              "appendEntitiesWithFallback"
+            ]
+          },
+          {
             "file": "../utils/index.js",
             "imports": [
               "BatchCreateEntitiesSchema",
@@ -17061,16 +17327,8 @@
               "IGraphEventEmitter",
               "Entity",
               "Relation",
-              "EntityCreatedEvent",
-              "EntityUpdatedEvent",
-              "EntityDeletedEvent",
-              "EntityRenamedEvent",
-              "RelationCreatedEvent",
-              "RelationDeletedEvent",
               "ObservationAddedEvent",
-              "ObservationDeletedEvent",
-              "GraphSavedEvent",
-              "GraphLoadedEvent"
+              "ObservationDeletedEvent"
             ],
             "typeOnly": true
           },
@@ -17302,6 +17560,12 @@
             "file": "../utils/relationHelpers.js",
             "imports": [
               "walkParents"
+            ]
+          },
+          {
+            "file": "../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
             ]
           }
         ],
@@ -18341,6 +18605,12 @@
             ]
           },
           {
+            "file": "./storageCapabilities.js",
+            "imports": [
+              "appendRelationsWithFallback"
+            ]
+          },
+          {
             "file": "./EntityManager.js",
             "imports": [
               "fireGovernanceAudits",
@@ -18716,14 +18986,6 @@
             "imports": [
               "parseJsonlMapLines",
               "serializeJsonlMap"
-            ]
-          },
-          {
-            "file": "../../utils/mutateMapWithFlushRollback.js",
-            "imports": [
-              "clearMapWithFlushRollback",
-              "deleteFromMapWithFlushRollback",
-              "mutateMapWithFlushRollback"
             ]
           },
           {
@@ -20540,7 +20802,9 @@
           {
             "file": "../types/index.js",
             "imports": [
-              "IGraphStorage"
+              "Entity",
+              "IGraphStorage",
+              "Relation"
             ],
             "typeOnly": true
           }
@@ -20548,11 +20812,15 @@
         "exports": [
           "hasDeltaPrimitives",
           "hasWriteLock",
+          "appendEntitiesWithFallback",
+          "appendRelationsWithFallback",
           "withStorageWriteLock"
         ],
         "functions": [
           "hasDeltaPrimitives",
           "hasWriteLock",
+          "appendEntitiesWithFallback",
+          "appendRelationsWithFallback",
           "withStorageWriteLock"
         ]
       }
@@ -21203,7 +21471,8 @@
             "file": "../utils/schemas.js",
             "imports": [
               "EntitySchema",
-              "RelationSchema"
+              "RelationSchema",
+              "SafeParseSchema"
             ]
           },
           {
@@ -23675,7 +23944,14 @@
         "description": "LLM Query Planner",
         "externalDependencies": [],
         "nodeDependencies": [],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../utils/promptData.js",
+            "imports": [
+              "escapePromptData"
+            ]
+          }
+        ],
         "exports": [
           "LLMQueryPlanner"
         ],
@@ -24096,6 +24372,12 @@
             "imports": [
               "readEnvStrictFlag"
             ]
+          },
+          {
+            "file": "../utils/definedOnly.js",
+            "imports": [
+              "definedOnly"
+            ]
           }
         ],
         "exports": [
@@ -24437,7 +24719,7 @@
             "imports": [
               "normalizeTags",
               "hasMatchingTag",
-              "isWithinImportanceRange",
+              "filterByImportance",
               "entityPassesFilters",
               "validatePagination",
               "applyPagination",
@@ -26297,12 +26579,6 @@
             ]
           },
           {
-            "file": "../../utils/mutateMapWithFlushRollback.js",
-            "imports": [
-              "mutateMapWithFlushRollback"
-            ]
-          },
-          {
             "file": "./MapFileTier.js",
             "imports": [
               "MapFileTier"
@@ -26425,7 +26701,8 @@
             "file": "../../utils/mutateMapWithFlushRollback.js",
             "imports": [
               "clearMapWithFlushRollback",
-              "deleteFromMapWithFlushRollback"
+              "deleteFromMapWithFlushRollback",
+              "mutateMapWithFlushRollback"
             ]
           },
           {
@@ -28628,6 +28905,18 @@
           "BoundedTopK"
         ]
       },
+      "src/utils/clamp.ts": {
+        "description": "Numeric clamp helper for unit-interval scores.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "clamp01"
+        ],
+        "functions": [
+          "clamp01"
+        ]
+      },
       "src/utils/compressedCache.ts": {
         "description": "Compressed Cache Utility",
         "externalDependencies": [],
@@ -28868,6 +29157,18 @@
           "SEMANTIC_SEARCH_LIMITS",
           "OPENAI_API_CONFIG",
           "STREAMING_CONFIG"
+        ]
+      },
+      "src/utils/definedOnly.ts": {
+        "description": "Object helper that drops keys whose value is `undefined`.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "definedOnly"
+        ],
+        "functions": [
+          "definedOnly"
         ]
       },
       "src/utils/durableWriteFile.ts": {
@@ -30602,6 +30903,22 @@
           "processBatchesWithProgress"
         ]
       },
+      "src/utils/ownValue.ts": {
+        "description": "Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup and the",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "UNSAFE_RECORD_KEYS",
+          "ownValue"
+        ],
+        "functions": [
+          "ownValue"
+        ],
+        "constants": [
+          "UNSAFE_RECORD_KEYS"
+        ]
+      },
       "src/utils/parallelUtils.ts": {
         "description": "Parallel Utilities",
         "externalDependencies": [],
@@ -30637,6 +30954,18 @@
         ],
         "functions": [
           "removeIdFromPostings"
+        ]
+      },
+      "src/utils/promptData.ts": {
+        "description": "Escaping of untrusted text that goes into a fenced block of an LLM prompt.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "escapePromptData"
+        ],
+        "functions": [
+          "escapePromptData"
         ]
       },
       "src/utils/relationHelpers.ts": {
@@ -31499,6 +31828,7 @@
           "src/agent/evaluation/Evaluator.ts",
           "src/agent/evaluation/LLMRubricJudge.ts",
           "src/agent/evaluation/RubricAudit.ts",
+          "src/agent/evaluation/feedbackScoring.ts",
           "src/agent/evaluation/index.ts",
           "src/agent/events/EventManager.ts",
           "src/agent/events/index.ts",
@@ -31523,6 +31853,7 @@
           "src/agent/learning/ChildKnowledgeOverlay.ts",
           "src/agent/learning/Diagnoser.ts",
           "src/agent/learning/InProcessLearnHandler.ts",
+          "src/agent/learning/KeyedMutex.ts",
           "src/agent/learning/KnowledgeEditor.ts",
           "src/agent/learning/LeafApply.ts",
           "src/agent/learning/LeafLearner.ts",
@@ -31845,12 +32176,14 @@
           "src/utils/WorkerPoolManager.ts",
           "src/utils/WorkerTaskManager.ts",
           "src/utils/boundedTopK.ts",
+          "src/utils/clamp.ts",
           "src/utils/compressedCache.ts",
           "src/utils/compression/CompressedMap.ts",
           "src/utils/compression/ICompressionAdapter.ts",
           "src/utils/compressionUtil.ts",
           "src/utils/confinedPath.ts",
           "src/utils/constants.ts",
+          "src/utils/definedOnly.ts",
           "src/utils/durableWriteFile.ts",
           "src/utils/entityUtils.ts",
           "src/utils/envConfig.ts",
@@ -31870,8 +32203,10 @@
           "src/utils/mutateMapWithFlushRollback.ts",
           "src/utils/nextMonotonicIsoTimestamp.ts",
           "src/utils/operationUtils.ts",
+          "src/utils/ownValue.ts",
           "src/utils/parallelUtils.ts",
           "src/utils/postingIndex.ts",
+          "src/utils/promptData.ts",
           "src/utils/relationHelpers.ts",
           "src/utils/relationValidation.ts",
           "src/utils/schema.ts",
@@ -31904,32 +32239,32 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 427,
+    "reachableCount": 433,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 427,
+    "totalTypeScriptFiles": 433,
     "totalModules": 12,
-    "totalLinesOfCode": 140797,
-    "totalExports": 3119,
+    "totalLinesOfCode": 140911,
+    "totalExports": 3138,
     "totalClasses": 310,
-    "totalInterfaces": 883,
-    "totalFunctions": 734,
+    "totalInterfaces": 884,
+    "totalFunctions": 746,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 207,
-    "totalReExports": 1865,
-    "totalTypeOnlyImports": 886,
+    "totalConstants": 210,
+    "totalReExports": 1866,
+    "totalTypeOnlyImports": 887,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
     "entryRoots": 4,
-    "reachableFiles": 427,
+    "reachableFiles": 433,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "unusedFilesCount": 0,
-    "unusedExportsCount": 184
+    "unusedExportsCount": 185
   }
 }

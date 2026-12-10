@@ -11,6 +11,8 @@ import { z } from '../utils/schema.js';
 import { isAbsolute, resolve } from 'path';
 import { ValidationError, KnowledgeGraphError } from '../utils/errors.js';
 import { resolveConfinedTreeDir } from '../agent/skills/skillTreeFs.js';
+import { definedOnly } from '../utils/definedOnly.js';
+import { UNSAFE_RECORD_KEYS } from '../utils/ownValue.js';
 
 /** Longest error message returned to the caller, in characters. */
 const MAX_MESSAGE_CHARS = 500;
@@ -200,9 +202,6 @@ export function jsonSchemaOf(schema: z.ZodType): Record<string, unknown> {
   return out;
 }
 
-/** Keys that could reach `Object.prototype` when a parsed record is copied. */
-const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-
 /**
  * Path of the first reserved own key (`__proto__`, `constructor`, `prototype`) anywhere in a JSON
  * value. Zod records silently skip `__proto__`, so arguments are scanned before parsing.
@@ -216,22 +215,14 @@ export function reservedKeyPath(value: unknown, path = '', depth = 0): string | 
   if (value === null || typeof value !== 'object' || depth > 64) return undefined;
   for (const key of Object.keys(value)) {
     const here = path ? `${path}.${key}` : key;
-    if (RESERVED_KEYS.has(key)) return here;
+    if (UNSAFE_RECORD_KEYS.has(key)) return here;
     const found = reservedKeyPath((value as Record<string, unknown>)[key], here, depth + 1);
     if (found !== undefined) return found;
   }
   return undefined;
 }
 
-/**
- * Drop keys whose value is `undefined`, so optional fields can be passed with `exactOptionalPropertyTypes`.
- *
- * @param obj - Object with possibly undefined values.
- * @returns A copy without the undefined keys.
- */
-export function definedOnly<T extends Record<string, unknown>>(obj: T): Partial<T> {
-  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>;
-}
+export { definedOnly };
 
 /**
  * Publish target of a skills tool: `publishDir` itself, or a relative subpath strictly below it.

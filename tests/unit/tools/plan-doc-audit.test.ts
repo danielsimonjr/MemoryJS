@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { execSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   extractSymbols,
   checkSymbol,
@@ -14,6 +14,25 @@ import { SLOW_TEST_TIMEOUT_MS } from '../../helpers/slowTest.js';
 
 // Every test of this file starts git or touches hundreds of files. See the constant for the basis.
 vi.setConfig({ testTimeout: SLOW_TEST_TIMEOUT_MS });
+
+/**
+ * Create an empty git repo in `dir` with a test identity, no signing and no hooks. The hooks and
+ * signing settings go straight into `.git/config`, so they cost no process start.
+ *
+ * The hooks path points at the hooks folder of the temp repo, which holds no active hook. A global
+ * `core.hooksPath` would run the global pre-commit hook on every test commit, and one commit takes
+ * 2.5 s that way instead of 0.1 s. Signing is off because a sandboxed CI host injects a global
+ * gitconfig that requires it, and its signing server is not reachable from a temp repo.
+ */
+function initRepo(dir: string): void {
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  execFileSync('git', ['config', 'user.email', 'test'], { cwd: dir });
+  execFileSync('git', ['config', 'user.name', 'test'], { cwd: dir });
+  appendFileSync(
+    join(dir, '.git', 'config'),
+    '[core]\n\thooksPath = .git/hooks\n[commit]\n\tgpgsign = false\n[tag]\n\tgpgsign = false\n',
+  );
+}
 
 describe('plan-doc-audit / extractSymbols', () => {
   it('extracts backtick-quoted PascalCase symbols', () => {
@@ -91,14 +110,7 @@ describe('plan-doc-audit / checkSymbol against synthetic src/', () => {
     srcDir = join(tmpRoot, 'src');
     mkdirSync(srcDir, { recursive: true });
     // Initialize a tiny git repo so `git grep` works
-    execSync('git init -q', { cwd: tmpRoot });
-    execSync('git config user.email t@t.local', { cwd: tmpRoot });
-    execSync('git config user.name test', { cwd: tmpRoot });
-    // Disable commit signing — sandboxed CI environments inject a global
-    // gitconfig that requires signing, and the signing server is not
-    // reachable from a temp repo.
-    execSync('git config commit.gpgsign false', { cwd: tmpRoot });
-    execSync('git config tag.gpgsign false', { cwd: tmpRoot });
+    initRepo(tmpRoot);
   });
 
   afterEach(() => {
@@ -109,8 +121,8 @@ describe('plan-doc-audit / checkSymbol against synthetic src/', () => {
     const full = join(tmpRoot, rel);
     mkdirSync(join(full, '..'), { recursive: true });
     writeFileSync(full, content);
-    execSync(`git add .`, { cwd: tmpRoot });
-    execSync(`git -c core.autocrlf=false commit -q -m t`, { cwd: tmpRoot });
+    execFileSync('git', ['add', '.'], { cwd: tmpRoot });
+    execFileSync('git', ['-c', 'core.autocrlf=false', 'commit', '-q', '-m', 't'], { cwd: tmpRoot });
   }
 
   it('classifies a real implementation as shipped', () => {
@@ -179,14 +191,7 @@ describe('plan-doc-audit / auditFile + applyFlips', () => {
     tmpRoot = mkdtempSync(join(tmpdir(), 'plan-doc-audit-flip-'));
     srcDir = join(tmpRoot, 'src');
     mkdirSync(srcDir, { recursive: true });
-    execSync('git init -q', { cwd: tmpRoot });
-    execSync('git config user.email t@t.local', { cwd: tmpRoot });
-    execSync('git config user.name test', { cwd: tmpRoot });
-    // Disable commit signing — sandboxed CI environments inject a global
-    // gitconfig that requires signing, and the signing server is not
-    // reachable from a temp repo.
-    execSync('git config commit.gpgsign false', { cwd: tmpRoot });
-    execSync('git config tag.gpgsign false', { cwd: tmpRoot });
+    initRepo(tmpRoot);
 
     // Write src with one shipped class and one stub class
     writeFileSync(
@@ -200,8 +205,8 @@ export class StubbedThing {
 }
 `,
     );
-    execSync('git add .', { cwd: tmpRoot, shell: true as unknown as string });
-    execSync('git -c core.autocrlf=false commit -q -m t', { cwd: tmpRoot, shell: true as unknown as string });
+    execFileSync('git', ['add', '.'], { cwd: tmpRoot });
+    execFileSync('git', ['-c', 'core.autocrlf=false', 'commit', '-q', '-m', 't'], { cwd: tmpRoot });
 
     planFile = join(tmpRoot, 'plan.md');
   });
@@ -291,16 +296,9 @@ describe('plan-doc-audit / runAudit end-to-end (no symbols)', () => {
     mkdirSync(join(tmpRoot, 'docs/superpowers/plans'), { recursive: true });
     mkdirSync(join(tmpRoot, 'docs/roadmap'), { recursive: true });
     writeFileSync(join(tmpRoot, 'src', 'a.ts'), 'export const a = 1;\n');
-    execSync('git init -q', { cwd: tmpRoot });
-    execSync('git config user.email t@t.local', { cwd: tmpRoot });
-    execSync('git config user.name test', { cwd: tmpRoot });
-    // Disable commit signing — sandboxed CI environments inject a global
-    // gitconfig that requires signing, and the signing server is not
-    // reachable from a temp repo.
-    execSync('git config commit.gpgsign false', { cwd: tmpRoot });
-    execSync('git config tag.gpgsign false', { cwd: tmpRoot });
-    execSync('git add .', { cwd: tmpRoot, shell: true as unknown as string });
-    execSync('git -c core.autocrlf=false commit -q -m t', { cwd: tmpRoot, shell: true as unknown as string });
+    initRepo(tmpRoot);
+    execFileSync('git', ['add', '.'], { cwd: tmpRoot });
+    execFileSync('git', ['-c', 'core.autocrlf=false', 'commit', '-q', '-m', 't'], { cwd: tmpRoot });
   });
 
   afterEach(() => {
@@ -338,17 +336,14 @@ describe('plan-doc-audit / CLI exit codes', () => {
     tmpRoot = mkdtempSync(join(tmpdir(), 'plan-doc-exit-'));
     mkdirSync(join(tmpRoot, 'src'), { recursive: true });
     mkdirSync(join(tmpRoot, 'docs/superpowers/plans'), { recursive: true });
-    execSync('git init -q', { cwd: tmpRoot });
-    execSync('git config user.email t@t.local', { cwd: tmpRoot });
-    execSync('git config user.name test', { cwd: tmpRoot });
-    execSync('git config commit.gpgsign false', { cwd: tmpRoot });
+    initRepo(tmpRoot);
     writeFileSync(join(tmpRoot, 'src/real.ts'), 'export function shippedThing(): number {\n  return 1;\n}\n');
     writeFileSync(
       join(tmpRoot, 'docs/superpowers/plans/plan.md'),
       '- [ ] Verify `shippedThing` is available\n',
     );
-    execSync('git add .', { cwd: tmpRoot });
-    execSync('git -c core.autocrlf=false commit -q -m t', { cwd: tmpRoot });
+    execFileSync('git', ['add', '.'], { cwd: tmpRoot });
+    execFileSync('git', ['-c', 'core.autocrlf=false', 'commit', '-q', '-m', 't'], { cwd: tmpRoot });
   });
 
   afterEach(() => {

@@ -22,6 +22,7 @@ import { EntityManager } from '../../core/EntityManager.js';
 import type { GraphStorage } from '../../core/GraphStorage.js';
 import type { PGCompletionProvider } from '../procedural/graph/CompletionProvider.js';
 import { auditRubrics, type RubricIssue } from '../evaluation/RubricAudit.js';
+import { firstDuplicateCriterionId } from '../evaluation/feedbackScoring.js';
 import { ABORTED, describeError, fencedText, inlineSafe, raceAbort, extractJsonObject } from '../learning/llmJson.js';
 import { AbortError } from '../harness/ConcurrencyLimiter.js';
 import { logger } from '../../utils/logger.js';
@@ -90,7 +91,13 @@ const TaskDraftSchema = z.object({
         input: z.string().min(1).max(1000),
         category: z.string().max(60).optional(),
         sources: z.array(z.string().min(1)).max(50).default([]),
-        rubric: z.array(CriterionSchema).min(1).max(10),
+        // A draft that repeats a criterion id is malformed: it takes the retry and template path of any other
+        // schema failure. Dropping one of two criteria with the same id would change the rubric silently.
+        rubric: z
+          .array(CriterionSchema)
+          .min(1)
+          .max(10)
+          .refine((rubric) => firstDuplicateCriterionId(rubric) === undefined, 'criterion ids must be unique within a rubric'),
       }),
     )
     .min(1),

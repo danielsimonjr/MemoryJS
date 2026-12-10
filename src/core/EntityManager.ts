@@ -29,6 +29,7 @@ import { EntityStateMachine } from './EntityStateMachine.js';
 import { GovernanceError, type GovernancePolicy } from '../features/GovernanceManager.js';
 import { logger } from '../utils/logger.js';
 import { deleteNamesFromSnapshot } from './storageCache.js';
+import { appendEntitiesWithFallback } from './storageCapabilities.js';
 
 // Stateless validator — hoisted to a singleton so updateEntity doesn't
 // allocate one per call.
@@ -291,17 +292,6 @@ export class EntityManager {
   // implementations may predate them, so each shim falls back to the
   // universally available single-item primitives (or the legacy
   // full-graph save for deletes) when the batch method is absent.
-
-  /** Append a batch of entities, preferring the storage's batch primitive. */
-  private async appendEntitiesCompat(entities: Entity[]): Promise<void> {
-    if (typeof this.storage.appendEntities === 'function') {
-      await this.storage.appendEntities(entities);
-      return;
-    }
-    for (const entity of entities) {
-      await this.storage.appendEntity(entity);
-    }
-  }
 
   /** Update a batch of entities, preferring the storage's batch primitive. */
   private async updateEntitiesCompat(
@@ -608,7 +598,7 @@ export class EntityManager {
       // Save all new entities in a single delta write (one fsync /
       // one SQLite transaction; emits entity:created per entity)
       if (newEntities.length > 0) {
-        await this.appendEntitiesCompat(newEntities);
+        await appendEntitiesWithFallback(this.storage, newEntities);
         for (const entity of newEntities) {
           this.fireAudit({ operation: 'create', entityName: entity.name, after: { ...entity } });
         }

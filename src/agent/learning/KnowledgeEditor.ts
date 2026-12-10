@@ -24,6 +24,7 @@ import type { Diagnosis, SolveResult, TaskRecord } from '../../types/learning.js
 import { toIsoDateTime } from '../../types/agent-memory.js';
 import type { LoadedKnowledge } from './types.js';
 import { logger } from '../../utils/logger.js';
+import { ownValue } from '../../utils/ownValue.js';
 import { ENGLISH_STOPWORDS_SMALL, tokenSetWithoutStopwords } from '../../utils/textSimilarity.js';
 import {
   ABORTED,
@@ -232,8 +233,8 @@ export class KnowledgeEditor {
 
     for (const d of diagnoses) {
       if (d.relatedFailureId) diagnosedFailureIds.push(d.relatedFailureId);
-      const task = ctx.tasks[d.taskId];
-      const result = ctx.results[d.taskId];
+      const task = ownValue(ctx.tasks, d.taskId);
+      const result = ownValue(ctx.results, d.taskId);
 
       if (d.kind === 'noisy-feedback' || d.kind === 'ambiguous') {
         push({

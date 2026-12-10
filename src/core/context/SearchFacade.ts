@@ -116,10 +116,7 @@ export class SearchFacade {
    * parser over entity timestamps). Lazy; constructed on first access.
    */
   get temporalSearch(): TemporalSearch {
-    if (!this._temporalSearch) {
-      this._temporalSearch = new TemporalSearch(this.deps.storage);
-    }
-    return this._temporalSearch;
+    return (this._temporalSearch ??= new TemporalSearch(this.deps.storage));
   }
 
   /**
@@ -238,10 +235,7 @@ export class SearchFacade {
    * FactExtractor - rule-based fact extraction from observation text.
    */
   get factExtractor(): FactExtractor {
-    if (!this._factExtractor) {
-      this._factExtractor = new FactExtractor(this.deps.getEntityManager(), this.deps.getRelationManager());
-    }
-    return this._factExtractor;
+    return (this._factExtractor ??= new FactExtractor(this.deps.getEntityManager(), this.deps.getRelationManager()));
   }
 
   /**

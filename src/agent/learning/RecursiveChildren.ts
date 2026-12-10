@@ -10,6 +10,7 @@ import type { LearningBudget, TaskRecord } from '../../types/learning.js';
 import type { LeafStartOptions } from './LeafLearner.js';
 import { LeafLearner } from './LeafLearner.js';
 import { ChildKnowledgeOverlay } from './ChildKnowledgeOverlay.js';
+import { DERIVED_START } from './LeafLearnerOptions.js';
 import type { RecursiveLearner, RecursiveLearnerOptions } from './RecursiveLearner.js';
 import type { RecursiveState, SubsetRecord } from './RecursiveLearnerState.js';
 import type { RevisionValidator } from './RevisionValidator.js';
@@ -102,6 +103,8 @@ export async function createChildRun(
     ...(state.sessionId !== undefined ? { sessionId: state.sessionId } : {}),
     parentTraceId: state.traceId,
     subsetLabel: subset.label,
+    // The tasks come from the stored run, not from the caller: the start rules for new runs do not apply.
+    [DERIVED_START]: true,
   };
   if (leaf) {
     const learner = leafOver(ctx, overlay);
