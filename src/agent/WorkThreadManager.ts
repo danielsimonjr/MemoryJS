@@ -151,7 +151,7 @@ export class WorkThreadManager {
   /** True after a load filled `threads` from storage. */
   private loaded = false;
 
-  /** True after `load()` ran, which also rewrites legacy threads. */
+  /** True after `load()` rewrote every legacy thread. A failed rewrite leaves it false. */
   private migrated = false;
 
   /** The first load that a public method started, shared by later calls. */
@@ -203,7 +203,6 @@ export class WorkThreadManager {
     const graph = await this.storage.loadGraph();
     const { loaded, legacyThreads, existingRelations } = this.hydrate(graph.entities, graph.relations);
     this.loaded = true;
-    this.migrated = true;
 
     // Auto-migrate legacy blobs in place: rewrite observations to the
     // decomposed shape and ensure the relations the payload implied exist
@@ -226,6 +225,8 @@ export class WorkThreadManager {
       }
     }
 
+    // Set only after the loop: a rewrite that throws leaves the rest for the next call.
+    this.migrated = true;
     return loaded;
   }
 

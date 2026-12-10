@@ -529,10 +529,9 @@ async function writeBatchLocked(
   }
   const runnerReal = await fs.realpath(opts.runner.root).catch(() => null);
   if (runnerReal === null || !samePath(runnerReal, realRoot)) return { ok: false, reason: 'not-root' };
-  const clean = await opts.runner.checkClean();
+  const clean = await opts.runner.checkCleanWithGitDir();
   if (!clean.ok) return { ok: false, reason: clean.code };
-  const gitDir = await opts.runner.gitDir().catch(() => null);
-  if (gitDir === null) return { ok: false, reason: 'git-failed' };
+  const gitDir = clean.gitDir;
 
   const plans: Array<{ file: AmrFileText; plan: Plan }> = [];
   const dirs: DirNames = new Map();

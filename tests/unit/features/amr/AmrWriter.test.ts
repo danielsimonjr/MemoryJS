@@ -351,6 +351,70 @@ describe('GitRunner', () => {
     expect(await new GitRunner(join(root, 'sub'), { env }).checkClean()).toMatchObject({ ok: false, code: 'not-root' });
   });
 
+  it('checkCleanWithGitDir gives the same codes as checkClean and the git directory of gitDir', async () => {
+    const { root, env } = makeRepo();
+    const runner = new GitRunner(root, { env });
+    expect(await runner.checkCleanWithGitDir()).toEqual({ ok: true, gitDir: await runner.gitDir() });
+    writeFileSync(join(root, 'stray.md'), '- x\n');
+    expect(await runner.checkCleanWithGitDir()).toEqual(await runner.checkClean());
+    expect(await runner.checkCleanWithGitDir()).toMatchObject({ ok: false, code: 'not-clean' });
+    mkdirSync(join(root, 'sub'));
+    expect(await new GitRunner(join(root, 'sub'), { env }).checkCleanWithGitDir()).toMatchObject({ ok: false, code: 'not-root' });
+  });
+
+  it('checkCleanWithGitDir follows a linked worktree (.git is a file there)', async () => {
+    const { root, env } = makeRepo();
+    const wt = join(tmp('amr-wt-'), 'wt');
+    rawGit(root, env, 'worktree', 'add', '-q', wt);
+    const res = await new GitRunner(wt, { env }).checkCleanWithGitDir();
+    expect(res).toEqual({ ok: true, gitDir: realpathSync.native(join(root, '.git', 'worktrees', 'wt')) });
+  });
+
+  describe('checkCleanWithGitDir reads the combined rev-parse answer', () => {
+    const COMBINED = 'rev-parse --show-toplevel --absolute-git-dir';
+    /** A runner with scripted git answers, so an answer shape needs no real path that holds a line break. */
+    class ScriptedRunner extends GitRunner {
+      readonly calls: string[] = [];
+      constructor(root: string, private readonly answers: Record<string, string>) {
+        super(root);
+      }
+      override run(args: readonly string[]): Promise<GitRunResult> {
+        const key = args.join(' ');
+        this.calls.push(key);
+        return Promise.resolve({ code: 0, stdout: this.answers[key] ?? '', stderr: '' });
+      }
+    }
+    function scripted(combined: (root: string, gitDir: string) => string): { runner: ScriptedRunner; gitDir: string } {
+      const root = tmp('amr-sc-');
+      const gitDir = join(root, '.git');
+      mkdirSync(gitDir);
+      const runner = new ScriptedRunner(root, {
+        [COMBINED]: combined(root, gitDir),
+        'rev-parse --show-toplevel': `${root}\n`,
+        'rev-parse --absolute-git-dir': `${gitDir}\n`,
+        'status --porcelain': '',
+      });
+      return { runner, gitDir: realpathSync.native(gitDir) };
+    }
+
+    it('takes two lines as the top and the git directory, in one call', async () => {
+      const { runner, gitDir } = scripted((root, dir) => `${root}\n${dir}\n`);
+      expect(await runner.checkCleanWithGitDir()).toEqual({ ok: true, gitDir });
+      expect(runner.calls).toEqual([COMBINED, 'status --porcelain']);
+    });
+
+    it.each([
+      ['a path that holds a line break (three lines)', (root: string, dir: string) => `${root}\nsecond line\n${dir}\n`],
+      ['an empty line between the paths', (root: string, dir: string) => `${root}\n\n${dir}\n`],
+      ['one line only', (root: string) => `${root}\n`],
+      ['no output', () => ''],
+    ])('asks again, one answer per call, for %s', async (_label, combined) => {
+      const { runner, gitDir } = scripted(combined);
+      expect(await runner.checkCleanWithGitDir()).toEqual({ ok: true, gitDir });
+      expect(runner.calls).toEqual([COMBINED, 'rev-parse --show-toplevel', 'status --porcelain', 'rev-parse --absolute-git-dir']);
+    });
+  });
+
   it('gitDir follows a linked worktree (.git is a file there)', async () => {
     const { root, env } = makeRepo();
     const wt = join(tmp('amr-wt-'), 'wt');
