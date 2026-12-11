@@ -118,13 +118,18 @@ describe('agent-side managers obey the governance policy', () => {
       return memory.name;
     }
 
-    it('DecayEngine.forgetWeakMemories runs as system:DecayEngine and a deny-delete policy keeps the entity', async () => {
+    it('DecayEngine.forgetWeakMemories runs as system:DecayEngine; a denied entity is kept and reported, the rest is deleted', async () => {
       const ctx = fresh();
       const name = await seed(ctx);
+      const other = (await ctx.agentMemory().workingMemory.createWorkingMemory('s1', 'another weak one', { importance: 0 })).name;
       const seen: GovernanceWriteContext[] = [];
-      ctx.governanceManager.setPolicy(policy('delete', seen));
-      await expect(ctx.decayEngine.forgetWeakMemories({ effectiveImportanceThreshold: 100 })).rejects.toBeInstanceOf(GovernanceError);
-      expect(await names(ctx)).toContain(name);
+      ctx.governanceManager.setPolicy({
+        canDelete: (e, c) => { seen.push(c ?? {}); return e.name !== name; },
+      });
+      const result = await ctx.decayEngine.forgetWeakMemories({ effectiveImportanceThreshold: 100 });
+      expect(result.deniedByPolicy).toEqual([name]);
+      expect(result.forgottenNames).toEqual([other]);
+      expect(await names(ctx)).toEqual([name]);
       expect(seen).toContainEqual({ actor: { kind: 'system', id: 'system:DecayEngine' } });
     });
 
@@ -142,12 +147,32 @@ describe('agent-side managers obey the governance policy', () => {
       expect(entries[0]?.agentId).toBe('system:DecayEngine');
     });
 
+    it('ConsolidationPipeline.promoteMemory runs as system:ConsolidationPipeline and a deny-update policy refuses it', async () => {
+      const ctx = fresh();
+      const name = await seed(ctx);
+      const seen: GovernanceWriteContext[] = [];
+      ctx.governanceManager.setPolicy(policy('update', seen));
+      await expect(ctx.agentMemory().consolidationPipeline.promoteMemory(name, 'semantic')).rejects.toBeInstanceOf(GovernanceError);
+      expect(seen).toContainEqual({ actor: { kind: 'system', id: 'system:ConsolidationPipeline' } });
+    });
+
     it('DecayEngine.reinforceMemories is checked as an update', async () => {
       const ctx = fresh();
       const name = await seed(ctx);
       ctx.governanceManager.setPolicy(policy('update'));
       await expect(ctx.decayEngine.reinforceMemories([name])).rejects.toBeInstanceOf(GovernanceError);
     });
+  });
+
+  it('HierarchyManager.setEntityParent: a deny-update policy refuses the write', async () => {
+    const ctx = fresh();
+    await ctx.entityManager.createEntities([
+      { name: 'child', entityType: 'note', observations: [] },
+      { name: 'parent', entityType: 'note', observations: [] },
+    ] as Entity[]);
+    ctx.governanceManager.setPolicy(policy('update'));
+    await expect(ctx.hierarchyManager.setEntityParent('child', 'parent')).rejects.toBeInstanceOf(GovernanceError);
+    expect((await ctx.storage.loadGraph()).entities.find(e => e.name === 'child')?.parentId).toBeUndefined();
   });
 
   it('SessionManager.startSession with a previous session checks both writes before it writes', async () => {

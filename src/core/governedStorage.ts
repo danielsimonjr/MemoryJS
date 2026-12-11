@@ -128,6 +128,33 @@ export function preflightGovernedWrites(storage: IGraphStorage, plan: GovernedWr
   return checkPlan(state, bindHooks(raw, currentContext(state)), plan);
 }
 
+/**
+ * Split the names that a system sweep plans to delete into the ones the policy allows and the ones it denies.
+ * A sweep deletes the allowed names and reports the denied ones, so one protected entity does not stop the sweep.
+ * For a storage that is not governed, or without hooks, every name is allowed.
+ *
+ * @param storage - The storage that the sweep writes to.
+ * @param names - The names that the sweep plans to delete.
+ * @returns The allowed and the denied names, in input order.
+ */
+export async function partitionGovernedDeletes(
+  storage: IGraphStorage,
+  names: readonly string[],
+): Promise<{ allowed: string[]; denied: string[] }> {
+  const state = (storage as Governed)[GATE];
+  const raw = state?.source();
+  if (!state || !raw?.canDelete) return { allowed: [...names], denied: [] };
+  const hooks = bindHooks(raw, currentContext(state));
+  await ensureLoaded(state.target);
+  const allowed: string[] = [];
+  const denied: string[] = [];
+  for (const name of names) {
+    const entity = state.target.getEntityByName(name);
+    (entity && !hooks.canDelete!(entity) ? denied : allowed).push(name);
+  }
+  return { allowed, denied };
+}
+
 async function checkPlan(state: GateState, hooks: GovernanceHooks, plan: GovernedWritePlan): Promise<void> {
   await ensureLoaded(state.target);
   for (const entity of plan.create ?? []) assertCreateAllowed(hooks, entity);

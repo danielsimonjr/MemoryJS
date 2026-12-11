@@ -67,6 +67,8 @@ export interface ManagerContextOptions {
 /** Holds every manager instance; each is built on first read, apart from the storage, the cache-pressure coordinator, the facades and the observation manager that the constructor builds. */
 export class ManagerContext {
   readonly storage: GraphStorage;
+  /** The governed write gate over `storage`, for the managers whose direct storage writes obey the policy. */
+  private readonly governedStorage: GraphStorage;
   readonly defaultProjectId?: string;
   private readonly savedSearchesFilePath: string;
   private readonly tagAliasesFilePath: string;
@@ -111,7 +113,7 @@ export class ManagerContext {
       : createStorageFromPath(validatedPath)) as GraphStorage;
 
     // The agent facades get the governed write gate; it reads the context hooks on every write.
-    const governed = governStorage(this.storage, () => this.knowledgeFacade.getGovernanceHooks()) as GraphStorage;
+    const governed = this.governedStorage = governStorage(this.storage, () => this.knowledgeFacade.getGovernanceHooks()) as GraphStorage;
 
     // The facades build nothing here; every thunk reads the public getter so spies on it see the call.
     this.infra = new StorageInfraFacade({
@@ -241,7 +243,7 @@ export class ManagerContext {
   }
 
   get hierarchyManager(): HierarchyManager {
-    return (this._hierarchyManager ??= new HierarchyManager(this.storage));
+    return (this._hierarchyManager ??= new HierarchyManager(this.governedStorage));
   }
 
   get graphTraversal(): GraphTraversal {

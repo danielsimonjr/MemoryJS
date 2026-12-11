@@ -993,6 +993,8 @@ export interface ForgetResult {
   memoriesTooYoung: number;
   /** Was this a dry run? */
   dryRun: boolean;
+  /** Names that the governance policy kept: the sweep did not delete them. Present only when a policy denied one. */
+  deniedByPolicy?: string[];
 }
 
 // ==================== Type Guards ====================

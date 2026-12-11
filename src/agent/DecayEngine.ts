@@ -17,6 +17,7 @@ import { tokenizeToSet } from '../utils/textSimilarity.js';
 import { clampedHalfLifeScore } from '../utils/halfLife.js';
 import { computeDegreeMap, normalizedDegree, type DegreeMap } from './connectivity.js';
 import { hasDeltaPrimitives, needsLoad } from '../core/storageCapabilities.js';
+import { partitionGovernedDeletes } from '../core/governedStorage.js';
 import { omitNamedEndpoints } from '../core/storageCache.js';
 
 // Re-export for convenience
@@ -737,6 +738,14 @@ export class DecayEngine {
       forgottenNames.push(agentEntity.name);
     }
 
+    // A governance policy can keep single entities; the sweep deletes the rest and reports the kept ones.
+    let deniedByPolicy: string[] = [];
+    if (!options.dryRun && forgottenNames.length > 0) {
+      const split = await partitionGovernedDeletes(this.storage, forgottenNames);
+      deniedByPolicy = split.denied;
+      forgottenNames.splice(0, forgottenNames.length, ...split.allowed);
+    }
+
     // Execute forgetting if not dry run
     if (!options.dryRun && forgottenNames.length > 0) {
       // Prefer the per-entity delete (O(deleted)); fall back to a full rewrite
@@ -754,6 +763,7 @@ export class DecayEngine {
       memoriesProtected,
       memoriesTooYoung,
       dryRun: options.dryRun ?? false,
+      ...(deniedByPolicy.length > 0 ? { deniedByPolicy } : {}),
     };
   }
 
