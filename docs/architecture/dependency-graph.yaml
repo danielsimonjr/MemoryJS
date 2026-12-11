@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 438
   totalModules: 12
-  totalExports: 3165
+  totalExports: 3167
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -11864,6 +11864,8 @@ modules:
         - file: ./entityCreateChecks.js
           imports:
             - validateEntitiesForCreate
+            - assertNameNotReserved
+            - assertCreateAllowed
         - file: ../utils/index.js
           imports:
             - UpdateEntitySchema
@@ -12614,6 +12616,12 @@ modules:
         - file: ./entityCreateChecks.js
           imports:
             - validateEntityForCreate
+            - assertNameNotReserved
+            - assertCreateAllowed
+        - file: ./EntityManager.js
+          imports:
+            - GovernanceHooks
+          typeOnly: true
         - file: ../features/IOManager.js
           imports:
             - IOManager
@@ -13391,11 +13399,23 @@ modules:
         - file: ../utils/errors.js
           imports:
             - ValidationError
+        - file: ../features/GovernanceManager.js
+          imports:
+            - GovernanceError
+            - GovernancePolicy
+        - file: ../types/index.js
+          imports:
+            - Entity
+          typeOnly: true
       exports:
         - validateEntitiesForCreate
+        - assertNameNotReserved
+        - assertCreateAllowed
         - validateEntityForCreate
       functions:
         - validateEntitiesForCreate
+        - assertNameNotReserved
+        - assertCreateAllowed
         - validateEntityForCreate
     src/core/index.ts:
       description: Core Module Barrel Export
@@ -22764,16 +22784,16 @@ reachability:
 statistics:
   totalTypeScriptFiles: 438
   totalModules: 12
-  totalLinesOfCode: 138584
-  totalExports: 3165
+  totalLinesOfCode: 138622
+  totalExports: 3167
   totalClasses: 311
   totalInterfaces: 883
-  totalFunctions: 758
+  totalFunctions: 760
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 223
   totalReExports: 1867
-  totalTypeOnlyImports: 823
+  totalTypeOnlyImports: 825
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
   entryRoots: 4

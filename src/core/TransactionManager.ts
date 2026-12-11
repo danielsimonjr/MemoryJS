@@ -14,7 +14,8 @@ import type {
 import type { GraphStorage } from './GraphStorage.js';
 import { hasWriteLock } from './storageCapabilities.js';
 import { PROSPECTIVE_STATE_FIELDS } from './persistedEntityFields.js';
-import { validateEntityForCreate } from './entityCreateChecks.js';
+import { validateEntityForCreate, assertNameNotReserved, assertCreateAllowed } from './entityCreateChecks.js';
+import type { GovernanceHooks } from './EntityManager.js';
 import { IOManager } from '../features/IOManager.js';
 import { KnowledgeGraphError } from '../utils/errors.js';
 import { checkCancellation, createProgressReporter, createProgress, sanitizeObject } from '../utils/index.js';
@@ -109,20 +110,28 @@ type GraphEffect = 'entitiesCreated' | 'entitiesUpdated' | 'entitiesDeleted' | '
  * @param timestamp - Time to write into the changed records.
  * @returns Counter name that the operation increments.
  */
-function applyGraphOperation(graph: KnowledgeGraph, operation: GraphOperation, timestamp: string): GraphEffect {
+function applyGraphOperation(
+  graph: KnowledgeGraph,
+  operation: GraphOperation,
+  timestamp: string,
+  hooks?: GovernanceHooks,
+): GraphEffect {
   switch (operation.type) {
     case 'createEntity': {
-      // The same create schema as `EntityManager.createEntities`. The entity is stored as given, as there.
+      // The checks of `EntityManager.createEntities`, from the same module: the create schema, the reserved names
+      // and the governance policy. The entity is stored as given, as there.
       // The two timestamps are replaced below, so a stale value in the data is not checked.
       const checked: Record<string, unknown> = { ...operation.data };
       delete checked.createdAt;
       delete checked.lastModified;
       validateEntityForCreate(checked);
+      assertNameNotReserved(operation.data);
       const entity: Entity = {
         ...operation.data,
         createdAt: timestamp,
         lastModified: timestamp,
       };
+      assertCreateAllowed(hooks, entity);
       if (graph.entities.some(e => e.name === entity.name)) {
         throw new KnowledgeGraphError(`Entity "${entity.name}" already exists`, 'DUPLICATE_ENTITY');
       }
@@ -199,6 +208,12 @@ export class TransactionManager {
   private ioManager: IOManager;
   private transactionBackup?: string;
   private preCommitGraph?: KnowledgeGraph;
+  private governanceHooks?: GovernanceHooks;
+
+  /** Set the governance hooks whose `canCreate` the creates of this manager obey, as {@link EntityManager.setGovernanceHooks} does; without hooks no policy is checked. */
+  setGovernanceHooks(hooks: GovernanceHooks | undefined): void {
+    this.governanceHooks = hooks;
+  }
 
   constructor(private storage: IGraphStorage) {
     // IOManager is still typed against the concrete GraphStorage (it needs
@@ -415,7 +430,7 @@ export class TransactionManager {
   private applyOperation(graph: KnowledgeGraph, operation: TransactionOperation, timestamp: string): void {
     switch (operation.type) {
       case OperationType.CREATE_ENTITY:
-        applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp);
+        applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp, this.governanceHooks);
         break;
 
       case OperationType.UPDATE_ENTITY:
@@ -447,6 +462,13 @@ export class TransactionManager {
 export class BatchTransaction {
   private operations: BatchOperation[] = [];
   private storage: IGraphStorage;
+  private governanceHooks?: GovernanceHooks;
+
+  /** Set the governance hooks whose `canCreate` the creates of this batch obey, as {@link EntityManager.setGovernanceHooks} does; without hooks no policy is checked. */
+  setGovernanceHooks(hooks: GovernanceHooks | undefined): this {
+    this.governanceHooks = hooks;
+    return this;
+  }
 
   constructor(storage: IGraphStorage) {
     this.storage = storage;
@@ -713,7 +735,7 @@ export class BatchTransaction {
       // Each case builds the operation again, so that operation.type is read once
       // (by this switch) and operation.data once, as before the shared function.
       case 'createEntity':
-        result[applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp)]++;
+        result[applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp, this.governanceHooks)]++;
         break;
 
       case 'updateEntity':

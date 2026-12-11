@@ -4492,7 +4492,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/logger.js` | `logger` | Import |
 | `./storageCache.js` | `deleteNamesFromSnapshot` | Import |
 | `./storageCapabilities.js` | `appendEntitiesWithFallback, needsLoad` | Import |
-| `./entityCreateChecks.js` | `validateEntitiesForCreate` | Import |
+| `./entityCreateChecks.js` | `validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed` | Import |
 | `../utils/index.js` | `UpdateEntitySchema, EntityNamesSchema, checkCancellation, createProgressReporter, createProgress` | Import |
 | `../utils/constants.js` | `GRAPH_LIMITS` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
@@ -4806,7 +4806,8 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
 | `./persistedEntityFields.js` | `PROSPECTIVE_STATE_FIELDS` | Import |
-| `./entityCreateChecks.js` | `validateEntityForCreate` | Import |
+| `./entityCreateChecks.js` | `validateEntityForCreate, assertNameNotReserved, assertCreateAllowed` | Import |
+| `./EntityManager.js` | `GovernanceHooks` | Import (type-only) |
 | `../features/IOManager.js` | `IOManager` | Import |
 | `../utils/errors.js` | `KnowledgeGraphError` | Import |
 | `../utils/index.js` | `checkCancellation, createProgressReporter, createProgress, sanitizeObject` | Import |
@@ -5144,9 +5145,11 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../utils/schemas.js` | `CreateEntitySchema, BatchCreateEntitiesSchema` | Import |
 | `../utils/errors.js` | `ValidationError` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError, GovernancePolicy` | Import |
+| `../types/index.js` | `Entity` | Import (type-only) |
 
 **Exports:**
-- Functions: `validateEntitiesForCreate`, `validateEntityForCreate`
+- Functions: `validateEntitiesForCreate`, `assertNameNotReserved`, `assertCreateAllowed`, `validateEntityForCreate`
 
 ---
 
@@ -7967,12 +7970,12 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports From | Exports To |
 |------|--------------|------------|
 | `src/types/types` | 1 file | 88 files |
-| `src/types/index` | 13 files | 71 files |
+| `src/types/index` | 13 files | 72 files |
 | `src/types/agent-memory` | 3 files | 73 files |
 | `src/agent/index` | 70 files | 1 file |
 | `src/core/GraphStorage` | 18 files | 47 files |
+| `src/core/EntityManager` | 14 files | 50 files |
 | `src/utils/index` | 37 files | 27 files |
-| `src/core/EntityManager` | 14 files | 49 files |
 | `src/utils/errors` | 0 files | 53 files |
 | `src/search/index` | 51 files | 1 file |
 | `src/core/ManagerContext` | 39 files | 12 files |
@@ -8258,15 +8261,15 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 438 |
 | Total Modules | 12 |
-| Total Lines of Code | 138584 |
-| Total Exports | 3165 |
+| Total Lines of Code | 138622 |
+| Total Exports | 3167 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 883 |
-| Total Functions | 758 |
+| Total Functions | 760 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
-| Type-only Imports | 823 |
+| Type-only Imports | 825 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |

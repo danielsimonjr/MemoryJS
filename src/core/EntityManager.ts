@@ -236,7 +236,7 @@ export interface GetEntityOptions {
   /** Task ID for access context */
   taskId?: string;
 }
-import { validateEntitiesForCreate } from './entityCreateChecks.js';
+import { validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed } from './entityCreateChecks.js';
 import {
   UpdateEntitySchema,
   EntityNamesSchema,
@@ -493,22 +493,7 @@ export class EntityManager {
     const validated = validateEntitiesForCreate(entities);
 
     // Reserve the profile-* namespace for ProfileManager
-    for (const e of validated) {
-      if (e.name.startsWith('profile-') && e.entityType !== 'profile') {
-        throw new ValidationError(
-          `Entity name '${e.name}' is reserved for the profile system. ` +
-          `Use entityType='profile' or choose a different name.`,
-          []
-        );
-      }
-      if (e.name.startsWith('diary-') && e.entityType !== 'diary') {
-        throw new ValidationError(
-          `Entity name '${e.name}' is reserved for the diary system. ` +
-          `Use entityType='diary' or choose a different name.`,
-          []
-        );
-      }
-    }
+    for (const e of validated) assertNameNotReserved(e);
 
     // Setup progress reporter
     const reportProgress = createProgressReporter(options?.onProgress);
@@ -579,17 +564,7 @@ export class EntityManager {
       // Governance (Sec1): consult canCreate for every entity BEFORE the
       // batch write so a single denial blocks the whole batch atomically
       // (all-or-nothing, matching the delta write's semantics).
-      if (this.governanceHooks?.canCreate) {
-        for (const entity of newEntities) {
-          if (!this.governanceHooks.canCreate(entity)) {
-            throw new GovernanceError(
-              'create',
-              entity.name,
-              `Governance policy blocked creation of entity "${entity.name}"`,
-            );
-          }
-        }
-      }
+      for (const entity of newEntities) assertCreateAllowed(this.governanceHooks, entity);
 
       // Save all new entities in a single delta write (one fsync /
       // one SQLite transaction; emits entity:created per entity)
