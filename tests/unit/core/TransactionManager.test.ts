@@ -199,7 +199,7 @@ describe('TransactionManager', () => {
 
         const result = await txManager.commit();
         expect(result.success).toBe(false);
-        expect(result.error).toContain('already exists');
+        expect(result.error).toContain('appears more than once');
       });
 
       it('should throw error if not in transaction', () => {

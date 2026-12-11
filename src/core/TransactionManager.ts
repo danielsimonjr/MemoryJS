@@ -14,7 +14,7 @@ import type {
 import type { GraphStorage } from './GraphStorage.js';
 import { hasWriteLock } from './storageCapabilities.js';
 import { PROSPECTIVE_STATE_FIELDS } from './persistedEntityFields.js';
-import { validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, prepareEntityForCreate } from './entityCreateChecks.js';
+import { validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, assertNoRepeatedNames, prepareEntityForCreate, repeatedNameMessage } from './entityCreateChecks.js';
 import { preflightGovernanceUpdate, fireGovernanceAudits, type GovernanceAuditEvent, type GovernanceHooks } from './EntityManager.js';
 import { GovernanceError } from '../features/GovernanceManager.js';
 import { IOManager } from '../features/IOManager.js';
@@ -390,6 +390,7 @@ export class TransactionManager {
       reportProgress?.(createProgress(30, 100, 'graph loaded'));
 
       // Phase 3: Apply all operations (30-80% progress)
+      assertNoRepeatedNames(this.operations.flatMap(op => (op.type === OperationType.CREATE_ENTITY ? [op.data.name] : [])));
       const governance: GovernanceRun = { hooks: this.governanceHooks, events: [], defaultProjectId: this.defaultProjectId };
       let operationsExecuted = 0;
       for (const operation of this.operations) {
@@ -756,7 +757,7 @@ export class BatchTransaction {
             return { message: `Entity "${name}" already exists`, index: i };
           }
           if (pendingCreates.has(name)) {
-            return { message: `Duplicate create for entity "${name}" in batch`, index: i };
+            return { message: repeatedNameMessage(name), index: i };
           }
           pendingCreates.add(name);
           break;

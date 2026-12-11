@@ -236,7 +236,7 @@ export interface GetEntityOptions {
   /** Task ID for access context */
   taskId?: string;
 }
-import { validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, prepareEntityForCreate } from './entityCreateChecks.js';
+import { validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, assertNoRepeatedNames, prepareEntityForCreate } from './entityCreateChecks.js';
 import {
   UpdateEntitySchema,
   EntityNamesSchema,
@@ -481,6 +481,7 @@ export class EntityManager {
 
     // Reserve the profile-* namespace for ProfileManager
     for (const e of validated) assertNameNotReserved(e);
+    assertNoRepeatedNames(validated.map(e => e.name));
 
     // Setup progress reporter
     const reportProgress = createProgressReporter(options?.onProgress);

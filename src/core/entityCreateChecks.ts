@@ -91,6 +91,26 @@ export function prepareEntityForCreate(input: Entity, options: PrepareEntityOpti
   return entity;
 }
 
+/** The error text for a name that one create call holds more than once. */
+export function repeatedNameMessage(name: string): string {
+  return `Entity "${name}" appears more than once in one call`;
+}
+
+/**
+ * Refuse a create call that holds one name more than once. `createEntities`, `ctx.batch()` and a transaction refuse
+ * the whole call, so no path keeps one of the two entities and drops the other.
+ *
+ * @param names - The names of the entities that the call creates, in call order.
+ * @throws ValidationError - When a name occurs more than once; the message names it.
+ */
+export function assertNoRepeatedNames(names: Iterable<string>): void {
+  const seen = new Set<string>();
+  for (const name of names) {
+    if (seen.has(name)) throw new ValidationError(repeatedNameMessage(name), [`name: ${name}`]);
+    seen.add(name);
+  }
+}
+
 /**
  * Refuse a create that would take the graph over `GRAPH_LIMITS.MAX_ENTITIES`.
  *
