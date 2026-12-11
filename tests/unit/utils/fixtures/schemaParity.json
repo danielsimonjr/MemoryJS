@@ -4289,6 +4289,7 @@
           "coverageRecord": {},
           "taskRecord": {},
           "learningTraceRecord": {},
+          "reflectionRecord": {},
           "memoryType": {
             "type": "string"
           },
@@ -4305,6 +4306,94 @@
             "type": "number"
           },
           "source": {},
+          "sessionId": {
+            "type": "string"
+          },
+          "conversationId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "isWorkingMemory": {
+            "type": "boolean"
+          },
+          "promotedAt": {
+            "type": "string"
+          },
+          "promotedFrom": {
+            "type": "string"
+          },
+          "markedForPromotion": {
+            "type": "boolean"
+          },
+          "lastAccessedAt": {
+            "type": "string"
+          },
+          "accessPattern": {
+            "type": "string"
+          },
+          "decayRate": {
+            "type": "number"
+          },
+          "startedAt": {
+            "type": "string"
+          },
+          "endedAt": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "goalDescription": {
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          },
+          "userIntent": {
+            "type": "string"
+          },
+          "memoryCount": {
+            "type": "number"
+          },
+          "consolidatedCount": {
+            "type": "number"
+          },
+          "previousSessionId": {
+            "type": "string"
+          },
+          "relatedSessionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcome": {},
+          "failureCauses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "artifactType": {
+            "type": "string"
+          },
+          "toolName": {
+            "type": "string"
+          },
+          "shortId": {
+            "type": "string"
+          },
+          "decisionRecord": {},
+          "exclusionRule": {},
+          "projectContextRecord": {},
+          "toolAffordanceRecord": {},
+          "prospectiveRecord": {},
+          "failureRecord": {},
           "trigger": {
             "oneOf": [
               {
@@ -5160,6 +5249,7 @@
             "coverageRecord": {},
             "taskRecord": {},
             "learningTraceRecord": {},
+            "reflectionRecord": {},
             "memoryType": {
               "type": "string"
             },
@@ -5176,6 +5266,94 @@
               "type": "number"
             },
             "source": {},
+            "sessionId": {
+              "type": "string"
+            },
+            "conversationId": {
+              "type": "string"
+            },
+            "taskId": {
+              "type": "string"
+            },
+            "expiresAt": {
+              "type": "string"
+            },
+            "isWorkingMemory": {
+              "type": "boolean"
+            },
+            "promotedAt": {
+              "type": "string"
+            },
+            "promotedFrom": {
+              "type": "string"
+            },
+            "markedForPromotion": {
+              "type": "boolean"
+            },
+            "lastAccessedAt": {
+              "type": "string"
+            },
+            "accessPattern": {
+              "type": "string"
+            },
+            "decayRate": {
+              "type": "number"
+            },
+            "startedAt": {
+              "type": "string"
+            },
+            "endedAt": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "goalDescription": {
+              "type": "string"
+            },
+            "taskType": {
+              "type": "string"
+            },
+            "userIntent": {
+              "type": "string"
+            },
+            "memoryCount": {
+              "type": "number"
+            },
+            "consolidatedCount": {
+              "type": "number"
+            },
+            "previousSessionId": {
+              "type": "string"
+            },
+            "relatedSessionIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "outcome": {},
+            "failureCauses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "artifactType": {
+              "type": "string"
+            },
+            "toolName": {
+              "type": "string"
+            },
+            "shortId": {
+              "type": "string"
+            },
+            "decisionRecord": {},
+            "exclusionRule": {},
+            "projectContextRecord": {},
+            "toolAffordanceRecord": {},
+            "prospectiveRecord": {},
+            "failureRecord": {},
             "trigger": {
               "oneOf": [
                 {

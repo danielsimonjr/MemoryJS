@@ -122,6 +122,7 @@ export class KnowledgeGovernanceFacade {
       skills: this.skillManager,
       failures: this.deps.getFailureManager(),
       entityManager: this.deps.getEntityManager(),
+      governanceHooks: this.getGovernanceHooks(),
     }));
   }
 

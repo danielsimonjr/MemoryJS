@@ -317,7 +317,8 @@ export class ProspectiveMemoryManager {
         const newLifecycle: ProspectiveLifecycle = {
           status: 'cancelled',
           cancelledAt: now,
-          fireCount: 0,
+          // The count of fires so far, as `expireOverdue` keeps it; a recurring intention can have fired before.
+          fireCount: entity.lifecycle.fireCount,
         };
         const ok = await this.storage.updateEntity(entityName, {
           lifecycle: newLifecycle,

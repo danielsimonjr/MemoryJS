@@ -236,8 +236,8 @@ export interface GetEntityOptions {
   /** Task ID for access context */
   taskId?: string;
 }
+import { validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed } from './entityCreateChecks.js';
 import {
-  BatchCreateEntitiesSchema,
   UpdateEntitySchema,
   EntityNamesSchema,
   checkCancellation,
@@ -490,29 +490,10 @@ export class EntityManager {
     checkCancellation(options?.signal, 'createEntities');
 
     // Validate input
-    const validation = BatchCreateEntitiesSchema.safeParse(entities);
-    if (!validation.success) {
-      const errors = validation.error.issues.map((e) => `${e.path.join('.')}: ${e.message}`);
-      throw new ValidationError('Invalid entity data', errors);
-    }
+    const validated = validateEntitiesForCreate(entities);
 
     // Reserve the profile-* namespace for ProfileManager
-    for (const e of validation.data) {
-      if (e.name.startsWith('profile-') && e.entityType !== 'profile') {
-        throw new ValidationError(
-          `Entity name '${e.name}' is reserved for the profile system. ` +
-          `Use entityType='profile' or choose a different name.`,
-          []
-        );
-      }
-      if (e.name.startsWith('diary-') && e.entityType !== 'diary') {
-        throw new ValidationError(
-          `Entity name '${e.name}' is reserved for the diary system. ` +
-          `Use entityType='diary' or choose a different name.`,
-          []
-        );
-      }
-    }
+    for (const e of validated) assertNameNotReserved(e);
 
     // Setup progress reporter
     const reportProgress = createProgressReporter(options?.onProgress);
@@ -583,17 +564,7 @@ export class EntityManager {
       // Governance (Sec1): consult canCreate for every entity BEFORE the
       // batch write so a single denial blocks the whole batch atomically
       // (all-or-nothing, matching the delta write's semantics).
-      if (this.governanceHooks?.canCreate) {
-        for (const entity of newEntities) {
-          if (!this.governanceHooks.canCreate(entity)) {
-            throw new GovernanceError(
-              'create',
-              entity.name,
-              `Governance policy blocked creation of entity "${entity.name}"`,
-            );
-          }
-        }
-      }
+      for (const entity of newEntities) assertCreateAllowed(this.governanceHooks, entity);
 
       // Save all new entities in a single delta write (one fsync /
       // one SQLite transaction; emits entity:created per entity)

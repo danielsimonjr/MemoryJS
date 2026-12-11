@@ -1618,6 +1618,9 @@ async execute(options?: BatchOptions): Promise<BatchResult>
 - `stopOnError: false`: failing operations are skipped and reported per operation in `operationResults`. The successful ones are saved in one write, so the result can be a partial success.
 - The save is one `saveGraph` call. A save failure returns `success: false` with `Failed to save graph: ...`.
 - `signal` cancels only while the call waits for the lock. After the lock is acquired, the batch runs to completion.
+- Each operation applies the checks of the manager that owns it. A create checks the create schema, the reserved `profile-` and `diary-` names and `canCreate`. An update and an observation change ask `canUpdate` with the patch. A delete asks `canDelete`. A relation create or delete asks `canUpdate` for each endpoint. An update goes through the update schema of `updateEntity`, which drops an unlisted key such as `name`, so a batch cannot rename an entity. A relation create goes through the relation create schema and needs both endpoints in the graph, also with `validateBeforeExecute: false` and in a `TransactionManager`. A refused operation fails as any other failing operation does.
+- After a successful save, the `audit` hook gets one event for each operation that changed an entity. A batch or transaction that saves nothing sends no event.
+- `ctx.batch()` uses the governance hooks of the context (`MEMORY_GOVERNANCE_ENABLED=true`). A `BatchTransaction` or a `TransactionManager` that you construct yourself, and `storage.transaction()`, check no policy until you call `setGovernanceHooks(hooks)`, as an `EntityManager` without hooks does.
 
 Use this for atomic multi-operation writes. `GovernanceManager.withTransaction` is not atomic (see below). JSONL storage is single-process.
 
@@ -2054,7 +2057,7 @@ The live graph is never mutated — only the audit-log copies are redacted.
 
 ### Enforcement chokepoint
 
-`MEMORY_GOVERNANCE_ENABLED` was previously read nowhere in `src/`, so setting it did nothing and no mutation path was governed. Now, when it is the strict literal `'true'` (checked once at first `ctx.entityManager` access), `ManagerContext` wires this manager's live policy + audit log directly into `EntityManager` via `EntityManager.setGovernanceHooks()` — so `createEntities`/`updateEntity`/`batchUpdate`/`deleteEntities`/`renameEntity` are policy-checked (`GovernanceError` on denial) and audited (fire-and-forget; an audit-sink failure never fails the underlying write) without requiring the caller to route writes through `withTransaction`. Policy is read live via `getPolicy()`, so a `setPolicy()` call after construction takes effect on the next mutation. Unset env var = zero checks, zero audit calls on `EntityManager` (no governance behavior); `ctx.governanceManager` remains usable manually via `withTransaction` either way.
+`MEMORY_GOVERNANCE_ENABLED` was previously read nowhere in `src/`, so setting it did nothing and no mutation path was governed. Now, when it is the strict literal `'true'` (checked once at first `ctx.entityManager` access), `ManagerContext` wires this manager's live policy + audit log directly into `EntityManager` via `EntityManager.setGovernanceHooks()` — so `createEntities`/`updateEntity`/`batchUpdate`/`deleteEntities`/`renameEntity`, every operation of `ctx.batch()` and the knowledge writes of `ctx.knowledgeRepository` are policy-checked (`GovernanceError` on denial) and audited (fire-and-forget; an audit-sink failure never fails the underlying write) without requiring the caller to route writes through `withTransaction`. Policy is read live via `getPolicy()`, so a `setPolicy()` call after construction takes effect on the next mutation. Unset env var = zero checks, zero audit calls on `EntityManager` (no governance behavior); `ctx.governanceManager` remains usable manually via `withTransaction` either way.
 
 ---
 
@@ -2428,7 +2431,7 @@ new ApiKeyAuthMiddleware(options: {
   onReject?: (info: { reason: string; method: RestMethod; path: string }) => void;
 })
 
-extractKey(req: RestRequest): string | null       // Authorization: Bearer <key>, falls back to X-Api-Key; header names in any letter case
+extractKey(req: RestRequest): string | null       // Authorization: Bearer <key>, falls back to X-Api-Key
 authenticate(req: RestRequest): { ok: true; auth: AuthContext } | { ok: false; response: RestResponse }
 
 interface AuthContext { keyId: string; scopes: readonly string[]; ownerId?: string; projectIds?: readonly string[] }
@@ -2559,13 +2562,13 @@ descriptor type is `RecursaToolDescriptor`, and the old `ToolResult` / `ToolDesc
 
 | Code | Meaning |
 |---|---|
-| `invalid_args` | zod validation (every object is strict: unknown keys fail), a `__proto__` / `constructor` / `prototype` key anywhere in the arguments, arguments nested deeper than 64 levels, library validation (`ValidationError`, and a `RangeError` / `TypeError` whose message starts with the component name, for example `LeafLearner: ...`), a refused skills `dir`, unknown `eval.run` answer ids, a judge result with an unknown `criterionId` |
+| `invalid_args` | zod validation (every object is strict: unknown keys fail), a `__proto__` / `constructor` / `prototype` key anywhere in the arguments, library validation (`RangeError` / `TypeError` / `ValidationError`), a refused skills `dir`, unknown `eval.run` answer ids, a judge result with an unknown `criterionId` |
 | `not_found` | unknown trace (or child trace) |
 | `invalid_state` | protocol misuse: leaf/recursive mismatch, an out-of-phase or duplicate submit, a non-pending task id, a child that is not part of the round or not done, a stale-state race |
 | `not_configured` | log tools without `deps.interactionLog`; skills tools without `deps.publishDir` |
 | `solver_required` | `merge` (or another solver-backed call) without `deps.solver` |
 | `aborted` / `unknown_tool` | the signal fired / no such tool |
-| `internal_error` | a real bug, for example an engine `TypeError`; the message is the fixed text `Internal error` and the detail goes to the log; a library `KnowledgeGraphError` keeps its own code instead |
+| `internal_error` | a real bug; a library `KnowledgeGraphError` keeps its own code instead |
 
 The skills tools are confined to `deps.publishDir`: without `dir` they target `publishDir` itself; a `dir`
 must be a relative subpath strictly below it and goes through the `SkillPublisher` confinement (`..`,
@@ -2574,7 +2577,7 @@ anything is created). `SkillPublisher` itself takes `{ root }` (default `process
 uses `ManagerContextOptions.skillPublishRoot`) and throws `ValidationError` with `errors[0] = 'dir:<reason>'`
 (`path-traversal`, `outside-root`, `is-root`, `symlink-escape`, `special-filesystem`).
 `recursa.learn.next` returns the `StepRequest` verbatim so the harness runs solves itself; every other success
-is bounded to `maxBytes` (default 64 KiB; an integer of at least 64, else the factory throws `RangeError`) and carries `truncated: true` when shrunk. `list()` returns a fresh copy of the descriptors on each call.
+is bounded to `maxBytes` (default 64 KiB) and carries `truncated: true` when shrunk.
 
 | Tool | Library call |
 |---|---|
@@ -2611,8 +2614,8 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 4514 | repo-tools map |
-| totalSourceFiles | 1187 | repo-tools map |
+| totalExports | 4523 | repo-tools map |
+| totalSourceFiles | 1198 | repo-tools map |
 
 The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 

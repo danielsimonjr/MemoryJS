@@ -39,14 +39,14 @@ The codebase is organized into the following modules:
 - **adapters**: 12 files
 - **agent**: 180 files
 - **cli**: 35 files
-- **core**: 37 files
+- **core**: 38 files
 - **features**: 28 files
 - **entry**: 1 file
 - **search**: 63 files
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 59 files
+- **utils**: 60 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -2086,7 +2086,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../types/agent-memory.js` | `isKnowledgeSnapshotEntity, toIsoDateTime` | Import |
 | `../../types/agent-memory.js` | `FailureRecord` | Import (type-only) |
 | `../../core/TransactionManager.js` | `BatchTransaction` | Import |
-| `../../core/EntityManager.js` | `EntityManager` | Import |
+| `../../core/EntityManager.js` | `EntityManager, GovernanceHooks` | Import |
 | `../../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./InstructionSetManager.js` | `InstructionSetManager` | Import (type-only) |
 | `./knowledgeDigest.js` | `clone, diffSnapshots, digestOf, KnowledgeDiff` | Import |
@@ -4494,7 +4494,8 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/logger.js` | `logger` | Import |
 | `./storageCache.js` | `deleteNamesFromSnapshot` | Import |
 | `./storageCapabilities.js` | `appendEntitiesWithFallback, needsLoad` | Import |
-| `../utils/index.js` | `BatchCreateEntitiesSchema, UpdateEntitySchema, EntityNamesSchema, checkCancellation, createProgressReporter, createProgress` | Import |
+| `./entityCreateChecks.js` | `validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed` | Import |
+| `../utils/index.js` | `UpdateEntitySchema, EntityNamesSchema, checkCancellation, createProgressReporter, createProgress` | Import |
 | `../utils/constants.js` | `GRAPH_LIMITS` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
 
@@ -4807,6 +4808,9 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
 | `./persistedEntityFields.js` | `PROSPECTIVE_STATE_FIELDS` | Import |
+| `./entityCreateChecks.js` | `validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed` | Import |
+| `./EntityManager.js` | `preflightGovernanceUpdate, fireGovernanceAudits, GovernanceAuditEvent, GovernanceHooks` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
 | `../features/IOManager.js` | `IOManager` | Import |
 | `../utils/errors.js` | `KnowledgeGraphError` | Import |
 | `../utils/index.js` | `checkCancellation, createProgressReporter, createProgress, sanitizeObject` | Import |
@@ -5134,6 +5138,21 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Constants: `PROBABILITY`
+
+---
+
+### `src/core/entityCreateChecks.ts` - The checks that every path which creates entities applies before it writes. `EntityManager.createEntities`,
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../utils/schemas.js` | `CreateEntitySchema, BatchCreateEntitiesSchema, UpdateEntitySchema, CreateRelationSchema` | Import |
+| `../utils/errors.js` | `ValidationError` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError, GovernancePolicy` | Import |
+| `../types/index.js` | `Entity` | Import (type-only) |
+
+**Exports:**
+- Functions: `validateEntitiesForCreate`, `assertNameNotReserved`, `assertCreateAllowed`, `validateEntityForCreate`, `validateEntityUpdate`, `validateRelationForCreate`
 
 ---
 
@@ -5506,6 +5525,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/schemas.js` | `EntitySchema, CreateEntitySchema, RelationSchema, SafeParseSchema` | Import |
 | `../core/persistedEntityFields.js` | `OPTIONAL_PERSISTED_ENTITY_FIELDS` | Import |
 | `../utils/ownValue.js` | `setOwnValue` | Import |
+| `../utils/prospectiveFireCap.js` | `contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH` | Import |
 | `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, newerFormatWarning, csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy` | Import |
 | `./markdownText.js` | `mdCode, mdText` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
@@ -7734,6 +7754,14 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/prospectiveFireCap.ts` - The rule that ties the `fireCount` of a prospective intention to its `maxFireCount`.
+
+**Exports:**
+- Functions: `contradictsFireCap`
+- Constants: `FIRE_COUNT_CAP_MESSAGE`, `FIRE_COUNT_CAP_PATH`
+
+---
+
 ### `src/utils/relationHelpers.ts` - Relation Helper Utilities
 
 **Internal Dependencies:**
@@ -7778,6 +7806,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `./schema.js` | `z, ZodSchema` | Import |
 | `./constants.js` | `IMPORTANCE_RANGE` | Import |
 | `./errors.js` | `ValidationError` | Import |
+| `./prospectiveFireCap.js` | `contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH` | Import |
 
 **Exports:**
 - Interfaces: `ValidationResult`, `SafeParseFailure`, `SafeParseSchema`
@@ -7944,14 +7973,14 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports From | Exports To |
 |------|--------------|------------|
 | `src/types/types` | 1 file | 88 files |
-| `src/types/index` | 13 files | 71 files |
+| `src/types/index` | 13 files | 72 files |
 | `src/types/agent-memory` | 3 files | 73 files |
 | `src/agent/index` | 70 files | 1 file |
 | `src/core/GraphStorage` | 18 files | 47 files |
+| `src/core/EntityManager` | 14 files | 50 files |
 | `src/utils/index` | 37 files | 27 files |
-| `src/core/EntityManager` | 13 files | 49 files |
+| `src/utils/errors` | 0 files | 53 files |
 | `src/search/index` | 51 files | 1 file |
-| `src/utils/errors` | 0 files | 52 files |
 | `src/core/ManagerContext` | 39 files | 12 files |
 | `src/utils/logger` | 0 files | 41 files |
 | `src/types/learning` | 2 files | 34 files |
@@ -7971,10 +8000,10 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/context/SearchFacade` | 25 files | 1 file |
 | `src/agent/learning/types` | 5 files | 20 files |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
+| `src/features/IOManager` | 21 files | 4 files |
 | `src/agent/ContextWindowManager` | 19 files | 5 files |
 | `src/agent/learning/LearningTrace` | 13 files | 11 files |
 | `src/cli/formatters` | 4 files | 20 files |
-| `src/features/IOManager` | 20 files | 4 files |
 | `src/utils/envConfig` | 1 file | 22 files |
 | `src/agent/skills/SkillManager` | 13 files | 9 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
@@ -8070,7 +8099,7 @@ graph TD
         N40[ObservationManager]
         N41[ObservationStore]
         N42[PostgreSQLStorage]
-        N43[...27 more]
+        N43[...28 more]
     end
 
     subgraph Features
@@ -8142,7 +8171,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...49 more]
+        N94[...50 more]
     end
 
     subgraph Workers
@@ -8233,21 +8262,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 436 |
+| Total TypeScript Files | 438 |
 | Total Modules | 12 |
-| Total Lines of Code | 138734 |
-| Total Exports | 3162 |
+| Total Lines of Code | 139084 |
+| Total Exports | 3171 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 883 |
-| Total Functions | 756 |
+| Total Functions | 763 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
-| Type-only Imports | 823 |
+| Type-only Imports | 824 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 436 |
+| Reachable Files | 438 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---
