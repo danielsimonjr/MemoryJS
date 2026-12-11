@@ -1336,5 +1336,5 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1234 | repo-tools map |
+| totalSourceFiles | 1235 | repo-tools map |
 | totalModules | 7 | repo-tools map |
