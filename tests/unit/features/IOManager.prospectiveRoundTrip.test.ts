@@ -3,6 +3,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
+import { GraphStorage } from '../../../src/core/GraphStorage.js';
+import { SQLiteStorage } from '../../../src/core/SQLiteStorage.js';
 import { CreateEntitySchema } from '../../../src/utils/schemas.js';
 import { ValidationError } from '../../../src/utils/errors.js';
 import type { Entity } from '../../../src/types/index.js';
@@ -62,6 +64,13 @@ describe('prospective intentions: every state that the manager writes round-trip
       await ctx.prospectiveMemory.cancel(made.name);
       return made.name;
     }],
+    ['a recurring intention cancelled after two fires, one below its cap', { status: 'cancelled', fireCount: 2, maxFireCount: 3 }, async ctx => {
+      const made = await ctx.prospectiveMemory.scheduleOnEvent('x', { text: 'go' }, { maxFireCount: 3 });
+      await ctx.prospectiveMemory.onObservation('go now', {});
+      await ctx.prospectiveMemory.onObservation('go again', {});
+      await ctx.prospectiveMemory.cancel(made.name);
+      return made.name;
+    }],
     ['a recurring intention that fired once and then ran out of time', { status: 'expired', fireCount: 1, maxFireCount: 3 }, async ctx => {
       const made = await ctx.prospectiveMemory.scheduleOnEvent('x', { text: 'go' }, { maxFireCount: 3 });
       await ctx.prospectiveMemory.onObservation('go now', {});
@@ -102,6 +111,24 @@ describe('prospective intentions: every state that the manager writes round-trip
     const stored = await store(run);
     const created = await fresh().entityManager.createEntities([createFields(stored) as unknown as Entity]);
     expect(created).toHaveLength(1);
+  });
+
+  it.each(scenarios)('%s survives a JSONL reload and a SQLite write and reload with the same state', async (_label, _expected, run) => {
+    const source = fresh();
+    const name = await run(source);
+    const before = (await source.storage.loadGraph()).entities.find(e => e.name === name)!;
+    const jsonl = new GraphStorage((source.storage as GraphStorage).getFilePath());
+    const reloaded = (await jsonl.loadGraph()).entities.find(e => e.name === name) as unknown as Record<string, unknown>;
+    expect(reloaded.lifecycle).toEqual((before as unknown as Record<string, unknown>).lifecycle);
+    const dbPath = path.join(tmpDir, `p-${counter++}.db`);
+    const sqlite = new SQLiteStorage(dbPath);
+    await sqlite.appendEntity(before);
+    sqlite.close();
+    const again = new SQLiteStorage(dbPath);
+    const stored = (await again.loadGraph()).entities.find(e => e.name === name) as unknown as Record<string, unknown>;
+    again.close();
+    expect(stored.lifecycle).toEqual((before as unknown as Record<string, unknown>).lifecycle);
+    expect(stored.maxFireCount).toEqual((before as unknown as Record<string, unknown>).maxFireCount);
   });
 
   it.each(scenarios)('%s survives a JSON export and import with the same state', async (_label, _expected, run) => {

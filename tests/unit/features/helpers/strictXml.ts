@@ -17,6 +17,8 @@ function decodeEntities(s: string, attr: boolean): string {
   const illegal = /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.exec(s);
   if (illegal) throw new Error(`character U+${illegal[0].charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')} is not allowed in XML 1.0`);
   if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/.test(s)) throw new Error(`bad entity in: ${s}`);
+  // Section 2.4: character data must not hold the literal `]]>`.
+  if (!attr && s.includes(']]>')) throw new Error(`']]>' in character data: ${s}`);
   const lineFeeds = s.replace(/\r\n?/g, '\n');
   const normalised = attr ? lineFeeds.replace(/[\t\n]/g, ' ') : lineFeeds;
   return normalised.replace(/&(?:(amp|lt|gt|quot|apos)|#(\d+)|#x([0-9a-fA-F]+));/g, (_m, name?: string, dec?: string, hex?: string) => {
