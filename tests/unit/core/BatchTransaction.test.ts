@@ -257,7 +257,7 @@ describe('BatchTransaction', () => {
         .execute();
 
       expect(result.success).toBe(false);
-      expect(result.error).toContain('Duplicate create');
+      expect(result.error).toContain('appears more than once');
       expect(result.failedOperationIndex).toBe(1);
     });
   });

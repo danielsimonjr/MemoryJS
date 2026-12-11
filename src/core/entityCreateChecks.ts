@@ -9,6 +9,7 @@
 import { CreateEntitySchema, BatchCreateEntitiesSchema, UpdateEntitySchema, CreateRelationSchema } from '../utils/schemas.js';
 import { randomUUID } from 'node:crypto';
 import { InvalidImportanceError, ValidationError } from '../utils/errors.js';
+import { assertVisibilityWindow } from '../utils/visibilityWindow.js';
 import { GRAPH_LIMITS, IMPORTANCE_RANGE } from '../utils/constants.js';
 import { GovernanceError, type GovernancePolicy } from '../features/GovernanceManager.js';
 import type { Entity } from '../types/index.js';
@@ -27,7 +28,9 @@ function throwInvalid(issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; 
  */
 export function validateEntitiesForCreate(entities: unknown): Array<{ name: string; entityType: string }> {
   const result = BatchCreateEntitiesSchema.safeParse(entities);
-  return result.success ? result.data : throwInvalid(result.error.issues);
+  if (!result.success) return throwInvalid(result.error.issues);
+  for (const entity of result.data) assertVisibilityWindow(entity as Record<string, unknown>, entity.name);
+  return result.data;
 }
 
 // A name prefix that belongs to one system, with the entity type that system gives it.
@@ -91,6 +94,26 @@ export function prepareEntityForCreate(input: Entity, options: PrepareEntityOpti
   return entity;
 }
 
+/** The error text for a name that one create call holds more than once. */
+export function repeatedNameMessage(name: string): string {
+  return `Entity "${name}" appears more than once in one call`;
+}
+
+/**
+ * Refuse a create call that holds one name more than once. `createEntities`, `ctx.batch()` and a transaction refuse
+ * the whole call, so no path keeps one of the two entities and drops the other.
+ *
+ * @param names - The names of the entities that the call creates, in call order.
+ * @throws ValidationError - When a name occurs more than once; the message names it.
+ */
+export function assertNoRepeatedNames(names: Iterable<string>): void {
+  const seen = new Set<string>();
+  for (const name of names) {
+    if (seen.has(name)) throw new ValidationError(repeatedNameMessage(name), [`name: ${name}`]);
+    seen.add(name);
+  }
+}
+
 /**
  * Refuse a create that would take the graph over `GRAPH_LIMITS.MAX_ENTITIES`.
  *
@@ -131,6 +154,7 @@ export function assertCreateAllowed(hooks: Pick<GovernancePolicy, 'canCreate'> |
 export function validateEntityForCreate(entity: unknown): void {
   const result = CreateEntitySchema.safeParse(entity);
   if (!result.success) throwInvalidWithIssues('Invalid entity data', result.error.issues);
+  else assertVisibilityWindow(result.data as Record<string, unknown>, String((result.data as { name?: unknown }).name));
 }
 
 /**

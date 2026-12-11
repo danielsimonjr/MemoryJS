@@ -18,6 +18,7 @@ import { AMR_READER_DEFAULTS, MARKDOWN_SUFFIX, checkAmrLink, isReservedName, rea
 import { checkAmrWritePath, checkFileText, writeAmrFiles, type AmrFileText } from './AmrWriter.js';
 import type { GitRunner } from './GitRunner.js';
 import { loadSecretPatterns, scanForSecrets, type SecretPattern } from './SecretScanner.js';
+import { isRestricted } from '../csvFormat.js';
 
 /** Export and import mode for observations. */
 export type AmrSyncMode = 'add-only' | 'reconcile';
@@ -767,7 +768,7 @@ export async function exportAmr(list: Entity[], rels: Relation[], root: string, 
     if (o.types !== null && !o.types.includes(e.entityType)) rule = 'type';
     else if (le.isLatest === false) rule = 'notLatest';
     else if (le.lifecycleStatus === 'archived') rule = 'archived';
-    else if (le.visibility === 'private') rule = 'private';
+    else if (isRestricted(e)) rule = 'private';
     if (rule !== null) {
       skipped[rule]++;
       hidden.add(key);

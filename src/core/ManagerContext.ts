@@ -451,6 +451,16 @@ export class ManagerContext {
   }
 
   /**
+   * Wait until every governance audit append that a write started has settled. Call it before `close()` when the
+   * audit file or its folder goes away next; `close()` itself does not wait.
+   *
+   * @returns A promise that never rejects.
+   */
+  async flushAudits(): Promise<void> {
+    await this.knowledgeFacade.flushAudits();
+  }
+
+  /**
    * Disposes owned procedural graphs, detaches the Bloom pre-screener and closes storage
    * (the JSONL storage has no `close`). Idempotent; stops no timers.
    */

@@ -2069,6 +2069,14 @@ The agent-side managers that `ManagerContext` builds write through a governed vi
 
 - Each mutating storage method of the view asks the policy before it writes and sends an audit event after the write. This applies to `appendEntity`, `appendEntities`, `appendRelation`, `appendRelations`, `updateEntity`, `updateEntities`, `deleteEntities`, `deleteRelations`, `renameEntity` and `saveGraph`.
 - A relation write asks `canUpdate` for each existing endpoint, as `RelationManager` does. A `saveGraph` asks the policy for each changed entity.
+- `deleteEntities` also removes the relations of each deleted entity. It asks `canUpdate` for each other endpoint that stays. A denial refuses the whole delete, so no dangling relation remains.
+- `transaction()` on the view (JSONL storage) returns a `BatchTransaction` over the view, so the batch save is governed.
+- The entities that `updateEntities` and `renameEntity` return, the entity and relation of an event that a listener of `view.events` gets, and the entity that each policy hook gets are frozen copies.
+- `importGraph` asks the policy with the caller of `withGovernanceActor` as the actor.
+- Every export format except `json` refuses a restricted entity unless the caller passes `includeRestricted: true`. AMR export skips a restricted entity. See the format-version table in `docs/guides/RECIPES.md`.
+- The readers of the view (`loadGraph`, `cachedGraph`, `getEntityByName`, `getEntitiesByType`, `getRelationsFrom`, `getRelationsTo`, `getRelationsFor`, `getRelationsInGraphOrder`, `getEntitiesByContentHash`, `getSessionEntities`) return frozen copies, never a live object of the storage cache. A caller cannot change the cache in place and then save a graph that the gate compares against the same cache.
+- The view copies an entity on its first read and keeps the copy until the entity changes. On 50,000 entities the first `loadGraph` of the view takes about 40 ms (2.5 ms on the raw storage) and the first `getEntitiesByType` over ten types about 78 ms (5 ms raw); a repeated read takes 0.06 to 4 ms.
+- A rollback of `ConsolidationPipeline.mergeMemories` after an I/O failure writes through `asRollbackWriter`. The policy is not asked again, because the rollback puts back what the same merge removed. The audit actor is `system:ConsolidationPipeline:rollback`. The rollback restores only a survivor field that still holds the value that the merge wrote.
 - The view reads the hooks of the context on every write. A later `setPolicy()` applies to managers that exist already.
 - A denial throws `GovernanceError` before the write. A batch write checks every item first.
 - The policy gets a `GovernanceWriteContext` as its last argument:
@@ -2079,7 +2087,9 @@ The agent-side managers that `ManagerContext` builds write through a governed vi
 - The audit entry stores the actor id in `agentId`.
 - `DecayEngine.forgetWeakMemories` deletes the entities that the policy allows. It returns the denied names in `ForgetResult.deniedByPolicy`.
 - `WorkingMemoryManager.clearExpired` clears the expired memories that the policy allows. It lists the denied names in `lastDeniedByPolicy`.
-- A `DreamEngine` update phase skips a denied entity and reports the count as the phase metric `deniedByPolicy`.
+- Each `DreamEngine` phase, pattern promotion and graph hygiene included, skips a denied entity and reports the count as the phase metric `deniedByPolicy`.
+- `ProspectiveMemoryManager.tick`, `onObservation` and `expireOverdue` skip a denied intention and list it in `lastDeniedByPolicy`. The next sweep tries it once again.
+- `EntityManager.createEntities`, `ctx.batch()` and a `TransactionManager` commit refuse a call that holds one entity name more than once, with the error `Entity "<name>" appears more than once in one call`.
 - `SessionManager.startSession`, `ConsolidationPipeline.mergeMemories` and the `WorkThreadManager` methods check all their writes before the first write. A denial leaves storage and the in-memory state of the manager unchanged.
 - `AccessTracker` writes only access statistics (`accessCount`, `lastAccessedAt`, `accessHistory`) and does not go through the gate.
 - A context without governance (`MEMORY_GOVERNANCE_ENABLED` unset) writes as before.
@@ -2640,8 +2650,8 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 4541 | repo-tools map |
-| totalSourceFiles | 1204 | repo-tools map |
+| totalExports | 4571 | repo-tools map |
+| totalSourceFiles | 1219 | repo-tools map |
 
 The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 

@@ -3,12 +3,14 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
+import { TransactionManager } from '../../../src/core/TransactionManager.js';
+import { GRAPH_LIMITS } from '../../../src/utils/constants.js';
 import { GovernanceError } from '../../../src/features/GovernanceManager.js';
 import type { Entity } from '../../../src/types/index.js';
 
 // `ctx.batch()` creates and `EntityManager.createEntities` share one create routine: the same input gives the same
 // stored entity, apart from the two timestamps (a batch stamps its run time).
-describe('create parity: ctx.batch() and EntityManager.createEntities', () => {
+describe('create parity: ctx.batch(), TransactionManager and EntityManager.createEntities', () => {
   let tmpDir: string;
   let counter = 0;
   const fresh = (): ManagerContext =>
@@ -64,18 +66,65 @@ describe('create parity: ctx.batch() and EntityManager.createEntities', () => {
     void GovernanceError;
   });
 
-  it('a duplicate name inside one call: createEntities keeps the first, a batch refuses the whole batch', async () => {
-    const twice = [
+  // The three create paths, each run as one call. The outcome is 'ok', or the error text.
+  type Path = 'createEntities' | 'batch' | 'transaction';
+  const PATHS: Path[] = ['createEntities', 'batch', 'transaction'];
+  async function create(ctx: ManagerContext, via: Path, entities: Array<Omit<Entity, 'createdAt' | 'lastModified'>>): Promise<string> {
+    if (via === 'createEntities') {
+      return ctx.entityManager.createEntities(entities as Entity[]).then(() => 'ok', (e: Error) => `${e.message} ${JSON.stringify((e as { errors?: unknown }).errors ?? '')}`);
+    }
+    if (via === 'batch') {
+      const result = await ctx.batch(b => { for (const e of entities) b.createEntity(e); });
+      return result.success ? 'ok' : String(result.error);
+    }
+    const tx = new TransactionManager(ctx.storage);
+    tx.begin();
+    for (const e of entities) tx.createEntity(e);
+    const result = await tx.commit();
+    return result.success ? 'ok' : String(result.error);
+  }
+
+  it.each(PATHS)('%s: a repeated name inside one call refuses the whole call and names the duplicate', async via => {
+    const ctx = fresh();
+    const outcome = await create(ctx, via, [
+      { name: 'single', entityType: 'note', observations: [] },
       { name: 'twin', entityType: 'note', observations: ['1'] },
       { name: 'twin', entityType: 'note', observations: ['2'] },
+    ]);
+    expect(outcome).toMatch(/"twin" appears more than once/);
+    expect((await ctx.storage.loadGraph()).entities).toEqual([]);
+  });
+
+  it.each(PATHS)('%s: the graph-size limit reached part-way through the call refuses the whole call', async via => {
+    const ctx = fresh();
+    await ctx.entityManager.createEntities([{ name: 'existing', entityType: 'note', observations: [] } as Entity]);
+    const limits = GRAPH_LIMITS as { MAX_ENTITIES: number };
+    const saved = limits.MAX_ENTITIES;
+    limits.MAX_ENTITIES = 2;
+    try {
+      const outcome = await create(ctx, via, [
+        { name: 'fits', entityType: 'note', observations: [] },
+        { name: 'over', entityType: 'note', observations: [] },
+      ]);
+      expect(outcome).toMatch(/Graph size limit exceeded/);
+    } finally {
+      limits.MAX_ENTITIES = saved;
+    }
+    expect((await ctx.storage.loadGraph()).entities.map(e => e.name)).toEqual(['existing']);
+  });
+
+  it.each(PATHS)('%s: a retry after a failure leaves the input unchanged and keeps a given id', async via => {
+    const ctx = fresh();
+    const input = [
+      { name: 'given', entityType: 'note', observations: [], id: 'fixed-id' },
+      { name: 'fresh', entityType: 'note', observations: [] },
     ];
-    const viaManager = fresh();
-    const managerOutcome = await viaManager.entityManager.createEntities(structuredClone(twice) as Entity[]).then(() => 'ok', () => 'error');
-    const viaBatch = fresh();
-    const result = await viaBatch.batch(b => { for (const e of structuredClone(twice)) b.createEntity(e); });
-    const managerNames = (await viaManager.storage.loadGraph()).entities.map(e => e.name);
-    const batchNames = (await viaBatch.storage.loadGraph()).entities.map(e => e.name);
-    expect({ outcome: managerOutcome, names: managerNames }).toEqual({ outcome: 'ok', names: ['twin'] });
-    expect({ outcome: result.success ? 'ok' : 'error', names: batchNames }).toEqual({ outcome: 'error', names: [] });
+    const before = structuredClone(input);
+    expect(await create(ctx, via, [...input, { name: 'given', entityType: 'note', observations: [] }])).not.toBe('ok');
+    expect(input).toEqual(before);
+    expect(await create(ctx, via, input)).toBe('ok');
+    expect(input).toEqual(before);
+    expect(ctx.storage.getEntityByName('given')?.id).toBe('fixed-id');
+    expect(ctx.storage.getEntityByName('fresh')?.id).toMatch(/^[0-9a-f-]{36}$/);
   });
 });

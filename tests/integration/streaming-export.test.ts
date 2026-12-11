@@ -132,9 +132,9 @@ describe('Streaming Export Integration', () => {
     // then the empty relation section.
     expect(fileContent).toBe(ioManager.exportGraph(graph, 'csv'));
     expect(lines.length).toBe(106);
-    expect(lines[0]).toBe('# memoryjs-csv v2');
+    expect(lines[0]).toBe('# memoryjs-csv v3');
     expect(lines[1]).toBe('# ENTITIES');
-    expect(lines[2]).toBe('name,entityType,observations,createdAt,lastModified,tags,importance');
+    expect(lines[2]).toBe('name,entityType,observations,createdAt,lastModified,tags,importance,agentId,visibility,allowedRoles,visibleFrom,visibleUntil');
 
     // Verify first data row contains expected values
     expect(lines[3]).toContain('Entity0');

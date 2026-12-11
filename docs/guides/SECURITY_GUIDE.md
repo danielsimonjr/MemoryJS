@@ -590,7 +590,11 @@ Rules:
 
 - A policy that denies a system writer stops that maintenance write. A decay forget sweep keeps the denied entities and reports them in `ForgetResult.deniedByPolicy`.
 - With governance on, a governed write for a caller agent id that starts with `system:` is refused with a `ValidationError`. A caller cannot take the identity of a system writer.
-- There is no option that skips the policy. Access statistics (`AccessTracker`) are the only writes outside the gate.
+- There is no option that skips the policy for a new change. Access statistics (`AccessTracker`) are the only writes outside the gate. A rollback after an I/O failure (`asRollbackWriter`) puts back what the same operation removed; it is audited and the policy is not asked again.
+- A delete that would remove a relation to an entity that the policy protects is refused as a whole.
+- The readers of the governed view return frozen copies. A change made in place on a read result cannot reach the storage.
+- The JSON, CSV and GraphML exports carry the access-control fields (`agentId`, `visibility`, `allowedRoles`, `visibleFrom`, `visibleUntil`). An import of a file without them leaves the restriction of an existing entity as it is, with every merge strategy. The export-only formats (GEXF, DOT, Markdown, Mermaid, Turtle, RDF/XML, JSON-LD) carry no access control, and the 5.3.1 reader drops the fields of a CSV or GraphML file. So every format except JSON refuses a restricted entity unless the caller passes `includeRestricted: true`. AMR export skips a restricted entity.
+- An import asks the policy for each created and changed entity, with the caller of `withGovernanceActor` as the actor. A file cannot set or clear the access-control fields of an entity that the policy protects.
 - A manager that you construct yourself over a plain storage is not governed.
 
 ---

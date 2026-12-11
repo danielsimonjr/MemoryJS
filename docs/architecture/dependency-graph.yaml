@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 439
+  totalFiles: 440
   totalModules: 12
-  totalExports: 3184
+  totalExports: 3206
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -1084,6 +1084,9 @@ modules:
         - module: crypto
           imports:
             - createHash
+        - module: util
+          imports:
+            - isDeepStrictEqual
       internalDependencies:
         - file: ../types/types.js
           imports:
@@ -1185,6 +1188,7 @@ modules:
             - fillDefaults
         - file: ../core/governedStorage.js
           imports:
+            - asRollbackWriter
             - preflightGovernedWrites
         - file: ../utils/validation.js
           imports:
@@ -2507,6 +2511,9 @@ modules:
         - file: ../core/governedStorage.js
           imports:
             - withGovernanceActor
+        - file: ../features/GovernanceManager.js
+          imports:
+            - GovernanceError
       exports:
         - ProspectiveMemoryManager
       classes:
@@ -2970,6 +2977,12 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - windowInstant
+        - file: ../utils/logger.js
+          imports:
+            - logger
         - file: ../types/agent-memory.js
           imports:
             - AgentEntity
@@ -8572,6 +8585,9 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: ../../core/entityCreateChecks.js
+          imports:
+            - assertNoRepeatedNames
         - file: ../../types/index.js
           imports:
             - Entity
@@ -11885,6 +11901,9 @@ modules:
           imports:
             - isDeepStrictEqual
       internalDependencies:
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - assertVisibilityWindow
         - file: ./storageCache.js
           imports:
             - relationKeyOf
@@ -11937,6 +11956,7 @@ modules:
             - assertNameNotReserved
             - assertCreateAllowed
             - assertGraphSizeAllows
+            - assertNoRepeatedNames
             - prepareEntityForCreate
         - file: ../utils/index.js
           imports:
@@ -12663,6 +12683,9 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - assertVisibilityWindow
         - file: ../types/index.js
           imports:
             - Entity
@@ -12693,7 +12716,9 @@ modules:
             - assertNameNotReserved
             - assertCreateAllowed
             - assertGraphSizeAllows
+            - assertNoRepeatedNames
             - prepareEntityForCreate
+            - repeatedNameMessage
         - file: ./EntityManager.js
           imports:
             - preflightGovernanceUpdate
@@ -13493,6 +13518,9 @@ modules:
           imports:
             - InvalidImportanceError
             - ValidationError
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - assertVisibilityWindow
         - file: ../utils/constants.js
           imports:
             - GRAPH_LIMITS
@@ -13509,6 +13537,8 @@ modules:
         - validateEntitiesForCreate
         - assertNameNotReserved
         - prepareEntityForCreate
+        - repeatedNameMessage
+        - assertNoRepeatedNames
         - assertGraphSizeAllows
         - assertCreateAllowed
         - validateEntityForCreate
@@ -13520,6 +13550,8 @@ modules:
         - validateEntitiesForCreate
         - assertNameNotReserved
         - prepareEntityForCreate
+        - repeatedNameMessage
+        - assertNoRepeatedNames
         - assertGraphSizeAllows
         - assertCreateAllowed
         - validateEntityForCreate
@@ -13541,6 +13573,14 @@ modules:
             - Relation
             - ReadonlyKnowledgeGraph
           typeOnly: true
+        - file: ../types/index.js
+          imports:
+            - GraphEvent
+          typeOnly: true
+        - file: ../types/index.js
+          imports:
+            - IGraphEventEmitter
+          typeOnly: true
         - file: ./EntityManager.js
           imports:
             - fireGovernanceAudits
@@ -13551,9 +13591,16 @@ modules:
         - file: ./entityCreateChecks.js
           imports:
             - assertCreateAllowed
+        - file: ../utils/graphCopy.js
+          imports:
+            - deepCopyPlain
+            - frozenCopy
         - file: ../utils/errors.js
           imports:
             - ValidationError
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - assertVisibilityWindow
         - file: ../features/GovernanceManager.js
           imports:
             - GovernanceError
@@ -13561,13 +13608,17 @@ modules:
             - GovernanceActor
             - GovernanceWriteContext
       exports:
+        - GOVERNED_VIEW_INTERCEPTED
+        - GOVERNED_VIEW_FORWARDED
         - withGovernanceActor
         - systemWriter
         - governStorage
         - asSystemWriter
+        - asRollbackWriter
         - accessStatisticsStorage
         - preflightGovernedWrites
         - partitionGovernedDeletes
+        - bindCallerActor
       interfaces:
         - GovernedWritePlan
       functions:
@@ -13575,9 +13626,14 @@ modules:
         - systemWriter
         - governStorage
         - asSystemWriter
+        - asRollbackWriter
         - accessStatisticsStorage
         - preflightGovernedWrites
         - partitionGovernedDeletes
+        - bindCallerActor
+      constants:
+        - GOVERNED_VIEW_INTERCEPTED
+        - GOVERNED_VIEW_FORWARDED
     src/core/index.ts:
       description: Core Module Barrel Export
       externalDependencies: []
@@ -14377,7 +14433,9 @@ modules:
       constants:
         - SYSTEM_WRITER_PREFIX
     src/features/IOManager.ts:
-      description: Raw text of the first GraphML `<data key="...">` element in one node or edge body (no entity decoding).
+      description: >-
+        `includeRestricted: true` lets an export write restricted entities (`isRestricted`) into a format whose readers
+        can
       externalDependencies: []
       nodeDependencies:
         - module: path
@@ -14412,6 +14470,12 @@ modules:
         - file: ../core/RelationManager.js
           imports:
             - RelationManager
+        - file: ../core/governedStorage.js
+          imports:
+            - bindCallerActor
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - visibilityWindowError
         - file: ../utils/errors.js
           imports:
             - FileOperationError
@@ -14456,14 +14520,23 @@ modules:
             - FIRE_COUNT_CAP_PATH
         - file: ./csvFormat.js
           imports:
+            - ACCESS_CONTROL_FIELDS
+            - ACCESS_CONTROL_LIST_FIELDS
+            - ACCESS_CONTROL_VERSION
             - CSV_ENTITY_HEADER
+            - CSV_ENTITY_HEADER_V2
             - CSV_FORMAT_MARKER
             - CSV_FORMAT_MARKER_PATTERN
             - CSV_RELATION_HEADER
             - FORMAT_VERSION
             - GRAPHML_FORMAT_KEY
             - GRAPHML_FORMAT_NAME
+            - LIST_ESCAPE_VERSION
+            - accessControlText
+            - accessControlValueError
+            - assertExportable
             - newerFormatWarning
+            - AccessControlField
             - csvEntityRow
             - csvRelationRow
             - joinList
@@ -14520,6 +14593,7 @@ modules:
         - IOManager
       interfaces:
         - PiiRedactionOption
+        - RestrictedExportOption
         - IngestInput
         - IngestTokenUsage
         - IngestProduced
@@ -14656,6 +14730,7 @@ modules:
             - CSV_ENTITY_HEADER
             - CSV_FORMAT_MARKER
             - CSV_RELATION_HEADER
+            - assertExportable
             - csvEntityRow
             - csvRelationRow
         - file: ../security/PiiRedactor.js
@@ -14870,6 +14945,9 @@ modules:
             - loadSecretPatterns
             - scanForSecrets
             - SecretPattern
+        - file: ../csvFormat.js
+          imports:
+            - isRestricted
       exports:
         - AMR_SYNC_DEFAULTS
         - normalizeObservation
@@ -15236,34 +15314,61 @@ modules:
         - file: ../utils/entityUtils.js
           imports:
             - escapeCsvCell
+        - file: ../utils/errors.js
+          imports:
+            - ValidationError
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - isUtcDateTime
+            - VISIBILITY_WINDOW_DATE_MESSAGE
       exports:
         - FORMAT_VERSION
+        - LIST_ESCAPE_VERSION
+        - ACCESS_CONTROL_VERSION
+        - ACCESS_CONTROL_FIELDS
+        - ACCESS_CONTROL_LIST_FIELDS
         - CSV_FORMAT_MARKER
         - CSV_FORMAT_MARKER_PATTERN
         - GRAPHML_FORMAT_KEY
         - GRAPHML_FORMAT_NAME
         - newerFormatWarning
+        - CSV_ENTITY_HEADER_V2
         - CSV_ENTITY_HEADER
         - CSV_RELATION_HEADER
+        - VISIBILITY_LEVELS
         - splitListLegacy
         - csvEntityRow
+        - accessControlValueError
+        - isRestricted
+        - assertExportable
+        - accessControlText
         - csvRelationRow
         - joinList
         - splitList
       functions:
         - csvEntityRow
+        - accessControlValueError
+        - isRestricted
+        - assertExportable
+        - accessControlText
         - csvRelationRow
         - joinList
         - splitList
       constants:
         - FORMAT_VERSION
+        - LIST_ESCAPE_VERSION
+        - ACCESS_CONTROL_VERSION
+        - ACCESS_CONTROL_FIELDS
+        - ACCESS_CONTROL_LIST_FIELDS
         - CSV_FORMAT_MARKER
         - CSV_FORMAT_MARKER_PATTERN
         - GRAPHML_FORMAT_KEY
         - GRAPHML_FORMAT_NAME
         - newerFormatWarning
+        - CSV_ENTITY_HEADER_V2
         - CSV_ENTITY_HEADER
         - CSV_RELATION_HEADER
+        - VISIBILITY_LEVELS
         - splitListLegacy
     src/features/index.ts:
       description: Features Module Barrel Export
@@ -20623,11 +20728,13 @@ modules:
       exports:
         - deepCopyPlain
         - deepFreeze
+        - frozenCopy
         - isReadViewGuardEnabled
         - borrowGraphView
       functions:
         - deepCopyPlain
         - deepFreeze
+        - frozenCopy
         - isReadViewGuardEnabled
         - borrowGraphView
     src/utils/halfLife.ts:
@@ -22011,6 +22118,10 @@ modules:
             - contradictsFireCap
             - FIRE_COUNT_CAP_MESSAGE
             - FIRE_COUNT_CAP_PATH
+        - file: ./visibilityWindow.js
+          imports:
+            - isUtcDateTime
+            - VISIBILITY_WINDOW_DATE_MESSAGE
       exports:
         - EntitySchema
         - CreateEntitySchema
@@ -22391,6 +22502,27 @@ modules:
         - asWarning
         - all
         - when
+    src/utils/visibilityWindow.ts:
+      description: "The visibility window of an entity (`visibleFrom`, `visibleUntil`): one parser for `VisibilityResolver` and one"
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: ./errors.js
+          imports:
+            - ValidationError
+      exports:
+        - VISIBILITY_WINDOW_DATE_MESSAGE
+        - isUtcDateTime
+        - windowInstant
+        - visibilityWindowError
+        - assertVisibilityWindow
+      functions:
+        - isUtcDateTime
+        - windowInstant
+        - visibilityWindowError
+        - assertVisibilityWindow
+      constants:
+        - VISIBILITY_WINDOW_DATE_MESSAGE
   workers:
     src/workers/levenshteinWorker.ts:
       description: Levenshtein Worker
@@ -22426,114 +22558,37 @@ dependencyGraph:
   circularDependencies:
     runtime: []
     typeOnly:
-      - - src/types/agent-memory.ts
-        - src/types/skills.ts
-        - src/types/agent-memory.ts
-      - - src/types/agent-memory.ts
-        - src/types/learning.ts
-        - src/types/agent-memory.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/core/entityCreateChecks.ts
-        - src/features/GovernanceManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/core/EntityManager.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/core/EntityManager.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/core/RelationManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/core/RelationManager.ts
-        - src/core/EntityManager.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/features/BackupManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/features/BackupManager.ts
-        - src/core/EntityManager.ts
-      - - src/features/IOManager.ts
-        - src/features/BackupManager.ts
-        - src/features/IOManager.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/agent/skills/SkillManager.ts
-        - src/core/EntityManager.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/agent/skills/SkillManager.ts
-        - src/core/GraphStorage.ts
-      - - src/agent/EntropyFilter.ts
-        - src/agent/ConsolidationPipeline.ts
-        - src/agent/WorkingMemoryManager.ts
-        - src/agent/EntropyFilter.ts
-      - - src/agent/knowledge/KnowledgeRepository.ts
-        - src/agent/knowledge/ScratchKnowledge.ts
-        - src/agent/knowledge/knowledgeLoad.ts
-        - src/agent/knowledge/KnowledgeRepository.ts
-      - - src/agent/knowledge/KnowledgeRepository.ts
-        - src/agent/knowledge/ScratchKnowledge.ts
-        - src/agent/knowledge/KnowledgeRepository.ts
-      - - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/LockedProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-      - - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/LockedProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/ProceduralGraphState.ts
-        - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-      - - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-      - - src/agent/procedural/graph/ProceduralGraphSession.ts
-        - src/agent/procedural/graph/ProceduralGuidance.ts
-        - src/agent/procedural/graph/ProceduralGraphSession.ts
-      - - src/agent/learning/LeafLearner.ts
-        - src/agent/learning/LeafValidation.ts
-        - src/agent/learning/LeafRound.ts
-        - src/agent/learning/LeafLearner.ts
-      - - src/agent/learning/RecursiveLearner.ts
-        - src/agent/learning/RecursiveDrive.ts
-        - src/agent/learning/RecursiveLearner.ts
-      - - src/agent/learning/RecursiveLearner.ts
-        - src/agent/learning/RecursiveMerge.ts
-        - src/agent/learning/RecursiveLearner.ts
-      - - src/agent/learning/RecursiveLearner.ts
-        - src/agent/learning/RecursiveChildren.ts
-        - src/agent/learning/RecursiveLearner.ts
       - - src/adapters/ApiKeyAuthMiddleware.ts
         - src/adapters/RestRouter.ts
         - src/adapters/ApiKeyAuthMiddleware.ts
-    total: 26
+      - - src/agent/ConsolidationPipeline.ts
+        - src/agent/WorkingMemoryManager.ts
+        - src/agent/EntropyFilter.ts
+        - src/agent/ConsolidationPipeline.ts
+      - - src/agent/knowledge/KnowledgeRepository.ts
+        - src/agent/knowledge/ScratchKnowledge.ts
+        - src/agent/knowledge/KnowledgeRepository.ts
+      - - src/agent/learning/LeafLearner.ts
+        - src/agent/learning/LeafRound.ts
+        - src/agent/learning/LeafLearner.ts
+      - - src/agent/learning/RecursiveChildren.ts
+        - src/agent/learning/RecursiveLearner.ts
+        - src/agent/learning/RecursiveChildren.ts
+      - - src/agent/procedural/graph/ProceduralGraphSession.ts
+        - src/agent/procedural/graph/ProceduralGuidance.ts
+        - src/agent/procedural/graph/ProceduralGraphSession.ts
+      - - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
+        - src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts
+        - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
+      - - src/core/GraphStorage.ts
+        - src/core/TransactionManager.ts
+        - src/core/GraphStorage.ts
+      - - src/types/agent-memory.ts
+        - src/types/learning.ts
+        - src/types/agent-memory.ts
+    total: 9
     runtimeCount: 0
-    typeOnlyCount: 26
+    typeOnlyCount: 9
   layers:
     - name: Adapters
       files:
@@ -22995,6 +23050,7 @@ dependencyGraph:
         - src/utils/unrefInterval.ts
         - src/utils/validation.ts
         - src/utils/validators.ts
+        - src/utils/visibilityWindow.ts
     - name: Workers
       files:
         - src/workers/levenshteinWorker.ts
@@ -23004,29 +23060,29 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 439
+  reachableCount: 440
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 439
+  totalTypeScriptFiles: 440
   totalModules: 12
-  totalLinesOfCode: 139654
-  totalExports: 3184
+  totalLinesOfCode: 140478
+  totalExports: 3206
   totalClasses: 311
-  totalInterfaces: 887
-  totalFunctions: 772
-  totalTypeGuards: 52
+  totalInterfaces: 888
+  totalFunctions: 785
+  totalTypeGuards: 54
   totalEnums: 4
-  totalConstants: 225
+  totalConstants: 234
   totalReExports: 1870
-  totalTypeOnlyImports: 825
+  totalTypeOnlyImports: 827
   runtimeCircularDeps: 0
-  typeOnlyCircularDeps: 26
+  typeOnlyCircularDeps: 9
   entryRoots: 4
-  reachableFiles: 439
+  reachableFiles: 440
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
   unusedFilesCount: 0
-  unusedExportsCount: 190
+  unusedExportsCount: 192

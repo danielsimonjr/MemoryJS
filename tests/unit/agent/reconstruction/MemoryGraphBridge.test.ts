@@ -118,3 +118,29 @@ describe('ManagerContext.reconstructiveMemory — end-to-end live bridge', () =>
     expect(result.evidence.length).toBeGreaterThan(0);
   });
 });
+
+describe('MemoryGraphBridge with fact ids whose slugs collide', () => {
+  it('persists one entity per name, the first, so createEntities gets no repeated name', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'memoryjs-bridge-dup-'));
+    const ctx = new ManagerContext(join(dir, 'm.jsonl'));
+    try {
+      const bridge = new MemoryGraphBridge({
+        createEntities: es => ctx.entityManager.createEntities(es),
+        createRelations: rs => ctx.relationManager.createRelations(rs),
+      });
+      const result = {
+        sentences: [], topics: {}, keywords: {},
+        personalFacts: [
+          { id: 'p 1', text: 'likes tea', tag: 'preference', person: 'Joanna' },
+          { id: 'p-1', text: 'likes coffee', tag: 'preference', person: 'Joanna' },
+        ],
+      };
+      const { CueTagContentGraph } = await import('../../../../src/agent/reconstruction/CueTagContentGraph.js');
+      await bridge.persist(result as never, new CueTagContentGraph());
+      const facts = (await ctx.storage.loadGraph()).entities.filter(e => e.entityType === 'semantic_fact');
+      expect(facts.map(e => e.observations[0])).toEqual(['likes tea']);
+    } finally {
+      removeTempDir(dir);
+    }
+  });
+});

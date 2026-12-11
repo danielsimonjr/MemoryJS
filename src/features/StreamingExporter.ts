@@ -10,12 +10,12 @@ import { createWriteStream } from 'fs';
 import type { Entity, ReadonlyKnowledgeGraph, LongRunningOperationOptions } from '../types/types.js';
 import { checkCancellation, createProgressReporter, createProgress, validateFilePath } from '../utils/index.js';
 import { escapeCsvCell } from '../utils/entityUtils.js';
-import { CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow } from './csvFormat.js';
+import { CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_RELATION_HEADER, assertExportable, csvEntityRow, csvRelationRow } from './csvFormat.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import { restrictSensitiveFilePermissions } from '../utils/durableWriteFile.js';
 
-/** Per-call options for streaming exports; `redactPii` masks PII in a per-entity copy and never changes the graph; `importable` makes `streamCSV` write the CSV that `IOManager.importGraph` reads. */
-export type StreamingExportOptions = LongRunningOperationOptions & { redactPii?: boolean; importable?: boolean };
+/** Per-call options for streaming exports; `redactPii` masks PII in a per-entity copy and never changes the graph; `importable` makes `streamCSV` write the CSV that `IOManager.importGraph` reads; `includeRestricted: true` lets `streamCSV` write restricted entities (`isRestricted`). */
+export type StreamingExportOptions = LongRunningOperationOptions & { redactPii?: boolean; importable?: boolean; includeRestricted?: boolean };
 
 type Bucket = 'entities' | 'relations';
 /** Writes one line; a line with a bucket is an item (cancellable, counted, reported), one without is raw output. */
@@ -85,6 +85,7 @@ export class StreamingExporter {
    * @throws OperationCancelledError If operation is cancelled via signal (Phase 9B)
    */
   async streamCSV(graph: ReadonlyKnowledgeGraph, options?: StreamingExportOptions): Promise<StreamResult> {
+    assertExportable(graph.entities, 'CSV', options?.includeRestricted);
     if (options?.importable) return this.streamImportableCSV(graph, options);
     return this.writeStreamed({
       operationName: 'streamCSV',

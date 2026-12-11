@@ -253,13 +253,14 @@ async function processCommand(
 
     case 'export': {
       const validFormats = ['json', 'csv', 'graphml', 'gexf', 'dot', 'markdown', 'mermaid', 'turtle', 'rdf-xml', 'json-ld'];
-      const fmt = args[0] || 'json';
+      const includeRestricted = args.includes('--include-restricted');
+      const fmt = args.filter(a => a !== '--include-restricted')[0] || 'json';
       if (!validFormats.includes(fmt)) {
         console.log(ansi.yellow(`Invalid format: ${fmt}. Use: ${validFormats.join(', ')}`));
         break;
       }
       const exportGraph = await ctx.storage.loadGraph();
-      const output = ctx.ioManager.exportGraph(exportGraph, fmt as 'json' | 'csv' | 'graphml' | 'gexf' | 'dot' | 'markdown' | 'mermaid' | 'turtle' | 'rdf-xml' | 'json-ld');
+      const output = ctx.ioManager.exportGraph(exportGraph, fmt as 'json' | 'csv' | 'graphml' | 'gexf' | 'dot' | 'markdown' | 'mermaid' | 'turtle' | 'rdf-xml' | 'json-ld', { includeRestricted });
       console.log(output);
       break;
     }

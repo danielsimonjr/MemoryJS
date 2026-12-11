@@ -23,6 +23,8 @@
  * @module agent/VisibilityResolver
  */
 
+import { windowInstant } from '../utils/visibilityWindow.js';
+import { logger } from '../utils/logger.js';
 import type { AgentEntity, AgentMetadata } from '../types/agent-memory.js';
 
 /**
@@ -56,14 +58,20 @@ export class VisibilityResolver {
   ): boolean {
     // Gate 0: time-window check. Applied unconditionally — denies even
     // the owner when the memory is outside its visibility window.
-    const currentTime = now ?? new Date().toISOString();
-    if (memory.visibleFrom && memory.visibleFrom > currentTime) return false;
-    if (memory.visibleUntil && memory.visibleUntil < currentTime) return false;
+    // The bounds are compared as instants. A bound that is not a UTC date-time (an older store could hold one) fails
+    // closed: only the owner reads the memory, and the bad value is reported once.
+    const currentTime = Date.parse(now ?? new Date().toISOString());
+    const from = windowInstant(memory.visibleFrom);
+    const until = windowInstant(memory.visibleUntil);
+    const invalidWindow = Number.isNaN(from) || Number.isNaN(until);
+    if (invalidWindow) reportInvalidWindow(memory);
+    else if ((from !== undefined && from > currentTime) || (until !== undefined && until < currentTime)) return false;
 
     // Rule 1: Owner always has access (subject to gate 0)
     if (memory.agentId === requestingAgentId) {
       return true;
     }
+    if (invalidWindow) return false;
 
     // Default undefined/empty visibility to 'private' to fail-safe
     const visibility: string = memory.visibility ?? 'private';
@@ -100,4 +108,20 @@ export class VisibilityResolver {
 
     return true;
   }
+}
+
+/** The most entity names that the invalid-window report remembers, so the report stays bounded. */
+const MAX_REPORTED_WINDOWS = 1000;
+const reportedWindows = new Set<string>();
+
+/** Log once per entity that a stored visibility window is not a UTC date-time. */
+function reportInvalidWindow(memory: { name?: string; visibleFrom?: string; visibleUntil?: string }): void {
+  const name = memory.name ?? '';
+  if (reportedWindows.has(name) || reportedWindows.size >= MAX_REPORTED_WINDOWS) return;
+  reportedWindows.add(name);
+  logger.warn(
+    `VisibilityResolver: entity "${name}" has a visibility window that is not a UTC date-time ` +
+      `(visibleFrom ${JSON.stringify(memory.visibleFrom)}, visibleUntil ${JSON.stringify(memory.visibleUntil)}); ` +
+      'only its owner can read it until the window is fixed',
+  );
 }

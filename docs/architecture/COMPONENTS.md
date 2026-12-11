@@ -2102,12 +2102,12 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1204 | repo-tools map |
-| totalLinesOfCode | 340858 | repo-tools map |
-| totalExports | 4541 | repo-tools map |
-| reachableFiles | 439 | repo-tools map |
+| totalSourceFiles | 1219 | repo-tools map |
+| totalLinesOfCode | 343246 | repo-tools map |
+| totalExports | 4571 | repo-tools map |
+| reachableFiles | 440 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |
-| typeOnlyCircularDeps | 51 | repo-tools map |
+| typeOnlyCircularDeps | 56 | repo-tools map |
 
 The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 
@@ -2115,5 +2115,5 @@ The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. 
 - Lines of code in `src/`: 103,641.
 - Exports in `src/`: 2,030 (1,336 re-exports).
 - Classes 233, interfaces 620, functions 322, type guards 30, enums 4, constants 123.
-- Circular dependencies in `src/`: 0 runtime, 8 type-only.
+- Circular dependencies in `src/`: 0 runtime, 9 type-only (one per strongly connected component).
 - Test files: 374. Source files with a direct-import test: 281 of 292 (96.2%).

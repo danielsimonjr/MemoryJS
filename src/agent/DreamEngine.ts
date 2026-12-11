@@ -276,9 +276,14 @@ export class DreamEngine extends EventEmitter {
    * @returns `false` when the policy refused the update, else `true`.
    */
   private async updateUnlessDenied(name: string, updates: Partial<Entity>): Promise<boolean> {
+    // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort background dream sweep over a graph snapshot; a concurrently-deleted entity is reconciled next cycle
+    return this.unlessDenied(async () => { await this.storage.updateEntity(name, updates); });
+  }
+
+  /** Run one write of a sweep. @returns `false` when the policy refused the write, else `true`. */
+  private async unlessDenied(write: () => Promise<void>): Promise<boolean> {
     try {
-      // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort background dream sweep over a graph snapshot; a concurrently-deleted entity is reconciled next cycle
-      await this.storage.updateEntity(name, updates);
+      await write();
       return true;
     } catch (error) {
       if (error instanceof GovernanceError) return false;
@@ -574,6 +579,7 @@ export class DreamEngine extends EventEmitter {
         );
 
         let promoted = 0;
+        let denied = 0;
         for (const pattern of patterns) {
           // Promote high-confidence patterns as semantic observation entities.
           if (pattern.confidence >= 0.6) {
@@ -590,12 +596,12 @@ export class DreamEngine extends EventEmitter {
               tags: ['dream:promoted', 'semantic_pattern'],
               createdAt: new Date().toISOString(),
             };
-            await this.storage.appendEntity(patternEntity);
-            promoted++;
+            if (await this.unlessDenied(() => this.storage.appendEntity(patternEntity))) promoted++;
+            else denied++;
           }
         }
 
-        return { patternsDetected: patterns.length, promoted };
+        return { patternsDetected: patterns.length, promoted, deniedByPolicy: denied };
       }
     );
     patternsPromoted = p7.metrics['promoted'] ?? 0;
@@ -616,19 +622,27 @@ export class DreamEngine extends EventEmitter {
           }
         }
 
-        if (dangling.length > 0) {
-          // Re-save graph without dangling relations using a mutable copy.
-          const mutable = await this.storage.getGraphForMutation();
-          mutable.relations = mutable.relations.filter(
-            (r) => entityNames.has(r.from) && entityNames.has(r.to)
-          );
-          await this.storage.saveGraph(mutable);
+        // One write per relation, so a denied relation is kept and the others are still removed.
+        let removed = 0;
+        let denied = 0;
+        for (const relation of dangling) {
+          const key = { from: relation.from, to: relation.to, relationType: relation.relationType };
+          const remove = this.storage.deleteRelations
+            ? () => this.storage.deleteRelations!([key]).then(() => undefined)
+            : async () => {
+                const mutable = await this.storage.getGraphForMutation();
+                mutable.relations = mutable.relations.filter(r =>
+                  r.from !== key.from || r.to !== key.to || r.relationType !== key.relationType);
+                await this.storage.saveGraph(mutable);
+              };
+          if (await this.unlessDenied(remove)) removed++;
+          else denied++;
         }
 
-        return { danglingRelations: dangling.length };
+        return { danglingRelations: dangling.length, removed, deniedByPolicy: denied };
       }
     );
-    relationsRemoved = p8.metrics['danglingRelations'] ?? 0;
+    relationsRemoved = p8.metrics['removed'] ?? 0;
     phases.push(p8);
 
     // ==================== Build Result ====================

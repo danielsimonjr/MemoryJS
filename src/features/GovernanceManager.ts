@@ -467,7 +467,7 @@ export class GovernanceManager {
    * hooks so hook-driven audits honor the same redaction as
    * transaction-driven ones.
    */
-  async appendAudit(entry: {
+  appendAudit(entry: {
     operation: AuditOperation;
     entityName: string;
     agentId?: string;
@@ -475,6 +475,26 @@ export class GovernanceManager {
     after?: object;
     status?: 'committed' | 'rolled_back';
   }): Promise<AuditEntry> {
+    const pending = this.appendAuditEntry(entry);
+    this.pendingAudits.add(pending);
+    const settle = (): void => { this.pendingAudits.delete(pending); };
+    pending.then(settle, settle);
+    return pending;
+  }
+
+  /**
+   * Wait until every audit append that {@link appendAudit} started has settled. A governed write sends its audit
+   * without waiting for it, so call this before the audit file or its folder goes away.
+   *
+   * @returns A promise that settles when no append is pending. It never rejects: a failed append is logged.
+   */
+  async flushAudits(): Promise<void> {
+    while (this.pendingAudits.size > 0) await Promise.allSettled([...this.pendingAudits]);
+  }
+
+  private readonly pendingAudits = new Set<Promise<AuditEntry>>();
+
+  private async appendAuditEntry(entry: Parameters<GovernanceManager['appendAudit']>[0]): Promise<AuditEntry> {
     return this.auditLog.append({
       operation: entry.operation,
       entityName: entry.entityName,

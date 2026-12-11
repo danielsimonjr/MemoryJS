@@ -53,6 +53,11 @@ export class KnowledgeGovernanceFacade {
     this.deps = deps;
   }
 
+  /** Wait for the pending governance audit appends; nothing to wait for when the manager was never built. */
+  async flushAudits(): Promise<void> {
+    await this._governanceManager?.flushAudits();
+  }
+
   get governanceManager(): GovernanceManager {
     if (!this._governanceManager) {
       const auditPath = process.env.MEMORY_AUDIT_LOG_FILE || sidecarPath(this.deps.storage.getFilePath(), '-audit');

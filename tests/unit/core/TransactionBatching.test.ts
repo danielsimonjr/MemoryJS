@@ -346,7 +346,7 @@ describe('BatchTransaction', () => {
         .execute();
 
       expect(result.success).toBe(false);
-      expect(result.error).toContain('Duplicate');
+      expect(result.error).toContain('appears more than once');
     });
 
     it('should skip validation when disabled', async () => {

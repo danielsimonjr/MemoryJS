@@ -7,6 +7,7 @@
  * @module core/EntityManager
  */
 
+import { assertVisibilityWindow } from '../utils/visibilityWindow.js';
 import { relationKeyOf } from './storageCache.js';
 import { isDeepStrictEqual } from 'node:util';
 import type {
@@ -236,7 +237,7 @@ export interface GetEntityOptions {
   /** Task ID for access context */
   taskId?: string;
 }
-import { validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, prepareEntityForCreate } from './entityCreateChecks.js';
+import { validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, assertNoRepeatedNames, prepareEntityForCreate } from './entityCreateChecks.js';
 import {
   UpdateEntitySchema,
   EntityNamesSchema,
@@ -481,6 +482,7 @@ export class EntityManager {
 
     // Reserve the profile-* namespace for ProfileManager
     for (const e of validated) assertNameNotReserved(e);
+    assertNoRepeatedNames(validated.map(e => e.name));
 
     // Setup progress reporter
     const reportProgress = createProgressReporter(options?.onProgress);
@@ -893,6 +895,7 @@ export class EntityManager {
       if (!entity) {
         throw new EntityNotFoundError(name);
       }
+      assertVisibilityWindow({ ...entity, ...sanitizedUpdates }, name);
 
       // Governance (Sec1): consult canUpdate with (existing, updates) so
       // policies can veto on the proposed patch, not just current state.
@@ -1135,6 +1138,11 @@ export class EntityManager {
       // (matching the delta write's all-or-nothing semantics). Missing
       // entities are left for the storage primitive to reject with
       // EntityNotFoundError, preserving pre-hook error behavior.
+      await this.storage.ensureLoaded();
+      for (const { name, updates: entityUpdates } of sanitizedBatch) {
+        const existing = this.storage.getEntityByName(name);
+        if (existing) assertVisibilityWindow({ ...existing, ...entityUpdates }, name);
+      }
       let befores: Map<string, Entity> | undefined;
       if (this.governanceHooks) {
         await this.storage.ensureLoaded();

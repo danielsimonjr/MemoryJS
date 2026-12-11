@@ -659,8 +659,15 @@ describe('CLI Commands', () => {
       // Default format is json
       expect(mockIoManager.exportGraph).toHaveBeenCalledWith(
         expect.anything(),
-        'json'
+        'json',
+        { includeRestricted: false },
       );
+    });
+
+    it('passes --include-restricted to the export', async () => {
+      registerCommands(program);
+      await program.parseAsync(['node', 'test', 'export', 'output.csv', '-f', 'csv', '--include-restricted']);
+      expect(mockIoManager.exportGraph).toHaveBeenCalledWith(expect.anything(), 'csv', { includeRestricted: true });
     });
 
     it('should handle export errors', async () => {

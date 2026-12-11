@@ -10,6 +10,8 @@ import {
   EntityManager, fireGovernanceAudits, preflightGovernedGraphMutation, type GovernanceHooks,
 } from '../core/EntityManager.js';
 import { RelationManager } from '../core/RelationManager.js';
+import { bindCallerActor } from '../core/governedStorage.js';
+import { visibilityWindowError } from '../utils/visibilityWindow.js';
 import { FileOperationError } from '../utils/errors.js';
 import {
   compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress,
@@ -23,7 +25,9 @@ import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/persistedEntityFields.
 import { setOwnValue } from '../utils/ownValue.js';
 import { contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH } from '../utils/prospectiveFireCap.js';
 import {
-  CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, newerFormatWarning,
+  ACCESS_CONTROL_FIELDS, ACCESS_CONTROL_LIST_FIELDS, ACCESS_CONTROL_VERSION, CSV_ENTITY_HEADER, CSV_ENTITY_HEADER_V2,
+  CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY,
+  GRAPHML_FORMAT_NAME, LIST_ESCAPE_VERSION, accessControlText, accessControlValueError, assertExportable, newerFormatWarning, type AccessControlField,
   csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy,
 } from './csvFormat.js';
 import { mdCode, mdText } from './markdownText.js';
@@ -35,6 +39,11 @@ export type { ImportConflict, ImportReport, PublishResult } from '../agent/skill
 
 /** Opt-in PII redaction for export and backup surfaces; the live graph is never mutated. */
 export interface PiiRedactionOption { redactPii?: boolean }
+/**
+ * `includeRestricted: true` lets an export write restricted entities (`isRestricted`) into a format whose readers can
+ * drop the restriction: every format except `json`.
+ */
+export interface RestrictedExportOption { includeRestricted?: boolean }
 
 /** Output formats that the export operations support. */
 export type ExportFormat =
@@ -138,6 +147,7 @@ const GRAPHML_KEYS = [
   ['d0', 'node', 'entityType', 'string'], ['d1', 'node', 'observations', 'string'],
   ['d2', 'node', 'createdAt', 'string'], ['d3', 'node', 'lastModified', 'string'],
   ['d4', 'node', 'tags', 'string'], ['d5', 'node', 'importance', 'double'],
+  ...ACCESS_CONTROL_FIELDS.map((field, i) => [`d${6 + i}`, 'node', field, 'string']),
   ['e0', 'edge', 'relationType', 'string'], ['e1', 'edge', 'createdAt', 'string'],
   ['e2', 'edge', 'lastModified', 'string'],
 ];
@@ -362,6 +372,13 @@ function graphMlField(content: string, id: string, name: string, fallback = ''):
   return decodeXmlEntities(readGraphMlDataValue(content, id) || readGraphMlDataValue(content, name) || fallback);
 }
 
+/** True when the policy allows the write that an import of `imported` makes (nothing for `skip` or `fail`). */
+function dryRunAllowed(hooks: GovernanceHooks, existing: Entity | undefined, imported: Entity, strategy: MergeStrategy): boolean {
+  if (!existing) return !hooks.canCreate || hooks.canCreate(imported);
+  if (strategy !== 'merge' && strategy !== 'replace') return true;
+  return !hooks.canUpdate || hooks.canUpdate(existing, imported);
+}
+
 /**
  * Apply the merge strategy to an entity that already exists in the graph. `merge` unions the observations and
  * the tags and takes the importance; every other field of the existing entity stays, the lifecycle of a prospective
@@ -396,6 +413,32 @@ const STORED_FIELD_SCHEMAS: Record<string, SafeParseSchema<unknown> | undefined>
 const RELATION_KEYS: ReadonlySet<string> = new Set(Object.keys(RelationSchema.shape));
 
 /**
+ * Add the access-control fields of one CSV or GraphML record to an entity that passed `EntitySchema`. A field with
+ * no text stays absent, so an import with the `merge` or `replace` strategy keeps the restriction of the existing
+ * entity. A value that fails its schema throws, as a bad core field does.
+ */
+function addAccessControl(
+  entity: Entity, text: (field: AccessControlField) => string | undefined,
+  list: (text: string) => string[], format: 'CSV' | 'GraphML', position: number,
+): Entity {
+  for (const field of ACCESS_CONTROL_FIELDS) {
+    const raw = text(field);
+    if (raw === undefined || raw === '') continue;
+    const value = ACCESS_CONTROL_LIST_FIELDS.has(field) ? list(raw) : raw;
+    const invalid = accessControlValueError(field, value);
+    if (invalid) throw new Error(`Invalid ${format} entity ${position}: ${invalid}`);
+    const checked = STORED_FIELD_SCHEMAS[field]?.safeParse(value);
+    if (checked && !checked.success) {
+      throw new Error(`Invalid ${format} entity ${position}: ${field}: ${formatZodErrors(checked.error).join('; ')}`);
+    }
+    setOwnValue(entity as unknown as Record<string, unknown>, field, checked ? checked.data : value);
+  }
+  const window = visibilityWindowError(entity as unknown as Record<string, unknown>);
+  if (window) throw new Error(`Invalid ${format} entity ${position}: ${window}`);
+  return entity;
+}
+
+/**
  * Read one JSON entity. The core fields go through `EntitySchema`, a stored extension field through its create
  * schema (when it has one). A key that no backend persists is ignored and named in `warnings`. An entity that fails
  * a schema is dropped and named in `errors`. A key such as `__proto__` is never copied as an own key of the entity.
@@ -428,6 +471,11 @@ function readJsonEntity(raw: unknown, index: number, errors: string[], warnings:
       return undefined;
     }
     setOwnValue(entity as unknown as Record<string, unknown>, key, checked ? checked.data : source[key]);
+  }
+  const window = visibilityWindowError(entity as unknown as Record<string, unknown>);
+  if (window) {
+    errors.push(`${label}: ${window}`);
+    return undefined;
   }
   // Each stored field passed its own schema above; the count and the cap of one intention are checked together here.
   const { lifecycle, maxFireCount } = entity as unknown as { lifecycle?: { status: string; fireCount: number }; maxFireCount?: number };
@@ -738,8 +786,16 @@ export class IOManager {
     return this.backups;
   }
 
-  /** Export graph to specified format; `redactPii` masks PII on a copy and never changes the input graph. */
-  exportGraph(graph: ReadonlyKnowledgeGraph, format: ExportFormat, options?: PiiRedactionOption): string {
+  /**
+   * Export graph to specified format; `redactPii` masks PII on a copy and never changes the input graph.
+   *
+   * The importable formats (`json`, `csv`, `graphml`) carry the access-control fields (`agentId`, `visibility`,
+   * `allowedRoles`, `visibleFrom`, `visibleUntil`), so an import keeps each restriction. The export-only formats
+   * (`gexf`, `dot`, `markdown`, `mermaid`, `turtle`, `rdf-xml`, `json-ld`) do not carry access control: an export
+   * in one of them shows every exported entity to each reader of the file.
+   */
+  exportGraph(graph: ReadonlyKnowledgeGraph, format: ExportFormat, options?: PiiRedactionOption & RestrictedExportOption): string {
+    if (format !== 'json') assertExportable(graph.entities, format, options?.includeRestricted);
     if (options?.redactPii) graph = DEFAULT_EXPORT_REDACTOR.redactGraph(graph);
     switch (format) {
       case 'json': return this.exportAsJson(graph);
@@ -892,15 +948,15 @@ export class IOManager {
   async exportGraphWithCompression(
     graph: ReadonlyKnowledgeGraph,
     format: ExportFormat,
-    options?: ExportOptions & PiiRedactionOption
+    options?: ExportOptions & PiiRedactionOption & RestrictedExportOption
   ): Promise<ExportResult> {
     const wantsStream = options?.streaming ||
       (options?.outputPath && graph.entities.length >= STREAMING_CONFIG.STREAMING_THRESHOLD);
     if (wantsStream && options?.outputPath) {
-      return this.streamExport(format, graph, options as ExportOptions & PiiRedactionOption & { outputPath: string });
+      return this.streamExport(format, graph, options as ExportOptions & PiiRedactionOption & RestrictedExportOption & { outputPath: string });
     }
 
-    const text = this.exportGraph(graph, format, { redactPii: options?.redactPii });
+    const text = this.exportGraph(graph, format, { redactPii: options?.redactPii, includeRestricted: options?.includeRestricted });
     const rawSize = Buffer.byteLength(text, 'utf-8');
     const wantsBrotli = options?.compress === true ||
       (options?.compress !== false && rawSize > COMPRESSION_CONFIG.AUTO_COMPRESS_EXPORT_SIZE);
@@ -928,15 +984,15 @@ export class IOManager {
   private async streamExport(
     format: ExportFormat,
     graph: ReadonlyKnowledgeGraph,
-    options: ExportOptions & PiiRedactionOption & { outputPath: string }
+    options: ExportOptions & PiiRedactionOption & RestrictedExportOption & { outputPath: string }
   ): Promise<ExportResult> {
     const path = validateFilePath(options.outputPath, undefined, false);
     const exporter = new StreamingExporter(path);
-    const { redactPii } = options;
+    const { redactPii, includeRestricted } = options;
 
     const stats = format === 'json' ? await exporter.streamJSONL(graph, { redactPii })
-      : format === 'csv' ? await exporter.streamCSV(graph, { redactPii, importable: true })
-      : await writeWhole(path, this.exportGraph(graph, format, { redactPii }), graph);
+      : format === 'csv' ? await exporter.streamCSV(graph, { redactPii, importable: true, includeRestricted })
+      : await writeWhole(path, this.exportGraph(graph, format, { redactPii, includeRestricted }), graph);
 
     return {
       format,
@@ -1000,6 +1056,10 @@ export class IOManager {
         if (entity.tags?.length) lines.push(data('d4', escapeXmlText(joinList(entity.tags.map(xmlLegal)))));
         // `importance` is typed as a number, but a stored or hand-built value can be a string.
         if (entity.importance !== undefined) lines.push(data('d5', escapeXmlText(entity.importance)));
+        ACCESS_CONTROL_FIELDS.forEach((field, i) => {
+          const text = accessControlText(entity, field);
+          if (text !== undefined) lines.push(data(`d${6 + i}`, escapeXmlText(xmlLegal(text))));
+        });
         lines.push('    </node>');
       },
       (relation, sourceId, targetId) => {
@@ -1257,6 +1317,8 @@ export class IOManager {
         if (marker) {
           version = Number(marker[1]);
           if (version > FORMAT_VERSION) warnings.push(newerFormatWarning('CSV', marker[1]));
+          // A file with a newer marker is read as the newest version that this reader knows.
+          version = Math.min(version, FORMAT_VERSION);
           continue;
         }
       }
@@ -1271,7 +1333,8 @@ export class IOManager {
         awaitingHeader = false;
         continue;
       }
-      if (record.fields.join(',') === (section === 'entities' ? CSV_ENTITY_HEADER : CSV_RELATION_HEADER)) {
+      const header = section === 'entities' ? (version >= ACCESS_CONTROL_VERSION ? CSV_ENTITY_HEADER : CSV_ENTITY_HEADER_V2) : CSV_RELATION_HEADER;
+      if (record.fields.join(',') === header) {
         warnings.push(`CSV record at line ${record.line}: repeated header row skipped`);
         continue;
       }
@@ -1281,9 +1344,10 @@ export class IOManager {
       }
 
       // A marked file holds guarded cells (`escapeCsvCell`) and escaped lists; take both off again.
-      const fields = version >= FORMAT_VERSION ? record.fields.map(unescapeCsvFormula) : record.fields;
-      const list = version >= FORMAT_VERSION ? splitList : splitListLegacy;
-      const [min, max] = section === 'entities' ? [2, 7] : [3, 5];
+      const fields = version >= LIST_ESCAPE_VERSION ? record.fields.map(unescapeCsvFormula) : record.fields;
+      const list = version >= LIST_ESCAPE_VERSION ? splitList : splitListLegacy;
+      const entityMax = version >= ACCESS_CONTROL_VERSION ? 7 + ACCESS_CONTROL_FIELDS.length : 7;
+      const [min, max] = section === 'entities' ? [2, entityMax] : [3, 5];
       if (fields.length < min || fields.length > max) {
         errors.push(
           `CSV ${section === 'entities' ? 'entity' : 'relation'} record at line ${record.line}: ` +
@@ -1294,7 +1358,8 @@ export class IOManager {
       if (section === 'entities') {
         if (entities.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'entity');
         const rawImportance = fields[6]?.trim();
-        entities.push(this.validateImportedEntity({
+        const position = entities.length + 1;
+        entities.push(addAccessControl(this.validateImportedEntity({
           name: fields[0],
           entityType: fields[1],
           observations: fields[2] ? list(fields[2]) : [],
@@ -1302,7 +1367,8 @@ export class IOManager {
           lastModified: fields[4] || undefined,
           tags: fields[5] ? list(fields[5]) : undefined,
           importance: rawImportance ? Number(rawImportance) : undefined,
-        }, 'CSV', entities.length + 1));
+        }, 'CSV', position), field => (version >= ACCESS_CONTROL_VERSION
+          ? fields[7 + ACCESS_CONTROL_FIELDS.indexOf(field)] : undefined), list, 'CSV', position));
       } else {
         if (relations.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'relation');
         relations.push(this.validateImportedRelation({
@@ -1332,9 +1398,9 @@ export class IOManager {
     const keyId = graphMlFormatKeyId(head);
     const marker = keyId === undefined ? null
       : new RegExp(`<data\\s+key=["']${escapeRegExp(keyId)}["']\\s*>\\s*(\\d+)\\s*</data>`).exec(head);
-    const version = marker ? Number(marker[1]) : 1;
-    if (marker && version > FORMAT_VERSION) warnings.push(newerFormatWarning('GraphML', marker[1]));
-    const list = version >= FORMAT_VERSION ? splitList : splitListLegacy;
+    const version = marker ? Math.min(Number(marker[1]), FORMAT_VERSION) : 1;
+    if (marker && Number(marker[1]) > FORMAT_VERSION) warnings.push(newerFormatWarning('GraphML', marker[1]));
+    const list = version >= LIST_ESCAPE_VERSION ? splitList : splitListLegacy;
     // `exec` coerces `data` to a string on every call, as a non-string `data` needs; `matchAll` would not.
     const nodeRegex = /<node\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/node>/g;
     let nodeCount = 0;
@@ -1343,7 +1409,8 @@ export class IOManager {
       const [, nodeId, body] = match;
       if (++nodeCount > MAX_IMPORT_ITEMS) throw importCountError('GraphML', 'entity');
       const rawImportance = graphMlField(body, 'd5', 'importance').trim();
-      entities.push(this.validateImportedEntity({
+      const position = entities.length + 1;
+      entities.push(addAccessControl(this.validateImportedEntity({
         name: decodeXmlEntities(nodeId),
         entityType: graphMlField(body, 'd0', 'entityType', 'unknown'),
         observations: list(graphMlField(body, 'd1', 'observations')),
@@ -1351,7 +1418,8 @@ export class IOManager {
         lastModified: graphMlField(body, 'd3', 'lastModified') || undefined,
         tags: list(graphMlField(body, 'd4', 'tags')),
         importance: rawImportance ? Number(rawImportance) : undefined,
-      }, 'GraphML', entities.length + 1));
+      }, 'GraphML', position), field => (version >= ACCESS_CONTROL_VERSION
+        ? graphMlField(body, `d${6 + ACCESS_CONTROL_FIELDS.indexOf(field)}`, field) : undefined), list, 'GraphML', position));
     }
 
     const edgeRegex = /<edge\s+([^>]*?)>([\s\S]*?)<\/edge>/g;
@@ -1382,6 +1450,8 @@ export class IOManager {
   ): Promise<ImportResult> {
     checkCancellation(options?.signal, 'importGraph');
     const report = createProgressReporter(options?.onProgress);
+    // The policy decides the import as a write of the caller of `withGovernanceActor`.
+    const hooks = bindCallerActor(this.governanceHooks);
 
     const beforeGraph = await this.storage.loadGraph();
     const existingGraph = await this.storage.getGraphForMutation();
@@ -1399,6 +1469,11 @@ export class IOManager {
     for (const [i, importedEntity] of importedGraph.entities.entries()) {
       checkCancellation(options?.signal, 'importGraph');
       const existing = entitiesByName.get(importedEntity.name);
+      // A dry run asks the policy too, so its counts match a real run; a denial is listed as an error.
+      if (dryRun && hooks && !dryRunAllowed(hooks, existing, importedEntity, mergeStrategy)) {
+        result.errors.push(`Entity "${importedEntity.name}": the governance policy denies the ${existing ? 'update' : 'create'}`);
+        continue;
+      }
       if (existing) {
         mergeEntity(existing, importedEntity, mergeStrategy, dryRun, result);
       } else {
@@ -1441,9 +1516,9 @@ export class IOManager {
     report?.(createProgress(95, 100, 'saving graph'));
 
     if (!dryRun && (mergeStrategy !== 'fail' || result.errors.length === 0)) {
-      const auditEvents = preflightGovernedGraphMutation(this.governanceHooks, beforeGraph, existingGraph);
+      const auditEvents = preflightGovernedGraphMutation(hooks, beforeGraph, existingGraph);
       await this.storage.saveGraph(existingGraph);
-      fireGovernanceAudits(this.governanceHooks, auditEvents, 'IOManager');
+      fireGovernanceAudits(hooks, auditEvents, 'IOManager');
     }
 
     report?.(createProgress(100, 100, 'importGraph'));

@@ -443,7 +443,7 @@ export class WorkThreadManager {
       throw new Error(`Blocking would create a circular dependency`);
     }
 
-    const before = { ...thread };
+    const before = structuredClone(thread);
     thread.status = 'blocked';
     thread.blockedBy = [...blockedBy];
     thread.updatedAt = new Date().toISOString();
@@ -501,7 +501,7 @@ export class WorkThreadManager {
     }
 
     // Transition based on whether thread has an owner
-    const before = { ...thread };
+    const before = structuredClone(thread);
     const previousBlockers = thread.blockedBy ?? [];
     thread.status = thread.owner ? 'active' : 'open';
     thread.blockedBy = undefined;
@@ -634,7 +634,7 @@ export class WorkThreadManager {
     if (!thread) {
       throw new Error(`Thread not found: ${threadId}`);
     }
-    const before = { ...thread };
+    const before = structuredClone(thread);
     apply(thread);
     thread.updatedAt = new Date().toISOString();
     await this.persistThread(thread, before);

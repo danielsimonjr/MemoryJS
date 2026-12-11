@@ -73,7 +73,7 @@ describe('CompressionManager', () => {
     it('should only compare entities of the same type', async () => {
       await entityManager.createEntities([
         { name: 'ProjectX', entityType: 'project', observations: ['Software'] },
-        { name: 'ProjectX', entityType: 'company', observations: ['Software'] },
+        { name: 'ProjectX Inc', entityType: 'company', observations: ['Software'] },
       ]);
 
       const duplicates = await compressionManager.findDuplicates(0.7);

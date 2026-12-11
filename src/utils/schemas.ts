@@ -11,6 +11,10 @@ import { z, type ZodSchema } from './schema.js';
 import { IMPORTANCE_RANGE } from './constants.js';
 import { ValidationError } from './errors.js';
 import { contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH } from './prospectiveFireCap.js';
+import { isUtcDateTime, VISIBILITY_WINDOW_DATE_MESSAGE } from './visibilityWindow.js';
+
+/** A bound of the visibility window: a UTC date-time, because `VisibilityResolver` reads only that form. */
+const visibilityWindowDate = z.string().refine(isUtcDateTime, { message: VISIBILITY_WINDOW_DATE_MESSAGE });
 
 // ==================== Constants ====================
 
@@ -207,8 +211,8 @@ export const CreateEntitySchema = z.object({
   agentId: z.string().optional(),
   visibility: z.string().optional(),
   allowedRoles: z.array(z.string()).optional(),
-  visibleFrom: z.string().optional(),
-  visibleUntil: z.string().optional(),
+  visibleFrom: visibilityWindowDate.optional(),
+  visibleUntil: visibilityWindowDate.optional(),
   confirmationCount: z.number().optional(),
   accessCount: z.number().optional(),
   source: z.unknown().optional(),
@@ -343,8 +347,8 @@ export const UpdateEntitySchema = z.object({
   source: z.unknown().optional(),
   // η.5.5.b: visibility hierarchy expansion
   allowedRoles: z.array(z.string()).optional(),
-  visibleFrom: z.string().optional(),
-  visibleUntil: z.string().optional(),
+  visibleFrom: visibilityWindowDate.optional(),
+  visibleUntil: visibilityWindowDate.optional(),
   // SessionEntity extension (src/types/agent-memory.ts)
   startedAt: z.string().optional(),
   endedAt: z.string().optional(),

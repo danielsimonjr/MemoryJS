@@ -2,8 +2,13 @@
  * The governed write gate of the agent-side managers.
  *
  * `governStorage` returns a view of a storage whose mutating methods ask the governance hooks before they write and
- * send an audit event after the write. Every other member goes to the storage unchanged. The agent-side managers that
- * `ManagerContext` builds get such a view, so their direct storage writes obey the same policy as `EntityManager`.
+ * send an audit event after the write. The agent-side managers that `ManagerContext` builds get such a view, so their
+ * direct storage writes obey the same policy as `EntityManager`.
+ *
+ * The view has an allow-list of members. {@link GOVERNED_VIEW_INTERCEPTED} members are replaced by a gated, frozen or
+ * view-bound version. {@link GOVERNED_VIEW_FORWARDED} members go to the storage unchanged: they read, change only
+ * derived data, or manage the storage life cycle. Every other member of the storage reads as absent, so the view never
+ * hands out a database handle, a cache or a private writer, and it cannot be assigned to.
  *
  * Rules:
  * - The view reads its hooks from a source function on every write, so a later change of the hooks is seen.
@@ -19,6 +24,8 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Entity, IGraphStorage, KnowledgeGraph, Relation, ReadonlyKnowledgeGraph } from '../types/index.js';
+import type { GraphEvent } from '../types/index.js';
+import type { IGraphEventEmitter as GraphEventEmitter } from '../types/index.js';
 import {
   fireGovernanceAudits,
   preflightGovernanceUpdate,
@@ -27,7 +34,9 @@ import {
   type GovernanceHooks,
 } from './EntityManager.js';
 import { assertCreateAllowed } from './entityCreateChecks.js';
+import { deepCopyPlain, frozenCopy } from '../utils/graphCopy.js';
 import { ValidationError } from '../utils/errors.js';
+import { assertVisibilityWindow } from '../utils/visibilityWindow.js';
 import {
   GovernanceError,
   SYSTEM_WRITER_PREFIX,
@@ -40,10 +49,46 @@ export type GovernanceHooksSource = () => GovernanceHooks | undefined;
 
 const GATE = Symbol('memoryjs.governedStorage');
 
+/**
+ * The members that the view replaces: each write asks the policy, each reader returns frozen copies, and
+ * `transaction` builds its batch over the view. A member that the storage lacks (for example `deleteEntities` on
+ * PostgreSQL) is absent from the view too.
+ */
+export const GOVERNED_VIEW_INTERCEPTED = [
+  'loadGraph', 'cachedGraph', 'events', 'transaction',
+  'saveGraph', 'appendEntity', 'appendEntities', 'appendRelation', 'appendRelations',
+  'updateEntity', 'updateEntities', 'deleteEntities', 'deleteRelations', 'renameEntity',
+  'getEntityByName', 'getEntitiesByType', 'getRelationsFrom', 'getRelationsTo', 'getRelationsFor',
+  'getRelationsInGraphOrder', 'getEntitiesByContentHash', 'getSessionEntities',
+] as const;
+
+/**
+ * The members that the view forwards to the storage unchanged. None of them changes entity or relation content:
+ * they answer from a derived index or return a copy (`getGraphForMutation`), write derived data (`storeEmbedding`,
+ * `removeEmbedding`, `clearAllEmbeddings`, `compact`), or manage the life cycle (`ensureLoaded`, `flush`, `close`,
+ * `clearCache`). `graphMutex` is the write lock that the managers share.
+ */
+export const GOVERNED_VIEW_FORWARDED = [
+  'graphMutex', 'ensureLoaded', 'isLoaded', 'getGraphForMutation', 'compact', 'clearCache', 'flush', 'close',
+  'hasEntity', 'getEntityTypes', 'getLowercased', 'hasCachedRelation', 'hasRelations', 'getFilePath', 'getPendingAppends',
+  'getEntitiesByObservationWord', 'getEntitiesByAnyObservationWord', 'getEntitiesByAllObservationWords',
+  'getObservationIndexStats', 'fullTextSearch', 'simpleSearch', 'countSessionEntities',
+  'recordFilter', 'partialIndexAdvisorSnapshot',
+  'storeEmbedding', 'getEmbedding', 'loadAllEmbeddings', 'loadEmbeddingMetadata', 'removeEmbedding',
+  'clearAllEmbeddings', 'hasEmbedding', 'getEmbeddingStats',
+] as const;
+
+const FORWARDED = new Set<PropertyKey>(GOVERNED_VIEW_FORWARDED);
+const INTERCEPTED = new Set<PropertyKey>(GOVERNED_VIEW_INTERCEPTED);
+/** The members of `Object.prototype` that the view keeps, so `String(view)` and `view.hasOwnProperty` still work. */
+const OBJECT_BASICS = new Set<PropertyKey>(['toString', 'valueOf', 'toLocaleString', 'hasOwnProperty', 'isPrototypeOf', 'propertyIsEnumerable']);
+
 interface GateState {
   readonly target: IGraphStorage;
   readonly source: GovernanceHooksSource;
   readonly systemActor?: GovernanceActor;
+  /** A rollback view: its writes are audited, and the policy is not asked. */
+  readonly rollback?: boolean;
 }
 
 type Governed = IGraphStorage & { readonly [GATE]?: GateState };
@@ -95,6 +140,24 @@ export function asSystemWriter(storage: IGraphStorage, component: string): IGrap
   const state = (storage as Governed)[GATE];
   if (!state) return storage;
   return makeView({ target: state.target, source: state.source, systemActor: systemWriter(component) });
+}
+
+/**
+ * Return a view of a governed storage for the rollback of `component`. A rollback restores a state that the caller
+ * held before its own failed write, and the policy allowed that state, so the view does not ask the policy again.
+ * Each write is audited with the actor `system:<component>:rollback`. A storage that is not a governed view is
+ * returned unchanged.
+ *
+ * Use it only to put back what the same operation removed or changed a moment before.
+ *
+ * @param storage - A storage, governed or not.
+ * @param component - The name of the component that rolls back, for example `ConsolidationPipeline`.
+ * @returns The rollback view, or `storage` itself.
+ */
+export function asRollbackWriter(storage: IGraphStorage, component: string): IGraphStorage {
+  const state = (storage as Governed)[GATE];
+  if (!state) return storage;
+  return makeView({ target: state.target, source: state.source, systemActor: systemWriter(`${component}:rollback`), rollback: true });
 }
 
 /**
@@ -174,16 +237,32 @@ async function checkPlan(state: GateState, hooks: GovernanceHooks, plan: Governe
 
 /** Return the context of a write: the system actor of the view, else the caller actor, else none. */
 function currentContext(state: GateState): GovernanceWriteContext {
+  return writeContext(state.systemActor);
+}
+
+function writeContext(systemActor: GovernanceActor | undefined): GovernanceWriteContext {
   const caller = callerActor.getStore();
   // Only a governed write with hooks gets here. A caller id with the system-writer prefix is refused.
-  if (!state.systemActor && caller?.id.startsWith(SYSTEM_WRITER_PREFIX)) {
+  if (!systemActor && caller?.id.startsWith(SYSTEM_WRITER_PREFIX)) {
     throw new ValidationError(
       `Agent id '${caller.id}' is reserved: the '${SYSTEM_WRITER_PREFIX}' prefix names a system writer`,
       ['agentId:reserved-prefix'],
     );
   }
-  const actor = state.systemActor ?? caller;
+  const actor = systemActor ?? caller;
   return actor ? { actor } : {};
+}
+
+/**
+ * Return the hooks bound to the caller of the current `withGovernanceActor` call, for a manager that writes the
+ * storage itself (for example `IOManager.importGraph`). The policy then sees the caller as the actor.
+ *
+ * @param hooks - The governance hooks, or `undefined`.
+ * @returns The bound hooks, or `undefined` when `hooks` is `undefined`.
+ * @throws ValidationError - When the caller id starts with the system-writer prefix.
+ */
+export function bindCallerActor(hooks: GovernanceHooks | undefined): GovernanceHooks | undefined {
+  return hooks && bindHooks(hooks, writeContext(undefined));
 }
 
 /** Bind the write context to the hooks, so the shared preflight helpers pass it to the policy and the audit sink. */
@@ -224,12 +303,25 @@ function createEvents(hooks: GovernanceHooks, entities: readonly Entity[]): Gove
 
 function makeView(state: GateState): IGraphStorage {
   const { target } = state;
+  const guard = readGuardOf(target);
   const active = (): GovernanceHooks | undefined => {
     const hooks = state.source();
-    return hooks ? bindHooks(hooks, currentContext(state)) : undefined;
+    if (!hooks) return undefined;
+    const bound = bindHooks(hooks, currentContext(state));
+    if (state.rollback) return { audit: bound.audit };
+    // A policy hook gets a frozen copy, so a hook that changes its argument cannot change the cache.
+    const { canCreate, canUpdate, canDelete } = bound;
+    return {
+      canCreate: canCreate && (entity => canCreate(guard.entity(entity))),
+      canUpdate: canUpdate && ((entity, updates) => canUpdate(guard.entity(entity), updates)),
+      canDelete: canDelete && (entity => canDelete(guard.entity(entity))),
+      audit: bound.audit,
+    };
   };
-  const audit = (hooks: GovernanceHooks, events: GovernanceAuditEvent[]): void =>
+  const audit = (hooks: GovernanceHooks, events: GovernanceAuditEvent[]): void => {
+    guard.written();
     fireGovernanceAudits(hooks, events, 'governedStorage');
+  };
   const updatedEvent = (hooks: GovernanceHooks, name: string, updates: Partial<Entity>): GovernanceAuditEvent | undefined => {
     const before = target.getEntityByName(name);
     if (!before) return undefined;
@@ -242,7 +334,9 @@ function makeView(state: GateState): IGraphStorage {
     });
 
   const overrides: Partial<IGraphStorage> = {
+    ...guardedReaders(target, guard),
     async appendEntity(entity: Entity): Promise<void> {
+      assertVisibilityWindow(entity, entity.name);
       const hooks = active();
       if (!hooks) return target.appendEntity(entity);
       const events = createEvents(hooks, [entity]);
@@ -258,9 +352,15 @@ function makeView(state: GateState): IGraphStorage {
       audit(hooks, withAfter(events));
     },
     async updateEntity(entityName: string, updates: Partial<Entity>): Promise<boolean> {
+      // The storage keeps the lists of `updates`, so the view passes a copy: a later change of the caller's list
+      // cannot reach the cache.
+      updates = deepCopyPlain(updates);
+      // A storage that has not loaded may answer a read as not found (PostgreSQL does), so load before the check.
+      if (target.isLoaded?.() !== true) await target.ensureLoaded();
+      const current = target.getEntityByName(entityName);
+      if (current) assertVisibilityWindow({ ...current, ...updates }, entityName);
       const hooks = active();
       if (!hooks) return target.updateEntity(entityName, updates);
-      await ensureLoaded(target);
       const event = updatedEvent(hooks, entityName, updates);
       const ok = await target.updateEntity(entityName, updates);
       if (ok && event) audit(hooks, withAfter([event]));
@@ -277,13 +377,13 @@ function makeView(state: GateState): IGraphStorage {
     async renameEntity(oldName: string, newName: string): Promise<Entity> {
       const hooks = active();
       if (!target.renameEntity) throw new TypeError('renameEntity is not supported by this storage');
-      if (!hooks) return target.renameEntity(oldName, newName);
+      if (!hooks) return guard.entity(await target.renameEntity(oldName, newName));
       await ensureLoaded(target);
       const before = target.getEntityByName(oldName);
       if (before) preflightGovernanceUpdate(hooks, before, { ...before, name: newName }, { name: newName });
       const renamed = await target.renameEntity(oldName, newName);
       if (before) audit(hooks, [{ operation: 'update', entityName: oldName, before: structuredClone(before), after: structuredClone(renamed) }]);
-      return renamed;
+      return guard.entity(renamed);
     },
   };
 
@@ -311,13 +411,21 @@ function makeView(state: GateState): IGraphStorage {
   if (target.updateEntities) {
     const updateEntities = target.updateEntities.bind(target);
     overrides.updateEntities = async (batch, options) => {
+      batch = batch.map(({ name, updates }) => ({ name, updates: deepCopyPlain(updates) }));
+      if (target.isLoaded?.() !== true) await target.ensureLoaded();
+      for (const { name, updates } of batch) {
+        const current = target.getEntityByName(name);
+        if (current) assertVisibilityWindow({ ...current, ...updates }, name);
+      }
       const hooks = active();
-      if (!hooks) return updateEntities(batch, options);
-      await ensureLoaded(target);
+      if (!hooks) {
+        const result = await updateEntities(batch, options);
+        return Array.isArray(result) ? (result as Entity[]).map(e => guard.entity(e)) as typeof result : result;
+      }
       const events = batch.flatMap(({ name, updates }) => updatedEvent(hooks, name, updates) ?? []);
       const result = await updateEntities(batch, options);
       audit(hooks, withAfter(events));
-      return result;
+      return Array.isArray(result) ? (result as Entity[]).map(e => guard.entity(e)) as typeof result : result;
     };
   }
   if (target.deleteEntities) {
@@ -330,10 +438,21 @@ function makeView(state: GateState): IGraphStorage {
         const entity = target.getEntityByName(name);
         if (entity && hooks.canDelete && !hooks.canDelete(entity)) throw new GovernanceError('delete', name);
       }
+      // The delete also removes every relation of a deleted entity. A relation whose other endpoint stays is a
+      // change of that endpoint, so the policy decides it as RelationManager decides a relation delete. A denial
+      // refuses the whole delete, so no dangling relation and no partial delete remain.
+      const deleting = new Set(names);
+      const cascade = names.flatMap(name => target.getRelationsFor(name))
+        .filter(({ from, to }) => !deleting.has(from) || !deleting.has(to))
+        .map(({ from, to }) => (deleting.has(from) ? { from: to, to } : { from, to: from }));
+      const endpointEvents = relationEndpointEvents(hooks, target, cascade);
       const result = await deleteEntities(names);
-      audit(hooks, result.deletedEntities.map(entity => ({
-        operation: 'delete' as const, entityName: entity.name, before: structuredClone(entity),
-      })));
+      audit(hooks, [
+        ...result.deletedEntities.map(entity => ({
+          operation: 'delete' as const, entityName: entity.name, before: structuredClone(entity),
+        })),
+        ...withAfter(endpointEvents),
+      ]);
       return result;
     };
   }
@@ -350,14 +469,275 @@ function makeView(state: GateState): IGraphStorage {
     };
   }
 
-  return new Proxy(target, {
-    get(obj, prop) {
+  // The proxy target is an empty object with the prototype of the storage, so `instanceof` still works and no trap
+  // falls through to a field of the storage. Only the allow-list reaches the storage.
+  const shell = Object.create(Object.getPrototypeOf(target)) as IGraphStorage;
+  const owns = (prop: PropertyKey): boolean => Object.prototype.hasOwnProperty.call(overrides, prop);
+  const refuse = (): boolean => false;
+  const view: IGraphStorage = new Proxy(shell, {
+    get(_shell, prop) {
       if (prop === GATE) return state;
-      if (Object.prototype.hasOwnProperty.call(overrides, prop)) return overrides[prop as keyof IGraphStorage];
-      const value = Reflect.get(obj, prop, obj);
-      return typeof value === 'function' ? value.bind(obj) : value;
+      if (owns(prop)) return overrides[prop as keyof IGraphStorage];
+      if (prop === 'events') return target.events && frozenEvents(target.events, guard);
+      if (prop === 'cachedGraph') {
+        const live = target.cachedGraph;
+        return live && guard.graph(live);
+      }
+      // A batch of the view writes through the view, so the gate covers it.
+      if (prop === 'transaction') {
+        const transaction = Reflect.get(target, prop, target);
+        return typeof transaction === 'function' ? () => transaction.call(view) : transaction;
+      }
+      if (OBJECT_BASICS.has(prop)) return Reflect.get(Object.prototype, prop);
+      if (!FORWARDED.has(prop)) return undefined;
+      const value = Reflect.get(target, prop, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+    has: (_shell, prop) =>
+      prop === GATE || owns(prop) || ((INTERCEPTED.has(prop) || FORWARDED.has(prop)) && prop in target),
+    // A caller cannot change the view, and so cannot change a member of the storage through it.
+    set: refuse,
+    defineProperty: refuse,
+    deleteProperty: refuse,
+    setPrototypeOf: refuse,
+  });
+  return view;
+}
+
+/**
+ * The read guard of one storage. A reader of a governed view returns a frozen copy of each entity and relation, so
+ * a caller cannot change the cache in place and then save a graph that the gate compares against that same cache.
+ * The copies are kept until the storage changes the item: a storage event about the item, a new `lastModified`, or
+ * a write through a governed view drops the copy.
+ */
+interface ReadGuard {
+  entity(live: Entity): Entity;
+  relation(live: Relation): Relation;
+  graph(live: ReadonlyKnowledgeGraph): ReadonlyKnowledgeGraph;
+  /** The frozen copies of the entities of one type, kept until an entity changes; each read gets its own list. */
+  entitiesOfType(entityType: string, live: () => readonly Entity[]): Entity[];
+  /** Drop the copies after a write through a governed view, when no storage event reports that write. */
+  written(): void;
+}
+
+const readGuards = new WeakMap<IGraphStorage, ReadGuard>();
+
+function readGuardOf(target: IGraphStorage): ReadGuard {
+  const known = readGuards.get(target);
+  if (known) return known;
+  const guard = createReadGuard(target);
+  readGuards.set(target, guard);
+  return guard;
+}
+
+/** The most changed entities that a read patches into the last frozen graph; more make a full copy. */
+const MAX_PATCHED_ENTITIES = 64;
+
+function createReadGuard(target: IGraphStorage): ReadGuard {
+  type Kept<T> = { stamp: string | undefined; copy: T };
+  let entities = new WeakMap<Entity, Kept<Entity>>();
+  let relations = new WeakMap<Relation, Kept<Relation>>();
+  // The frozen graph of the last read. An event that changes one entity or adds an item marks it, and the next read
+  // patches the lists instead of copying the whole graph again.
+  type GraphCopy = {
+    live: ReadonlyKnowledgeGraph;
+    frozen: ReadonlyKnowledgeGraph;
+    changed: Set<string>;
+    relationsChanged: boolean;
+  };
+  let graphCopy: GraphCopy | null = null;
+  // Without storage events nothing tells the guard about a write by another path, so it keeps no copy.
+  const keep = target.events !== undefined;
+  const freeze = frozenCopy;
+  const byType = new Map<string, Entity[]>();
+  const clear = (): void => {
+    byType.clear();
+    entities = new WeakMap();
+    relations = new WeakMap();
+    graphCopy = null;
+  };
+  // A storage with events reports each write itself; one without them keeps no copies.
+  const written = (): void => {
+    if (keep) return;
+    clear();
+  };
+  target.events?.onAny(event => {
+    const named = event as { entityName?: unknown; entity?: { name?: unknown } };
+    const name = typeof named.entityName === 'string' ? named.entityName : named.entity?.name;
+    // A created relation is a new object and a deleted one is never read again, so no kept copy is stale.
+    if (event.type.startsWith('relation:')) {
+      if (graphCopy) graphCopy.relationsChanged = true;
+      return;
+    }
+    byType.clear();
+    if (typeof name === 'string' && event.type !== 'entity:renamed' && event.type !== 'entity:deleted') {
+      const live = target.getEntityByName(name);
+      if (live) entities.delete(live);
+      graphCopy?.changed.add(name);
+    } else clear();
+  });
+  // Each read gets its own lists of the frozen items: freezing a long list costs more than copying it.
+  const fresh = (graph: ReadonlyKnowledgeGraph): ReadonlyKnowledgeGraph =>
+    ({ entities: graph.entities.slice(), relations: graph.relations.slice() });
+  // The lists of `live`, made from the last frozen graph when only marked entities and added items differ.
+  const patched = (copy: GraphCopy, live: ReadonlyKnowledgeGraph): ReadonlyKnowledgeGraph | null => {
+    const old = copy.frozen;
+    if (live.entities.length < old.entities.length || live.relations.length < old.relations.length) return null;
+    const list = old.entities.slice();
+    for (let i = old.entities.length; i < live.entities.length; i++) list.push(guard.entity(live.entities[i]));
+    // A scan for each changed entity costs less than a name index while few entities changed.
+    if (copy.changed.size > MAX_PATCHED_ENTITIES) return null;
+    for (const name of copy.changed) {
+      const entity = target.getEntityByName(name);
+      const i = entity ? live.entities.indexOf(entity) : -1;
+      if (i >= old.entities.length) continue;
+      if (i < 0) return null;
+      list[i] = guard.entity(entity!);
+    }
+    let relationList = old.relations as Relation[];
+    if (copy.relationsChanged || live.relations.length !== old.relations.length) {
+      relationList = old.relations.slice();
+      for (let i = old.relations.length; i < live.relations.length; i++) relationList.push(guard.relation(live.relations[i]));
+      // A deleted relation shifts the list; check that every kept copy still stands for the live relation at its place.
+      for (let i = 0; i < old.relations.length; i++) {
+        const r = live.relations[i];
+        if (relations.get(r)?.copy !== old.relations[i]) return null;
+      }
+    }
+    return { entities: list, relations: relationList };
+  };
+  const guard: ReadGuard = {
+    entity(live) {
+      if (!keep) return freeze(live);
+      const kept = entities.get(live);
+      if (kept && kept.stamp === live.lastModified) return kept.copy;
+      const copy = freeze(live);
+      entities.set(live, { stamp: live.lastModified, copy });
+      return copy;
+    },
+    relation(live) {
+      if (!keep) return freeze(live);
+      const kept = relations.get(live);
+      if (kept && kept.stamp === live.lastModified) return kept.copy;
+      const copy = freeze(live);
+      relations.set(live, { stamp: live.lastModified, copy });
+      return copy;
+    },
+    graph(live) {
+      if (Object.isFrozen(live)) return live;
+      if (keep && graphCopy?.live === live) {
+        if (graphCopy.changed.size === 0 && !graphCopy.relationsChanged
+          && graphCopy.frozen.entities.length === live.entities.length
+          && graphCopy.frozen.relations.length === live.relations.length) return fresh(graphCopy.frozen);
+        const frozen = patched(graphCopy, live);
+        if (frozen) {
+          graphCopy = { live, frozen, changed: new Set(), relationsChanged: false };
+          return fresh(frozen);
+        }
+      }
+      const frozen = {
+        entities: live.entities.map(e => guard.entity(e)),
+        relations: live.relations.map(r => guard.relation(r)),
+      };
+      graphCopy = keep ? { live, frozen, changed: new Set(), relationsChanged: false } : null;
+      return fresh(frozen);
+    },
+    entitiesOfType(entityType, live) {
+      if (!keep) return live().map(e => guard.entity(e));
+      let list = byType.get(entityType);
+      if (!list) {
+        list = live().map(e => guard.entity(e));
+        byType.set(entityType, list);
+      }
+      return list.slice();
+    },
+    written,
+  };
+  return guard;
+}
+
+const frozenEventViews = new WeakMap<GraphEventEmitter, GraphEventEmitter>();
+
+/**
+ * The event emitter of a governed view. A listener gets each event with a frozen copy of its entity or relation,
+ * never the live object of the storage cache. `off` and `offAny` take the listener that `on` or `onAny` got.
+ */
+function frozenEvents(events: GraphEventEmitter, guard: ReadGuard): GraphEventEmitter {
+  const known = frozenEventViews.get(events);
+  if (known) return known;
+  type Listener = (event: GraphEvent) => void;
+  const wrapped = new WeakMap<Listener, Listener>();
+  const wrap = (listener: Listener): Listener => {
+    let w = wrapped.get(listener);
+    if (!w) {
+      w = event => {
+        const { entity, relation } = event as { entity?: Entity; relation?: Relation };
+        if (!entity && !relation) return listener(event);
+        const copy: Record<string, unknown> = { ...event };
+        if (entity) copy.entity = guard.entity(entity);
+        if (relation) copy.relation = guard.relation(relation);
+        return listener(Object.freeze(copy) as unknown as GraphEvent);
+      };
+      wrapped.set(listener, w);
+    }
+    return w;
+  };
+  const unwrap = (listener: Listener): Listener => wrapped.get(listener) ?? listener;
+  const view = new Proxy(events, {
+    get(obj, prop) {
+      switch (prop) {
+        case 'on': case 'once':
+          return (type: string, listener: Listener) => (obj[prop] as (t: string, l: Listener) => () => void).call(obj, type, wrap(listener));
+        case 'off':
+          return (type: string, listener: Listener) => (obj.off as (t: string, l: Listener) => void).call(obj, type, unwrap(listener));
+        case 'onAny':
+          return (listener: Listener) => obj.onAny(wrap(listener));
+        case 'offAny':
+          return (listener: Listener) => obj.offAny(unwrap(listener));
+        default: {
+          const value = Reflect.get(obj, prop, obj);
+          return typeof value === 'function' ? value.bind(obj) : value;
+        }
+      }
     },
   });
+  frozenEventViews.set(events, view);
+  return view;
+}
+
+/** The readers of a governed view: each returns frozen copies, never a live object of the storage cache. */
+function guardedReaders(target: IGraphStorage, guard: ReadGuard): Partial<IGraphStorage> {
+  const entityList = (list: readonly Entity[]): Entity[] => list.map(e => guard.entity(e));
+  const relationList = (list: readonly Relation[]): Relation[] => list.map(r => guard.relation(r));
+  const readers: Partial<IGraphStorage> = {
+    async loadGraph() {
+      return guard.graph(await target.loadGraph());
+    },
+    getEntityByName(name: string) {
+      const live = target.getEntityByName(name);
+      return live && guard.entity(live);
+    },
+    getEntitiesByType: (entityType: string) => guard.entitiesOfType(entityType, () => target.getEntitiesByType(entityType)),
+    getRelationsFrom: (name: string) => relationList(target.getRelationsFrom(name)),
+    getRelationsTo: (name: string) => relationList(target.getRelationsTo(name)),
+    getRelationsFor: (name: string) => relationList(target.getRelationsFor(name)),
+  };
+  if (target.getRelationsInGraphOrder) {
+    readers.getRelationsInGraphOrder = (name: string) => relationList(target.getRelationsInGraphOrder!(name));
+  }
+  if (target.getEntitiesByContentHash) {
+    readers.getEntitiesByContentHash = (hash: string) => {
+      const found = target.getEntitiesByContentHash!(hash);
+      return Array.isArray(found) ? entityList(found) : found.then(entityList);
+    };
+  }
+  if (target.getSessionEntities) {
+    readers.getSessionEntities = (sessionId, options) => {
+      const found = target.getSessionEntities!(sessionId, options);
+      return Array.isArray(found) ? entityList(found) : found.then(entityList);
+    };
+  }
+  return readers;
 }
 
 async function ensureLoaded(storage: IGraphStorage): Promise<void> {
