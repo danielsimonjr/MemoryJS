@@ -118,7 +118,7 @@ Full example: [`examples/01-quick-start.ts`](examples/01-quick-start.ts)
 
 Call `await ctx.closeAsync()` when you are done. When the promise resolves, nothing that the context itself started in the background is still pending: no late write comes from a listener, a timer, a column-store mirror or a fire-and-forget call. The close stops the schedulers and dream engines that run when it is called; one that is started after the call is not stopped. The promise never rejects, and every call returns the same promise. `ctx.close()` starts the same close and returns at once.
 
-A call that you make after the close is your call. It behaves as it did after `close()` in 6.0.0, per backend. `closeAsync({ timeoutMs })` bounds the wait (default `MEMORY_CLOSE_TIMEOUT_MS`, else 30 000 ms): at the bound it logs each writer that is still pending by name, closes the storage and resolves.
+A call that you make after the close is your call: the context neither refuses it nor waits for it. `closeAsync({ timeoutMs })` bounds the wait (default `MEMORY_CLOSE_TIMEOUT_MS`, else 30 000 ms): at the bound it logs each writer that is still pending by name, closes the storage and resolves.
 
 ## Core Concepts
 

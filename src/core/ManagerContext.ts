@@ -462,11 +462,13 @@ export class ManagerContext {
   }
 
   /**
-   * Closes the context and returns at once. It starts the work of {@link closeAsync}, and it also closes a
-   * storage that keeps file handles (SQLite) in this call, as before. Use `await ctx.closeAsync()` to know when
-   * the background work of the context has ended.
+   * Closes the context and returns at once. It starts the work of {@link closeAsync}, and it closes a storage
+   * that keeps file handles (SQLite) in this call, on each call. The drain of {@link closeAsync} then does not
+   * close the storage again. Use `await ctx.closeAsync()` to know when the background work of the context has
+   * ended.
    */
   close(): void {
+    this.#closeCalled = true;
     void this.closeAsync();
     if (this.#holdsFileHandles()) void this.#closeStorageNow();
   }
@@ -498,6 +500,9 @@ export class ManagerContext {
 
   /** The one promise of {@link closeAsync}. ES-private, so no subclass field can collide with it. */
   #closing?: Promise<void>;
+
+  /** True after a call of `close()`, which closes the storage itself. */
+  #closeCalled = false;
 
   /** Does the synchronous part of the close, then returns the bounded drain. */
   #startClose(timeoutMs: number): Promise<void> {
@@ -531,7 +536,7 @@ export class ManagerContext {
         logger.warn('ManagerContext.closeAsync() reached its time bound; the storage closes now', { pending, timeoutMs });
       }
       // A mirror resync reads the storage, so a storage that keeps handles closes after the sidecars.
-      if (this.#holdsFileHandles()) await this.#closeStorageNow();
+      if (this.#holdsFileHandles() && !this.#closeCalled) await this.#closeStorageNow();
     });
   }
 
@@ -540,7 +545,7 @@ export class ManagerContext {
     return !(this.storage instanceof GraphStorage);
   }
 
-  /** Call the storage `close`, as `close()` did before; a throw goes to the logger. */
+  /** Call the storage `close`; a throw goes to the logger. */
   #closeStorageNow(): Promise<void> {
     const storage = this.storage as unknown as { close?: () => Promise<void> | void };
     try {
@@ -602,8 +607,8 @@ async function settleWithin(writers: Record<string, Promise<unknown>>, timeoutMs
   );
   let timer: ReturnType<typeof setTimeout> | undefined;
   const bound = new Promise<void>((resolve) => {
+    // A referenced timer: a wait on a pure promise chain must still reach the bound and log.
     timer = setTimeout(resolve, timeoutMs);
-    timer.unref?.();
   });
   await Promise.race([all, bound]);
   clearTimeout(timer);

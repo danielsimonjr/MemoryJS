@@ -9,6 +9,7 @@ import { existsSync, readdirSync, rmSync } from 'fs';
 import { dirname, join } from 'path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import { AccessTracker } from '../../../src/agent/AccessTracker.js';
+import { TransitionLedger } from '../../../src/core/TransitionLedger.js';
 import { AuditLog } from '../../../src/features/AuditLog.js';
 import { JsonlColumnStore } from '../../../src/core/columns/JsonlColumnStore.js';
 import { logger } from '../../../src/utils/logger.js';
@@ -139,8 +140,8 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
     it('a never-settling ledger line', async () => {
       vi.stubEnv('MEMORY_TRANSITION_LEDGER', 'true');
       const { ctx } = open();
-      const ledger = ctx.transitionLedger! as unknown as { writeLine(line: string): Promise<void> };
-      ledger.writeLine = never;
+      vi.spyOn(TransitionLedger.prototype, 'append').mockImplementation(never);
+      void ctx.transitionLedger;
       await ctx.entityManager.createEntities([{ name: 'a', entityType: 't', observations: [] }]);
       expect(await closeAtBound(ctx)).toEqual(['transition ledger appends']);
     });

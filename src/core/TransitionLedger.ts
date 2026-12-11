@@ -97,9 +97,9 @@ export class TransitionLedger {
   private events: TransitionEvent[] = [];
   private readonly filePath: string;
   /** Appends that `attachToEmitter` listeners started and that have not settled. */
-  private readonly pendingAppends = new Set<Promise<TransitionEvent>>();
+  readonly #pendingAppends = new Set<Promise<TransitionEvent>>();
   /** Tail of the chain of file writes, so lines reach the file in the order of the `append` calls. */
-  private writeChain: Promise<void> = Promise.resolve();
+  #writeChain: Promise<void> = Promise.resolve();
   /** True after the events were read from the file. */
   private loaded = false;
 
@@ -138,7 +138,7 @@ export class TransitionLedger {
     this.events.push(fullEvent);
 
     try {
-      await this.serialized(() => this.writeLine(JSON.stringify(fullEvent) + '\n'));
+      await this.#serialized(() => this.#writeLine(JSON.stringify(fullEvent) + '\n'));
     } catch (error) {
       // Memory holds only the events that are on disk: a failed line leaves memory too.
       const at = this.events.indexOf(fullEvent);
@@ -154,14 +154,14 @@ export class TransitionLedger {
    * land in either order, and a compaction that rewrites the file must not overtake an append.
    * A failed write does not stop the writes after it.
    */
-  private serialized(job: () => Promise<void>): Promise<void> {
-    const run = this.writeChain.then(job);
-    this.writeChain = run.catch(() => undefined);
+  #serialized(job: () => Promise<void>): Promise<void> {
+    const run = this.#writeChain.then(job);
+    this.#writeChain = run.catch(() => undefined);
     return run;
   }
 
   /** Append one line to the file. A missing folder is made once. */
-  private async writeLine(line: string): Promise<void> {
+  async #writeLine(line: string): Promise<void> {
     try {
       await fs.appendFile(this.filePath, line, 'utf-8');
     } catch (error: unknown) {
@@ -287,7 +287,7 @@ export class TransitionLedger {
 
     if (removed > 0) {
       const content = this.events.map(e => JSON.stringify(e)).join('\n');
-      await this.serialized(() => fs.writeFile(this.filePath, content ? content + '\n' : '', 'utf-8'));
+      await this.#serialized(() => fs.writeFile(this.filePath, content ? content + '\n' : '', 'utf-8'));
     }
 
     return removed;
@@ -354,7 +354,7 @@ export class TransitionLedger {
    * @returns A promise that never rejects: a failed append goes to the `onError` handler.
    */
   async flush(): Promise<void> {
-    while (this.pendingAppends.size > 0) await Promise.allSettled([...this.pendingAppends]);
+    while (this.#pendingAppends.size > 0) await Promise.allSettled([...this.#pendingAppends]);
   }
 
   /**
@@ -369,8 +369,8 @@ export class TransitionLedger {
     const unsubscribers: (() => void)[] = [];
     const handleAppend = (event: Omit<TransitionEvent, 'id' | 'timestamp'>) => {
       const pending = this.append(event);
-      this.pendingAppends.add(pending);
-      const settle = (): void => { this.pendingAppends.delete(pending); };
+      this.#pendingAppends.add(pending);
+      const settle = (): void => { this.#pendingAppends.delete(pending); };
       pending.then(settle, settle);
       pending.catch((err) => {
         if (onError) onError(err);

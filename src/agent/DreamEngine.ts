@@ -218,7 +218,7 @@ export class DreamEngine extends EventEmitter {
   private running = false;
   private intervalId?: ReturnType<typeof setInterval>;
   /** Scheduled cycles that started and have not settled. */
-  private readonly scheduledRuns: IntervalRunState = { running: false };
+  readonly #scheduledRuns: IntervalRunState = { running: false };
 
   // ==================== Construction ====================
 
@@ -268,7 +268,7 @@ export class DreamEngine extends EventEmitter {
     this.intervalId = setInterval(() => {
       // A throwing listener or onError callback must not become an unhandled rejection.
       trackIntervalRun(
-        this.scheduledRuns,
+        this.#scheduledRuns,
         this.runDreamCycle().catch((error: unknown) => {
           logger.error('[DreamEngine] Scheduled dream cycle failed:', error);
         }),
@@ -319,7 +319,7 @@ export class DreamEngine extends EventEmitter {
    * @returns A promise that never rejects.
    */
   whenIdle(): Promise<void> {
-    return whenIntervalIdle(this.scheduledRuns);
+    return whenIntervalIdle(this.#scheduledRuns);
   }
 
   /**
