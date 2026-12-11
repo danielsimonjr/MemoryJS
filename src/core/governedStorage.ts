@@ -19,6 +19,8 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Entity, IGraphStorage, KnowledgeGraph, Relation, ReadonlyKnowledgeGraph } from '../types/index.js';
+import type { GraphEvent } from '../types/index.js';
+import type { IGraphEventEmitter as GraphEventEmitter } from '../types/index.js';
 import {
   fireGovernanceAudits,
   preflightGovernanceUpdate,
@@ -245,13 +247,21 @@ function createEvents(hooks: GovernanceHooks, entities: readonly Entity[]): Gove
 
 function makeView(state: GateState): IGraphStorage {
   const { target } = state;
+  const guard = readGuardOf(target);
   const active = (): GovernanceHooks | undefined => {
     const hooks = state.source();
     if (!hooks) return undefined;
     const bound = bindHooks(hooks, currentContext(state));
-    return state.rollback ? { audit: bound.audit } : bound;
+    if (state.rollback) return { audit: bound.audit };
+    // A policy hook gets a frozen copy, so a hook that changes its argument cannot change the cache.
+    const { canCreate, canUpdate, canDelete } = bound;
+    return {
+      canCreate: canCreate && (entity => canCreate(guard.entity(entity))),
+      canUpdate: canUpdate && ((entity, updates) => canUpdate(guard.entity(entity), updates)),
+      canDelete: canDelete && (entity => canDelete(guard.entity(entity))),
+      audit: bound.audit,
+    };
   };
-  const guard = readGuardOf(target);
   const audit = (hooks: GovernanceHooks, events: GovernanceAuditEvent[]): void => {
     guard.written();
     fireGovernanceAudits(hooks, events, 'governedStorage');
@@ -304,13 +314,13 @@ function makeView(state: GateState): IGraphStorage {
     async renameEntity(oldName: string, newName: string): Promise<Entity> {
       const hooks = active();
       if (!target.renameEntity) throw new TypeError('renameEntity is not supported by this storage');
-      if (!hooks) return target.renameEntity(oldName, newName);
+      if (!hooks) return guard.entity(await target.renameEntity(oldName, newName));
       await ensureLoaded(target);
       const before = target.getEntityByName(oldName);
       if (before) preflightGovernanceUpdate(hooks, before, { ...before, name: newName }, { name: newName });
       const renamed = await target.renameEntity(oldName, newName);
       if (before) audit(hooks, [{ operation: 'update', entityName: oldName, before: structuredClone(before), after: structuredClone(renamed) }]);
-      return renamed;
+      return guard.entity(renamed);
     },
   };
 
@@ -339,12 +349,15 @@ function makeView(state: GateState): IGraphStorage {
     const updateEntities = target.updateEntities.bind(target);
     overrides.updateEntities = async (batch, options) => {
       const hooks = active();
-      if (!hooks) return updateEntities(batch, options);
+      if (!hooks) {
+        const result = await updateEntities(batch, options);
+        return Array.isArray(result) ? (result as Entity[]).map(e => guard.entity(e)) as typeof result : result;
+      }
       await ensureLoaded(target);
       const events = batch.flatMap(({ name, updates }) => updatedEvent(hooks, name, updates) ?? []);
       const result = await updateEntities(batch, options);
       audit(hooks, withAfter(events));
-      return result;
+      return Array.isArray(result) ? (result as Entity[]).map(e => guard.entity(e)) as typeof result : result;
     };
   }
   if (target.deleteEntities) {
@@ -392,6 +405,7 @@ function makeView(state: GateState): IGraphStorage {
     get(obj, prop) {
       if (prop === GATE) return state;
       if (Object.prototype.hasOwnProperty.call(overrides, prop)) return overrides[prop as keyof IGraphStorage];
+      if (prop === 'events') return obj.events && frozenEvents(obj.events, guard);
       if (prop === 'cachedGraph') {
         const live = obj.cachedGraph;
         return live && guard.graph(live);
@@ -493,6 +507,55 @@ function createReadGuard(target: IGraphStorage): ReadGuard {
     written,
   };
   return guard;
+}
+
+const frozenEventViews = new WeakMap<GraphEventEmitter, GraphEventEmitter>();
+
+/**
+ * The event emitter of a governed view. A listener gets each event with a frozen copy of its entity or relation,
+ * never the live object of the storage cache. `off` and `offAny` take the listener that `on` or `onAny` got.
+ */
+function frozenEvents(events: GraphEventEmitter, guard: ReadGuard): GraphEventEmitter {
+  const known = frozenEventViews.get(events);
+  if (known) return known;
+  type Listener = (event: GraphEvent) => void;
+  const wrapped = new WeakMap<Listener, Listener>();
+  const wrap = (listener: Listener): Listener => {
+    let w = wrapped.get(listener);
+    if (!w) {
+      w = event => {
+        const { entity, relation } = event as { entity?: Entity; relation?: Relation };
+        if (!entity && !relation) return listener(event);
+        const copy: Record<string, unknown> = { ...event };
+        if (entity) copy.entity = guard.entity(entity);
+        if (relation) copy.relation = guard.relation(relation);
+        return listener(Object.freeze(copy) as unknown as GraphEvent);
+      };
+      wrapped.set(listener, w);
+    }
+    return w;
+  };
+  const unwrap = (listener: Listener): Listener => wrapped.get(listener) ?? listener;
+  const view = new Proxy(events, {
+    get(obj, prop) {
+      switch (prop) {
+        case 'on': case 'once':
+          return (type: string, listener: Listener) => (obj[prop] as (t: string, l: Listener) => () => void).call(obj, type, wrap(listener));
+        case 'off':
+          return (type: string, listener: Listener) => (obj.off as (t: string, l: Listener) => void).call(obj, type, unwrap(listener));
+        case 'onAny':
+          return (listener: Listener) => obj.onAny(wrap(listener));
+        case 'offAny':
+          return (listener: Listener) => obj.offAny(unwrap(listener));
+        default: {
+          const value = Reflect.get(obj, prop, obj);
+          return typeof value === 'function' ? value.bind(obj) : value;
+        }
+      }
+    },
+  });
+  frozenEventViews.set(events, view);
+  return view;
 }
 
 /** The readers of a governed view: each returns frozen copies, never a live object of the storage cache. */
