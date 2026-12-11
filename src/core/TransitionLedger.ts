@@ -96,6 +96,8 @@ export interface TransitionFilter {
 export class TransitionLedger {
   private events: TransitionEvent[] = [];
   private readonly filePath: string;
+  /** Appends that `attachToEmitter` listeners started and that have not settled. */
+  private readonly pendingAppends = new Set<Promise<TransitionEvent>>();
   /** True after the events were read from the file. */
   private loaded = false;
 
@@ -318,6 +320,19 @@ export class TransitionLedger {
   // ==================== Event Emitter Integration ====================
 
   /**
+   * Wait until every append that an `attachToEmitter` listener started has settled.
+   *
+   * A listener cannot return a promise to the code that emitted the event, so a caller that must
+   * not lose a ledger line, or must remove the ledger folder next, awaits this first. A listener
+   * that is already detached still has its started appends counted.
+   *
+   * @returns A promise that never rejects: a failed append goes to the `onError` handler.
+   */
+  async flush(): Promise<void> {
+    while (this.pendingAppends.size > 0) await Promise.allSettled([...this.pendingAppends]);
+  }
+
+  /**
    * Attach the ledger to a GraphEventEmitter to automatically record
    * all entity, relation, and observation state changes.
    *
@@ -328,7 +343,11 @@ export class TransitionLedger {
   attachToEmitter(emitter: GraphEventEmitter, onError?: (error: unknown) => void): () => void {
     const unsubscribers: (() => void)[] = [];
     const handleAppend = (event: Omit<TransitionEvent, 'id' | 'timestamp'>) => {
-      this.append(event).catch((err) => {
+      const pending = this.append(event);
+      this.pendingAppends.add(pending);
+      const settle = (): void => { this.pendingAppends.delete(pending); };
+      pending.then(settle, settle);
+      pending.catch((err) => {
         if (onError) onError(err);
       });
     };

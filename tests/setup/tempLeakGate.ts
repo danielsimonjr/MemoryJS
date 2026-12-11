@@ -9,7 +9,8 @@
  * most likely made it.
  *
  * Environment:
- * - `MEMORYJS_TEMP_LEAK_IGNORE`: comma-separated name prefixes the gate skips.
+ * - `MEMORYJS_TEMP_LEAK_IGNORE`: comma-separated name prefixes the gate skips, besides the `tsx-` folder
+ *   of the `tsx` loader.
  * - `MEMORYJS_TEST_RUN_STALE_HOURS`: age in hours after which setup removes the run folder of an
  *   earlier run that did not finish (default 24).
  */
@@ -23,11 +24,15 @@ const RUN_DIR_PREFIX = 'memoryjs-testrun-';
 const DEFAULT_STALE_HOURS = 24;
 const TEMP_VARS = ['TMPDIR', 'TEMP', 'TMP'] as const;
 
+/** Folders that a tool of the run owns, not a test: the `tsx` loader keeps its cache and pipes in `tsx-<user>`. */
+const TOOL_PREFIXES = ['tsx-'];
+
 function ignorePrefixes(): string[] {
-  return (process.env.MEMORYJS_TEMP_LEAK_IGNORE ?? '')
+  const extra = (process.env.MEMORYJS_TEMP_LEAK_IGNORE ?? '')
     .split(',')
     .map((p) => p.trim())
     .filter((p) => p.length > 0);
+  return [...TOOL_PREFIXES, ...extra];
 }
 
 /** Remove run folders of earlier runs that did not finish. */

@@ -53,9 +53,9 @@ export class KnowledgeGovernanceFacade {
     this.deps = deps;
   }
 
-  /** Wait for the pending governance audit appends; nothing to wait for when the manager was never built. */
+  /** Wait for the pending governance audit appends and ledger appends; nothing to wait for in a member that was never built. */
   async flushAudits(): Promise<void> {
-    await this._governanceManager?.flushAudits();
+    await Promise.all([this._governanceManager?.flushAudits(), this._transitionLedger?.flush()]);
   }
 
   get governanceManager(): GovernanceManager {

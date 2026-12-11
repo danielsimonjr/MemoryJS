@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { promises as fs } from 'fs';
+import { existsSync, promises as fs } from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import { TransitionLedger } from '../../../src/core/TransitionLedger.js';
@@ -24,6 +24,8 @@ describe('TransitionLedger', () => {
   });
 
   afterEach(async () => {
+    // An append that a listener started can still be writing; wait for it before the folder goes.
+    await ledger.flush();
     await fs.rm(tempDir, { recursive: true, force: true });
   });
 
@@ -348,6 +350,36 @@ describe('TransitionLedger', () => {
       ledger.attachToEmitter(emitter);
     });
 
+    it('flush waits for the appends that the listeners started', async () => {
+      const ledgerFile = path.join(tempDir, 'memory.ledger.jsonl');
+      emitter.emitEntityCreated({ name: 'Alice', entityType: 'person', observations: [] });
+      // The listener returns before the file write ends, so nothing is on disk yet.
+      expect(existsSync(ledgerFile)).toBe(false);
+
+      await ledger.flush();
+
+      const lines = (await fs.readFile(ledgerFile, 'utf-8')).trim().split('\n');
+      expect(lines).toHaveLength(1);
+      expect(JSON.parse(lines[0]!)).toMatchObject({ entityId: 'Alice', field: 'entity' });
+    });
+
+    it('flush resolves at once when no append is pending', async () => {
+      await expect(ledger.flush()).resolves.toBeUndefined();
+    });
+
+    it('flush never rejects: a failed append reaches onError and flush still resolves', async () => {
+      const blocker = path.join(tempDir, 'blocker');
+      await fs.writeFile(blocker, 'a file where the ledger folder should be');
+      const broken = new TransitionLedger(path.join(blocker, 'memory.jsonl'));
+      const errors: unknown[] = [];
+      broken.attachToEmitter(emitter, (err) => errors.push(err));
+
+      emitter.emitEntityCreated({ name: 'Bob', entityType: 'person', observations: [] });
+      await expect(broken.flush()).resolves.toBeUndefined();
+
+      expect(errors).toHaveLength(1);
+    });
+
     it('should capture entity:created events', async () => {
       emitter.emitEntityCreated({
         name: 'Alice',
@@ -358,7 +390,7 @@ describe('TransitionLedger', () => {
       });
 
       // Wait for async append
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -375,7 +407,7 @@ describe('TransitionLedger', () => {
         { importance: 5 }
       );
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -392,7 +424,7 @@ describe('TransitionLedger', () => {
         { importance: 5, lastModified: '2024-01-01T00:00:00Z' }
       );
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       // Should only have 1 event (importance), not 2
       expect(ledger.size).toBe(1);
@@ -407,7 +439,7 @@ describe('TransitionLedger', () => {
         importance: 8,
       });
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -423,7 +455,7 @@ describe('TransitionLedger', () => {
         relationType: 'works_at',
       });
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -435,7 +467,7 @@ describe('TransitionLedger', () => {
     it('should capture relation:deleted events', async () => {
       emitter.emitRelationDeleted('Alice', 'TechCorp', 'works_at');
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -447,7 +479,7 @@ describe('TransitionLedger', () => {
     it('should not record observation:added directly (DES-3: entity:updated is the source)', async () => {
       emitter.emitObservationAdded('Alice', ['Loves TypeScript', 'Plays piano']);
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(0);
     });
@@ -455,7 +487,7 @@ describe('TransitionLedger', () => {
     it('should not record observation:deleted directly (DES-3: entity:updated is the source)', async () => {
       emitter.emitObservationDeleted('Alice', ['Outdated info']);
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(0);
     });
@@ -467,7 +499,7 @@ describe('TransitionLedger', () => {
         { observations: ['Loves TypeScript'] }
       );
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -487,13 +519,13 @@ describe('TransitionLedger', () => {
       const unsub = ledger2.attachToEmitter(emitter2);
 
       emitter2.emitEntityCreated({ name: 'Test', entityType: 'test', observations: [] });
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger2.flush();
       expect(ledger2.size).toBe(1);
 
       unsub();
 
       emitter2.emitEntityCreated({ name: 'Test2', entityType: 'test', observations: [] });
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger2.flush();
       expect(ledger2.size).toBe(1); // No new event captured
     });
   });

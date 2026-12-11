@@ -451,8 +451,9 @@ export class ManagerContext {
   }
 
   /**
-   * Wait until every governance audit append that a write started has settled. Call it before `close()` when the
-   * audit file or its folder goes away next; `close()` itself does not wait.
+   * Wait until every governance audit append and every transition ledger append that a write started has settled.
+   * Call it before `close()` when the audit file, the ledger file or their folder goes away next; `close()` itself
+   * does not wait.
    *
    * @returns A promise that never rejects.
    */
