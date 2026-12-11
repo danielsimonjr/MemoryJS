@@ -7,6 +7,7 @@ import { IncomingMessage } from 'node:http';
 import { Socket } from 'node:net';
 import { RestRouter, type RestRequest, type RestResponse } from '../../../src/adapters/RestRouter.js';
 import { ApiKeyAuthMiddleware } from '../../../src/adapters/ApiKeyAuthMiddleware.js';
+import { RateLimiter } from '../../../src/adapters/RateLimiter.js';
 import { APIKeyStore } from '../../../src/security/APIKeyStore.js';
 import type { ManagerContext } from '../../../src/core/ManagerContext.js';
 import { logger } from '../../../src/utils/logger.js';
@@ -103,5 +104,28 @@ describe('S1: one canonical path for the scope lookup and the router', () => {
     const router = new RestRouter(ctx).get('/e/:name', (req) => ({ status: 200, body: { name: req.params.name, path: req.path } }));
     const res = await router.dispatch(request({ path: '/e/a%2Fb/' }));
     expect(res).toEqual({ status: 200, body: { name: 'a/b', path: '/e/a%2Fb' } });
+  });
+});
+
+describe('S2: the router is the only writer of req.auth', () => {
+  it('drops a caller-supplied auth on an unauthenticated router (handler and limiter key)', async () => {
+    const rateLimiter = new RateLimiter({ capacity: 1, refillPerSecond: 0 });
+    const router = new RestRouter(ctx, { allowUnauthenticated: true, rateLimiter })
+      .get('/who', (req) => ({ status: 200, body: { auth: req.auth ?? null } }));
+    const forged = (keyId: string) =>
+      request({ path: '/who', clientAddress: '192.0.2.1', auth: { keyId, scopes: [], projectIds: ['p'] } });
+    expect(await router.dispatch(forged('k1'))).toEqual({ status: 200, body: { auth: null } });
+    expect((await router.dispatch(forged('k2'))).status).toBe(429);
+  });
+
+  it('replaces a caller-supplied auth with the key of the request', async () => {
+    const store = new APIKeyStore();
+    const key = store.issue({ scopes: ['entities:read'], projectIds: ['mine'] }).plaintext;
+    const router = new RestRouter(ctx, { auth: new ApiKeyAuthMiddleware({ store }) })
+      .get('/who', (req) => ({ status: 200, body: { projectIds: req.auth?.projectIds ?? null } }));
+    const res = await router.dispatch(
+      request({ path: '/who', headers: { authorization: `Bearer ${key}` }, auth: { keyId: 'x', scopes: ['*'] } }),
+    );
+    expect(res).toEqual({ status: 200, body: { projectIds: ['mine'] } });
   });
 });

@@ -51,7 +51,8 @@ export interface RestRequest {
   /**
    * Authenticated principal, attached by the router when an
    * {@link ApiKeyAuthMiddleware} is configured (Sec9). Absent on
-   * unauthenticated routers.
+   * unauthenticated routers. The router is the only writer: `dispatch`
+   * and `serve` drop a value that the caller puts here.
    */
   auth?: AuthContext;
   /**
@@ -279,7 +280,10 @@ export class RestRouter {
   private authorize(req: RestRequest): RestRequest | RestResponse {
     const path = canonicalPath(req.path);
     if (path instanceof HttpInputError) return errorResponse(path);
+    // The router is the only writer of `auth`: a caller-supplied value must not choose the
+    // tenancy scope or the limiter bucket.
     req = { ...req, path };
+    delete req.auth;
     const client = req.clientAddress ? `addr:${clientBucket(req.clientAddress)}` : undefined;
     if (this.auth) {
       const outcome = this.auth.authenticate(req);
