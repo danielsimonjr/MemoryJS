@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1203,
+  "totalFiles": 1205,
   "byDisposition": {
     "reachable": 436,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 728,
+    "test": 730,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 440,
-    "tests": 728,
+    "tests": 730,
     "tools": 12,
     "config": 3
   },
@@ -1894,7 +1894,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 506
+      "loc": 507
     },
     {
       "file": "src/core/mmap/FsReadMmapBackend.ts",
@@ -2020,7 +2020,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 467
+      "loc": 486
     },
     {
       "file": "src/features/amr/AmrCodec.ts",
@@ -3304,11 +3304,18 @@
       "loc": 25
     },
     {
+      "file": "tests/helpers/tempLeaks.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 70
+    },
+    {
       "file": "tests/helpers/tempStorage.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 96
+      "loc": 100
     },
     {
       "file": "tests/integration/agent/access-tracking.test.ts",
@@ -3665,7 +3672,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 35
+      "loc": 79
     },
     {
       "file": "tests/test-utils/inject-flush-failure.ts",
@@ -4120,7 +4127,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 84
+      "loc": 86
     },
     {
       "file": "tests/unit/agent/DreamEngine.test.ts",
@@ -4953,7 +4960,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 79
+      "loc": 81
     },
     {
       "file": "tests/unit/agent/ProspectiveMemoryManager.conditional.test.ts",
@@ -5695,7 +5702,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 99
+      "loc": 113
     },
     {
       "file": "tests/unit/core/context/LazyGetters.freshness-temporal.test.ts",
@@ -5821,7 +5828,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 133
+      "loc": 135
     },
     {
       "file": "tests/unit/core/governed-view-surface.test.ts",
@@ -6108,7 +6115,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 203
+      "loc": 217
     },
     {
       "file": "tests/unit/core/ObservationManager.test.ts",
@@ -6395,7 +6402,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 521
+      "loc": 553
     },
     {
       "file": "tests/unit/core/update-entity-prospective-fields.test.ts",
@@ -6893,6 +6900,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 330
+    },
+    {
+      "file": "tests/unit/helpers/tempLeaks.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 55
     },
     {
       "file": "tests/unit/lint-rules/lint-rules.test.ts",

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `TransitionLedger.flush()` waits for the appends that `attachToEmitter` listeners start. A listener cannot return a promise, so no caller could wait for a ledger write. An append that began before its folder was removed found the folder missing, made it again and wrote into it. `ManagerContext.flushAudits()` now waits for the ledger appends as well as the governance audit appends.
+- Test gate: each run writes into its own temp folder (`TMPDIR`, `TEMP` and `TMP` point at it), so a second run on the same machine cannot add an entry to the first run. The gate lists every entry that remains, not only three name prefixes, and names the test file that most likely made each one. `makeTempDir` puts the test file name into the folder name. `MEMORYJS_TEMP_LEAK_PREFIXES` is gone; `MEMORYJS_TEMP_LEAK_IGNORE` lists name prefixes to skip, and the `tsx` loader folder is skipped by default.
+- Tests: the ledger tests and three governance tests wait for pending ledger and audit appends before the storage closes and the folder is removed. The ledger tests wait with `flush()` in place of a 50 ms sleep.
+
 ## [6.0.0] - 2026-12-11
 
 ### Breaking
