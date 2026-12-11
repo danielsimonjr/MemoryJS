@@ -50,20 +50,6 @@ export class GovernanceError extends KnowledgeGraphError {
 // ==================== Policy ====================
 
 /**
- * Governance policy that controls which operations are permitted.
- *
- * All methods are optional. When a method is not provided, the
- * corresponding operation is permitted by default.
- *
- * @example
- * ```typescript
- * const policy: GovernancePolicy = {
- *   canCreate: (entity) => entity.entityType !== 'restricted',
- *   canDelete: (entity) => (entity.importance ?? 0) < 8,
- * };
- * ```
- */
-/**
  * The identity on whose behalf a governed write runs.
  *
  * - `caller`: a write for a caller-supplied identity, for example the `agentId` of a working memory.
@@ -89,6 +75,29 @@ export interface GovernanceWriteContext {
   actor?: GovernanceActor;
 }
 
+/**
+ * Governance policy that controls which operations are permitted.
+ *
+ * All methods are optional. When a method is not provided, the
+ * corresponding operation is permitted by default.
+ *
+ * @example
+ * ```typescript
+ * const policy: GovernancePolicy = {
+ *   canCreate: (entity) => entity.entityType !== 'restricted',
+ *   canDelete: (entity) => (entity.importance ?? 0) < 8,
+ * };
+ * ```
+ *
+ * Each check gets a {@link GovernanceWriteContext} as its last argument for a write of an agent-side manager. A
+ * policy targets the system writers by the `system` kind or the {@link SYSTEM_WRITER_PREFIX} of the actor id:
+ *
+ * ```typescript
+ * const policy: GovernancePolicy = {
+ *   canDelete: (entity, context) => context?.actor?.kind === 'system',
+ * };
+ * ```
+ */
 export interface GovernancePolicy {
   /** Return false to block creation of this entity. `context` carries the actor of an agent-manager write. */
   canCreate?: (entity: Omit<Entity, 'createdAt' | 'lastModified'>, context?: GovernanceWriteContext) => boolean;
