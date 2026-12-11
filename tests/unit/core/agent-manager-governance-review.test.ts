@@ -184,6 +184,17 @@ describe('governed write gate: atomicity and actor integrity', () => {
     expect((await ctx.storage.loadGraph()).entities).toEqual([]);
   });
 
+  it('SessionCheckpoint: a deny-update policy refuses the checkpoint and leaves the session unchanged', async () => {
+    const ctx = fresh();
+    const am = ctx.agentMemory();
+    const session = await am.sessionManager.startSession({});
+    const before = structuredClone((await ctx.storage.loadGraph()).entities.find(e => e.name === session.name));
+    ctx.governanceManager.setPolicy({ canUpdate: () => false });
+    await expect(am.checkpointSession(session.name)).rejects.toBeInstanceOf(GovernanceError);
+    const after = (await ctx.storage.loadGraph()).entities.find(e => e.name === session.name);
+    expect(after).toEqual(before);
+  });
+
   it('SQLite backend: the governed view denies, allows, audits and keeps the visibility fields after a reopen', async () => {
     const file = path.join(tmpDir, `s-${counter++}.db`);
     const ctx = new ManagerContext({ storagePath: file, storageType: 'sqlite' });
