@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.1.0] - 2026-12-11
+
 ### Added
 
 - `ManagerContext.closeAsync({ timeoutMs? })` closes the context and returns one promise. At once it stops the decay and consolidation schedulers and the dream engines that run (also those of a replaced agent memory manager or dream engine that still ran). The promise settles after the background work that the context started: the cycles of those schedulers and engines that already ran, the fire-and-forget writes of the agent memory managers, the storage writes that were called before the call (on JSONL, SQLite and PostgreSQL), the disposal of owned procedural graphs, the observation column-store mirror writes, the governance audit appends and the transition ledger appends. Then the storage closes, also when `close()` was called before or after. The promise never rejects, and every call returns the same promise. The wait has a bound: `timeoutMs` when it is a finite number at or above 0, else `MEMORY_CLOSE_TIMEOUT_MS` when it is a strict decimal integer, else 30 000 ms; a bound above 2^31 - 1 ms is clamped to it. The storage close is inside the bound. At the bound the close logs each pending step by name, starts the storage close and resolves. A call after the close is the caller's call: the context neither refuses it nor waits for it. The README section "Lifetime of a context" states the rule.
