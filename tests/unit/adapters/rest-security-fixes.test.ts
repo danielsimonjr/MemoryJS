@@ -186,6 +186,29 @@ describe('S7 and S8: header names in any letter case, malformed header values', 
     expect(joined).toEqual({ status: 200, body: { accept: 'a, b' } });
   });
 
+  it('serve on a real socket refuses a repeated credential header', async () => {
+    const http = await import('node:http');
+    const net = await import('node:net');
+    const { router, key } = setup();
+    const server = http.createServer((q, s) => void router.serve(q, s));
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const port = (server.address() as import('node:net').AddressInfo).port;
+    const send = (head: string): Promise<string> =>
+      new Promise((resolve) => {
+        const c = net.connect(port, '127.0.0.1', () => c.write(`GET /x HTTP/1.1\r\nHost: h\r\nConnection: close\r\n${head}\r\n\r\n`));
+        let data = '';
+        c.on('data', (b) => (data += b));
+        c.on('close', () => resolve(data.split('\r\n')[0]!));
+      });
+    try {
+      expect(await send(`Authorization: Bearer ${key}\r\nAuthorization: Bearer other`)).toContain(' 400 ');
+      expect(await send(`X-Api-Key: ${key}\r\nX-Api-Key: other`)).toContain(' 400 ');
+      expect(await send(`Authorization: Bearer ${key}`)).not.toContain(' 400 ');
+    } finally {
+      await new Promise((r) => server.close(r));
+    }
+  });
+
   it('checks the size of the same body that the handler gets', async () => {
     let reads = 0;
     const big = 'x'.repeat(64);
@@ -220,6 +243,13 @@ describe('S6: a request target that new URL refuses', () => {
     expect((await serve(router, 'GET', '*')).status).toBe(400);
     expect((await serve(router, 'GET', 'x')).status).toBe(400);
     expect((await serve(router, 'GET', 'http://host.example/x?a=1')).status).toBe(200);
+  });
+
+  it('the authority of an absolute-form target ends at ?, # or /', async () => {
+    const router = new RestRouter(ctx).get('/x', () => ({ status: 200, body: null }));
+    expect((await serve(router, 'GET', 'http://host.example?/x')).status).toBe(404);
+    expect((await serve(router, 'GET', 'http://host.example#/x')).status).toBe(404);
+    expect((await serve(router, 'GET', 'http://host.example:8080/x')).status).toBe(200);
   });
 });
 

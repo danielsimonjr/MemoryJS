@@ -1079,8 +1079,20 @@ matcher and the handler all get this same value. The rules:
   Bad percent-encoding gets 400.
 - Letter case does not change. Route matching is case-sensitive, so compare
   paths case-sensitively in a custom `requiredScopes` mapping.
+- A path parameter is decoded once: `/entities/a%2Fb` names `a/b` and
+  `/entities/a%252Fb` names `a%2Fb`.
+- An entity with the name `.` or `..` cannot be read or deleted through
+  `/entities/:name`, because that segment gets 400. `POST /entities` still
+  creates such a name. `GET /entities` lists it. Use the library API
+  (`ctx.entityManager`) to read or delete it.
+- Unicode is not normalized: a composed and a decomposed spelling of a name
+  are different names, as in storage.
+- A malformed path gets 400 before authentication and before the
+  pre-authentication budget. The 400 depends on the path text only, so it
+  shows nothing about routes or entities.
 
-**Request headers.** `dispatch` accepts header names in any letter case and
+**Request headers.** `serve` reads the raw header list, so it sees each copy
+of a repeated header. `dispatch` accepts header names in any letter case and
 gives handlers lowercase names. A repeated value is joined with `, `. A
 repeated or non-string `authorization` or `x-api-key` header gets 400: the
 router does not pick one copy, because it cannot tell which copy a proxy

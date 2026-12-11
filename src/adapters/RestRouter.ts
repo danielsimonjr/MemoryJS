@@ -547,8 +547,8 @@ export class RestRouter {
         params: {},
         query,
         body: null,
-        // The authorization step checks and lowercases the raw headers, as for dispatch.
-        headers: req.headers as Record<string, string>,
+        // The authorization step checks and lowercases the headers, as for dispatch.
+        headers: distinctHeaders(req) as Record<string, string>,
         clientAddress: req.socket?.remoteAddress,
       };
       // Reject unauthorized requests before buffering or parsing their body.
@@ -713,6 +713,27 @@ function normalizeHeaders(raw: unknown): Record<string, string> | HttpInputError
   return out;
 }
 
+/**
+ * Headers of an incoming message with each copy of a repeated header kept. Node keeps only the
+ * first `Authorization` and joins a repeated `X-Api-Key` into one value, so the router reads the raw
+ * header list. A message without a raw list gives its `headers` object.
+ *
+ * @param req - Incoming message.
+ * @returns Header values: a string, or an array for a repeated header.
+ */
+function distinctHeaders(req: IncomingMessage): Record<string, string | string[]> {
+  const raw = req.rawHeaders;
+  if (!Array.isArray(raw) || raw.length === 0) return req.headers as Record<string, string | string[]>;
+  const out: Record<string, string | string[]> = Object.create(null);
+  for (let i = 0; i + 1 < raw.length; i += 2) {
+    const name = raw[i]!.toLowerCase();
+    const value = raw[i + 1]!;
+    const prev = out[name];
+    out[name] = prev === undefined ? value : Array.isArray(prev) ? [...prev, value] : [prev, value];
+  }
+  return out;
+}
+
 /** Outcome of the router's authorization step. */
 type Authorization = { ok: true; req: RestRequest } | { ok: false; response: RestResponse };
 
@@ -768,8 +789,11 @@ function canonicalPath(raw: unknown): string | HttpInputError {
 function splitTarget(target: string): { path: string; query: string } {
   let rest = target;
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(rest)) {
-    const start = rest.indexOf('/', rest.indexOf('//') + 2);
-    rest = start < 0 ? '/' : rest.slice(start);
+    // The authority ends at the first `/`, `?` or `#` (RFC 3986); what follows is the path.
+    const after = rest.indexOf('//') + 2;
+    const end = rest.slice(after).search(/[/?#]/);
+    rest = end < 0 ? '/' : rest.slice(after + end);
+    if (!rest.startsWith('/')) rest = `/${rest}`;
   }
   const hash = rest.indexOf('#');
   if (hash >= 0) rest = rest.slice(0, hash);
