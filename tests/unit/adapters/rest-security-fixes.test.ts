@@ -1,0 +1,107 @@
+/**
+ * Security and correctness fixes of the REST router, the auth middleware and the limiter.
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { IncomingMessage } from 'node:http';
+import { Socket } from 'node:net';
+import { RestRouter, type RestRequest, type RestResponse } from '../../../src/adapters/RestRouter.js';
+import { ApiKeyAuthMiddleware } from '../../../src/adapters/ApiKeyAuthMiddleware.js';
+import { APIKeyStore } from '../../../src/security/APIKeyStore.js';
+import type { ManagerContext } from '../../../src/core/ManagerContext.js';
+import { logger } from '../../../src/utils/logger.js';
+
+const ctx = {} as ManagerContext;
+
+function request(partial: Partial<RestRequest>): RestRequest {
+  return { method: 'GET', path: '/', params: {}, query: {}, body: null, headers: {}, ...partial };
+}
+
+async function serve(
+  router: RestRouter,
+  method: string,
+  url: string,
+  headers: Record<string, string | string[]> = {},
+  chunks: string[] = [],
+): Promise<{ status: number; body: unknown }> {
+  const req = new IncomingMessage(new Socket());
+  req.method = method;
+  req.url = url;
+  req.headers = headers as never;
+  for (const chunk of chunks) req.push(Buffer.from(chunk));
+  req.push(null);
+  const output = { statusCode: 0, headersSent: false, setHeader: vi.fn(), getHeader: vi.fn(), end: vi.fn() };
+  try {
+    await router.serve(req, output as never);
+    const raw = output.end.mock.calls[0]?.[0] as string | undefined;
+    return { status: output.statusCode, body: raw === undefined ? null : JSON.parse(raw) };
+  } finally {
+    req.destroy();
+  }
+}
+
+let errorSpy: ReturnType<typeof vi.spyOn>;
+let warnSpy: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
+  warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
+});
+afterEach(() => {
+  errorSpy.mockRestore();
+  warnSpy.mockRestore();
+});
+
+describe('S1: one canonical path for the scope lookup and the router', () => {
+  const mappings = {
+    prefix: (_m: string, p: string): readonly string[] => (p.startsWith('/admin') ? ['admin'] : []),
+    exact: (_m: string, p: string): readonly string[] => (p === '/admin/x' ? ['admin'] : []),
+  };
+  const variants = [
+    '//admin/x', '/admin/x/', '/admin//x', '/admin/./x', '/a/../admin/x', '/%2e%2e/admin/x',
+    '/admin%2Fx', '/ADMIN/x', '/admin/x?q=1', '/%61dmin/x', '/admin/%2E/x',
+  ];
+
+  function setup(mapping: keyof typeof mappings) {
+    const store = new APIKeyStore();
+    const user = store.issue({ scopes: [] }).plaintext;
+    const admin = store.issue({ scopes: ['admin'] }).plaintext;
+    const auth = new ApiKeyAuthMiddleware({ store, requiredScopes: mappings[mapping] });
+    const router = new RestRouter(ctx, { auth }).get('/admin/x', () => ({ status: 200, body: { ok: true } }));
+    return { router, user: `Bearer ${user}`, admin: `Bearer ${admin}` };
+  }
+
+  for (const mapping of ['prefix', 'exact'] as const) {
+    for (const path of variants) {
+      it(`${mapping} mapping: ${path} never reaches the admin route without the scope (dispatch)`, async () => {
+        const { router, user } = setup(mapping);
+        const res = await router.dispatch(request({ path, headers: { authorization: user } }));
+        expect([400, 403, 404]).toContain(res.status);
+      });
+      it(`${mapping} mapping: ${path} never reaches the admin route without the scope (serve)`, async () => {
+        const { router, user } = setup(mapping);
+        const res = await serve(router, 'GET', path, { authorization: user });
+        expect([400, 403, 404]).toContain(res.status);
+      });
+    }
+    it(`${mapping} mapping: equivalent spellings reach the route with the scope`, async () => {
+      const { router, admin } = setup(mapping);
+      for (const path of ['/admin/x', '//admin/x', '/admin/x/', '/admin//x', '/%61dmin/x']) {
+        expect((await router.dispatch(request({ path, headers: { authorization: admin } }))).status).toBe(200);
+        expect((await serve(router, 'GET', path, { authorization: admin })).status).toBe(200);
+      }
+    });
+  }
+
+  it('dot segments and encoded separators in a dispatch path get 400', async () => {
+    const router = new RestRouter(ctx).get('/a/:b', () => ({ status: 200, body: null }));
+    for (const path of ['/a/./b', '/a/../b', '/a/%2e%2E', '/a/b?x=1', '/a/b#f', 'a/b', '']) {
+      expect((await router.dispatch(request({ path }))).status, path).toBe(400);
+    }
+  });
+
+  it('an encoded slash stays inside one parameter', async () => {
+    const router = new RestRouter(ctx).get('/e/:name', (req) => ({ status: 200, body: { name: req.params.name, path: req.path } }));
+    const res = await router.dispatch(request({ path: '/e/a%2Fb/' }));
+    expect(res).toEqual({ status: 200, body: { name: 'a/b', path: '/e/a%2Fb' } });
+  });
+});

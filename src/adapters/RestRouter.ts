@@ -34,6 +34,11 @@ export type RestMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 /** Framework-agnostic request envelope. */
 export interface RestRequest {
   method: RestMethod;
+  /**
+   * Request path, without a query string. The router replaces it with its canonical form before
+   * authentication (see {@link canonicalPath}), so the scope mapping, `onReject`, the route
+   * matcher and the handler all see the same value.
+   */
   path: string;
   /** Path parameters extracted by the router (e.g. `{ name: 'alice' }`). */
   params: Record<string, string>;
@@ -272,6 +277,9 @@ export class RestRouter {
    * rejection response.
    */
   private authorize(req: RestRequest): RestRequest | RestResponse {
+    const path = canonicalPath(req.path);
+    if (path instanceof HttpInputError) return errorResponse(path);
+    req = { ...req, path };
     const client = req.clientAddress ? `addr:${clientBucket(req.clientAddress)}` : undefined;
     if (this.auth) {
       const outcome = this.auth.authenticate(req);
@@ -506,9 +514,9 @@ export class RestRouter {
   async serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       const method = (req.method ?? 'GET').toUpperCase() as RestMethod;
-      const url = new URL(req.url ?? '/', 'http://localhost');
+      const target = splitTarget(req.url ?? '/');
       const query: Record<string, string> = Object.create(null);
-      for (const [k, v] of url.searchParams) query[k] = v;
+      for (const [k, v] of new URLSearchParams(target.query)) query[k] = v;
       const headers: Record<string, string> = {};
       for (const [k, v] of Object.entries(req.headers)) {
         if (typeof v === 'string') headers[k.toLowerCase()] = v;
@@ -517,7 +525,7 @@ export class RestRouter {
 
       const restReq: RestRequest = {
         method,
-        path: url.pathname,
+        path: target.path,
         params: {},
         query,
         body: null,
@@ -630,17 +638,72 @@ function matchPath(pattern: string, path: string): Record<string, string> | null
   for (let i = 0; i < patternParts.length; i++) {
     const pat = patternParts[i]!;
     const seg = pathParts[i]!;
+    // The path is canonical (see canonicalPath), so each segment decodes without error.
+    const value = decodeURIComponent(seg);
     if (pat.startsWith(':')) {
-      try {
-        params[pat.slice(1)] = decodeURIComponent(seg);
-      } catch {
-        throw new HttpInputError(400, 'Invalid URL encoding');
-      }
-    } else if (pat !== seg) {
+      params[pat.slice(1)] = value;
+    } else if (pat !== value) {
       return null;
     }
   }
   return params;
+}
+
+/** Characters that `encodeURIComponent` escapes but a path segment may hold literally (RFC 3986 pchar). */
+const SEGMENT_LITERALS = /%(24|26|2B|2C|3B|3D|3A|40)/g;
+
+/**
+ * Canonical form of a request path. The router computes it once, before authentication, and gives
+ * the same value to the scope mapping, `onReject`, the route matcher and the handler, so the
+ * three can never disagree about which route a request reaches.
+ *
+ * Rule: the path starts with `/` and holds no `?` or `#`. Empty segments are dropped (repeated
+ * and trailing slashes collapse). Each segment is percent-decoded and encoded again in one
+ * spelling, so `%61` becomes `a` and an encoded slash stays `%2F` inside its segment. A segment
+ * that decodes to `.` or `..` is refused, because the router does not resolve dot segments.
+ * Letter case is kept: route matching is case-sensitive, so a scope mapping must compare
+ * case-sensitively as well.
+ *
+ * @param raw - Path as received.
+ * @returns The canonical path, or the 400 error to answer.
+ */
+function canonicalPath(raw: unknown): string | HttpInputError {
+  if (typeof raw !== 'string' || !raw.startsWith('/') || /[?#]/.test(raw)) {
+    return new HttpInputError(400, 'Invalid request path');
+  }
+  const segments: string[] = [];
+  for (const segment of raw.split('/')) {
+    if (segment === '') continue;
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(segment);
+    } catch {
+      return new HttpInputError(400, 'Invalid URL encoding');
+    }
+    if (decoded === '.' || decoded === '..') return new HttpInputError(400, 'Invalid request path');
+    segments.push(encodeURIComponent(decoded).replace(SEGMENT_LITERALS, (m) => decodeURIComponent(m)));
+  }
+  return `/${segments.join('/')}`;
+}
+
+/**
+ * Split an HTTP request target into its path and query string without resolving it. An
+ * absolute-form target (`http://host/path`) keeps only its path and query. A target that is
+ * neither gives a path that {@link canonicalPath} refuses.
+ *
+ * @param target - `IncomingMessage.url`.
+ * @returns The raw path and the query string (without `?`).
+ */
+function splitTarget(target: string): { path: string; query: string } {
+  let rest = target;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(rest)) {
+    const start = rest.indexOf('/', rest.indexOf('//') + 2);
+    rest = start < 0 ? '/' : rest.slice(start);
+  }
+  const hash = rest.indexOf('#');
+  if (hash >= 0) rest = rest.slice(0, hash);
+  const q = rest.indexOf('?');
+  return q < 0 ? { path: rest, query: '' } : { path: rest.slice(0, q), query: rest.slice(q + 1) };
 }
 
 class HttpInputError extends Error {
