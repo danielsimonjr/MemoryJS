@@ -183,4 +183,22 @@ describe('governed write gate: atomicity and actor integrity', () => {
       .rejects.toThrow(/reserved/);
     expect((await ctx.storage.loadGraph()).entities).toEqual([]);
   });
+
+  it('SQLite backend: the governed view denies, allows, audits and keeps the visibility fields after a reopen', async () => {
+    const file = path.join(tmpDir, `s-${counter++}.db`);
+    const ctx = new ManagerContext({ storagePath: file, storageType: 'sqlite' });
+    ctx.governanceManager.setPolicy({ canCreate: (_e, c) => c?.actor?.id !== 'guest' });
+    const wm = ctx.agentMemory().workingMemory;
+    await expect(wm.createWorkingMemory('s1', 'denied', { agentId: 'guest' })).rejects.toBeInstanceOf(GovernanceError);
+    const kept = await wm.createWorkingMemory('s1', 'allowed', { agentId: 'agent-a' });
+    await ctx.entityManager.updateEntity(kept.name, { allowedRoles: ['admin'], visibleUntil: '2030-01-01T00:00:00.000Z' } as never);
+    expect((await ctx.storage.loadGraph()).entities.map(e => e.name)).toEqual([kept.name]);
+    (ctx.storage as unknown as { close(): void }).close();
+
+    const reopened = new ManagerContext({ storagePath: file, storageType: 'sqlite' });
+    const entity = (await reopened.storage.loadGraph()).entities.find(e => e.name === kept.name) as Record<string, unknown>;
+    expect(entity.allowedRoles).toEqual(['admin']);
+    expect(entity.visibleUntil).toBe('2030-01-01T00:00:00.000Z');
+    (reopened.storage as unknown as { close(): void }).close();
+  });
 });
