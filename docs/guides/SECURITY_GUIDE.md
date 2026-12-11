@@ -1139,6 +1139,21 @@ headers. The router reads no forwarded-address header.
 drop a value that the caller sets, also on an unauthenticated router. A
 caller cannot choose its project scope or its rate-limit bucket.
 
+**Request input.** A handler gets `params`, `query` and `body` as separate
+fields. The router never merges them, so a key in the body or the query cannot
+replace a path parameter. Identity comes only from `req.auth`.
+
+- `params` holds exactly the parameters of the matched route, in an object
+  without a prototype. A caller `params` value for the same name must equal
+  the path value, else 400. The router drops any other caller key.
+- `query` is a copy that holds own string values and has no prototype. A
+  string array is joined with `,`, as `serve` joins a repeated key. A value of
+  another type gets 400.
+- A reserved key (`__proto__`, `constructor`, `prototype`) in the query, or at
+  any depth in the body, gets 400. A body nested deeper than 64 levels gets
+  400.
+- The default routes cap `limit` at 200.
+
 **Request budgets.**
 
 - With `auth` set, failed authentications consume a per-address budget
