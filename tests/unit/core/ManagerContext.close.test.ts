@@ -6,9 +6,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
+import { ProceduralGraphManager } from '../../../src/agent/procedural/graph/ProceduralGraphManager.js';
+import { logger } from '../../../src/utils/logger.js';
 import { cleanupTempDirs, makeTempDir } from '../../helpers/tempStorage.js';
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   cleanupTempDirs();
 });
@@ -61,5 +64,95 @@ describe('ManagerContext.close', () => {
     const { ctx } = openContext();
     await ctx.close();
     await expect(ctx.close()).resolves.toBeUndefined();
+  });
+
+  it('waits for the agent memory write that registerAgent started', async () => {
+    const { ctx, dir } = openContext();
+    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
+    ctx.agentMemory().registerAgent('agent_close', { name: 'Closer', type: 'llm', trustLevel: 0.5, capabilities: ['read'] });
+
+    await ctx.close();
+    expect(readFileSync(join(dir, 'memory.jsonl'), 'utf-8')).toContain('agent_close');
+    rmSync(dir, { recursive: true, force: true });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(existsSync(dir)).toBe(false);
+  });
+
+  it('waits for the agent memory writes of a manager that agentMemory(config) replaced', async () => {
+    const { ctx, dir } = openContext();
+    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
+    ctx.agentMemory().registerAgent('agent_old', { name: 'Old', type: 'llm', trustLevel: 0.5, capabilities: ['read'] });
+    ctx.agentMemory({});
+
+    await ctx.close();
+
+    expect(readFileSync(join(dir, 'memory.jsonl'), 'utf-8')).toContain('agent_old');
+  });
+
+  it('settles a storage write that was already started before the folder goes away', async () => {
+    const { ctx, dir } = openContext();
+    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
+    const started = ctx.entityManager.createEntities([{ name: 'Bob', entityType: 'person', observations: [] }]);
+
+    await ctx.close();
+    rmSync(dir, { recursive: true, force: true });
+    await started.catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(existsSync(dir)).toBe(false);
+  });
+
+  it('refuses a write after it resolves and makes no folder, on the JSONL storage', async () => {
+    const { ctx, dir } = openContext();
+    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
+    await ctx.close();
+    rmSync(dir, { recursive: true, force: true });
+
+    await expect(ctx.entityManager.createEntities([{ name: 'Late', entityType: 'person', observations: [] }])).rejects.toThrow(/closed/);
+    await expect(ctx.relationManager.createRelations([{ from: 'Alice', to: 'Late', relationType: 'knows' }])).rejects.toThrow();
+    await expect(ctx.observationManager.addObservations([{ entityName: 'Alice', contents: ['late'] }])).rejects.toThrow();
+
+    expect(existsSync(dir)).toBe(false);
+  });
+
+  it('makes no audit file after it resolves, with governance on', async () => {
+    vi.stubEnv('MEMORY_GOVERNANCE_ENABLED', 'true');
+    const { ctx, dir } = openContext();
+    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
+    await ctx.close();
+    rmSync(dir, { recursive: true, force: true });
+
+    await ctx.entityManager.createEntities([{ name: 'Late', entityType: 'person', observations: [] }]).catch(() => undefined);
+    await ctx.flushAudits();
+
+    expect(existsSync(dir)).toBe(false);
+  });
+
+  it('waits for the disposal of an owned procedural graph', async () => {
+    const { ctx } = openContext();
+    let disposed = false;
+    vi.spyOn(ProceduralGraphManager.prototype, 'dispose').mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      disposed = true;
+    });
+    await ctx.createProceduralGraph({ backing: { type: 'memory' } });
+
+    await ctx.close();
+
+    expect(disposed).toBe(true);
+  });
+
+  it('reports a ledger append that fails through the logger and does not reject', async () => {
+    vi.stubEnv('MEMORY_TRANSITION_LEDGER', 'true');
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const { ctx, dir } = openContext();
+    ctx.transitionLedger!.append = () => Promise.reject(new Error('disk full'));
+    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
+
+    await expect(ctx.close()).resolves.toBeUndefined();
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('TransitionLedger append failed'), expect.objectContaining({ error: 'disk full' }));
+    expect(existsSync(dir)).toBe(true);
   });
 });

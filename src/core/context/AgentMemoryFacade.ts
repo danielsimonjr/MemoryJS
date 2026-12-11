@@ -86,9 +86,23 @@ export class AgentMemoryFacade {
     this.deps = deps;
   }
 
+  /**
+   * Wait until the fire-and-forget writes of every agent memory manager that this facade built have settled,
+   * including those of a manager that `agentMemory(config)` replaced. Builds nothing.
+   *
+   * @returns A promise that never rejects.
+   */
+  async whenIdle(): Promise<void> {
+    await Promise.all([this._retiredIdle, this._agentMemory?.whenIdle()]);
+  }
+
+  /** Settles when the writes that replaced managers had in flight have settled. */
+  private _retiredIdle: Promise<void> = Promise.resolve();
+
   /** Builds the manager when none exists or `config` is truthy; a rebuild drops every cache that captured the old one. */
   agentMemory(config?: AgentMemoryConfig): AgentMemoryManager {
     if (!this._agentMemory || config) {
+      if (this._agentMemory) this._retiredIdle = Promise.all([this._retiredIdle, this._agentMemory.whenIdle()]).then(() => undefined);
       this._agentMemory = new AgentMemoryManager(this.deps.storage, config);
       this._memoryEngine = undefined;
       this._memoryBackend = undefined;

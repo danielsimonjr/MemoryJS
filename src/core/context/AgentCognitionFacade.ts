@@ -113,16 +113,21 @@ export class AgentCognitionFacade {
       : sidecarPath(this.deps.storage.getFilePath(), '-procedural-graph', type === 'sqlite' ? '.db' : '.jsonl');
   }
 
-  /** Starts a detached `dispose()` on every owned procedural graph; a failure is logged, never unhandled. */
-  close(): void {
-    for (const manager of this._proceduralGraphManagers) {
+  /**
+   * Starts `dispose()` on every owned procedural graph at once.
+   *
+   * @returns A promise that settles when every disposal has settled. It never rejects: a failure is logged.
+   */
+  close(): Promise<void> {
+    const disposals = this._proceduralGraphManagers.map((manager) =>
       manager.dispose().catch((error: unknown) => {
         logger.warn('ProceduralGraphManager.dispose() failed during ManagerContext.close()', {
           error: error instanceof Error ? error.message : String(error),
         });
-      });
-    }
+      }),
+    );
     this._proceduralGraphManagers = [];
+    return Promise.all(disposals).then(() => undefined);
   }
 
   get eventManager(): EventManager {

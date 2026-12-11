@@ -462,27 +462,41 @@ export class ManagerContext {
   }
 
   /**
-   * Disposes owned procedural graphs, detaches the Bloom pre-screener and the ledger listeners, and closes
-   * storage (the JSONL storage has no `close`). All of that happens before `close()` returns, so a caller that
-   * does not await the result still has the storage handle released. Then the returned promise waits for the
-   * background writes that go to sidecar files: governance audit appends, ledger appends and observation
-   * column-store mirror writes. After it resolves no ledger write starts, and a ledger append that was
-   * pending does not recreate a folder that the caller removed. Idempotent; stops no timers.
+   * Stops the context and waits for the background writes that it started. The SQLite storage holds file handles,
+   * so it closes before `close()` returns, and a caller that does not await the result still has the handles
+   * released. The JSONL storage holds no handle and closes last, because the writes that the context started
+   * still use it.
    *
-   * Writes that go through the storage itself (`AgentMemoryManager.registerAgent` and `recordAccess`) are not
-   * waited for here; await `agentMemory().whenIdle()` before `close()` when the context has agent memory writes.
+   * The returned promise settles after: the fire-and-forget writes of the agent memory managers
+   * (`registerAgent`, `recordAccess`, the dream cycle that ends a session), the writes that hold or queue for the
+   * JSONL storage lock, the disposal of owned procedural graphs, governance audit appends, observation
+   * column-store mirror writes and transition ledger appends. Then the ledger stops listening and refuses an
+   * append. From then on the JSONL storage refuses a write with an error, and no write of the context creates a
+   * file or a folder. A write that starts before the promise settles is accepted, and is waited for when it is
+   * one of the writes above. Idempotent; stops no timers.
    *
-   * @returns A promise that never rejects.
+   * @returns A promise that never rejects. A failed sidecar write goes to the logger.
    */
   close(): Promise<void> {
-    this.knowledgeFacade.close();
-    this.cognitionFacade.close();
+    const disposed = this.cognitionFacade.close();
     const hadBloomScreener = this.infra.peekBloomPreScreener() !== null;
     this.infra.close();
     if (hadBloomScreener) this.searchFacade.close();
     const storage = this.storage as unknown as { close?: () => void };
-    if (typeof storage?.close === 'function') storage.close();
-    return Promise.all([this.flushAudits(), this.observationManager.drainShadowWrites()]).then(() => undefined);
+    if (this.holdsFileHandles() && typeof storage?.close === 'function') storage.close();
+    return this.settleWrites(disposed);
+  }
+
+  /** True for a storage that keeps file handles open (SQLite); the JSONL storage opens a file per write. */
+  private holdsFileHandles(): boolean {
+    return !(this.storage instanceof GraphStorage);
+  }
+
+  private async settleWrites(disposed: Promise<void>): Promise<void> {
+    await this.memoryFacade.whenIdle();
+    if (!this.holdsFileHandles()) await this.storage.close();
+    await Promise.all([disposed, this.observationManager.drainShadowWrites(), this.flushAudits()]);
+    this.knowledgeFacade.close();
   }
 
   // ==================== Test probes: peek without building ====================
