@@ -107,6 +107,41 @@ describe('S1: one canonical path for the scope lookup and the router', () => {
   });
 });
 
+describe('C1: repeated query keys are comma-joined', () => {
+  it('serve joins ?q=a&q=b as a,b', async () => {
+    const router = new RestRouter(ctx).get('/q', (req) => ({ status: 200, body: req.query }));
+    expect(await serve(router, 'GET', '/q?q=a&q=b&r=1')).toEqual({ status: 200, body: { q: 'a,b', r: '1' } });
+  });
+});
+
+describe('C2: JSON media type', () => {
+  const router = () => new RestRouter(ctx).post('/b', (req) => ({ status: 200, body: { body: req.body } }));
+  it.each(['application/json', 'Application/JSON', 'application/json; charset=utf-8', 'application/merge-patch+json', ' APPLICATION/LD+JSON ;q=1'])(
+    '%s is parsed', async (type) => {
+      expect(await serve(router(), 'POST', '/b', { 'content-type': type }, ['{"a":1}'])).toEqual({ status: 200, body: { body: { a: 1 } } });
+    },
+  );
+  it.each(['text/notjsonreally', 'text/plain', 'application/jsonx', 'json', 'application/x-json-stream'])('%s is not parsed', async (type) => {
+    expect(await serve(router(), 'POST', '/b', { 'content-type': type }, ['{"a":1}'])).toEqual({ status: 200, body: { body: null } });
+  });
+});
+
+describe('C3: expected client errors are not logged at error level', () => {
+  it('413, 400 bad JSON and 400 bad URL encoding log at warn; a 500 logs at error', async () => {
+    const router = new RestRouter(ctx, { maxBodyBytes: 4 })
+      .post('/b', () => ({ status: 200, body: null }))
+      .get('/e/:n', () => ({ status: 200, body: null }))
+      .get('/boom', () => { throw new Error('boom'); });
+    const json = { 'content-type': 'application/json' };
+    expect((await serve(router, 'POST', '/b', json, ['{"a":12345}'])).status).toBe(413);
+    expect((await serve(router, 'POST', '/b', json, ['{x'])).status).toBe(400);
+    expect((await router.dispatch(request({ path: '/e/%E0%A4%A' }))).status).toBe(400);
+    expect(errorSpy).not.toHaveBeenCalled();
+    expect((await router.dispatch(request({ path: '/boom' }))).status).toBe(500);
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('S7 and S8: header names in any letter case, malformed header values', () => {
   function setup() {
     const store = new APIKeyStore();

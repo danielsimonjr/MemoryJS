@@ -320,8 +320,9 @@ export class RestRouter {
         const enriched: RestRequest = { ...req, params: { ...req.params, ...params } };
         return await route.handler(enriched, this.ctx);
       } catch (err) {
-        logger.error(`[RestRouter] ${route.method} ${route.pattern} threw:`, err);
-        return errorResponse(err);
+        const response = errorResponse(err);
+        logFailure(response, `[RestRouter] ${route.method} ${route.pattern} threw:`, err);
+        return response;
       }
     }
     return notFound();
@@ -571,9 +572,9 @@ export class RestRouter {
       }
       res.end(JSON.stringify(restRes.body));
     } catch (err) {
-      logger.error('[RestRouter.serve] unhandled error:', err);
+      const response = errorResponse(err);
+      logFailure(response, '[RestRouter.serve] request failed:', err);
       if (!res.headersSent) {
-        const response = errorResponse(err);
         res.statusCode = response.status;
         // A rejected body may be unread. Close after sending the response.
         res.setHeader('connection', 'close');
@@ -847,6 +848,12 @@ function clientBucket(address: string): string {
     return [groups[6]! >> 8, groups[6]! & 255, groups[7]! >> 8, groups[7]! & 255].join('.');
   }
   return `${groups.slice(0, 4).map((g) => g.toString(16)).join(':')}::/64`;
+}
+
+/** Log a failed request: error level for a 5xx, warn level for an expected 4xx. */
+function logFailure(response: RestResponse, message: string, err: unknown): void {
+  if (response.status >= 500) logger.error(message, err);
+  else logger.warn(message, err);
 }
 
 function notFound(): RestResponse {
