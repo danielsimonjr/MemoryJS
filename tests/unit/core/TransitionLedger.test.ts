@@ -390,6 +390,31 @@ describe('TransitionLedger', () => {
       expect(JSON.parse(lines[0]!)).toMatchObject({ entityId: 'Alice', field: 'entity' });
     });
 
+    it('close detaches the listeners, so an event after it starts no append', async () => {
+      const errors: unknown[] = [];
+      const closing = new TransitionLedger(path.join(tempDir, 'closing.jsonl'));
+      closing.attachToEmitter(emitter, (err) => errors.push(err));
+
+      closing.close();
+      closing.close();
+      emitter.emitEntityCreated({ name: 'Late', entityType: 'person', observations: [] });
+      await closing.flush();
+
+      expect(errors).toEqual([]);
+      expect(closing.size).toBe(0);
+    });
+
+    it('an append that is in flight when the ledger closes does not make a missing folder', async () => {
+      const gone = path.join(tempDir, 'gone');
+      const closing = new TransitionLedger(path.join(gone, 'memory.jsonl'));
+
+      const started = closing.append({ entityId: 'A', field: 'f', from: 1, to: 2 });
+      closing.close();
+
+      await expect(started).rejects.toThrow(/ENOENT/);
+      expect(existsSync(gone)).toBe(false);
+    });
+
     it('flush resolves at once when no append is pending', async () => {
       await expect(ledger.flush()).resolves.toBeUndefined();
     });

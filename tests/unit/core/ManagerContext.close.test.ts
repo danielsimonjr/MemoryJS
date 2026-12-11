@@ -7,6 +7,8 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import { ProceduralGraphManager } from '../../../src/agent/procedural/graph/ProceduralGraphManager.js';
+import { AccessTracker } from '../../../src/agent/AccessTracker.js';
+import { JsonlColumnStore } from '../../../src/core/columns/JsonlColumnStore.js';
 import { logger } from '../../../src/utils/logger.js';
 import { cleanupTempDirs, makeTempDir } from '../../helpers/tempStorage.js';
 
@@ -77,6 +79,37 @@ describe('ManagerContext.close', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
 
     expect(existsSync(dir)).toBe(false);
+  });
+
+  it('waits for an agent memory write that reaches the storage after close() was called', async () => {
+    const { ctx, dir } = openContext();
+    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
+    vi.spyOn(AccessTracker.prototype, 'recordAccess').mockImplementation(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      await ctx.storage.appendEntity({ name: 'SlowWrite', entityType: 'person', observations: [] });
+    });
+    ctx.agentMemory().recordAccess('Alice', {} as never);
+
+    await ctx.close();
+
+    expect(readFileSync(join(dir, 'memory.jsonl'), 'utf-8')).toContain('SlowWrite');
+  });
+
+  it('waits for the column-store mirror write that an observation write started', async () => {
+    vi.stubEnv('MEMORY_OBSERVATIONS_COLUMNAR', 'true');
+    const { ctx } = openContext();
+    let mirrored = false;
+    const put = JsonlColumnStore.prototype.put;
+    vi.spyOn(JsonlColumnStore.prototype, 'put').mockImplementation(async function (this: JsonlColumnStore<unknown>, ...args: [string, unknown]) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      await put.apply(this, args);
+      mirrored = true;
+    });
+    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: ['a fact'] }]);
+
+    await ctx.close();
+
+    expect(mirrored).toBe(true);
   });
 
   it('waits for the agent memory writes of a manager that agentMemory(config) replaced', async () => {
