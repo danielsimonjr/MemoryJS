@@ -29,7 +29,7 @@ import {
   type GovernanceHooks,
 } from './EntityManager.js';
 import { assertCreateAllowed } from './entityCreateChecks.js';
-import { deepFreeze } from '../utils/graphCopy.js';
+import { frozenCopy } from '../utils/graphCopy.js';
 import { ValidationError } from '../utils/errors.js';
 import {
   GovernanceError,
@@ -446,16 +446,25 @@ function readGuardOf(target: IGraphStorage): ReadGuard {
   return guard;
 }
 
+/** The most changed entities that a read patches into the last frozen graph; more make a full copy. */
+const MAX_PATCHED_ENTITIES = 64;
+
 function createReadGuard(target: IGraphStorage): ReadGuard {
   type Kept<T> = { stamp: string | undefined; copy: T };
   let entities = new WeakMap<Entity, Kept<Entity>>();
   let relations = new WeakMap<Relation, Kept<Relation>>();
-  // The copied lists of the last graph. Each read gets new arrays, because a frozen array is slow to scan.
-  let graphCopy: { live: ReadonlyKnowledgeGraph; entities: Entity[]; relations: Relation[] } | null = null;
+  // The frozen graph of the last read. An event that changes one entity or adds an item marks it, and the next read
+  // patches the lists instead of copying the whole graph again.
+  type GraphCopy = {
+    live: ReadonlyKnowledgeGraph;
+    frozen: ReadonlyKnowledgeGraph;
+    changed: Set<string>;
+    relationsChanged: boolean;
+  };
+  let graphCopy: GraphCopy | null = null;
   // Without storage events nothing tells the guard about a write by another path, so it keeps no copy.
   const keep = target.events !== undefined;
-  // `structuredClone` makes ordinary objects, so a read of a copy is as fast as a read of the cache.
-  const freeze = <T>(value: T): T => deepFreeze(structuredClone(value));
+  const freeze = frozenCopy;
   const clear = (): void => {
     entities = new WeakMap();
     relations = new WeakMap();
@@ -467,15 +476,49 @@ function createReadGuard(target: IGraphStorage): ReadGuard {
     clear();
   };
   target.events?.onAny(event => {
-    graphCopy = null;
     const named = event as { entityName?: unknown; entity?: { name?: unknown } };
     const name = typeof named.entityName === 'string' ? named.entityName : named.entity?.name;
-    if (event.type.startsWith('relation:')) relations = new WeakMap();
-    else if (typeof name === 'string' && event.type !== 'entity:renamed') {
-      const live = event.type === 'entity:deleted' ? undefined : target.getEntityByName(name);
+    // A created relation is a new object and a deleted one is never read again, so no kept copy is stale.
+    if (event.type.startsWith('relation:')) {
+      if (graphCopy) graphCopy.relationsChanged = true;
+      return;
+    }
+    if (typeof name === 'string' && event.type !== 'entity:renamed' && event.type !== 'entity:deleted') {
+      const live = target.getEntityByName(name);
       if (live) entities.delete(live);
+      graphCopy?.changed.add(name);
     } else clear();
   });
+  // Each read gets its own lists of the frozen items: freezing a long list costs more than copying it.
+  const fresh = (graph: ReadonlyKnowledgeGraph): ReadonlyKnowledgeGraph =>
+    ({ entities: graph.entities.slice(), relations: graph.relations.slice() });
+  // The lists of `live`, made from the last frozen graph when only marked entities and added items differ.
+  const patched = (copy: GraphCopy, live: ReadonlyKnowledgeGraph): ReadonlyKnowledgeGraph | null => {
+    const old = copy.frozen;
+    if (live.entities.length < old.entities.length || live.relations.length < old.relations.length) return null;
+    const list = old.entities.slice();
+    for (let i = old.entities.length; i < live.entities.length; i++) list.push(guard.entity(live.entities[i]));
+    // A scan for each changed entity costs less than a name index while few entities changed.
+    if (copy.changed.size > MAX_PATCHED_ENTITIES) return null;
+    for (const name of copy.changed) {
+      const entity = target.getEntityByName(name);
+      const i = entity ? live.entities.indexOf(entity) : -1;
+      if (i >= old.entities.length) continue;
+      if (i < 0) return null;
+      list[i] = guard.entity(entity!);
+    }
+    let relationList = old.relations as Relation[];
+    if (copy.relationsChanged || live.relations.length !== old.relations.length) {
+      relationList = old.relations.slice();
+      for (let i = old.relations.length; i < live.relations.length; i++) relationList.push(guard.relation(live.relations[i]));
+      // A deleted relation shifts the list; check that every kept copy still stands for the live relation at its place.
+      for (let i = 0; i < old.relations.length; i++) {
+        const r = live.relations[i];
+        if (relations.get(r)?.copy !== old.relations[i]) return null;
+      }
+    }
+    return { entities: list, relations: relationList };
+  };
   const guard: ReadGuard = {
     entity(live) {
       if (!keep) return freeze(live);
@@ -495,14 +538,22 @@ function createReadGuard(target: IGraphStorage): ReadGuard {
     },
     graph(live) {
       if (Object.isFrozen(live)) return live;
-      if (!keep || graphCopy?.live !== live) {
-        graphCopy = {
-          live,
-          entities: live.entities.map(e => guard.entity(e)),
-          relations: live.relations.map(r => guard.relation(r)),
-        };
+      if (keep && graphCopy?.live === live) {
+        if (graphCopy.changed.size === 0 && !graphCopy.relationsChanged
+          && graphCopy.frozen.entities.length === live.entities.length
+          && graphCopy.frozen.relations.length === live.relations.length) return fresh(graphCopy.frozen);
+        const frozen = patched(graphCopy, live);
+        if (frozen) {
+          graphCopy = { live, frozen, changed: new Set(), relationsChanged: false };
+          return fresh(frozen);
+        }
       }
-      return { entities: graphCopy.entities.slice(), relations: graphCopy.relations.slice() };
+      const frozen = {
+        entities: live.entities.map(e => guard.entity(e)),
+        relations: live.relations.map(r => guard.relation(r)),
+      };
+      graphCopy = keep ? { live, frozen, changed: new Set(), relationsChanged: false } : null;
+      return fresh(frozen);
     },
     written,
   };

@@ -72,6 +72,36 @@ export function deepFreeze<T>(value: T): T {
 }
 
 /**
+ * Return a deep copy of `value` in which every array and plain object is frozen. One pass copies and freezes, so a
+ * read guard pays for one walk of the value. A `Date`, `Map` or `Set` is copied by `structuredClone` and is not
+ * frozen inside: an entity read from storage holds none of them.
+ *
+ * @param value - A plain value, such as an entity or a relation
+ * @returns The frozen copy
+ */
+export function frozenCopy<T>(value: T): T {
+  if (value === null || typeof value !== 'object') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    const out = new Array(value.length);
+    for (let i = 0; i < value.length; i++) {
+      out[i] = frozenCopy(value[i]);
+    }
+    return Object.freeze(out) as T;
+  }
+  const proto: unknown = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) {
+    return structuredClone(value);
+  }
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(value)) {
+    setOwnValue(out, key, frozenCopy((value as Record<string, unknown>)[key]));
+  }
+  return Object.freeze(out) as T;
+}
+
+/**
  * True when read views must be guarded against mutation.
  *
  * The guard is on unless `NODE_ENV` is `production`. The environment is
