@@ -15,6 +15,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { sep } from 'node:path';
 import { afterAll, expect } from 'vitest';
+import { toolFolderNames } from '../helpers/tempLeaks.js';
 
 // A test that installs fake timers must not stop the probe: keep the real timer functions.
 const realSetTimeout = globalThis.setTimeout.bind(globalThis);
@@ -27,7 +28,7 @@ const late: string[] = [];
 function topEntry(p: unknown): string | null {
   if (typeof p !== 'string' || !p.toLowerCase().startsWith(`${root.toLowerCase()}${sep}`)) return null;
   const first = p.slice(root.length + 1).split(/[\\/]/)[0]!;
-  return first.startsWith('tsx-') ? null : first;
+  return toolFolderNames().includes(first) ? null : first;
 }
 
 type Fn = (...args: unknown[]) => unknown;

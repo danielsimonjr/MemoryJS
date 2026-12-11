@@ -8,52 +8,39 @@
  * it cannot add an entry to this run. Each entry in the message names the test file that
  * most likely made it.
  *
+ * The folder name holds the pid of the run. Setup removes the run folders of earlier runs whose
+ * process is gone (a run that was killed before its teardown). A run folder of a live process stays.
+ *
  * Environment:
- * - `MEMORYJS_TEMP_LEAK_IGNORE`: comma-separated name prefixes the gate skips, besides the `tsx-` folder
- *   of the `tsx` loader.
- * - `MEMORYJS_TEST_RUN_STALE_HOURS`: age in hours after which setup removes the run folder of an
- *   earlier run that did not finish (default 24).
+ * - `MEMORYJS_TEMP_LEAK_IGNORE`: comma-separated name prefixes the gate skips, besides the `tsx`
+ *   loader folder.
  */
-import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { attributeEntry, leftoverEntries, readTestSources } from '../helpers/tempLeaks.js';
+import {
+  attributeEntry,
+  leftoverEntries,
+  pruneDeadRunDirs,
+  readTestSources,
+  runDirStem,
+  toolFolderNames,
+} from '../helpers/tempLeaks.js';
 
-const RUN_DIR_PREFIX = 'memoryjs-testrun-';
-const DEFAULT_STALE_HOURS = 24;
 const TEMP_VARS = ['TMPDIR', 'TEMP', 'TMP'] as const;
 
-/** Folders that a tool of the run owns, not a test: the `tsx` loader keeps its cache and pipes in `tsx-<user>`. */
-const TOOL_PREFIXES = ['tsx-'];
-
 function ignorePrefixes(): string[] {
-  const extra = (process.env.MEMORYJS_TEMP_LEAK_IGNORE ?? '')
+  return (process.env.MEMORYJS_TEMP_LEAK_IGNORE ?? '')
     .split(',')
     .map((p) => p.trim())
     .filter((p) => p.length > 0);
-  return [...TOOL_PREFIXES, ...extra];
-}
-
-/** Remove run folders of earlier runs that did not finish. */
-function pruneStaleRunDirs(parent: string): void {
-  const hours = Number(process.env.MEMORYJS_TEST_RUN_STALE_HOURS ?? DEFAULT_STALE_HOURS);
-  const cutoff = Date.now() - hours * 3600_000;
-  for (const name of readdirSync(parent)) {
-    if (!name.startsWith(RUN_DIR_PREFIX)) continue;
-    const full = join(parent, name);
-    try {
-      if (statSync(full).mtimeMs < cutoff) rmSync(full, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
-    } catch {
-      // A folder that is in use or already gone is not this gate's concern.
-    }
-  }
 }
 
 export default function setup(): () => void {
   const parent = tmpdir();
-  pruneStaleRunDirs(parent);
-  const runDir = mkdtempSync(join(parent, RUN_DIR_PREFIX));
+  pruneDeadRunDirs(parent);
+  const runDir = mkdtempSync(join(parent, runDirStem(process.pid)));
   const saved = new Map<string, string | undefined>(TEMP_VARS.map((v) => [v, process.env[v]]));
   for (const v of TEMP_VARS) process.env[v] = runDir;
   const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -64,7 +51,7 @@ export default function setup(): () => void {
       if (value === undefined) delete process.env[v];
       else process.env[v] = value;
     }
-    const leaked = leftoverEntries(runDir, ignorePrefixes());
+    const leaked = leftoverEntries(runDir, ignorePrefixes(), toolFolderNames());
     const sources = leaked.length > 0 ? readTestSources(testsDir, repoRoot) : [];
     const lines = leaked.map((name) => {
       const makers = attributeEntry(name, sources);
