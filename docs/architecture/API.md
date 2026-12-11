@@ -2428,7 +2428,7 @@ new ApiKeyAuthMiddleware(options: {
   onReject?: (info: { reason: string; method: RestMethod; path: string }) => void;
 })
 
-extractKey(req: RestRequest): string | null       // Authorization: Bearer <key>, falls back to X-Api-Key
+extractKey(req: RestRequest): string | null       // Authorization: Bearer <key>, falls back to X-Api-Key; header names in any letter case
 authenticate(req: RestRequest): { ok: true; auth: AuthContext } | { ok: false; response: RestResponse }
 
 interface AuthContext { keyId: string; scopes: readonly string[]; ownerId?: string; projectIds?: readonly string[] }
@@ -2559,13 +2559,13 @@ descriptor type is `RecursaToolDescriptor`, and the old `ToolResult` / `ToolDesc
 
 | Code | Meaning |
 |---|---|
-| `invalid_args` | zod validation (every object is strict: unknown keys fail), a `__proto__` / `constructor` / `prototype` key anywhere in the arguments, library validation (`RangeError` / `TypeError` / `ValidationError`), a refused skills `dir`, unknown `eval.run` answer ids, a judge result with an unknown `criterionId` |
+| `invalid_args` | zod validation (every object is strict: unknown keys fail), a `__proto__` / `constructor` / `prototype` key anywhere in the arguments, arguments nested deeper than 64 levels, library validation (`ValidationError`, and a `RangeError` / `TypeError` whose message starts with the component name, for example `LeafLearner: ...`), a refused skills `dir`, unknown `eval.run` answer ids, a judge result with an unknown `criterionId` |
 | `not_found` | unknown trace (or child trace) |
 | `invalid_state` | protocol misuse: leaf/recursive mismatch, an out-of-phase or duplicate submit, a non-pending task id, a child that is not part of the round or not done, a stale-state race |
 | `not_configured` | log tools without `deps.interactionLog`; skills tools without `deps.publishDir` |
 | `solver_required` | `merge` (or another solver-backed call) without `deps.solver` |
 | `aborted` / `unknown_tool` | the signal fired / no such tool |
-| `internal_error` | a real bug; a library `KnowledgeGraphError` keeps its own code instead |
+| `internal_error` | a real bug, for example an engine `TypeError`; the message is the fixed text `Internal error` and the detail goes to the log; a library `KnowledgeGraphError` keeps its own code instead |
 
 The skills tools are confined to `deps.publishDir`: without `dir` they target `publishDir` itself; a `dir`
 must be a relative subpath strictly below it and goes through the `SkillPublisher` confinement (`..`,
@@ -2574,7 +2574,7 @@ anything is created). `SkillPublisher` itself takes `{ root }` (default `process
 uses `ManagerContextOptions.skillPublishRoot`) and throws `ValidationError` with `errors[0] = 'dir:<reason>'`
 (`path-traversal`, `outside-root`, `is-root`, `symlink-escape`, `special-filesystem`).
 `recursa.learn.next` returns the `StepRequest` verbatim so the harness runs solves itself; every other success
-is bounded to `maxBytes` (default 64 KiB) and carries `truncated: true` when shrunk.
+is bounded to `maxBytes` (default 64 KiB; an integer of at least 64, else the factory throws `RangeError`) and carries `truncated: true` when shrunk. `list()` returns a fresh copy of the descriptors on each call.
 
 | Tool | Library call |
 |---|---|

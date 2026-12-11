@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Behaviour change: `RestRouter` makes one canonical request path before authentication and gives it to the `requiredScopes` mapping, `onReject`, the route matcher and the handler. Before, a custom mapping saw the raw path while the router ignored empty segments, so `//admin/x`, `/admin/x/` and `/admin//x` reached a route whose mapping demanded a scope. Rule: repeated and trailing slashes collapse; each segment is percent-decoded and encoded again in one form (`%61` is `a`, an encoded slash stays `%2F` in its segment); letter case is kept. A `.` or `..` segment (also `%2e%2e`), bad percent-encoding, and a `dispatch` path with `?` or `#` or without a leading `/` get 400. `req.path` in a handler is the canonical path. (S1)
+- Behaviour change: `dispatch` and `serve` drop a caller-supplied `req.auth`; only the router writes it. Before, on an unauthenticated router a caller chose its tenancy scope and its rate-limit bucket (a new `keyId` per request escaped `rateLimiter`). (S2)
+- A request that carries a `status` field is no longer returned as the response: the authorization step returns a tagged result. (S3)
+- Behaviour change: tool arguments (`createRecursaTools`, `createAmrTools`) nested deeper than 64 levels get `invalid_args`. Before, the reserved-key scan stopped at depth 64, so a `__proto__` key 65 levels deep passed. The scan is iterative: 10 000 levels and a cyclic argument end without a stack overflow. (S4)
+- Behaviour change: an unexpected error in a tool gives `internal_error` with the fixed message `Internal error`; the detail goes to the log at error level. Before, an engine `TypeError` or `RangeError` gave `invalid_args` with its text (for example `this.storage.ensureLoaded is not a function`) and other errors gave their text. A `RangeError` or `TypeError` whose message starts with the component name (`LeafLearner: ...`) stays `invalid_args`. (S5)
+- Behaviour change: `serve` no longer parses the request target with `new URL`. A target that `new URL` refused (`GET //[`) answered 500 before authentication and logged an error; it now gets a 4xx. A target that is neither origin-form nor absolute-form (`*`) gets 400. (S6)
+- Behaviour change: `dispatch` and `ApiKeyAuthMiddleware.extractKey` read header names in any letter case (`Authorization`, `X-Api-Key`); handlers get lowercase names. (S7)
+- Behaviour change: `dispatch` returns a response instead of rejecting for malformed input. Missing `headers` count as none. A repeated non-credential header is joined with `, `. A repeated or non-string `authorization` or `x-api-key` header, a non-string header value and a non-string `clientAddress` get 400: the router does not pick one copy of a credential, because it cannot tell which copy a proxy wrote. (S8)
+- `RateLimiter` no longer locks a client out after the clock steps back: the elapsed time counts as zero and the bucket refills from the new time on. (S9)
+- Docs: the two scoped 409 answers of the default routes (`POST` of a name that another project holds, `DELETE` of an entity related to a hidden entity) show that a hidden entity exists. The behaviour is the documented contract and stays; `withDefaults` and the security guide carry a security note. (S10)
+
 ### Added
 
 - `ImportResult.warnings` (`src/types/types.ts`): the result of `IOManager.importGraph` lists non-fatal notes apart from `errors`. A field that the JSON import ignores (`unknown field "x" ignored`, a raw `__proto__` key included) is a warning. A warning never blocks the `fail` merge strategy, which saves nothing only when `errors` is not empty, and a dry run and a real run report the same warnings. `errors` keeps the real failures: an item that fails its schema, a missing relation endpoint, an existing entity under `fail`. The field is always present (an empty array when there is no warning). The CLI `import` command prints counts only and is unchanged.
@@ -20,6 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ErrorCode.REF_CONFLICT` and `ErrorCode.REF_NOT_FOUND`. `RefConflictError` and `RefNotFoundError` use them. The code strings (`'REF_CONFLICT'`, `'REF_NOT_FOUND'`) are the same as before.
 
 ### Changed
+
+- Behaviour change: `serve` comma-joins a repeated query key (`?q=a&q=b` gives `q` = `a,b`), as `RestRequest.query` documents. Before, the last value won.
+- Behaviour change: `serve` parses a body when the media type is `application/json` or ends in `+json`, without letter case and with parameters ignored. Before, `Application/JSON` was not parsed and `text/notjsonreally` was.
+- Behaviour change: `RestRouter` logs a 4xx (413, 408, invalid JSON, bad URL encoding) at warn level and a 5xx at error level. The `serve` log line reads `[RestRouter.serve] request failed:`.
+- Behaviour change: `boundResult`, `createRecursaTools` and `createAmrTools` throw `RangeError` for a `maxBytes` that is not an integer of at least 64. Before, `NaN`, `0` or a negative budget turned every result into an empty preview.
+- `list()` of the tool sets returns a fresh copy of the descriptors on each call; an edit of a nested schema no longer changes later results.
+- `MCPToolObserverAdapter.wrapToolCall`: an observer failure is logged at warn level and no longer changes the result or the error of the tool call; `observeError` is no longer called after a failed `observeComplete`.
 
 - Behaviour change: an entity name, an entity type, a tag, a relation endpoint or a relation type of white space only is refused (`... cannot be empty`) by the create schemas and by each import format. The schemas trim before the length check; before, `'  '` passed. The schemas that name an existing entity or relation (delete, observation, parent and version fields) keep the earlier rule, so an entity that an earlier release stored under a blank name can still be read, changed, linked and deleted. The GEXF test of the XML-forbidden characters and the edge-case test of a blank name now state the new behaviour.
 - Behaviour change: an update in `ctx.batch()` or `TransactionManager` leaves `trigger`, `action`, `lifecycle`, `maxFireCount` and `cancelOnEvent` as they are, as `EntityManager.updateEntity` does; before, a batch update could put a cancelled intention back to `pending`. The list is `PROSPECTIVE_STATE_FIELDS` (`src/core/persistedEntityFields.ts`).

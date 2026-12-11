@@ -365,6 +365,12 @@ export class RestRouter {
    * are unique across projects, a scoped key that creates an existing name
    * gets 409. A key without `projectIds`, and an unauthenticated router,
    * keep full access.
+   *
+   * **Security note.** The two 409 answers show that a hidden entity exists:
+   * a scoped `POST` of a name that another project holds, and a scoped
+   * `DELETE` of an entity with a relation to an entity the key cannot see.
+   * Names are unique across projects, so any answer other than 201 for a
+   * taken name reveals the name. Do not put secret data in entity names.
    */
   static withDefaults(ctx: ManagerContext, options?: RestRouterOptions): RestRouter {
     if (!options?.auth && !options?.allowUnauthenticated) {
