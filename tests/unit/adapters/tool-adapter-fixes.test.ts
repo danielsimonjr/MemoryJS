@@ -110,12 +110,36 @@ describe('S5: unexpected errors carry no internal text', () => {
   it('keeps argument and protocol errors', async () => {
     const { ValidationError } = await import('../../../src/utils/errors.js');
     expect(codeOf(await throwing(new ValidationError('bad', ['x'])).call('t.x', {}))).toBe('invalid_args');
-    expect(await throwing(new Error('unknown trace t1')).call('t.x', {})).toMatchObject({ error: { code: 'not_found' } });
+    expect(await throwing(new Error('LearningTrace: unknown trace t1')).call('t.x', {})).toMatchObject({ error: { code: 'not_found' } });
     const library = new RangeError('LeafLearner: budget.maxRounds must be an integer >= 1');
     expect(await throwing(library).call('t.x', {})).toEqual({ ok: false, error: { code: 'invalid_args', message: library.message } });
     const payload = new TypeError('LeafLearner: judge result for a must be an array or null');
     expect(codeOf(await throwing(payload).call('t.x', {}))).toBe('invalid_args');
     expect(codeOf(await echo.call('t.echo', 'not an object'))).toBe('invalid_args');
+  });
+
+  it.each([
+    new TypeError('SQLiteError: no such table: entities in /srv/data/memory.db'),
+    new RangeError('Error: ENOENT: no such file or directory, open /srv/data/x.jsonl'),
+    new TypeError('ERR_INVALID_ARG_TYPE: The "path" argument must be of type string'),
+    new Error('SQLITE_BUSY: unknown trace while reading /srv/data/memory.db'),
+    new Error('pool: task did not complete at /srv/app/node_modules/x/index.js'),
+  ])('keeps the text of a foreign error that looks like a library error out of the result: %s', async (err) => {
+    const out = await throwing(err).call('t.x', {});
+    expect(out).toEqual({ ok: false, error: { code: 'internal_error', message: 'Internal error' } });
+  });
+
+  it('maps storage and file errors of the library to internal_error', async () => {
+    const { FileOperationError, StorageNotLoadedError, ImportError } = await import('../../../src/utils/errors.js');
+    for (const err of [
+      new FileOperationError('read', '/srv/data/memory.jsonl', new Error('EACCES')),
+      new StorageNotLoadedError('/srv/data/memory.db', 'closed'),
+      new ImportError('json', 'bad byte in /srv/data/in.json'),
+    ]) {
+      expect(await throwing(err).call('t.x', {})).toEqual({ ok: false, error: { code: 'internal_error', message: 'Internal error' } });
+    }
+    const { EntityNotFoundError } = await import('../../../src/utils/errors.js');
+    expect(codeOf(await throwing(new EntityNotFoundError('a')).call('t.x', {}))).toBe('ENTITY_NOT_FOUND');
   });
 });
 

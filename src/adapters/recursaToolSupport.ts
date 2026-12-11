@@ -131,15 +131,25 @@ export class ToolFailure extends Error {
   }
 }
 
+/**
+ * Message prefixes of the library components that a tool reaches. Only a message with one of these
+ * prefixes is returned to the caller. A foreign error whose message has the same form
+ * (`SQLiteError: ...`, `Error: ENOENT: ...`) becomes `internal_error`.
+ */
+const LIBRARY_PREFIX =
+  /^(?:LeafLearner|RecursiveLearner|LearningTrace|LearningReflector|ChildKnowledgeOverlay|InstructionSetManager(?:\.\w+)?|learningLoop\.\w+|loadForContext|match|stratifiedSplit): /;
 /** Learning-library messages that mean the trace (or child trace) does not exist. */
 const NOT_FOUND = /unknown (child )?trace|has no (leaf-learner|recursive) state/;
 /**
- * Library argument errors: a `RangeError` or `TypeError` whose message starts with the name of the
- * throwing component (`LeafLearner: budget.maxRounds must be ...`). The engine's own errors
- * (`x is not a function`, `Invalid array length`) do not have this form and become
- * `internal_error`.
+ * Codes of library errors whose text names caller input only. Any other code (a storage, file,
+ * import or export failure) can carry a path or a storage message and becomes `internal_error`.
  */
-const LIBRARY_ARGUMENT = /^[A-Za-z][\w.]*: /;
+const CALLER_ERROR_CODES: ReadonlySet<string> = new Set([
+  'VALIDATION_ERROR', 'REQUIRED_FIELD_MISSING', 'INVALID_FIELD_VALUE', 'SCHEMA_VALIDATION_FAILED',
+  'ENTITY_NOT_FOUND', 'RELATION_NOT_FOUND', 'DUPLICATE_ENTITY', 'REF_CONFLICT', 'REF_NOT_FOUND',
+  'INVALID_QUERY', 'CYCLE_DETECTED', 'INVALID_IMPORTANCE', 'INSUFFICIENT_ENTITIES',
+  'OPERATION_CANCELLED', 'VERSION_CONFLICT', 'ATTRIBUTION_REQUIRED',
+]);
 /** Learning-library messages that mean the call is valid JSON but out of protocol. */
 const INVALID_STATE =
   /is a recursive run|is not a recursive run|not expected in phase|is not pending|run \S+ is done|no pending tasks|not complete|did not complete|is not a child of|, not done|stale state/;
@@ -178,16 +188,16 @@ export function fail(code: string, message: string): RecursaToolResult {
 export function failureOf(err: unknown, signal: AbortSignal | undefined): RecursaToolResult {
   if (err instanceof ToolFailure) return fail(err.code, messageOf(err));
   if (err instanceof ValidationError) return fail('invalid_args', messageOf(err));
-  if (err instanceof KnowledgeGraphError) return fail(err.code, messageOf(err));
+  if (err instanceof KnowledgeGraphError && CALLER_ERROR_CODES.has(err.code)) return fail(err.code, messageOf(err));
   if ((err instanceof Error && err.name === 'AbortError') || signal?.aborted === true) {
     return fail('aborted', 'The call was aborted.');
   }
   const message = messageOf(err);
-  if ((err instanceof RangeError || err instanceof TypeError) && LIBRARY_ARGUMENT.test(message)) {
-    return fail('invalid_args', message);
+  if (err instanceof Error && !(err instanceof KnowledgeGraphError) && LIBRARY_PREFIX.test(message)) {
+    if (err instanceof RangeError || err instanceof TypeError) return fail('invalid_args', message);
+    if (NOT_FOUND.test(message)) return fail('not_found', message);
+    if (INVALID_STATE.test(message)) return fail('invalid_state', message);
   }
-  if (NOT_FOUND.test(message)) return fail('not_found', message);
-  if (INVALID_STATE.test(message)) return fail('invalid_state', message);
   // Any other error (a library TypeError or RangeError included) is not the caller's fault and its
   // text can name internals: log it, return a fixed message.
   logger.error('[tools] internal error in a tool call:', err);
