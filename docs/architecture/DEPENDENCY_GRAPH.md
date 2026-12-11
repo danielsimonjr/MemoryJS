@@ -1194,6 +1194,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/logger.js` | `logger` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
 | `../core/governedStorage.js` | `withGovernanceActor` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
 
 **Exports:**
 - Classes: `ProspectiveMemoryManager`
@@ -8062,9 +8063,9 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
 | `src/utils/entityUtils` | 3 files | 19 files |
 | `src/core/ObservationManager` | 13 files | 8 files |
+| `src/features/GovernanceManager` | 7 files | 14 files |
 | `src/search/SearchManager` | 17 files | 4 files |
 | `src/agent/AgentMemoryConfig` | 16 files | 4 files |
-| `src/agent/DecayEngine` | 10 files | 10 files |
 
 ---
 
@@ -8315,7 +8316,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 439 |
 | Total Modules | 12 |
-| Total Lines of Code | 139931 |
+| Total Lines of Code | 139957 |
 | Total Exports | 3193 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |

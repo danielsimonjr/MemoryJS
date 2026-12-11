@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1193
+**Total files**: 1194
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 719 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 720 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 12 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1193** | |
+| **Total** | **1194** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 3 |
 | `examples` | 15 |
 | `src` | 439 |
-| `tests` | 719 |
+| `tests` | 720 |
 | `tools` | 12 |
 
 ## All files
@@ -209,7 +209,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/procedural/StepSequencer.ts` | src | reachable | 86 |
 | `src/agent/ProfileManager.ts` | src | reachable | 243 |
 | `src/agent/ProjectContextManager.ts` | src | reachable | 332 |
-| `src/agent/ProspectiveMemoryManager.ts` | src | reachable | 689 |
+| `src/agent/ProspectiveMemoryManager.ts` | src | reachable | 715 |
 | `src/agent/rbac/index.ts` | src | reachable | 32 |
 | `src/agent/rbac/PermissionMatrix.ts` | src | reachable | 58 |
 | `src/agent/rbac/RbacMiddleware.ts` | src | reachable | 117 |
@@ -741,6 +741,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/profile-manager-extraction.test.ts` | tests | test | 92 |
 | `tests/unit/agent/ProjectContextManager.dedupByKey.test.ts` | tests | test | 67 |
 | `tests/unit/agent/ProjectContextManager.test.ts` | tests | test | 255 |
+| `tests/unit/agent/prospective-denials.test.ts` | tests | test | 65 |
 | `tests/unit/agent/ProspectiveMemoryManager.conditional.test.ts` | tests | test | 314 |
 | `tests/unit/agent/ProspectiveMemoryManager.test.ts` | tests | test | 742 |
 | `tests/unit/agent/rbac.test.ts` | tests | test | 315 |

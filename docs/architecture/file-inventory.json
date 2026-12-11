@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1193,
+  "totalFiles": 1194,
   "byDisposition": {
     "reachable": 435,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 719,
+    "test": 720,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 439,
-    "tests": 719,
+    "tests": 720,
     "tools": 12,
     "config": 3
   },
@@ -1201,7 +1201,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 689
+      "loc": 715
     },
     {
       "file": "src/agent/rbac/index.ts",
@@ -4919,6 +4919,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 255
+    },
+    {
+      "file": "tests/unit/agent/prospective-denials.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 65
     },
     {
       "file": "tests/unit/agent/ProspectiveMemoryManager.conditional.test.ts",

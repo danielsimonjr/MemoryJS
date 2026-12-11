@@ -2508,6 +2508,9 @@ modules:
         - file: ../core/governedStorage.js
           imports:
             - withGovernanceActor
+        - file: ../features/GovernanceManager.js
+          imports:
+            - GovernanceError
       exports:
         - ProspectiveMemoryManager
       classes:
@@ -22966,7 +22969,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 439
   totalModules: 12
-  totalLinesOfCode: 139931
+  totalLinesOfCode: 139957
   totalExports: 3193
   totalClasses: 311
   totalInterfaces: 887
