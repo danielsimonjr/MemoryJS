@@ -302,7 +302,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/entityCreateChecks.ts` | src | reachable | 191 |
 | `src/core/EntityManager.ts` | src | reachable | 1549 |
 | `src/core/EntityStateMachine.ts` | src | reachable | 104 |
-| `src/core/governedStorage.ts` | src | reachable | 666 |
+| `src/core/governedStorage.ts` | src | reachable | 670 |
 | `src/core/GraphEventEmitter.ts` | src | reachable | 427 |
 | `src/core/GraphStorage.ts` | src | reachable | 1981 |
 | `src/core/GraphTraversal.ts` | src | reachable | 1461 |
@@ -794,7 +794,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/cli/audit.test.ts` | tests | test | 420 |
 | `tests/unit/cli/cache-reindex.test.ts` | tests | test | 157 |
 | `tests/unit/cli/check.test.ts` | tests | test | 165 |
-| `tests/unit/cli/commands.test.ts` | tests | test | 814 |
+| `tests/unit/cli/commands.test.ts` | tests | test | 821 |
 | `tests/unit/cli/config.test.ts` | tests | test | 323 |
 | `tests/unit/cli/decision.test.ts` | tests | test | 114 |
 | `tests/unit/cli/diag.test.ts` | tests | test | 194 |
@@ -864,7 +864,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/EntityManager.test.ts` | tests | test | 903 |
 | `tests/unit/core/EntityStateMachine.test.ts` | tests | test | 65 |
 | `tests/unit/core/governance-actor.test.ts` | tests | test | 88 |
-| `tests/unit/core/governed-read-guard.test.ts` | tests | test | 153 |
+| `tests/unit/core/governed-read-guard.test.ts` | tests | test | 166 |
 | `tests/unit/core/governed-storage-doors.test.ts` | tests | test | 133 |
 | `tests/unit/core/GraphEventEmitter.observation.test.ts` | tests | test | 78 |
 | `tests/unit/core/GraphEventEmitter.payload.test.ts` | tests | test | 99 |

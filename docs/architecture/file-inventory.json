@@ -1852,7 +1852,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 666
+      "loc": 670
     },
     {
       "file": "src/core/GraphEventEmitter.ts",
@@ -5296,7 +5296,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 814
+      "loc": 821
     },
     {
       "file": "tests/unit/cli/config.test.ts",
@@ -5786,7 +5786,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 153
+      "loc": 166
     },
     {
       "file": "tests/unit/core/governed-storage-doors.test.ts",

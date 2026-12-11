@@ -13575,6 +13575,7 @@ modules:
             - assertCreateAllowed
         - file: ../utils/graphCopy.js
           imports:
+            - deepCopyPlain
             - frozenCopy
         - file: ../utils/errors.js
           imports:
@@ -23007,7 +23008,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 439
   totalModules: 12
-  totalLinesOfCode: 140213
+  totalLinesOfCode: 140217
   totalExports: 3199
   totalClasses: 311
   totalInterfaces: 888

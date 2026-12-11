@@ -5200,7 +5200,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/index.js` | `IGraphEventEmitter` | Import (type-only) |
 | `./EntityManager.js` | `fireGovernanceAudits, preflightGovernanceUpdate, preflightGovernedGraphMutation, GovernanceAuditEvent, GovernanceHooks` | Import |
 | `./entityCreateChecks.js` | `assertCreateAllowed` | Import |
-| `../utils/graphCopy.js` | `frozenCopy` | Import |
+| `../utils/graphCopy.js` | `deepCopyPlain, frozenCopy` | Import |
 | `../utils/errors.js` | `ValidationError` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError, SYSTEM_WRITER_PREFIX, GovernanceActor, GovernanceWriteContext` | Import |
 
@@ -8322,7 +8322,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 439 |
 | Total Modules | 12 |
-| Total Lines of Code | 140213 |
+| Total Lines of Code | 140217 |
 | Total Exports | 3199 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |
