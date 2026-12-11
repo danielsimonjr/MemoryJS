@@ -70,8 +70,9 @@ export function csvEntityRow(entity: Entity): string {
 export function accessControlText(entity: Entity, field: AccessControlField): string | undefined {
   const value = (entity as unknown as Record<string, unknown>)[field];
   if (value === undefined || value === null) return undefined;
-  if (ACCESS_CONTROL_LIST_FIELDS.has(field) && Array.isArray(value)) return joinList(value.map(String));
-  return String(value);
+  const text = (item: unknown): string => (typeof item === 'string' ? item : JSON.stringify(item));
+  if (ACCESS_CONTROL_LIST_FIELDS.has(field) && Array.isArray(value)) return joinList(value.map(text));
+  return text(value);
 }
 
 /** One relation row of the importable CSV. */
