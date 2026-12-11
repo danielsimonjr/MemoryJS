@@ -23,7 +23,7 @@ describe('governed write gate: atomicity and actor integrity', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-agent-gov-review-'));
   });
   afterAll(async () => {
-    for (const ctx of contexts) await ctx.close();
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   beforeEach(() => {
@@ -210,13 +210,13 @@ describe('governed write gate: atomicity and actor integrity', () => {
     const kept = await wm.createWorkingMemory('s1', 'allowed', { agentId: 'agent-a' });
     await ctx.entityManager.updateEntity(kept.name, { allowedRoles: ['admin'], visibleUntil: '2030-01-01T00:00:00.000Z' } as never);
     expect((await ctx.storage.loadGraph()).entities.map(e => e.name)).toEqual([kept.name]);
-    await ctx.close();
+    await ctx.closeAsync();
 
     const reopened = new ManagerContext({ storagePath: file, storageType: 'sqlite' });
     const entity = (await reopened.storage.loadGraph()).entities.find(e => e.name === kept.name) as Record<string, unknown>;
     expect(entity.allowedRoles).toEqual(['admin']);
     expect(entity.visibleUntil).toBe('2030-01-01T00:00:00.000Z');
-    await reopened.close();
+    await reopened.closeAsync();
   });
 
   it.each(['jsonl', 'sqlite'] as const)('MemoryEngine.addTurn stores the turn and its hash in one write (%s)', async (storageType) => {
@@ -232,6 +232,6 @@ describe('governed write gate: atomicity and actor integrity', () => {
     ctx.governanceManager.setPolicy({ canCreate: () => false });
     await expect(ctx.memoryEngine.addTurn('another turn', { sessionId: 's1', role: 'user' } as never)).rejects.toBeInstanceOf(GovernanceError);
     expect((await ctx.storage.loadGraph()).entities).toHaveLength(1);
-    await ctx.close();
+    await ctx.closeAsync();
   });
 });

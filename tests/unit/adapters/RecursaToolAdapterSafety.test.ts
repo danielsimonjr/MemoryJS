@@ -52,7 +52,7 @@ describe('RecursaToolAdapter hardening', () => {
   const saved = process.env.MEMORY_EMBEDDING_PROVIDER;
 
   afterEach(async () => {
-    for (const ctx of contexts.splice(0)) await ctx.close();
+    for (const ctx of contexts.splice(0)) await ctx.closeAsync();
     if (saved === undefined) delete process.env.MEMORY_EMBEDDING_PROVIDER;
     else process.env.MEMORY_EMBEDDING_PROVIDER = saved;
     cleanupTempDirs();

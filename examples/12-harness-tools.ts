@@ -81,7 +81,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
     };
   } finally {
     await log.close();
-    await ctx.close();
+    await ctx.closeAsync();
   }
 }
 

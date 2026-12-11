@@ -39,7 +39,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       added = real.entitiesAdded;
       skipped = real.entitiesSkipped;
     } finally {
-      await target.close();
+      await target.closeAsync();
     }
 
     // Backups: createBackup() → BackupResult.path, restoreFromBackup(path).
@@ -82,7 +82,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       importedUnchanged: report.unchanged.length,
     };
   } finally {
-    await ctx.close();
+    await ctx.closeAsync();
   }
 }
 

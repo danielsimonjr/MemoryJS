@@ -71,10 +71,10 @@ describe('IOManager JSON round-trip (procedural graph metadata)', () => {
         expect(relation).toBeDefined();
         expect(relation?.metadata).toEqual(proceduralGraphMetadata);
       } finally {
-        dest.close();
+        await dest.closeAsync();
       }
     } finally {
-      source.close();
+      await source.closeAsync();
     }
   });
 });

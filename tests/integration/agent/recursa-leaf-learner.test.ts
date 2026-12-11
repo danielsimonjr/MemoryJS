@@ -88,8 +88,8 @@ describe('Recursa Phase 4: leaf learner over real components (JSONL)', () => {
     process.env.MEMORY_EMBEDDING_PROVIDER = 'none';
   });
 
-  afterEach(() => {
-    for (const ctx of contexts.splice(0)) ctx.close();
+  afterEach(async () => {
+    for (const ctx of contexts.splice(0)) await ctx.closeAsync();
     if (savedEmbedding === undefined) delete process.env.MEMORY_EMBEDDING_PROVIDER;
     else process.env.MEMORY_EMBEDDING_PROVIDER = savedEmbedding;
     cleanupTempDirs();

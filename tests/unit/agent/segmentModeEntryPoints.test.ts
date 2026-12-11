@@ -20,8 +20,8 @@ const LANES: Record<string, Partial<Record<EnvKey, string>>> = {
 
 const saved = new Map<EnvKey, string | undefined>(ENV_KEYS.map((key) => [key, process.env[key]]));
 const open: ManagerContext[] = [];
-afterEach(() => {
-  for (const ctx of open.splice(0)) ctx.close();
+afterEach(async () => {
+  for (const ctx of open.splice(0)) await ctx.closeAsync();
   for (const [key, value] of saved) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;

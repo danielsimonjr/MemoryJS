@@ -391,12 +391,12 @@ describe('ManagerContext.storageType option', () => {
       delete process.env.MEMORY_STORAGE_TYPE;
       const sqlite = new ManagerContext({ storagePath: join(dir, 'a.db'), storageType: 'sqlite' });
       expect(sqlite.storage.constructor.name).toBe('SQLiteStorage');
-      sqlite.close();
+      await sqlite.closeAsync();
 
       process.env.MEMORY_STORAGE_TYPE = 'jsonl';
       const overridden = new ManagerContext({ storagePath: join(dir, 'b.db'), storageType: 'sqlite' });
       expect(overridden.storage.constructor.name).toBe('GraphStorage');
-      overridden.close();
+      await overridden.closeAsync();
     } finally {
       if (previous === undefined) delete process.env.MEMORY_STORAGE_TYPE;
       else process.env.MEMORY_STORAGE_TYPE = previous;

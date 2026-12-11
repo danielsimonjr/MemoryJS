@@ -17,7 +17,7 @@ describe('ManagerContext semantic search vector store', () => {
     dir = mkdtempSync(join(tmpdir(), 'mctx-vector-'));
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     try {
       if (originalStorageType === undefined) {
         delete process.env.MEMORY_STORAGE_TYPE;
@@ -30,7 +30,7 @@ describe('ManagerContext semantic search vector store', () => {
         process.env.MEMORY_EMBEDDING_PROVIDER = originalProvider;
       }
     } finally {
-      ctx?.close();
+      await ctx?.closeAsync();
       ctx = undefined;
       rmSync(dir, { recursive: true, force: true });
     }

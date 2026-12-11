@@ -27,9 +27,9 @@ function makeBackend(): SQLiteBackend {
   return new SQLiteBackend(ctx.memoryEngine, ctx.decayEngine);
 }
 
-afterEach(() => {
+afterEach(async () => {
   // Windows does not delete a SQLite file that a connection holds open.
-  for (const ctx of activeContexts) ctx.close();
+  for (const ctx of activeContexts) await ctx.closeAsync();
   activeContexts = [];
   const files = activeFiles;
   activeFiles = [];

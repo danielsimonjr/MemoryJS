@@ -58,6 +58,6 @@ describe('ctx.knowledgeRepository with governance enabled', () => {
     });
     expect(result.status).toBe('rejected');
     expect((await ctx.storage.loadGraph()).entities.some((e) => e.entityType === 'skill')).toBe(false);
-    await ctx.close();
+    await ctx.closeAsync();
   });
 });

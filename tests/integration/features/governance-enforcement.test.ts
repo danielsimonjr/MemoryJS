@@ -74,7 +74,7 @@ describe.each(BACKENDS)('governance enforcement — $label', ({ storageType, ext
     // Release storage handles BEFORE removing the dir — see `contexts` above.
     for (const ctx of contexts.splice(0)) {
       try {
-        await ctx.close();
+        await ctx.closeAsync();
       } catch {
         /* a context may already be closed; teardown must not mask test failures */
       }

@@ -73,7 +73,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       stateChangeAdded: change.added.map((e) => e.name),
     };
   } finally {
-    await ctx.close();
+    await ctx.closeAsync();
   }
 }
 

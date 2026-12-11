@@ -45,7 +45,7 @@ describe('batch and transaction writes: governance and audit', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-batch-write-gov-'));
   });
   afterAll(async () => {
-    for (const ctx of contexts) await ctx.close();
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
 

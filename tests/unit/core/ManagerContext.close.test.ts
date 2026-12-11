@@ -29,7 +29,7 @@ describe('ManagerContext.close', () => {
     const { ctx, dir } = openContext();
     await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
 
-    await ctx.close();
+    await ctx.closeAsync();
 
     const lines = readFileSync(join(dir, 'memory-audit.jsonl'), 'utf-8').trim().split('\n');
     expect(lines).toHaveLength(1);
@@ -42,7 +42,7 @@ describe('ManagerContext.close', () => {
     expect(ctx.transitionLedger).not.toBeNull();
     await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
 
-    await ctx.close();
+    await ctx.closeAsync();
 
     expect(readFileSync(join(dir, 'memory.ledger.jsonl'), 'utf-8').trim().split('\n')).toHaveLength(1);
   });
@@ -52,7 +52,7 @@ describe('ManagerContext.close', () => {
     const { ctx, dir } = openContext();
     const ledger = ctx.transitionLedger!;
 
-    await ctx.close();
+    await ctx.closeAsync();
     rmSync(dir, { recursive: true, force: true });
     ctx.storage.events!.emitEntityCreated({ name: 'Late', entityType: 'person', observations: [] });
     await ledger.flush();
@@ -64,8 +64,8 @@ describe('ManagerContext.close', () => {
 
   it('is idempotent', async () => {
     const { ctx } = openContext();
-    await ctx.close();
-    await expect(ctx.close()).resolves.toBeUndefined();
+    await ctx.closeAsync();
+    await expect(ctx.closeAsync()).resolves.toBeUndefined();
   });
 
   it('waits for the agent memory write that registerAgent started', async () => {
@@ -73,7 +73,7 @@ describe('ManagerContext.close', () => {
     await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
     ctx.agentMemory().registerAgent('agent_close', { name: 'Closer', type: 'llm', trustLevel: 0.5, capabilities: ['read'] });
 
-    await ctx.close();
+    await ctx.closeAsync();
     expect(readFileSync(join(dir, 'memory.jsonl'), 'utf-8')).toContain('agent_close');
     rmSync(dir, { recursive: true, force: true });
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -90,7 +90,7 @@ describe('ManagerContext.close', () => {
     });
     ctx.agentMemory().recordAccess('Alice', {} as never);
 
-    await ctx.close();
+    await ctx.closeAsync();
 
     expect(readFileSync(join(dir, 'memory.jsonl'), 'utf-8')).toContain('SlowWrite');
   });
@@ -107,7 +107,7 @@ describe('ManagerContext.close', () => {
     });
     await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: ['a fact'] }]);
 
-    await ctx.close();
+    await ctx.closeAsync();
 
     expect(mirrored).toBe(true);
   });
@@ -118,7 +118,7 @@ describe('ManagerContext.close', () => {
     ctx.agentMemory().registerAgent('agent_old', { name: 'Old', type: 'llm', trustLevel: 0.5, capabilities: ['read'] });
     ctx.agentMemory({});
 
-    await ctx.close();
+    await ctx.closeAsync();
 
     expect(readFileSync(join(dir, 'memory.jsonl'), 'utf-8')).toContain('agent_old');
   });
@@ -128,7 +128,7 @@ describe('ManagerContext.close', () => {
     await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
     const started = ctx.entityManager.createEntities([{ name: 'Bob', entityType: 'person', observations: [] }]);
 
-    await ctx.close();
+    await ctx.closeAsync();
     rmSync(dir, { recursive: true, force: true });
     await started.catch(() => undefined);
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -139,7 +139,7 @@ describe('ManagerContext.close', () => {
   it('refuses a write after it resolves and makes no folder, on the JSONL storage', async () => {
     const { ctx, dir } = openContext();
     await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
-    await ctx.close();
+    await ctx.closeAsync();
     rmSync(dir, { recursive: true, force: true });
 
     await expect(ctx.entityManager.createEntities([{ name: 'Late', entityType: 'person', observations: [] }])).rejects.toThrow(/closed/);
@@ -153,7 +153,7 @@ describe('ManagerContext.close', () => {
     vi.stubEnv('MEMORY_GOVERNANCE_ENABLED', 'true');
     const { ctx, dir } = openContext();
     await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
-    await ctx.close();
+    await ctx.closeAsync();
     rmSync(dir, { recursive: true, force: true });
 
     await ctx.entityManager.createEntities([{ name: 'Late', entityType: 'person', observations: [] }]).catch(() => undefined);
@@ -171,7 +171,7 @@ describe('ManagerContext.close', () => {
     });
     await ctx.createProceduralGraph({ backing: { type: 'memory' } });
 
-    await ctx.close();
+    await ctx.closeAsync();
 
     expect(disposed).toBe(true);
   });
@@ -183,7 +183,7 @@ describe('ManagerContext.close', () => {
     ctx.transitionLedger!.append = () => Promise.reject(new Error('disk full'));
     await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
 
-    await expect(ctx.close()).resolves.toBeUndefined();
+    await expect(ctx.closeAsync()).resolves.toBeUndefined();
 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('TransitionLedger append failed'), expect.objectContaining({ error: 'disk full' }));
     expect(existsSync(dir)).toBe(true);

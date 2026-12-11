@@ -75,7 +75,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       synthesizedObservationCount: synthesis.synthesizedObservations.length,
     };
   } finally {
-    await ctx.close();
+    await ctx.closeAsync();
   }
 }
 

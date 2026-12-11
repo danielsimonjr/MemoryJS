@@ -36,7 +36,7 @@ function skillFiles(dir: string): string[] {
 }
 
 afterEach(async () => {
-  if (context) await context.close();
+  if (context) await context.closeAsync();
   context = undefined;
   if (root) rmSync(root, { recursive: true, force: true });
   root = undefined;

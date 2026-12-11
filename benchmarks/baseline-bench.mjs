@@ -132,7 +132,7 @@ async function workload() {
       },
     };
   } finally {
-    await ctx.close();
+    await ctx.closeAsync();
     // On Windows an open handle can make removal throw.
     // A cleanup failure must not replace the measurements.
     try {

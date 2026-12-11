@@ -32,10 +32,10 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
     const matches = await ctx.searchManager.searchNodes('shipping');
 
     // Writes are durable: a fresh context on the same file sees them. close() is idempotent.
-    await ctx.close();
+    await ctx.closeAsync();
     const reopened = new ManagerContext({ storagePath, storageType: 'sqlite' });
     const persisted = await reopened.entityManager.getEntity('Ledger');
-    await reopened.close();
+    await reopened.closeAsync();
 
     return {
       isSqlite,
@@ -45,7 +45,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       persistedAcrossContexts: persisted?.importance === 6,
     };
   } finally {
-    await ctx.close();
+    await ctx.closeAsync();
   }
 }
 

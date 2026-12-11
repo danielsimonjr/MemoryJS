@@ -26,7 +26,7 @@ describe('governed write gate: caller actor integrity', () => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-agent-gov-actor-'));
   });
   afterAll(async () => {
-    for (const ctx of contexts) await ctx.close();
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   beforeEach(() => {

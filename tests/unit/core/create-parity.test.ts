@@ -22,7 +22,7 @@ describe('create parity: ctx.batch(), TransactionManager and EntityManager.creat
 
   beforeAll(() => { tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-create-parity-')); });
   afterAll(async () => {
-    for (const ctx of contexts) await ctx.close();
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   afterEach(() => { delete process.env.MEMORY_GOVERNANCE_ENABLED; });

@@ -296,7 +296,7 @@ describe('ManagerContextOptions.prospectivePredicateEvaluator', () => {
       expect(fired).toHaveLength(1);
       expect(evaluator).toHaveBeenCalledTimes(1);
     } finally {
-      ctx.close();
+      await ctx.closeAsync();
     }
   });
 
@@ -307,7 +307,7 @@ describe('ManagerContextOptions.prospectivePredicateEvaluator', () => {
       const fired = await ctx.prospectiveMemory.tick(new Date(Date.now() + MIN));
       expect(fired).toEqual([]);
     } finally {
-      ctx.close();
+      await ctx.closeAsync();
     }
   });
 });

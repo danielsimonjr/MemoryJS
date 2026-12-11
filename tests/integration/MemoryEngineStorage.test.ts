@@ -11,7 +11,7 @@ describe('MemoryEngine integration — JSONL roundtrip', () => {
   beforeEach(() => {
     file = path.join(os.tmpdir(), `memengine-int-${Date.now()}-${Math.random()}.jsonl`);
   });
-  afterEach(() => {
+  afterEach(async () => {
     if (existsSync(file)) rmSync(file, { force: true });
   });
 
@@ -86,9 +86,9 @@ describe('MemoryEngine integration — SQLite roundtrip', () => {
     file = path.join(os.tmpdir(), `memengine-sqlite-int-${Date.now()}-${Math.random()}.db`);
     process.env.MEMORY_STORAGE_TYPE = 'sqlite';
   });
-  afterEach(() => {
+  afterEach(async () => {
     // Windows does not delete a SQLite file that a connection holds open.
-    for (const ctx of contexts) ctx.close();
+    for (const ctx of contexts) await ctx.closeAsync();
     contexts = [];
     removeSqliteFiles(file);
     if (prevStorageType === undefined) delete process.env.MEMORY_STORAGE_TYPE;

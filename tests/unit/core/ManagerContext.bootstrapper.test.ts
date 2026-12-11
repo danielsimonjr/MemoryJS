@@ -48,7 +48,7 @@ describe('ManagerContext.bootstrapper', () => {
   });
 
   afterEach(async () => {
-    for (const context of contexts.splice(0)) await context.close();
+    for (const context of contexts.splice(0)) await context.closeAsync();
     if (previousType === undefined) delete process.env.MEMORY_STORAGE_TYPE;
     else process.env.MEMORY_STORAGE_TYPE = previousType;
     for (const dir of dirs) rmSync(dir, { recursive: true, force: true });

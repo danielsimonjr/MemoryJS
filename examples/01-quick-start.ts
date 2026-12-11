@@ -62,7 +62,7 @@ export async function main(
       missingEntityError,
     };
   } finally {
-    await ctx.close();
+    await ctx.closeAsync();
   }
 }
 

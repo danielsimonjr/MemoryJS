@@ -88,7 +88,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       timelineNonEmpty: timeline.length > 0,
     };
   } finally {
-    await ctx.close();
+    await ctx.closeAsync();
   }
 }
 

@@ -7,8 +7,8 @@ import { cleanupTempDirs, makeTempJsonlPath, makeTempSqlitePath } from '../../he
 
 const saved = process.env.MEMORY_STORAGE_SEGMENT_COUNT;
 const open: ManagerContext[] = [];
-afterEach(() => {
-  for (const ctx of open.splice(0)) ctx.close();
+afterEach(async () => {
+  for (const ctx of open.splice(0)) await ctx.closeAsync();
   if (saved === undefined) delete process.env.MEMORY_STORAGE_SEGMENT_COUNT;
   else process.env.MEMORY_STORAGE_SEGMENT_COUNT = saved;
   cleanupTempDirs();
@@ -22,7 +22,7 @@ for (const backend of ['jsonl', 'sqlite', 'segments'] as const) {
       const storageType = backend === 'sqlite' ? 'sqlite' : 'jsonl';
       const first = new ManagerContext({ storagePath: path, storageType });
       const thread = await first.agentMemory().workThreadManager.create('task');
-      first.close();
+      await first.closeAsync();
       const ctx = new ManagerContext({ storagePath: path, storageType });
       open.push(ctx);
       const manager = ctx.agentMemory().workThreadManager;
