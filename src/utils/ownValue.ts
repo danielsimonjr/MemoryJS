@@ -13,6 +13,48 @@
  */
 export const UNSAFE_RECORD_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
+/** One scan step: a value, its dotted path and its nesting depth. */
+interface ScanItem {
+  value: unknown;
+  path: string;
+  depth: number;
+}
+
+/** Result of {@link scanUnsafeKeys}: the first reserved key, or the first object deeper than the limit. */
+export interface UnsafeKeyFinding {
+  kind: 'reserved' | 'deep';
+  path: string;
+}
+
+/**
+ * Walk a JSON value without recursion, depth first in key order. Stops at the first reserved own
+ * key (`__proto__`, `constructor`, `prototype`) or at the first object deeper than `maxDepth`.
+ * Deep input fails closed, so no reserved key can hide below the scan.
+ *
+ * @param value - Value to scan.
+ * @param path - Path of `value`.
+ * @param depth - Depth of `value`.
+ * @param maxDepth - Deepest object that is scanned.
+ * @returns The finding, or `undefined` when there is none.
+ */
+export function scanUnsafeKeys(value: unknown, path: string, depth: number, maxDepth: number): UnsafeKeyFinding | undefined {
+  const stack: ScanItem[] = [{ value, path, depth }];
+  while (stack.length > 0) {
+    const item = stack.pop()!;
+    if (item.value === null || typeof item.value !== 'object') continue;
+    if (item.depth > maxDepth) return { kind: 'deep', path: item.path };
+    const keys = Object.keys(item.value);
+    // Push in reverse so that keys are visited in order.
+    for (let i = keys.length - 1; i >= 0; i--) {
+      const key = keys[i]!;
+      const here = item.path ? `${item.path}.${key}` : key;
+      if (UNSAFE_RECORD_KEYS.has(key)) return { kind: 'reserved', path: here };
+      stack.push({ value: (item.value as Record<string, unknown>)[key], path: here, depth: item.depth + 1 });
+    }
+  }
+  return undefined;
+}
+
 /**
  * Store `value` under `key` as an own data property of `record`. A `__proto__` key becomes an own
  * entry, as `JSON.parse` makes it, and does not change the prototype.
