@@ -5050,6 +5050,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 | `../GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../../utils/envConfig.js` | `readEnvLooseFlag` | Import |
 | `../../utils/sidecarPath.js` | `sidecarPath` | Import |
+| `../../utils/logger.js` | `logger` | Import |
 
 **Exports:**
 - Classes: `KnowledgeGovernanceFacade`
@@ -8068,7 +8069,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/utils/errors` | 0 files | 56 files |
 | `src/core/ManagerContext` | 40 files | 12 files |
 | `src/search/index` | 51 files | 1 file |
-| `src/utils/logger` | 0 files | 42 files |
+| `src/utils/logger` | 0 files | 43 files |
 | `src/agent/AgentMemoryManager` | 34 files | 2 files |
 | `src/types/learning` | 2 files | 34 files |
 | `src/core/context/AgentMemoryFacade` | 34 files | 1 file |
@@ -8348,7 +8349,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 440 |
 | Total Modules | 12 |
-| Total Lines of Code | 140619 |
+| Total Lines of Code | 140771 |
 | Total Exports | 3207 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |

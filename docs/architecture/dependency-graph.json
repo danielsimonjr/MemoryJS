@@ -19699,6 +19699,12 @@
             "imports": [
               "sidecarPath"
             ]
+          },
+          {
+            "file": "../../utils/logger.js",
+            "imports": [
+              "logger"
+            ]
           }
         ],
         "exports": [
@@ -32708,7 +32714,7 @@
   "statistics": {
     "totalTypeScriptFiles": 440,
     "totalModules": 12,
-    "totalLinesOfCode": 140619,
+    "totalLinesOfCode": 140771,
     "totalExports": 3207,
     "totalClasses": 311,
     "totalInterfaces": 889,
