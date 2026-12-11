@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 441
+  totalFiles: 440
   totalModules: 12
-  totalExports: 3210
+  totalExports: 3209
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -1231,6 +1231,8 @@ modules:
           imports:
             - beginUnrefInterval
             - stopUnrefInterval
+            - trackIntervalRun
+            - whenIntervalIdle
             - IntervalRunState
         - file: ./ConsolidationPipeline.js
           imports:
@@ -1478,6 +1480,8 @@ modules:
           imports:
             - beginUnrefInterval
             - stopUnrefInterval
+            - trackIntervalRun
+            - whenIntervalIdle
             - IntervalRunState
         - file: ../types/agent-memory.js
           imports:
@@ -1657,6 +1661,11 @@ modules:
         - file: ../utils/logger.js
           imports:
             - logger
+        - file: ../utils/unrefInterval.js
+          imports:
+            - trackIntervalRun
+            - whenIntervalIdle
+            - IntervalRunState
       exports:
         - DreamEngine
       classes:
@@ -12061,9 +12070,6 @@ modules:
           imports:
             - durableWriteFile
             - restrictModeFromStat
-        - file: ../utils/writeGate.js
-          imports:
-            - WriteGate
         - file: ../utils/RunExclusiveMutex.js
           imports:
             - RunExclusiveMutex
@@ -12241,9 +12247,6 @@ modules:
         - file: ../utils/logger.js
           imports:
             - logger
-        - file: ../utils/writeGate.js
-          imports:
-            - WriteGate
         - file: ../utils/IndexHealthMonitor.js
           imports:
             - IndexHealthMonitor
@@ -12319,6 +12322,7 @@ modules:
         - file: ../utils/envConfig.js
           imports:
             - readEnvNumber
+            - readEnvPositiveIntOrDefault
             - EnvNumberBounds
         - file: ./HierarchyManager.js
           imports:
@@ -12505,10 +12509,6 @@ modules:
         - file: ../utils/durableWriteFile.js
           imports:
             - durableWriteFile
-        - file: ../utils/writeGate.js
-          imports:
-            - WriteGate
-          typeOnly: true
         - file: ../utils/errors.js
           imports:
             - RefConflictError
@@ -12620,7 +12620,6 @@ modules:
             - AsyncMutex
         - file: ../utils/errors.js
           imports:
-            - ContextClosedError
             - EntityNotFoundError
             - DuplicateEntityError
             - StorageNotLoadedError
@@ -12790,7 +12789,6 @@ modules:
           typeOnly: true
         - file: ../utils/errors.js
           imports:
-            - ContextClosedError
             - StorageNotLoadedError
         - file: ../types/index.js
           imports:
@@ -14778,10 +14776,6 @@ modules:
         - file: ../types/index.js
           imports:
             - TagAlias
-          typeOnly: true
-        - file: ../utils/writeGate.js
-          imports:
-            - WriteGate
           typeOnly: true
         - file: ../utils/jsonlMapFile.js
           imports:
@@ -20478,11 +20472,7 @@ modules:
             - basename
             - dirname
             - join
-      internalDependencies:
-        - file: ./writeGate.js
-          imports:
-            - WriteGate
-          typeOnly: true
+      internalDependencies: []
       exports:
         - writeSyncedTmp
         - durableWriteFile
@@ -20494,8 +20484,6 @@ modules:
         - DurableReplaceError
       classes:
         - DurableReplaceError
-      interfaces:
-        - DurableWriteOptions
       functions:
         - writeSyncedTmp
         - durableWriteFile
@@ -20673,7 +20661,6 @@ modules:
         - RefConflictError
         - RefNotFoundError
         - StorageNotLoadedError
-        - ContextClosedError
         - AttributionRequiredError
         - VersionConflictError
         - LowEntropyContentError
@@ -20695,7 +20682,6 @@ modules:
         - RefConflictError
         - RefNotFoundError
         - StorageNotLoadedError
-        - ContextClosedError
         - AttributionRequiredError
         - VersionConflictError
         - LowEntropyContentError
@@ -20817,7 +20803,6 @@ modules:
             - RefConflictError
             - RefNotFoundError
             - StorageNotLoadedError
-            - ContextClosedError
             - AttributionRequiredError
             - VersionConflictError
             - ErrorOptions
@@ -21241,7 +21226,6 @@ modules:
         - RefConflictError
         - RefNotFoundError
         - StorageNotLoadedError
-        - ContextClosedError
         - AttributionRequiredError
         - VersionConflictError
         - ErrorOptions
@@ -21555,7 +21539,6 @@ modules:
         - RefConflictError
         - RefNotFoundError
         - StorageNotLoadedError
-        - ContextClosedError
         - AttributionRequiredError
         - VersionConflictError
         - ErrorOptions
@@ -21910,7 +21893,6 @@ modules:
         - file: ./durableWriteFile.js
           imports:
             - durableWriteFile
-            - DurableWriteOptions
       exports:
         - writeJsonlRecordsUpdatingCache
         - deleteRecordsByKey
@@ -22466,7 +22448,7 @@ modules:
       functions:
         - estimateTokensFromText
     src/utils/unrefInterval.ts:
-      description: unrefInterval module
+      description: Wait until every cycle of `state` that started has settled.
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
@@ -22474,11 +22456,15 @@ modules:
           imports:
             - logger
       exports:
+        - trackIntervalRun
+        - whenIntervalIdle
         - beginUnrefInterval
         - stopUnrefInterval
       interfaces:
         - IntervalRunState
       functions:
+        - trackIntervalRun
+        - whenIntervalIdle
         - beginUnrefInterval
         - stopUnrefInterval
     src/utils/validation.ts:
@@ -22568,18 +22554,6 @@ modules:
         - assertVisibilityWindow
       constants:
         - VISIBILITY_WINDOW_DATE_MESSAGE
-    src/utils/writeGate.ts:
-      description: Write gate
-      externalDependencies: []
-      nodeDependencies: []
-      internalDependencies:
-        - file: ./errors.js
-          imports:
-            - ContextClosedError
-      exports:
-        - WriteGate
-      classes:
-        - WriteGate
   workers:
     src/workers/levenshteinWorker.ts:
       description: Levenshtein Worker
@@ -23108,7 +23082,6 @@ dependencyGraph:
         - src/utils/validation.ts
         - src/utils/validators.ts
         - src/utils/visibilityWindow.ts
-        - src/utils/writeGate.ts
     - name: Workers
       files:
         - src/workers/levenshteinWorker.ts
@@ -23118,27 +23091,27 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 441
+  reachableCount: 440
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 441
+  totalTypeScriptFiles: 440
   totalModules: 12
-  totalLinesOfCode: 141044
-  totalExports: 3210
-  totalClasses: 313
-  totalInterfaces: 890
-  totalFunctions: 786
+  totalLinesOfCode: 141012
+  totalExports: 3209
+  totalClasses: 311
+  totalInterfaces: 889
+  totalFunctions: 788
   totalTypeGuards: 54
   totalEnums: 4
   totalConstants: 234
-  totalReExports: 1871
-  totalTypeOnlyImports: 830
+  totalReExports: 1870
+  totalTypeOnlyImports: 827
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 9
   entryRoots: 4
-  reachableFiles: 441
+  reachableFiles: 440
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0

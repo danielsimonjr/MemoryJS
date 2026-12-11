@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "totalSourceFiles": 441,
-    "totalTestFiles": 704,
+    "totalSourceFiles": 440,
+    "totalTestFiles": 705,
     "testedCount": 409,
-    "untestedCount": 32,
-    "coveragePercent": "92.7",
+    "untestedCount": 31,
+    "coveragePercent": "93.0",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 441,
+      "activeFiles": 440,
       "testedActive": 409,
-      "activeUntested": 32,
+      "activeUntested": 31,
       "excludedTotal": 0,
-      "percent": "92.7",
+      "percent": "93.0",
       "breakdown": {
-        "active_untested": 32
+        "active_untested": 31
       }
     }
   },
@@ -48,8 +48,7 @@
     "src/sqlite.ts",
     "src/utils/jsonlRecordFile.ts",
     "src/utils/prospectiveFireCap.ts",
-    "src/utils/visibilityWindow.ts",
-    "src/utils/writeGate.ts"
+    "src/utils/visibilityWindow.ts"
   ],
   "testedFiles": [
     "src/adapters/AmrToolAdapter.ts",
@@ -593,6 +592,7 @@
       "tests/unit/agent/SalienceEngine.test.ts",
       "tests/unit/agent/SessionCheckpoint.test.ts",
       "tests/unit/core/ManagerContext.close.test.ts",
+      "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/exports-barrels.recursa.test.ts",
       "tests/unit/exports-barrels.test.ts",
@@ -800,6 +800,7 @@
       "tests/knowledge-graph.test.ts",
       "tests/unit/agent/AgentMemoryManager.test.ts",
       "tests/unit/agent/DreamEngine.test.ts",
+      "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/exports-barrels.recursa.test.ts",
       "tests/unit/exports-barrels.test.ts",
       "tests/unit/utils/schemas.safeParseSchema.test.ts"
@@ -2940,6 +2941,7 @@
       "tests/unit/core/ManagerContext.learningLoop.test.ts",
       "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/core/ManagerContext.recursa-wiring.test.ts",
+      "tests/unit/core/ManagerContext.subclass.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/core/agent-manager-governance-review.test.ts",
       "tests/unit/core/agent-manager-governance.test.ts",
@@ -3208,6 +3210,7 @@
       "tests/file-path.test.ts",
       "tests/knowledge-graph.test.ts",
       "tests/unit/agent/storesOnFreshContext.test.ts",
+      "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/core/ObservationManager.events.test.ts",
       "tests/unit/core/TransitionLedger.test.ts",
@@ -3224,6 +3227,7 @@
     ],
     "src/core/columns/JsonlColumnStore.ts": [
       "tests/unit/core/ManagerContext.close.test.ts",
+      "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/core/columns/JsonlColumnStore.committedReads.test.ts",
       "tests/unit/core/columns/JsonlColumnStore.test.ts",
       "tests/unit/core/columns/columns-review-fixes.test.ts"
@@ -3395,6 +3399,7 @@
       "tests/unit/core/ManagerContext.learningLoop.test.ts",
       "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/core/ManagerContext.recursa-wiring.test.ts",
+      "tests/unit/core/ManagerContext.subclass.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/core/agent-manager-governance-review.test.ts",
       "tests/unit/core/agent-manager-governance.test.ts",
@@ -3517,6 +3522,7 @@
       "tests/unit/agent/CollaborationAuditEnforcer.test.ts",
       "tests/unit/agent/GuardedComponentEdit.test.ts",
       "tests/unit/cli/audit.test.ts",
+      "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/core/context/ManagerContext.newMembers.test.ts",
       "tests/unit/exports-barrels.recursa.test.ts",
       "tests/unit/exports-barrels.test.ts",
@@ -4656,6 +4662,7 @@
       "tests/unit/core/GraphEvents.test.ts",
       "tests/unit/core/HierarchyManager.test.ts",
       "tests/unit/core/ManagerContext.close.test.ts",
+      "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/core/PostgreSQLStorage.test.ts",
       "tests/unit/core/StorageFactory.test.ts",
@@ -7155,7 +7162,6 @@
       "tests/unit/agent/skills/SkillPublisherConfinement.test.ts",
       "tests/unit/core/EntityManager.test.ts",
       "tests/unit/core/HierarchyManager.test.ts",
-      "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/core/ObservationManager.test.ts",
       "tests/unit/core/RefIndex.test.ts",
       "tests/unit/core/RelationManager.test.ts",
@@ -7597,7 +7603,6 @@
       "tests/unit/utils/validators.test.ts"
     ],
     "src/utils/visibilityWindow.ts": [],
-    "src/utils/writeGate.ts": [],
     "src/workers/levenshteinWorker.ts": [
       "tests/unit/search/FuzzySearchPerformance.test.ts",
       "tests/unit/workers/levenshteinWorker.test.ts"
@@ -10794,11 +10799,20 @@
     "tests/unit/core/ManagerContext.lifetime.test.ts": [
       "src/core/ManagerContext.ts",
       "src/core/sqlite-register.ts",
-      "src/utils/errors.ts",
+      "src/agent/AccessTracker.ts",
+      "src/types/agent-memory.ts",
+      "src/core/TransitionLedger.ts",
+      "src/features/AuditLog.ts",
+      "src/core/columns/JsonlColumnStore.ts",
       "src/utils/logger.ts",
+      "src/agent/DreamEngine.ts",
       "src/utils/unrefInterval.ts"
     ],
     "tests/unit/core/ManagerContext.recursa-wiring.test.ts": [
+      "src/core/ManagerContext.ts",
+      "src/core/sqlite-register.ts"
+    ],
+    "tests/unit/core/ManagerContext.subclass.test.ts": [
       "src/core/ManagerContext.ts",
       "src/core/sqlite-register.ts"
     ],
@@ -15405,10 +15419,6 @@
     },
     {
       "file": "src/utils/visibilityWindow.ts",
-      "category": null
-    },
-    {
-      "file": "src/utils/writeGate.ts",
       "category": null
     }
   ]

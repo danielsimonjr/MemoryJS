@@ -1351,7 +1351,6 @@
       "CompressionOptions",
       "CompressionQuality",
       "CompressionResult",
-      "ContextClosedError",
       "CreateEntityInput",
       "CreateEntitySchema",
       "CreateRelationInput",

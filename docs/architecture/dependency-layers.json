@@ -1932,6 +1932,8 @@
             "imports": [
               "beginUnrefInterval",
               "stopUnrefInterval",
+              "trackIntervalRun",
+              "whenIntervalIdle",
               "IntervalRunState"
             ]
           },
@@ -2327,6 +2329,8 @@
             "imports": [
               "beginUnrefInterval",
               "stopUnrefInterval",
+              "trackIntervalRun",
+              "whenIntervalIdle",
               "IntervalRunState"
             ]
           },
@@ -2629,6 +2633,14 @@
             "file": "../utils/logger.js",
             "imports": [
               "logger"
+            ]
+          },
+          {
+            "file": "../utils/unrefInterval.js",
+            "imports": [
+              "trackIntervalRun",
+              "whenIntervalIdle",
+              "IntervalRunState"
             ]
           }
         ],
@@ -17930,12 +17942,6 @@
             ]
           },
           {
-            "file": "../utils/writeGate.js",
-            "imports": [
-              "WriteGate"
-            ]
-          },
-          {
             "file": "../utils/RunExclusiveMutex.js",
             "imports": [
               "RunExclusiveMutex"
@@ -18223,12 +18229,6 @@
             ]
           },
           {
-            "file": "../utils/writeGate.js",
-            "imports": [
-              "WriteGate"
-            ]
-          },
-          {
             "file": "../utils/IndexHealthMonitor.js",
             "imports": [
               "IndexHealthMonitor"
@@ -18374,6 +18374,7 @@
             "file": "../utils/envConfig.js",
             "imports": [
               "readEnvNumber",
+              "readEnvPositiveIntOrDefault",
               "EnvNumberBounds"
             ]
           },
@@ -18696,13 +18697,6 @@
             ]
           },
           {
-            "file": "../utils/writeGate.js",
-            "imports": [
-              "WriteGate"
-            ],
-            "typeOnly": true
-          },
-          {
             "file": "../utils/errors.js",
             "imports": [
               "RefConflictError"
@@ -18886,7 +18880,6 @@
           {
             "file": "../utils/errors.js",
             "imports": [
-              "ContextClosedError",
               "EntityNotFoundError",
               "DuplicateEntityError",
               "StorageNotLoadedError"
@@ -19152,7 +19145,6 @@
           {
             "file": "../utils/errors.js",
             "imports": [
-              "ContextClosedError",
               "StorageNotLoadedError"
             ]
           },
@@ -22349,13 +22341,6 @@
             "file": "../types/index.js",
             "imports": [
               "TagAlias"
-            ],
-            "typeOnly": true
-          },
-          {
-            "file": "../utils/writeGate.js",
-            "imports": [
-              "WriteGate"
             ],
             "typeOnly": true
           },
@@ -30014,15 +29999,7 @@
             ]
           }
         ],
-        "internalDependencies": [
-          {
-            "file": "./writeGate.js",
-            "imports": [
-              "WriteGate"
-            ],
-            "typeOnly": true
-          }
-        ],
+        "internalDependencies": [],
         "workspaceDependencies": [],
         "exports": [
           "DurableReplaceError",
@@ -30036,9 +30013,6 @@
         ],
         "classes": [
           "DurableReplaceError"
-        ],
-        "interfaces": [
-          "DurableWriteOptions"
         ],
         "functions": [
           "writeSyncedTmp",
@@ -30259,7 +30233,6 @@
           "RefConflictError",
           "RefNotFoundError",
           "StorageNotLoadedError",
-          "ContextClosedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "LowEntropyContentError",
@@ -30281,7 +30254,6 @@
           "RefConflictError",
           "RefNotFoundError",
           "StorageNotLoadedError",
-          "ContextClosedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "LowEntropyContentError",
@@ -30445,7 +30417,6 @@
               "RefConflictError",
               "RefNotFoundError",
               "StorageNotLoadedError",
-              "ContextClosedError",
               "AttributionRequiredError",
               "VersionConflictError",
               "ErrorOptions"
@@ -30981,7 +30952,6 @@
           "RefConflictError",
           "RefNotFoundError",
           "StorageNotLoadedError",
-          "ContextClosedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "ErrorOptions",
@@ -31295,7 +31265,6 @@
           "RefConflictError",
           "RefNotFoundError",
           "StorageNotLoadedError",
-          "ContextClosedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "ErrorOptions",
@@ -31674,8 +31643,7 @@
           {
             "file": "./durableWriteFile.js",
             "imports": [
-              "durableWriteFile",
-              "DurableWriteOptions"
+              "durableWriteFile"
             ]
           }
         ],
@@ -32414,7 +32382,7 @@
         ]
       },
       "src/utils/unrefInterval.ts": {
-        "description": "unrefInterval module",
+        "description": "Wait until every cycle of `state` that started has settled.",
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
@@ -32427,6 +32395,8 @@
         ],
         "workspaceDependencies": [],
         "exports": [
+          "trackIntervalRun",
+          "whenIntervalIdle",
           "beginUnrefInterval",
           "stopUnrefInterval"
         ],
@@ -32434,6 +32404,8 @@
           "IntervalRunState"
         ],
         "functions": [
+          "trackIntervalRun",
+          "whenIntervalIdle",
           "beginUnrefInterval",
           "stopUnrefInterval"
         ]
@@ -32550,26 +32522,6 @@
         ],
         "constants": [
           "VISIBILITY_WINDOW_DATE_MESSAGE"
-        ]
-      },
-      "src/utils/writeGate.ts": {
-        "description": "Write gate",
-        "externalDependencies": [],
-        "nodeDependencies": [],
-        "internalDependencies": [
-          {
-            "file": "./errors.js",
-            "imports": [
-              "ContextClosedError"
-            ]
-          }
-        ],
-        "workspaceDependencies": [],
-        "exports": [
-          "WriteGate"
-        ],
-        "classes": [
-          "WriteGate"
         ]
       }
     },
@@ -33247,8 +33199,7 @@
         "src/utils/unrefInterval.ts",
         "src/utils/validation.ts",
         "src/utils/validators.ts",
-        "src/utils/visibilityWindow.ts",
-        "src/utils/writeGate.ts"
+        "src/utils/visibilityWindow.ts"
       ]
     },
     {
