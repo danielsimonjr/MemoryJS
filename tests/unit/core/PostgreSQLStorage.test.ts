@@ -20,6 +20,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Entity, Relation } from '../../../src/types/index.js';
+import { governedViewChecks } from '../../helpers/governedPostgresChecks.js';
 
 // Simple in-memory store the mock writes to. Re-initialised in beforeEach.
 interface MemRow extends Record<string, unknown> {
@@ -689,4 +690,13 @@ describe('PostgreSQLStorage cold load faults', () => {
     const twice = await countPoolCalls((s) => Promise.all([s.ensureLoaded(), s.ensureLoaded()]));
     expect(twice).toBe(single);
   });
+});
+
+// The same checks run over a real database in tests/integration/postgres-governed.integration.test.ts.
+describe('governed view over PostgreSQLStorage (mocked pg)', () => {
+  beforeEach(() => {
+    memEntities.clear();
+    memRelations.length = 0;
+  });
+  governedViewChecks({ open: () => new PostgreSQLStorage('postgres://test:test@localhost:5432/test') });
 });

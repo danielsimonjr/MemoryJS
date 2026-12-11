@@ -355,11 +355,12 @@ function makeView(state: GateState): IGraphStorage {
       // The storage keeps the lists of `updates`, so the view passes a copy: a later change of the caller's list
       // cannot reach the cache.
       updates = deepCopyPlain(updates);
+      // A storage that has not loaded may answer a read as not found (PostgreSQL does), so load before the check.
+      if (target.isLoaded?.() !== true) await target.ensureLoaded();
       const current = target.getEntityByName(entityName);
       if (current) assertVisibilityWindow({ ...current, ...updates }, entityName);
       const hooks = active();
       if (!hooks) return target.updateEntity(entityName, updates);
-      await ensureLoaded(target);
       const event = updatedEvent(hooks, entityName, updates);
       const ok = await target.updateEntity(entityName, updates);
       if (ok && event) audit(hooks, withAfter([event]));
@@ -411,6 +412,7 @@ function makeView(state: GateState): IGraphStorage {
     const updateEntities = target.updateEntities.bind(target);
     overrides.updateEntities = async (batch, options) => {
       batch = batch.map(({ name, updates }) => ({ name, updates: deepCopyPlain(updates) }));
+      if (target.isLoaded?.() !== true) await target.ensureLoaded();
       for (const { name, updates } of batch) {
         const current = target.getEntityByName(name);
         if (current) assertVisibilityWindow({ ...current, ...updates }, name);
@@ -420,7 +422,6 @@ function makeView(state: GateState): IGraphStorage {
         const result = await updateEntities(batch, options);
         return Array.isArray(result) ? (result as Entity[]).map(e => guard.entity(e)) as typeof result : result;
       }
-      await ensureLoaded(target);
       const events = batch.flatMap(({ name, updates }) => updatedEvent(hooks, name, updates) ?? []);
       const result = await updateEntities(batch, options);
       audit(hooks, withAfter(events));
