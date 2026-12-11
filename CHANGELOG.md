@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-11
+
 ### Breaking
 
 - `EntityManager.createEntities` refuses a call that holds one name more than once, as `ctx.batch()` and `TransactionManager` do. Before, it kept the first entity and dropped the second. The three paths share the error text `Entity "<name>" appears more than once in one call`.
