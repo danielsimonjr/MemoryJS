@@ -66,7 +66,8 @@ describe('IOManager XML exports: characters that XML 1.0 forbids', () => {
     const text = 'a\tb\nc\rd \u{1F600} \uFFFD \u007F \u0085';
     const graph: KnowledgeGraph = { entities: [{ name: 'n', entityType: 't', observations: [text] }], relations: [] };
     const graphml = io.exportGraph(graph, 'graphml');
-    expect(graphml).toContain(`<data key="d1">${text}</data>`);
+    // In element text a tab and a line feed stay raw; a carriage return is a character reference, because an XML parser reads a raw one as a line feed.
+    expect(graphml).toContain(`<data key="d1">${text.replace('\r', '&#13;')}</data>`);
     expect(io.exportGraph(graph, 'rdf-xml')).toContain(`<rdfs:comment>${text}</rdfs:comment>`);
     // In an attribute value the GEXF writer puts tab, LF and CR as character references (an XML parser turns them into spaces).
     expect(io.exportGraph(graph, 'gexf')).toContain(`value="${text.replace('\t', '&#9;').replace('\n', '&#10;').replace('\r', '&#13;')}"`);

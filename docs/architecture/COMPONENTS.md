@@ -2102,8 +2102,8 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1185 | repo-tools map |
-| totalLinesOfCode | 337338 | repo-tools map |
+| totalSourceFiles | 1186 | repo-tools map |
+| totalLinesOfCode | 337612 | repo-tools map |
 | totalExports | 4512 | repo-tools map |
 | reachableFiles | 436 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |

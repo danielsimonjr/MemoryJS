@@ -157,10 +157,24 @@ export function readGraphMlDataValue(xml: string, key: string): string | undefin
   return new RegExp(`<data\\s+key="${escapeRegExp(key)}">([^<]*)<\\/data>`).exec(xml)?.[1];
 }
 
-/** Decode the five XML entities; `&amp;` goes last so `&amp;lt;` stays `&lt;`. */
+const XML_NAMED_ENTITIES: Record<string, string> = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' };
+
+/** Whether `code` is a character of the XML 1.0 `Char` production, the only kind that a character reference can name. */
+const isXmlChar = (code: number): boolean =>
+  code === 0x9 || code === 0xA || code === 0xD || (code >= 0x20 && code <= 0xD7FF) ||
+  (code >= 0xE000 && code <= 0xFFFD) || (code >= 0x10000 && code <= 0x10FFFF);
+
+/**
+ * Decode the five XML entities and the numeric character references (`&#10;`, `&#x0A;`) in one pass, so the text
+ * `&amp;#10;` reads as `&#10;` and never as a line feed. A reference to a code point that XML 1.0 forbids or that
+ * is outside Unicode stays as written.
+ */
 function decodeXmlEntities(value: string): string {
-  return value.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  return value.replace(/&(?:(lt|gt|quot|apos|amp)|#(\d+)|#x([0-9a-fA-F]+));/g, (reference, name?: string, dec?: string, hex?: string) => {
+    if (name !== undefined) return XML_NAMED_ENTITIES[name];
+    const code = dec !== undefined ? Number(dec) : parseInt(hex!, 16);
+    return isXmlChar(code) ? String.fromCodePoint(code) : reference;
+  });
 }
 
 /** Escape HTML text; the apostrophe becomes `&#39;`. */
@@ -202,6 +216,9 @@ const XML_ATTR_WHITESPACE: Record<string, string> = { '\t': '&#9;', '\n': '&#10;
  * reference, because an XML parser replaces each of them with a space in an attribute value.
  */
 const escapeXmlAttr = (str: string): string => escapeXml(str).replace(/[\t\n\r]/g, c => XML_ATTR_WHITESPACE[c]);
+
+/** Escape XML element text: as `escapeXml`, and a carriage return becomes a character reference, because an XML parser reads a raw one as a line feed. */
+const escapeXmlText = (str: string | number | undefined | null): string => escapeXml(str).replace(/\r/g, '&#13;');
 
 /** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`, a number keeps its digits. */
 function escapeXml(str: string | number | undefined | null): string {
@@ -965,25 +982,26 @@ export class IOManager {
       (entity, nodeId) => {
         lines.push(
           `    <node id="${nodeId}">`,
-          data('d0', escapeXml(entity.entityType)),
-          data('d1', escapeXml(joinList(entity.observations.map(xmlLegal)))),
+          data('d0', escapeXmlText(entity.entityType)),
+          data('d1', escapeXmlText(joinList(entity.observations.map(xmlLegal)))),
         );
-        if (entity.createdAt) lines.push(data('d2', escapeXml(entity.createdAt)));
-        if (entity.lastModified) lines.push(data('d3', escapeXml(entity.lastModified)));
-        if (entity.tags?.length) lines.push(data('d4', escapeXml(joinList(entity.tags.map(xmlLegal)))));
+        if (entity.createdAt) lines.push(data('d2', escapeXmlText(entity.createdAt)));
+        if (entity.lastModified) lines.push(data('d3', escapeXmlText(entity.lastModified)));
+        if (entity.tags?.length) lines.push(data('d4', escapeXmlText(joinList(entity.tags.map(xmlLegal)))));
         // `importance` is typed as a number, but a stored or hand-built value can be a string.
-        if (entity.importance !== undefined) lines.push(data('d5', escapeXml(entity.importance)));
+        if (entity.importance !== undefined) lines.push(data('d5', escapeXmlText(entity.importance)));
         lines.push('    </node>');
       },
       (relation, sourceId, targetId) => {
         lines.push(
           `    <edge id="e${edgeId++}" source="${sourceId}" target="${targetId}">`,
-          data('e0', escapeXml(relation.relationType)),
+          data('e0', escapeXmlText(relation.relationType)),
         );
-        if (relation.createdAt) lines.push(data('e1', escapeXml(relation.createdAt)));
-        if (relation.lastModified) lines.push(data('e2', escapeXml(relation.lastModified)));
+        if (relation.createdAt) lines.push(data('e1', escapeXmlText(relation.createdAt)));
+        if (relation.lastModified) lines.push(data('e2', escapeXmlText(relation.lastModified)));
         lines.push('    </edge>');
       },
+      escapeXmlAttr,
     );
 
     lines.push('  </graph>', '</graphml>');

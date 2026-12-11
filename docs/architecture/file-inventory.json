@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1168,
+  "totalFiles": 1169,
   "byDisposition": {
     "reachable": 432,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 699,
+    "test": 700,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 436,
-    "tests": 699,
+    "tests": 700,
     "tools": 10,
     "config": 3
   },
@@ -2153,7 +2153,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1707
+      "loc": 1725
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -6388,7 +6388,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 43
+      "loc": 61
     },
     {
       "file": "tests/unit/features/ingest-provenance-modes.test.ts",
@@ -6466,6 +6466,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 50
+    },
+    {
+      "file": "tests/unit/features/IOManager.graphmlWhitespace.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 188
     },
     {
       "file": "tests/unit/features/IOManager.importErrors.test.ts",
@@ -6584,7 +6591,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 81
+      "loc": 82
     },
     {
       "file": "tests/unit/features/ObservableDataModelAdapter.test.ts",
@@ -7865,7 +7872,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 25
+      "loc": 75
     },
     {
       "file": "tests/unit/utils/protoKeyCopies.test.ts",
