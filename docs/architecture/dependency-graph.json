@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 440,
+    "totalFiles": 441,
     "totalModules": 12,
-    "totalExports": 3207
+    "totalExports": 3210
   },
   "entryPoints": [
     {
@@ -2607,6 +2607,12 @@
             "file": "../features/GovernanceManager.js",
             "imports": [
               "GovernanceError"
+            ]
+          },
+          {
+            "file": "../utils/logger.js",
+            "imports": [
+              "logger"
             ]
           }
         ],
@@ -17723,6 +17729,12 @@
             ]
           },
           {
+            "file": "../utils/writeGate.js",
+            "imports": [
+              "WriteGate"
+            ]
+          },
+          {
             "file": "../utils/RunExclusiveMutex.js",
             "imports": [
               "RunExclusiveMutex"
@@ -18004,6 +18016,12 @@
             "file": "../utils/logger.js",
             "imports": [
               "logger"
+            ]
+          },
+          {
+            "file": "../utils/writeGate.js",
+            "imports": [
+              "WriteGate"
             ]
           },
           {
@@ -18469,6 +18487,13 @@
             ]
           },
           {
+            "file": "../utils/writeGate.js",
+            "imports": [
+              "WriteGate"
+            ],
+            "typeOnly": true
+          },
+          {
             "file": "../utils/errors.js",
             "imports": [
               "RefConflictError"
@@ -18650,6 +18675,7 @@
           {
             "file": "../utils/errors.js",
             "imports": [
+              "ContextClosedError",
               "EntityNotFoundError",
               "DuplicateEntityError",
               "StorageNotLoadedError"
@@ -18912,6 +18938,7 @@
           {
             "file": "../utils/errors.js",
             "imports": [
+              "ContextClosedError",
               "StorageNotLoadedError"
             ]
           },
@@ -22069,6 +22096,13 @@
             "file": "../types/index.js",
             "imports": [
               "TagAlias"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "../utils/writeGate.js",
+            "imports": [
+              "WriteGate"
             ],
             "typeOnly": true
           },
@@ -29611,7 +29645,15 @@
             ]
           }
         ],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./writeGate.js",
+            "imports": [
+              "WriteGate"
+            ],
+            "typeOnly": true
+          }
+        ],
         "exports": [
           "writeSyncedTmp",
           "durableWriteFile",
@@ -29624,6 +29666,9 @@
         ],
         "classes": [
           "DurableReplaceError"
+        ],
+        "interfaces": [
+          "DurableWriteOptions"
         ],
         "functions": [
           "writeSyncedTmp",
@@ -29842,6 +29887,7 @@
           "RefConflictError",
           "RefNotFoundError",
           "StorageNotLoadedError",
+          "ContextClosedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "LowEntropyContentError",
@@ -29864,6 +29910,7 @@
           "RefConflictError",
           "RefNotFoundError",
           "StorageNotLoadedError",
+          "ContextClosedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "LowEntropyContentError",
@@ -30021,6 +30068,7 @@
               "RefConflictError",
               "RefNotFoundError",
               "StorageNotLoadedError",
+              "ContextClosedError",
               "AttributionRequiredError",
               "VersionConflictError",
               "ErrorOptions"
@@ -30555,6 +30603,7 @@
           "RefConflictError",
           "RefNotFoundError",
           "StorageNotLoadedError",
+          "ContextClosedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "ErrorOptions",
@@ -30869,6 +30918,7 @@
           "RefConflictError",
           "RefNotFoundError",
           "StorageNotLoadedError",
+          "ContextClosedError",
           "AttributionRequiredError",
           "VersionConflictError",
           "ErrorOptions",
@@ -31244,7 +31294,8 @@
           {
             "file": "./durableWriteFile.js",
             "imports": [
-              "durableWriteFile"
+              "durableWriteFile",
+              "DurableWriteOptions"
             ]
           }
         ],
@@ -31965,7 +32016,14 @@
         "description": "unrefInterval module",
         "externalDependencies": [],
         "nodeDependencies": [],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./logger.js",
+            "imports": [
+              "logger"
+            ]
+          }
+        ],
         "exports": [
           "beginUnrefInterval",
           "stopUnrefInterval"
@@ -32087,6 +32145,25 @@
         ],
         "constants": [
           "VISIBILITY_WINDOW_DATE_MESSAGE"
+        ]
+      },
+      "src/utils/writeGate.ts": {
+        "description": "Write gate",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./errors.js",
+            "imports": [
+              "ContextClosedError"
+            ]
+          }
+        ],
+        "exports": [
+          "WriteGate"
+        ],
+        "classes": [
+          "WriteGate"
         ]
       }
     },
@@ -32688,7 +32765,8 @@
           "src/utils/unrefInterval.ts",
           "src/utils/validation.ts",
           "src/utils/validators.ts",
-          "src/utils/visibilityWindow.ts"
+          "src/utils/visibilityWindow.ts",
+          "src/utils/writeGate.ts"
         ]
       },
       {
@@ -32706,28 +32784,28 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 440,
+    "reachableCount": 441,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 440,
+    "totalTypeScriptFiles": 441,
     "totalModules": 12,
-    "totalLinesOfCode": 140771,
-    "totalExports": 3207,
-    "totalClasses": 311,
-    "totalInterfaces": 889,
+    "totalLinesOfCode": 141044,
+    "totalExports": 3210,
+    "totalClasses": 313,
+    "totalInterfaces": 890,
     "totalFunctions": 786,
     "totalTypeGuards": 54,
     "totalEnums": 4,
     "totalConstants": 234,
-    "totalReExports": 1870,
-    "totalTypeOnlyImports": 827,
+    "totalReExports": 1871,
+    "totalTypeOnlyImports": 830,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 9,
     "entryRoots": 4,
-    "reachableFiles": 440,
+    "reachableFiles": 441,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,

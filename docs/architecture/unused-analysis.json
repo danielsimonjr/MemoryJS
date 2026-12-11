@@ -7,9 +7,9 @@
     "`unreferencedAnywhereNotes`'s dynamic-import check (`_dynamic_import_referrers`) only sees `import(...)` calls with a LITERAL string specifier. A dynamic import built from a variable or template literal (e.g. `import(`./cmds/${name}.js`)`, a command-dispatcher pattern) is invisible to it -- 'found none' in a note means no LITERAL match was found, NOT that nothing imports the file."
   ],
   "summary": {
-    "unusedExportCount": 155,
+    "unusedExportCount": 164,
     "unreferencedAnywhereCount": 5,
-    "referencedInModuleCount": 150,
+    "referencedInModuleCount": 159,
     "unclassifiedExportCount": 0,
     "noImporterFileCount": 0
   },
@@ -57,9 +57,6 @@
     "src/adapters/RateLimiter.ts": [
       "DEFAULT_MAX_BUCKETS"
     ],
-    "src/adapters/recursaToolBounds.ts": [
-      "byteSize"
-    ],
     "src/agent/AgentEnvDefaults.ts": [
       "DEFAULT_COGNITIVE_LOAD_MAX",
       "DEFAULT_ENTROPY_THRESHOLD_BITS"
@@ -81,6 +78,10 @@
     "src/agent/bootstrap/bootstrapShared.ts": [
       "MemoryEntityParts",
       "PartitionableSource"
+    ],
+    "src/agent/evaluation/feedbackScoring.ts": [
+      "TaskScore",
+      "mean"
     ],
     "src/agent/harness/InteractionLogFormat.ts": [
       "MAX_RESULT_LIMIT",
@@ -113,8 +114,7 @@
       "PrivateRecordEntityFields"
     ],
     "src/agent/learning/ChildKnowledgeOverlay.ts": [
-      "CHILD_REVISIONS_TAG",
-      "OverlayBase"
+      "CHILD_REVISIONS_TAG"
     ],
     "src/agent/learning/Diagnoser.ts": [
       "buildDiagnosisPrompt"
@@ -225,6 +225,14 @@
     "src/core/context/StorageInfraFacade.ts": [
       "StorageInfraDeps"
     ],
+    "src/core/entityCreateChecks.ts": [
+      "PrepareEntityOptions"
+    ],
+    "src/core/governedStorage.ts": [
+      "GovernanceHooksSource",
+      "GovernedWritePlan",
+      "systemWriter"
+    ],
     "src/core/mmap/FsReadMmapBackend.ts": [
       "FsReadMmapBackendOptions"
     ],
@@ -238,7 +246,14 @@
       "IOManagerOptions",
       "IngestMode",
       "IngestTokenUsage",
-      "IngestValidationFeedback"
+      "IngestValidationFeedback",
+      "RestrictedExportOption"
+    ],
+    "src/features/amr/GitRunner.ts": [
+      "StagedVerifier"
+    ],
+    "src/features/csvFormat.ts": [
+      "VISIBILITY_LEVELS"
     ],
     "src/search/HybridSearchManager.ts": [
       "HybridExecutableLayer"
@@ -278,6 +293,9 @@
     "src/utils/jsonlMapFile.ts": [
       "JsonlMapParseOptions"
     ],
+    "src/utils/ownValue.ts": [
+      "UnsafeKeyFinding"
+    ],
     "src/utils/schema.ts": [
       "AnySchema",
       "ArraySchema",
@@ -304,6 +322,7 @@
       "TupleSchema",
       "UnionSchema",
       "UnknownSchema",
+      "ZodError",
       "ZodType",
       "infer",
       "input",
