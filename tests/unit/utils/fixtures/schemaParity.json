@@ -4780,9 +4780,6 @@
           "confidence": {
             "type": "number"
           },
-          "freshnessScore": {
-            "type": "number"
-          },
           "expiresAt": {
             "type": "string"
           },

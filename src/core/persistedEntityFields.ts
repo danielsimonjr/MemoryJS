@@ -38,6 +38,7 @@ export const OPTIONAL_PERSISTED_ENTITY_FIELDS: ReadonlyArray<string> = [
   'accessCount', 'lastAccessedAt', 'accessPattern',
   'confirmationCount', 'decayRate',
   'agentId', 'visibility', 'source',
+  'allowedRoles', 'visibleFrom', 'visibleUntil', // VisibilityResolver access limits
   // SessionEntity extension (types/agent-memory.ts)
   'startedAt', 'endedAt', 'status',
   'goalDescription', 'taskType', 'userIntent',

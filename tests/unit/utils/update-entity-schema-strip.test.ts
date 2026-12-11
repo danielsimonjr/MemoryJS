@@ -58,7 +58,6 @@ describe('Sec7 — UpdateEntitySchema .strip()', () => {
       lastModified: '2026-01-02T00:00:00.000Z',
       ttl: 1000,
       confidence: 0.5,
-      freshnessScore: 0.9,
       expiresAt: '2026-02-01T00:00:00.000Z',
       projectId: 'proj',
       isLatest: true,

@@ -296,7 +296,6 @@ export const UpdateEntitySchema = z.object({
   // v1.6.0: Freshness / temporal governance
   ttl: z.number().optional(),
   confidence: z.number().optional(),
-  freshnessScore: z.number().optional(),
   expiresAt: z.string().optional(),
   // v1.8.0: Project scoping
   projectId: z.string().optional(),
