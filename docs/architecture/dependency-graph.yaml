@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 436
   totalModules: 12
-  totalExports: 3160
+  totalExports: 3162
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -58,6 +58,7 @@ modules:
         - file: ./recursaToolBounds.js
           imports:
             - boundResult
+            - checkMaxBytes
             - DEFAULT_MAX_BYTES
         - file: ./recursaToolSupport.js
           imports:
@@ -141,6 +142,9 @@ modules:
           imports:
             - ToolCallObserver
           typeOnly: true
+        - file: ../utils/logger.js
+          imports:
+            - logger
       exports:
         - extractToolName
         - MCPToolObserverAdapter
@@ -224,6 +228,7 @@ modules:
         - file: ./recursaToolBounds.js
           imports:
             - boundResult
+            - checkMaxBytes
             - DEFAULT_MAX_BYTES
         - file: ./recursaToolSupport.js
           imports:
@@ -454,13 +459,17 @@ modules:
       internalDependencies: []
       exports:
         - DEFAULT_MAX_BYTES
+        - MIN_MAX_BYTES
+        - checkMaxBytes
         - byteSize
         - boundResult
       functions:
+        - checkMaxBytes
         - byteSize
         - boundResult
       constants:
         - DEFAULT_MAX_BYTES
+        - MIN_MAX_BYTES
     src/adapters/recursaToolSchemas.ts:
       description: Argument schemas of the Recursa tool adapter (spec section 3.8). Each schema validates the
       externalDependencies: []
@@ -525,6 +534,9 @@ modules:
         - file: ../utils/ownValue.js
           imports:
             - UNSAFE_RECORD_KEYS
+        - file: ../utils/logger.js
+          imports:
+            - logger
       exports:
         - definedOnly
         - defineTool
@@ -22715,14 +22727,14 @@ reachability:
 statistics:
   totalTypeScriptFiles: 436
   totalModules: 12
-  totalLinesOfCode: 138472
-  totalExports: 3160
+  totalLinesOfCode: 138734
+  totalExports: 3162
   totalClasses: 311
   totalInterfaces: 883
-  totalFunctions: 755
+  totalFunctions: 756
   totalTypeGuards: 52
   totalEnums: 4
-  totalConstants: 221
+  totalConstants: 222
   totalReExports: 1867
   totalTypeOnlyImports: 823
   runtimeCircularDeps: 0
@@ -22733,4 +22745,4 @@ statistics:
   orphanedFiles: 0
   testOnlyFiles: 0
   unusedFilesCount: 0
-  unusedExportsCount: 185
+  unusedExportsCount: 186
