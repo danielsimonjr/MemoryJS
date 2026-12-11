@@ -599,8 +599,7 @@ async function readJsonBody(
   if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) {
     throw new HttpInputError(413, 'Request body too large');
   }
-  const ctype = headers['content-type'] ?? '';
-  if (!ctype.includes('json')) return null;
+  if (!isJsonMediaType(headers['content-type'] ?? '')) return null;
   let timedOut = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
@@ -638,6 +637,20 @@ async function readJsonBody(
   } catch {
     throw new HttpInputError(400, 'Invalid JSON request body');
   }
+}
+
+/**
+ * Whether a `Content-Type` value names JSON: the media type `application/json` or any
+ * `type/subtype+json`, compared without letter case, with parameters ignored.
+ *
+ * @param value - Header value.
+ * @returns `true` for a JSON media type.
+ */
+function isJsonMediaType(value: string): boolean {
+  const media = value.split(';', 1)[0]!.trim().toLowerCase();
+  const match = /^([a-z0-9!#$&^_.+-]+)\/([a-z0-9!#$&^_.+-]+)$/.exec(media);
+  if (!match) return false;
+  return media === 'application/json' || match[2]!.endsWith('+json');
 }
 
 /**
