@@ -5499,7 +5499,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 221
+      "loc": 232
     },
     {
       "file": "tests/unit/core/agent-manager-governance.test.ts",

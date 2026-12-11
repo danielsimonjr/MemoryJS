@@ -823,7 +823,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/cli/spell.test.ts` | tests | test | 72 |
 | `tests/unit/cli/tag.test.ts` | tests | test | 66 |
 | `tests/unit/cli/toolAffordance.test.ts` | tests | test | 76 |
-| `tests/unit/core/agent-manager-governance-review.test.ts` | tests | test | 221 |
+| `tests/unit/core/agent-manager-governance-review.test.ts` | tests | test | 232 |
 | `tests/unit/core/agent-manager-governance.test.ts` | tests | test | 190 |
 | `tests/unit/core/appendFallback.test.ts` | tests | test | 115 |
 | `tests/unit/core/batch-create-governance.test.ts` | tests | test | 146 |
