@@ -41,6 +41,7 @@ import type {
 import { isProspectiveMemory, toIsoDateTime, toPositiveInt } from '../types/agent-memory.js';
 import { logger } from '../utils/logger.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { withGovernanceActor } from '../core/governedStorage.js';
 
 // ==================== Configuration ====================
 
@@ -416,7 +417,7 @@ export class ProspectiveMemoryManager {
       cancelOnEvent: options.cancelOnEvent,
     };
 
-    await this.storage.appendEntity(entity as unknown as Entity);
+    await withGovernanceActor(options.agentId, () => this.storage.appendEntity(entity as unknown as Entity));
     return entity;
   }
 

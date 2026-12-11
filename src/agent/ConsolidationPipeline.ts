@@ -59,6 +59,7 @@ import type {
 import { createHash } from 'crypto';
 import type { ReflectionScope } from '../types/agent-memory.js';
 import { fillDefaults } from '../utils/fillDefaults.js';
+import { preflightGovernedWrites } from '../core/governedStorage.js';
 import { assertNonEmptyString } from '../utils/validation.js';
 
 /**
@@ -898,6 +899,7 @@ export class ConsolidationPipeline {
         const plan = this.planMerge(entityNames, strategy);
         const mergedNames = entityNames.filter((n) => n !== plan.survivor.name);
         const survivorBefore = structuredClone(plan.survivor);
+        await this.preflightMerge(storage, plan.survivor.name, plan.updates, mergedNames);
         await this.persistSurvivor(plan.survivor.name, plan.updates);
         try {
           await this.applyMergeDelta(storage, plan.survivor.name, mergedNames);
@@ -1008,6 +1010,33 @@ export class ConsolidationPipeline {
         `ConsolidationPipeline.mergeMemories: survivor '${name}' vanished mid-merge; aborting before delete to prevent data loss`
       );
     }
+  }
+
+  /**
+   * Ask the governance policy about every write of a delta merge before the first write. The merge updates the
+   * survivor, deletes the merged entities and moves their relations, which updates each relation endpoint. A denial
+   * in the middle of the merge cannot always be rolled back under the same policy, so every check runs first.
+   */
+  private async preflightMerge(
+    storage: DeltaCapableStorage,
+    survivorName: string,
+    updates: Partial<AgentEntity>,
+    mergedNames: readonly string[]
+  ): Promise<void> {
+    const merged = new Set(mergedNames);
+    const endpoints = new Set<string>();
+    for (const name of mergedNames) {
+      for (const r of storage.getRelationsFor(name)) {
+        for (const end of [r.from, r.to]) if (!merged.has(end) && end !== survivorName) endpoints.add(end);
+      }
+    }
+    await preflightGovernedWrites(storage, {
+      update: [
+        { name: survivorName, updates: updates as Partial<Entity> },
+        ...[...endpoints].map((name) => ({ name, updates: {} })),
+      ],
+      delete: mergedNames,
+    });
   }
 
   /** Put the survivor's pre-merge field values back after a failed delta merge. */

@@ -561,6 +561,38 @@ class EntityAccessControl {
 }
 ```
 
+### Governance of Agent-Side Writes
+
+With `MEMORY_GOVERNANCE_ENABLED=true`, the governance policy applies to every write of the managers that `ManagerContext` builds. This includes the agent-side managers (sessions, working memory, episodes, artifacts, decisions, heuristics, plans, prospective memory, multi-agent memory) and the maintenance components. A denial throws `GovernanceError` before the write, and every allowed write leaves an audit entry.
+
+Each check gets the actor of the write as its last argument:
+
+| Actor | `kind` | `id` | When |
+|-------|--------|------|------|
+| Caller | `caller` | the `agentId` of the call | A write for a caller identity |
+| System writer | `system` | `system:<Component>` | A maintenance write: `system:DecayEngine`, `system:ConsolidationPipeline`, `system:DreamEngine`, `system:FreshnessManager` |
+| None | - | - | A write without a known identity |
+
+A policy targets the system writers by the actor kind:
+
+```typescript
+import { SYSTEM_WRITER_PREFIX } from '@danielsimonjr/memoryjs';
+
+ctx.governanceManager.setPolicy({
+  // Only maintenance may delete; agents may not.
+  canDelete: (_entity, context) => context?.actor?.kind === 'system' && context.actor.id.startsWith(SYSTEM_WRITER_PREFIX),
+  // Agent 'guest' may not create.
+  canCreate: (_entity, context) => context?.actor?.id !== 'guest',
+});
+```
+
+Rules:
+
+- A policy that denies a system writer stops that maintenance write. A decay forget sweep keeps the denied entities and reports them in `ForgetResult.deniedByPolicy`.
+- With governance on, a governed write for a caller agent id that starts with `system:` is refused with a `ValidationError`. A caller cannot take the identity of a system writer.
+- There is no option that skips the policy. Access statistics (`AccessTracker`) are the only writes outside the gate.
+- A manager that you construct yourself over a plain storage is not governed.
+
 ---
 
 ## Secrets Management

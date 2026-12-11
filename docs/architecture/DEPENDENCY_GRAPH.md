@@ -39,7 +39,7 @@ The codebase is organized into the following modules:
 - **adapters**: 12 files
 - **agent**: 180 files
 - **cli**: 35 files
-- **core**: 38 files
+- **core**: 39 files
 - **features**: 28 files
 - **entry**: 1 file
 - **search**: 63 files
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -398,6 +398,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./RoleProfiles.js` | `resolveRoleProfile` | Import |
 | `./DreamEngine.js` | `DreamEngine, DreamEngineConfig, DreamCycleResult` | Import |
 | `./ProfileManager.js` | `ProfileManager` | Import |
+| `../core/governedStorage.js` | `accessStatisticsStorage, asSystemWriter` | Import |
 
 **Exports:**
 - Classes: `AgentMemoryManager`
@@ -422,6 +423,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./versionedWriteFailure.js` | `patchVersionedRecord` | Import |
 | `./recordQuery.js` | `matchesDefined` | Import |
 | `../utils/index.js` | `validateNonEmpty, validateNonEmptyArray` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
 
 **Exports:**
 - Classes: `AgentReflectionManager`
@@ -447,6 +449,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/artifact.js` | `ArtifactType, CreateArtifactOptions, ArtifactEntity, ArtifactFilter` | Import (type-only) |
 | `../types/artifact.js` | `isArtifactEntity` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../core/entityCreateChecks.js` | `assertNameNotReserved` | Import |
 
 **Exports:**
 - Classes: `ArtifactManager`
@@ -539,6 +542,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ObservationDedupManager.js` | `ObservationDedupManager, ObservationDedupFilter` | Import (type-only) |
 | `../types/agent-memory.js` | `ReflectionScope` | Import (type-only) |
 | `../utils/fillDefaults.js` | `fillDefaults` | Import |
+| `../core/governedStorage.js` | `preflightGovernedWrites` | Import |
 | `../utils/validation.js` | `assertNonEmptyString` | Import |
 
 **Exports:**
@@ -631,6 +635,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/halfLife.js` | `clampedHalfLifeScore` | Import |
 | `./connectivity.js` | `computeDegreeMap, normalizedDegree, DegreeMap` | Import |
 | `../core/storageCapabilities.js` | `hasDeltaPrimitives, needsLoad` | Import |
+| `../core/governedStorage.js` | `partitionGovernedDeletes` | Import |
 | `../core/storageCache.js` | `omitNamedEndpoints` | Import |
 | `../types/agent-memory.js` | `DecayResult, ForgetOptions, ForgetResult` | Re-export (type-only) |
 
@@ -679,6 +684,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/index.js` | `validateNonEmpty` | Import |
 | `./recordQuery.js` | `loadProjectedRecords, matchesDefined` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
 
 **Exports:**
 - Classes: `DecisionManager`
@@ -738,6 +744,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./PatternDetector.js` | `PatternDetector` | Import |
 | `./ConsolidationPipeline.js` | `ConsolidationPipeline` | Import |
 | `./EntropyFilter.js` | `passesEntropyFilter` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
 
 **Exports:**
 - Classes: `DreamEngine`
@@ -776,6 +783,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `AgentEntity` | Import (type-only) |
 | `../types/agent-memory.js` | `isAgentEntity` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../core/governedStorage.js` | `withGovernanceActor` | Import |
 
 **Exports:**
 - Classes: `EpisodicMemoryManager`
@@ -870,6 +878,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/index.js` | `validateNonEmpty` | Import |
 | `./procedural/ProcedureStore.js` | `PROCEDURE_ENTITY_TYPE, PROCEDURE_STEP_ENTITY_TYPE` | Import |
 | `../types/proceduralGraph.js` | `PGSnapshot` | Import (type-only) |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
 
 **Exports:**
 - Classes: `FailureManager`
@@ -928,6 +937,9 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../core/EntityManager.js` | `EntityManager` | Import (type-only) |
 | `../utils/errors.js` | `VersionConflictError, EntityNotFoundError` | Import |
 | `../utils/clamp.js` | `clamp01` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
+| `../core/entityCreateChecks.js` | `assertNameNotReserved` | Import |
+| `../core/governedStorage.js` | `withGovernanceActor` | Import |
 
 **Exports:**
 - Classes: `HeuristicManager`
@@ -1048,6 +1060,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./VisibilityResolver.js` | `VisibilityResolver` | Import |
 | `../utils/ids.js` | `uniqueTimeSuffix` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../core/governedStorage.js` | `withGovernanceActor` | Import |
 
 **Exports:**
 - Classes: `MultiAgentMemoryManager`
@@ -1119,6 +1132,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./recordQuery.js` | `loadProjectedRecords, matchesDefined` | Import |
 | `../utils/index.js` | `validateNonEmpty` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
 
 **Exports:**
 - Classes: `PlanManager`
@@ -1179,6 +1193,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/agent-memory.js` | `isProspectiveMemory, toIsoDateTime, toPositiveInt` | Import |
 | `../utils/logger.js` | `logger` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../core/governedStorage.js` | `withGovernanceActor` | Import |
 
 **Exports:**
 - Classes: `ProspectiveMemoryManager`
@@ -1313,6 +1328,8 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./EpisodicMemoryManager.js` | `EpisodicMemoryManager` | Import (type-only) |
 | `../utils/fillDefaults.js` | `fillDefaults` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../core/entityCreateChecks.js` | `assertNameNotReserved` | Import |
+| `../core/governedStorage.js` | `preflightGovernedWrites, withGovernanceActor` | Import |
 
 **Exports:**
 - Classes: `SessionManager`
@@ -1430,6 +1447,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../types/types.js` | `IGraphStorage, Entity, Relation` | Import (type-only) |
 | `./keyValueLine.js` | `decodeKeyValueBody, encodeKeyValueBody` | Import |
+| `../core/governedStorage.js` | `preflightGovernedWrites` | Import |
 
 **Exports:**
 - Classes: `WorkThreadManager`
@@ -1455,6 +1473,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ExclusionManager.js` | `ExclusionManager` | Import (type-only) |
 | `./workingMemoryGuard.js` | `requireWorkingMemoryEntity` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../core/governedStorage.js` | `partitionGovernedDeletes, withGovernanceActor` | Import |
 
 **Exports:**
 - Classes: `WorkingMemoryManager`
@@ -4477,7 +4496,6 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
-| `crypto` | `randomUUID` |
 | `util` | `isDeepStrictEqual` |
 
 **Internal Dependencies:**
@@ -4487,16 +4505,15 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/index.js` | `Entity, LongRunningOperationOptions, AccessContext, ReadonlyKnowledgeGraph` | Import (type-only) |
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../agent/AccessTracker.js` | `AccessTracker` | Import (type-only) |
-| `../utils/errors.js` | `EntityNotFoundError, InvalidImportanceError, ValidationError, VersionConflictError` | Import |
+| `../utils/errors.js` | `EntityNotFoundError, ValidationError, VersionConflictError` | Import |
 | `./RefIndex.js` | `RefIndex, RefEntry` | Import (type-only) |
 | `./EntityStateMachine.js` | `EntityStateMachine` | Import |
-| `../features/GovernanceManager.js` | `GovernanceError, GovernancePolicy` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError, GovernanceActor, GovernancePolicy` | Import |
 | `../utils/logger.js` | `logger` | Import |
 | `./storageCache.js` | `deleteNamesFromSnapshot` | Import |
 | `./storageCapabilities.js` | `appendEntitiesWithFallback, needsLoad` | Import |
-| `./entityCreateChecks.js` | `validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed` | Import |
+| `./entityCreateChecks.js` | `validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, prepareEntityForCreate` | Import |
 | `../utils/index.js` | `UpdateEntitySchema, EntityNamesSchema, checkCancellation, createProgressReporter, createProgress` | Import |
-| `../utils/constants.js` | `GRAPH_LIMITS` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
 
 **Exports:**
@@ -4609,6 +4626,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `./governedStorage.js` | `governStorage` | Import |
 | `../features/StreamingExporter.js` | `StreamingExporter` | Import |
 | `../utils/logger.js` | `logger` | Import |
 | `../utils/IndexHealthMonitor.js` | `IndexHealthMonitor` | Import |
@@ -4808,7 +4826,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
 | `./persistedEntityFields.js` | `PROSPECTIVE_STATE_FIELDS` | Import |
-| `./entityCreateChecks.js` | `validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed` | Import |
+| `./entityCreateChecks.js` | `validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, prepareEntityForCreate` | Import |
 | `./EntityManager.js` | `preflightGovernanceUpdate, fireGovernanceAudits, GovernanceAuditEvent, GovernanceHooks` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError` | Import |
 | `../features/IOManager.js` | `IOManager` | Import |
@@ -4895,6 +4913,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../agent/ToolAffordanceManager.js` | `ToolAffordanceManager` | Import |
 | `../../agent/ToolCallObserver.js` | `ToolCallObserver` | Import |
 | `../../search/SpellChecker.js` | `SpellChecker` | Import |
+| `../governedStorage.js` | `asSystemWriter` | Import |
 
 **Exports:**
 - Classes: `AgentBookkeepingFacade`
@@ -4973,6 +4992,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../agent/PatternDetector.js` | `PatternDetector` | Import |
 | `../../utils/envConfig.js` | `readEnvNumber, readEnvLooseFlag, readEnvNumberOrUndefined` | Import |
 | `./envBounds.js` | `PROBABILITY` | Import |
+| `../governedStorage.js` | `accessStatisticsStorage, asSystemWriter` | Import |
 
 **Exports:**
 - Classes: `AgentMemoryFacade`
@@ -5143,16 +5163,46 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 
 ### `src/core/entityCreateChecks.ts` - The checks that every path which creates entities applies before it writes. `EntityManager.createEntities`,
 
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `crypto` | `randomUUID` |
+
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
 | `../utils/schemas.js` | `CreateEntitySchema, BatchCreateEntitiesSchema, UpdateEntitySchema, CreateRelationSchema` | Import |
-| `../utils/errors.js` | `ValidationError` | Import |
+| `../utils/errors.js` | `InvalidImportanceError, ValidationError` | Import |
+| `../utils/constants.js` | `GRAPH_LIMITS, IMPORTANCE_RANGE` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError, GovernancePolicy` | Import |
 | `../types/index.js` | `Entity` | Import (type-only) |
 
 **Exports:**
-- Functions: `validateEntitiesForCreate`, `assertNameNotReserved`, `assertCreateAllowed`, `validateEntityForCreate`, `validateEntityUpdate`, `validateRelationForCreate`
+- Interfaces: `PrepareEntityOptions`
+- Functions: `validateEntitiesForCreate`, `assertNameNotReserved`, `prepareEntityForCreate`, `assertGraphSizeAllows`, `assertCreateAllowed`, `validateEntityForCreate`, `validateEntityUpdate`, `validateRelationForCreate`
+
+---
+
+### `src/core/governedStorage.ts` - The governed write gate of the agent-side managers.
+
+**Node.js Built-in Dependencies:**
+| Module | Import |
+|--------|--------|
+| `async_hooks` | `AsyncLocalStorage` |
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../types/index.js` | `Entity, IGraphStorage, KnowledgeGraph, Relation, ReadonlyKnowledgeGraph` | Import (type-only) |
+| `./EntityManager.js` | `fireGovernanceAudits, preflightGovernanceUpdate, preflightGovernedGraphMutation, GovernanceAuditEvent, GovernanceHooks` | Import |
+| `./entityCreateChecks.js` | `assertCreateAllowed` | Import |
+| `../utils/errors.js` | `ValidationError` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError, SYSTEM_WRITER_PREFIX, GovernanceActor, GovernanceWriteContext` | Import |
+
+**Exports:**
+- Interfaces: `GovernedWritePlan`
+- Types: `GovernanceHooksSource`
+- Functions: `withGovernanceActor`, `systemWriter`, `governStorage`, `asSystemWriter`, `accessStatisticsStorage`, `preflightGovernedWrites`, `partitionGovernedDeletes`
 
 ---
 
@@ -5499,7 +5549,8 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Classes: `GovernanceError`, `GovernanceTransaction`, `GovernanceManager`
-- Interfaces: `GovernancePolicy`, `GovernanceOperationOptions`, `GovernanceManagerOptions`
+- Interfaces: `GovernanceActor`, `GovernanceWriteContext`, `GovernancePolicy`, `GovernanceOperationOptions`, `GovernanceManagerOptions`
+- Constants: `SYSTEM_WRITER_PREFIX`
 
 ---
 
@@ -5845,7 +5896,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ObservationNormalizer.js` | `ObservationNormalizer, NormalizationOptions, NormalizationResult` | Re-export |
 | `./KeywordExtractor.js` | `KeywordExtractor, ScoredKeyword` | Re-export |
 | `./AuditLog.js` | `AuditLog, AuditEntry, AuditOperation, AuditFilter, AuditStats` | Re-export |
-| `./GovernanceManager.js` | `GovernanceManager, GovernanceTransaction, GovernanceError, GovernanceManagerOptions, GovernancePolicy, GovernanceOperationOptions` | Re-export |
+| `./GovernanceManager.js` | `GovernanceManager, GovernanceTransaction, GovernanceError, SYSTEM_WRITER_PREFIX, GovernanceActor, GovernanceWriteContext, GovernanceManagerOptions, GovernancePolicy, GovernanceOperationOptions` | Re-export |
 | `./FreshnessManager.js` | `FreshnessManager, FreshnessManagerConfig, FreshnessReport` | Re-export |
 | `./ContradictionDetector.js` | `ContradictionDetector` | Re-export |
 | `./SemanticForget.js` | `SemanticForget` | Re-export |
@@ -5855,7 +5906,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./SemanticForget.js` | `SemanticForgetResult, SemanticForgetOptions` | Re-export (type-only) |
 
 **Exports:**
-- Re-exports: `TagManager`, `IOManager`, `ExportFormat`, `ImportFormat`, `MergeStrategy`, `BackupMetadata`, `BackupInfo`, `IngestInput`, `IngestOptions`, `IngestResult`, `IngestProduced`, `SplitOptions`, `SplitResult`, `VisualizeOptions`, `PiiRedactionOption`, `AnalyticsManager`, `CompressionManager`, `ArchiveManager`, `ArchiveCriteria`, `ArchiveOptions`, `ArchiveResult`, `StreamingExporter`, `StreamResult`, `StreamingExportOptions`, `AutoLinker`, `AutoLinkOptions`, `AutoLinkResult`, `FactExtractor`, `ExtractedFact`, `FactExtractionOptions`, `FactExtractionResult`, `ObservationNormalizer`, `NormalizationOptions`, `NormalizationResult`, `KeywordExtractor`, `ScoredKeyword`, `AuditLog`, `AuditEntry`, `AuditOperation`, `AuditFilter`, `AuditStats`, `GovernanceManager`, `GovernanceTransaction`, `GovernanceError`, `GovernanceManagerOptions`, `GovernancePolicy`, `GovernanceOperationOptions`, `FreshnessManager`, `FreshnessManagerConfig`, `FreshnessReport`, `ContradictionDetector`, `SemanticForget`, `createObservableDataModelFromGraph`, `ReadOnlyMemoryGraphDataError`, `ObservableDataModelShape`, `ObservableDataModelAdapterOptions`, `GraphProjection`, `JSONValue`, `parseEntryText`, `formatEntryText`, `extractLinks`, `parseAmrDocument`, `renderAmrDocument`, `setEntry`, `setEntries`, `AmrEntryEdit`, `AmrEol`, `AmrLineKind`, `AmrEntry`, `AmrLine`, `AmrDocument`, `ParsedEntryText`, `AMR_READER_DEFAULTS`, `checkAmrLink`, `readAmrFile`, `loadAmrContext`, `findCaseDuplicates`, `checkAmr`, `AmrCheckOptions`, `AmrReaderOptions`, `AmrLinkCheck`, `AmrLinkReason`, `AmrReadResult`, `AmrContext`, `AmrIssue`, `AmrIssueCode`, `AmrCheckReport`, `AMR_GIT_DEFAULTS`, `AmrGitError`, `GitRunner`, `GitRunnerConfig`, `GitRunResult`, `GitCleanCheck`, `GitCommitResult`, `AmrGitErrorCode`, `DEFAULT_SECRET_PATTERNS`, `loadSecretPatterns`, `scanForSecrets`, `validateSecretPatterns`, `SecretPattern`, `SecretHit`, `writeAmrFile`, `writeAmrFiles`, `commitAmrEdits`, `AMR_COMMIT_MESSAGE_MAX_CHARS`, `checkAmrWritePath`, `checkFileText`, `AmrFileRefusal`, `AmrWriteOptions`, `AmrWriteResult`, `AmrWriteReason`, `AmrFileText`, `AmrBatchResult`, `AmrEditOptions`, `parseFrontMatter`, `renderFrontMatter`, `FrontMatterValues`, `FrontMatterParse`, `AMR_SYNC_DEFAULTS`, `amrPathForEntity`, `exportAmr`, `importAmr`, `normalizeObservation`, `AmrSyncDefaults`, `AmrSyncMode`, `AmrSyncOptions`, `AmrFileReport`, `AmrExportReport`, `AmrImportEntity`, `AmrImportOptions`, `AmrImportReport`, `walkAmrMarkdown`, `Contradiction`, `SemanticForgetResult`, `SemanticForgetOptions`
+- Re-exports: `TagManager`, `IOManager`, `ExportFormat`, `ImportFormat`, `MergeStrategy`, `BackupMetadata`, `BackupInfo`, `IngestInput`, `IngestOptions`, `IngestResult`, `IngestProduced`, `SplitOptions`, `SplitResult`, `VisualizeOptions`, `PiiRedactionOption`, `AnalyticsManager`, `CompressionManager`, `ArchiveManager`, `ArchiveCriteria`, `ArchiveOptions`, `ArchiveResult`, `StreamingExporter`, `StreamResult`, `StreamingExportOptions`, `AutoLinker`, `AutoLinkOptions`, `AutoLinkResult`, `FactExtractor`, `ExtractedFact`, `FactExtractionOptions`, `FactExtractionResult`, `ObservationNormalizer`, `NormalizationOptions`, `NormalizationResult`, `KeywordExtractor`, `ScoredKeyword`, `AuditLog`, `AuditEntry`, `AuditOperation`, `AuditFilter`, `AuditStats`, `GovernanceManager`, `GovernanceTransaction`, `GovernanceError`, `SYSTEM_WRITER_PREFIX`, `GovernanceActor`, `GovernanceWriteContext`, `GovernanceManagerOptions`, `GovernancePolicy`, `GovernanceOperationOptions`, `FreshnessManager`, `FreshnessManagerConfig`, `FreshnessReport`, `ContradictionDetector`, `SemanticForget`, `createObservableDataModelFromGraph`, `ReadOnlyMemoryGraphDataError`, `ObservableDataModelShape`, `ObservableDataModelAdapterOptions`, `GraphProjection`, `JSONValue`, `parseEntryText`, `formatEntryText`, `extractLinks`, `parseAmrDocument`, `renderAmrDocument`, `setEntry`, `setEntries`, `AmrEntryEdit`, `AmrEol`, `AmrLineKind`, `AmrEntry`, `AmrLine`, `AmrDocument`, `ParsedEntryText`, `AMR_READER_DEFAULTS`, `checkAmrLink`, `readAmrFile`, `loadAmrContext`, `findCaseDuplicates`, `checkAmr`, `AmrCheckOptions`, `AmrReaderOptions`, `AmrLinkCheck`, `AmrLinkReason`, `AmrReadResult`, `AmrContext`, `AmrIssue`, `AmrIssueCode`, `AmrCheckReport`, `AMR_GIT_DEFAULTS`, `AmrGitError`, `GitRunner`, `GitRunnerConfig`, `GitRunResult`, `GitCleanCheck`, `GitCommitResult`, `AmrGitErrorCode`, `DEFAULT_SECRET_PATTERNS`, `loadSecretPatterns`, `scanForSecrets`, `validateSecretPatterns`, `SecretPattern`, `SecretHit`, `writeAmrFile`, `writeAmrFiles`, `commitAmrEdits`, `AMR_COMMIT_MESSAGE_MAX_CHARS`, `checkAmrWritePath`, `checkFileText`, `AmrFileRefusal`, `AmrWriteOptions`, `AmrWriteResult`, `AmrWriteReason`, `AmrFileText`, `AmrBatchResult`, `AmrEditOptions`, `parseFrontMatter`, `renderFrontMatter`, `FrontMatterValues`, `FrontMatterParse`, `AMR_SYNC_DEFAULTS`, `amrPathForEntity`, `exportAmr`, `importAmr`, `normalizeObservation`, `AmrSyncDefaults`, `AmrSyncMode`, `AmrSyncOptions`, `AmrFileReport`, `AmrExportReport`, `AmrImportEntity`, `AmrImportOptions`, `AmrImportReport`, `walkAmrMarkdown`, `Contradiction`, `SemanticForgetResult`, `SemanticForgetOptions`
 
 ---
 
@@ -7973,20 +8024,20 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports From | Exports To |
 |------|--------------|------------|
 | `src/types/types` | 1 file | 88 files |
-| `src/types/index` | 13 files | 72 files |
+| `src/types/index` | 13 files | 73 files |
 | `src/types/agent-memory` | 3 files | 73 files |
 | `src/agent/index` | 70 files | 1 file |
 | `src/core/GraphStorage` | 18 files | 47 files |
-| `src/core/EntityManager` | 14 files | 50 files |
+| `src/core/EntityManager` | 13 files | 51 files |
 | `src/utils/index` | 37 files | 27 files |
-| `src/utils/errors` | 0 files | 53 files |
+| `src/utils/errors` | 0 files | 54 files |
+| `src/core/ManagerContext` | 40 files | 12 files |
 | `src/search/index` | 51 files | 1 file |
-| `src/core/ManagerContext` | 39 files | 12 files |
 | `src/utils/logger` | 0 files | 41 files |
+| `src/agent/AgentMemoryManager` | 34 files | 2 files |
 | `src/types/learning` | 2 files | 34 files |
-| `src/agent/AgentMemoryManager` | 33 files | 2 files |
+| `src/core/context/AgentMemoryFacade` | 34 files | 1 file |
 | `src/types/skills` | 1 file | 34 files |
-| `src/core/context/AgentMemoryFacade` | 33 files | 1 file |
 | `src/core/storageCapabilities` | 1 file | 33 files |
 | `src/agent/learning/RecursiveLearner` | 24 files | 7 files |
 | `src/agent/knowledge/KnowledgeRepository` | 12 files | 18 files |
@@ -7994,9 +8045,9 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/cli/commands/helpers` | 5 files | 24 files |
 | `src/agent/bootstrap/Bootstrapper` | 26 files | 2 files |
 | `src/cli/parseArgs` | 0 files | 28 files |
+| `src/agent/ConsolidationPipeline` | 20 files | 7 files |
 | `src/cli/commands/index` | 26 files | 1 file |
 | `src/core/RelationManager` | 9 files | 18 files |
-| `src/agent/ConsolidationPipeline` | 19 files | 7 files |
 | `src/core/context/SearchFacade` | 25 files | 1 file |
 | `src/agent/learning/types` | 5 files | 20 files |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
@@ -8011,17 +8062,17 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/ObservationManager` | 13 files | 8 files |
 | `src/search/SearchManager` | 17 files | 4 files |
 | `src/agent/AgentMemoryConfig` | 16 files | 4 files |
-| `src/search/RankedSearch` | 12 files | 8 files |
+| `src/agent/DecayEngine` | 10 files | 10 files |
 
 ---
 
 <a id="circular-dependency-analysis"></a>
 ## Circular Dependency Analysis
 
-**16 circular dependencies detected:**
+**26 circular dependencies detected:**
 
 - **Runtime cycles**: 0 (require attention)
-- **Type-only cycles**: 16 (safe, no runtime impact)
+- **Type-only cycles**: 26 (safe, no runtime impact)
 
 ### Type-Only Circular Dependencies
 
@@ -8029,15 +8080,15 @@ These cycles only involve type imports and are safe (erased at runtime):
 
 - src/types/agent-memory.ts -> src/types/skills.ts -> src/types/agent-memory.ts
 - src/types/agent-memory.ts -> src/types/learning.ts -> src/types/agent-memory.ts
-- src/core/TransactionManager.ts -> src/core/GraphStorage.ts -> src/core/TransactionManager.ts
-- src/features/IOManager.ts -> src/features/BackupManager.ts -> src/features/IOManager.ts
-- src/agent/EntropyFilter.ts -> src/agent/ConsolidationPipeline.ts -> src/agent/WorkingMemoryManager.ts -> src/agent/EntropyFilter.ts
-- src/agent/knowledge/KnowledgeRepository.ts -> src/agent/knowledge/ScratchKnowledge.ts -> src/agent/knowledge/knowledgeLoad.ts -> src/agent/knowledge/KnowledgeRepository.ts
-- src/agent/knowledge/KnowledgeRepository.ts -> src/agent/knowledge/ScratchKnowledge.ts -> src/agent/knowledge/KnowledgeRepository.ts
-- src/agent/procedural/graph/backing/IProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/LockedProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-- src/agent/procedural/graph/backing/IProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/LockedProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/ProceduralGraphState.ts -> src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-- src/agent/procedural/graph/backing/IProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-- ... and 6 more
+- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/core/GraphStorage.ts
+- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/core/entityCreateChecks.ts -> src/features/GovernanceManager.ts -> src/core/GraphStorage.ts
+- src/core/EntityManager.ts -> src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/core/EntityManager.ts
+- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/core/GraphStorage.ts
+- src/core/EntityManager.ts -> src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/core/EntityManager.ts
+- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/core/RelationManager.ts -> src/core/GraphStorage.ts
+- src/core/EntityManager.ts -> src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/core/RelationManager.ts -> src/core/EntityManager.ts
+- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/features/BackupManager.ts -> src/core/GraphStorage.ts
+- ... and 16 more
 
 ---
 
@@ -8099,7 +8150,7 @@ graph TD
         N40[ObservationManager]
         N41[ObservationStore]
         N42[PostgreSQLStorage]
-        N43[...28 more]
+        N43[...29 more]
     end
 
     subgraph Features
@@ -8218,6 +8269,7 @@ graph TD
     N14 --> N13
     N15 --> N73
     N15 --> N33
+    N15 --> N53
     N16 --> N33
     N16 --> N74
     N17 --> N12
@@ -8252,7 +8304,6 @@ graph TD
     N39 --> N76
     N39 --> N86
     N39 --> N41
-    N39 --> N36
 ```
 
 ---
@@ -8262,21 +8313,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 438 |
+| Total TypeScript Files | 439 |
 | Total Modules | 12 |
-| Total Lines of Code | 139084 |
-| Total Exports | 3171 |
-| Total Re-exports | 1867 |
+| Total Lines of Code | 139654 |
+| Total Exports | 3184 |
+| Total Re-exports | 1870 |
 | Total Classes | 311 |
-| Total Interfaces | 883 |
-| Total Functions | 763 |
+| Total Interfaces | 887 |
+| Total Functions | 772 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
-| Type-only Imports | 824 |
+| Type-only Imports | 825 |
 | Runtime Circular Deps | 0 |
-| Type-only Circular Deps | 16 |
+| Type-only Circular Deps | 26 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 438 |
+| Reachable Files | 439 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

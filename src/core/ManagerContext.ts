@@ -4,6 +4,7 @@
  * @module core/ManagerContext
  */
 
+import { governStorage } from './governedStorage.js';
 import { StreamingExporter } from '../features/StreamingExporter.js';
 import { logger } from '../utils/logger.js';
 import { IndexHealthMonitor } from '../utils/IndexHealthMonitor.js';
@@ -66,6 +67,8 @@ export interface ManagerContextOptions {
 /** Holds every manager instance; each is built on first read, apart from the storage, the cache-pressure coordinator, the facades and the observation manager that the constructor builds. */
 export class ManagerContext {
   readonly storage: GraphStorage;
+  /** The governed write gate over `storage`, for the managers whose direct storage writes obey the policy. */
+  private readonly governedStorage: GraphStorage;
   readonly defaultProjectId?: string;
   private readonly savedSearchesFilePath: string;
   private readonly tagAliasesFilePath: string;
@@ -109,6 +112,9 @@ export class ManagerContext {
       ? createStorage({ type: opts.storageType, path: validatedPath })
       : createStorageFromPath(validatedPath)) as GraphStorage;
 
+    // The agent facades get the governed write gate; it reads the context hooks on every write.
+    const governed = this.governedStorage = governStorage(this.storage, () => this.knowledgeFacade.getGovernanceHooks()) as GraphStorage;
+
     // The facades build nothing here; every thunk reads the public getter so spies on it see the call.
     this.infra = new StorageInfraFacade({
       storage: this.storage,
@@ -136,13 +142,13 @@ export class ManagerContext {
       ...(opts.skillPublishRoot !== undefined ? { skillPublishRoot: opts.skillPublishRoot } : {}),
     });
     this.bookkeepingFacade = new AgentBookkeepingFacade({
-      storage: this.storage,
+      storage: governed,
       getEntityManager: () => this.entityManager,
       getObservationManager: () => this.observationManager,
       getSemanticSearch: () => this.semanticSearch,
     });
     this.cognitionFacade = new AgentCognitionFacade({
-      storage: this.storage,
+      storage: governed,
       getEntityManager: () => this.entityManager,
       getRelationManager: () => this.relationManager,
       getGraphTraversal: () => this.graphTraversal,
@@ -170,7 +176,7 @@ export class ManagerContext {
       learningLoop: (d) => this.learningLoop(d),
     });
     this.memoryFacade = new AgentMemoryFacade({
-      storage: this.storage,
+      storage: governed,
       getEntityManager: () => this.entityManager,
       getSearchManager: () => this.searchManager,
       getGraphTraversal: () => this.graphTraversal,
@@ -237,7 +243,7 @@ export class ManagerContext {
   }
 
   get hierarchyManager(): HierarchyManager {
-    return (this._hierarchyManager ??= new HierarchyManager(this.storage));
+    return (this._hierarchyManager ??= new HierarchyManager(this.governedStorage));
   }
 
   get graphTraversal(): GraphTraversal {
@@ -400,7 +406,7 @@ export class ManagerContext {
 
   /** Runs `fn` over a batch builder, then executes it; if `fn` throws, the queued work is cleared and the error rethrown. */
   async batch(fn: (b: BatchTransaction) => void | Promise<void>, options: BatchOptions = {}) {
-    const builder = new BatchTransaction(this.storage).setGovernanceHooks(this.knowledgeFacade.getGovernanceHooks());
+    const builder = new BatchTransaction(this.storage).setGovernanceHooks(this.knowledgeFacade.getGovernanceHooks()).setDefaultProjectId(this.defaultProjectId);
     try {
       await fn(builder);
     } catch (err) {

@@ -476,7 +476,7 @@ describe('BatchTransaction operation pins', () => {
     const graph = baseGraph();
     const result = emptyResult();
     applyOp(graph, { type: 'createEntity', data: { name: 'c', entityType: 'node', observations: ['y'] } }, result);
-    expect(graph.entities[2]).toEqual({ name: 'c', entityType: 'node', observations: ['y'], createdAt: TS, lastModified: TS });
+    expect(graph.entities[2]).toEqual({ name: 'c', entityType: 'node', observations: ['y'], id: expect.any(String), createdAt: TS, lastModified: TS });
     expect(result).toEqual({ ...emptyResult(), entitiesCreated: 1 });
   });
 

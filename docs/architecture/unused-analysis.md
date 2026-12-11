@@ -10,9 +10,9 @@
 - **Dormant files** (runtime code on disk, unreachable from any entry/build root): 0
   - **Orphaned (reachable from nothing — delete/wire candidates)**: 0
   - **Test-only (exercised by a test, ships nothing)**: 0
-- **Potentially unused exports**: 186
+- **Potentially unused exports**: 190
   - **Unreferenced anywhere (deletion candidates)**: 5
-  - **Referenced in-module (type contracts / helpers backing live exports)**: 181
+  - **Referenced in-module (type contracts / helpers backing live exports)**: 185
 
 Seeded reachability roots (4):
 
@@ -338,6 +338,16 @@ support exports that ARE used, so they cannot be deleted in isolation.
 ### `src/core/context/StorageInfraFacade.ts`
 
 - `StorageInfraDeps` (interface) — 1 in-file ref
+
+### `src/core/entityCreateChecks.ts`
+
+- `PrepareEntityOptions` (interface) — 1 in-file ref
+
+### `src/core/governedStorage.ts`
+
+- `systemWriter` (function) — 1 in-file ref
+- `GovernedWritePlan` (interface) — 2 in-file refs
+- `GovernanceHooksSource` (type) — 2 in-file refs
 
 ### `src/core/mmap/FsReadMmapBackend.ts`
 

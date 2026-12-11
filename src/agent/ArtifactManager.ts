@@ -27,6 +27,7 @@ import type {
 } from '../types/artifact.js';
 import { isArtifactEntity } from '../types/artifact.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { assertNameNotReserved } from '../core/entityCreateChecks.js';
 
 // Re-export types for consumers that import from this module
 export type { ArtifactType, CreateArtifactOptions, ArtifactEntity, ArtifactFilter };
@@ -119,6 +120,8 @@ export class ArtifactManager {
     if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const { content, toolName, artifactType, description, sessionId, taskId } = options;
     const now = new Date();
+    // The tool name is the start of the entity name: refuse a name in a reserved namespace, as EntityManager does.
+    assertNameNotReserved({ name: buildEntityName(toolName, now, ''), entityType: 'artifact' });
 
     // Attempt to find a unique name (extremely rare to need > 1 attempt)
     const MAX_ATTEMPTS = 10;
@@ -148,11 +151,8 @@ export class ArtifactManager {
         tags: ['artifact', artifactType, toolName.toLowerCase()],
       };
 
-      // Persist entity first, bypassing Zod schema validation
-      await this.storage.appendEntity(artifactEntity as Entity);
-
-      // Register stable ref (may throw RefConflictError on collision — treat as
-      // name collision and retry with a new shortId)
+      // Register the stable ref first. A ref collision is a name collision: retry with a new shortId. The ref
+      // index is not governed, so this order needs no governed delete to undo a collision.
       try {
         await this.entityManager.registerRef(
           entityName,
@@ -160,20 +160,17 @@ export class ArtifactManager {
           description ?? `Artifact: ${artifactType} from ${toolName}`
         );
       } catch (err) {
-        // Only treat ref collisions as a retry signal; rethrow real I/O errors
-        if (!(err instanceof RefConflictError)) {
-          throw err;
-        }
-        // Ref already exists — remove the entity we just appended and retry.
-        // Prefer the O(1) per-entity delete when the backend offers it.
-        if (typeof this.storage.deleteEntities === 'function') {
-          await this.storage.deleteEntities([entityName]);
-        } else {
-          const graph = await this.storage.getGraphForMutation();
-          graph.entities = graph.entities.filter((e) => e.name !== entityName);
-          await this.storage.saveGraph(graph);
-        }
-        continue;
+        if (err instanceof RefConflictError) continue;
+        throw err;
+      }
+
+      // Persist the entity, bypassing Zod schema validation. A failed write (for example a governance denial)
+      // removes the ref again.
+      try {
+        await this.storage.appendEntity(artifactEntity as Entity);
+      } catch (err) {
+        await this.entityManager.deregisterRef(entityName);
+        throw err;
       }
 
       return artifactEntity;

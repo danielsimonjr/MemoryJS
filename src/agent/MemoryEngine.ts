@@ -286,15 +286,14 @@ export class MemoryEngine {
     }
 
     const observation = `[role=${options.role}] ${content}`;
+    const hash = this.computeContentHash(content);
+    // The hash goes into the create itself: one governed write, so a denial cannot leave a turn without its hash.
     const entity = await this.deps.episodicMemory.createEpisode(observation, {
       sessionId: options.sessionId,
       agentId: options.agentId,
       importance,
+      contentHash: hash,
     });
-
-    const hash = this.computeContentHash(content);
-    // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- contentHash decorates an entity created microtasks earlier; the returned `enriched` value still carries the hash
-    await this.deps.storage.updateEntity(entity.name, { contentHash: hash });
     const enriched: AgentEntity = { ...entity, contentHash: hash };
 
     if (this.deps.embeddingService && hasStoreEmbedding(this.deps.storage)) {

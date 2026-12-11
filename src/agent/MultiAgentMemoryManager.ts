@@ -22,6 +22,7 @@ import { ConflictResolver, type ResolutionResult } from './ConflictResolver.js';
 import { VisibilityResolver } from './VisibilityResolver.js';
 import { uniqueTimeSuffix } from '../utils/ids.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { withGovernanceActor } from '../core/governedStorage.js';
 
 /**
  * Configuration for MultiAgentMemoryManager.
@@ -127,7 +128,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
       ],
     };
 
-    await this.storage.appendEntity(agentEntity);
+    await withGovernanceActor(agentId, () => this.storage.appendEntity(agentEntity));
 
     // Emit registration event
     this.emit('agent:registered', agentId, completeMetadata);
@@ -159,7 +160,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
     const index = graph.entities.findIndex((e) => e.name === agentEntityName);
     if (index !== -1) {
       graph.entities.splice(index, 1);
-      await this.storage.saveGraph(graph);
+      await withGovernanceActor(agentId, () => this.storage.saveGraph(graph));
     }
 
     // Emit unregistration event
@@ -274,7 +275,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
       confirmationCount: entity.confirmationCount ?? 0,
     };
 
-    await this.storage.appendEntity(agentEntity as Entity);
+    await withGovernanceActor(agentId, () => this.storage.appendEntity(agentEntity as Entity));
 
     // Update agent's last active
     this.updateLastActive(effectiveAgentId);
@@ -377,7 +378,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
 
     storedMemory.agentId = toAgentId;
     storedMemory.lastModified = new Date().toISOString();
-    await this.storage.saveGraph(graph);
+    await withGovernanceActor(fromAgentId, () => this.storage.saveGraph(graph));
 
     // Emit transfer event
     this.emit('memory:transferred', memoryName, fromAgentId, toAgentId);
@@ -420,7 +421,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
     if (entityIndex !== -1) {
       (graph.entities[entityIndex] as AgentEntity).visibility = visibility;
       (graph.entities[entityIndex] as AgentEntity).lastModified = memory.lastModified;
-      await this.storage.saveGraph(graph);
+      await withGovernanceActor(agentId, () => this.storage.saveGraph(graph));
     }
 
     // Emit visibility change event
@@ -817,7 +818,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
       ];
     }
 
-    await this.storage.appendEntity(copiedMemory as Entity);
+    await withGovernanceActor(requestingAgentId, () => this.storage.appendEntity(copiedMemory as Entity));
 
     // Update requesting agent's last active
     this.updateLastActive(requestingAgentId);
@@ -1048,7 +1049,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
           },
         };
 
-        await this.storage.appendEntity(mergedMemory as Entity);
+        await withGovernanceActor(targetAgentId, () => this.storage.appendEntity(mergedMemory as Entity));
 
         // Emit merge event
         this.emit('memory:merged', {
@@ -1120,7 +1121,7 @@ export class MultiAgentMemoryManager extends EventEmitter {
       },
     };
 
-    await this.storage.appendEntity(mergedMemory as Entity);
+    await withGovernanceActor(targetAgentId, () => this.storage.appendEntity(mergedMemory as Entity));
 
     // Update target agent's last active
     this.updateLastActive(targetAgentId);

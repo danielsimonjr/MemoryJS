@@ -4299,6 +4299,18 @@
           "visibility": {
             "type": "string"
           },
+          "allowedRoles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visibleFrom": {
+            "type": "string"
+          },
+          "visibleUntil": {
+            "type": "string"
+          },
           "confirmationCount": {
             "type": "number"
           },
@@ -4780,9 +4792,6 @@
           "confidence": {
             "type": "number"
           },
-          "freshnessScore": {
-            "type": "number"
-          },
           "expiresAt": {
             "type": "string"
           },
@@ -5257,6 +5266,18 @@
               "type": "string"
             },
             "visibility": {
+              "type": "string"
+            },
+            "allowedRoles": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visibleFrom": {
+              "type": "string"
+            },
+            "visibleUntil": {
               "type": "string"
             },
             "confirmationCount": {

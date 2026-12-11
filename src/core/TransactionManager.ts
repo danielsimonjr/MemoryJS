@@ -14,7 +14,7 @@ import type {
 import type { GraphStorage } from './GraphStorage.js';
 import { hasWriteLock } from './storageCapabilities.js';
 import { PROSPECTIVE_STATE_FIELDS } from './persistedEntityFields.js';
-import { validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed } from './entityCreateChecks.js';
+import { validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, prepareEntityForCreate } from './entityCreateChecks.js';
 import { preflightGovernanceUpdate, fireGovernanceAudits, type GovernanceAuditEvent, type GovernanceHooks } from './EntityManager.js';
 import { GovernanceError } from '../features/GovernanceManager.js';
 import { IOManager } from '../features/IOManager.js';
@@ -101,6 +101,8 @@ type GraphEffect = 'entitiesCreated' | 'entitiesUpdated' | 'entitiesDeleted' | '
 interface GovernanceRun {
   hooks?: GovernanceHooks;
   events: GovernanceAuditEvent[];
+  /** The project id that a create stamps on an entity without one, as `EntityManager` does. */
+  defaultProjectId?: string;
 }
 
 /** Ask `canUpdate` for an entity change, as `EntityManager.updateEntity` does, and keep its audit event. */
@@ -174,15 +176,17 @@ function applyGraphOperation(
       delete checked.lastModified;
       validateEntityForCreate(checked);
       assertNameNotReserved(operation.data);
-      const entity: Entity = {
-        ...operation.data,
-        createdAt: timestamp,
-        lastModified: timestamp,
-      };
-      assertCreateAllowed(hooks, entity);
-      if (graph.entities.some(e => e.name === entity.name)) {
-        throw new KnowledgeGraphError(`Entity "${entity.name}" already exists`, 'DUPLICATE_ENTITY');
+      if (graph.entities.some(e => e.name === operation.data.name)) {
+        throw new KnowledgeGraphError(`Entity "${operation.data.name}" already exists`, 'DUPLICATE_ENTITY');
       }
+      assertGraphSizeAllows(graph.entities.length, 1);
+      // The shared create routine of EntityManager.createEntities; a batch create stamps the run time.
+      const entity = prepareEntityForCreate(operation.data as Entity, {
+        timestamp,
+        defaultProjectId: governance?.defaultProjectId,
+        replaceTimestamps: true,
+      });
+      assertCreateAllowed(hooks, entity);
       if (governance?.hooks) governance.events.push({ operation: 'create', entityName: entity.name, after: structuredClone(entity) });
       graph.entities.push(entity);
       return 'entitiesCreated';
@@ -272,10 +276,16 @@ export class TransactionManager {
   private transactionBackup?: string;
   private preCommitGraph?: KnowledgeGraph;
   private governanceHooks?: GovernanceHooks;
+  private defaultProjectId?: string;
 
   /** Set the governance hooks that every operation of this manager obeys, as {@link EntityManager.setGovernanceHooks} does: `canCreate`, `canUpdate` (also for an endpoint of a changed relation), `canDelete`, and `audit` after the commit. Without hooks no policy is checked. */
   setGovernanceHooks(hooks: GovernanceHooks | undefined): void {
     this.governanceHooks = hooks;
+  }
+
+  /** Set the project id that a create stamps on an entity without one, as `EntityManager` does with its `defaultProjectId`. */
+  setDefaultProjectId(projectId: string | undefined): void {
+    this.defaultProjectId = projectId;
   }
 
   constructor(private storage: IGraphStorage) {
@@ -380,7 +390,7 @@ export class TransactionManager {
       reportProgress?.(createProgress(30, 100, 'graph loaded'));
 
       // Phase 3: Apply all operations (30-80% progress)
-      const governance: GovernanceRun = { hooks: this.governanceHooks, events: [] };
+      const governance: GovernanceRun = { hooks: this.governanceHooks, events: [], defaultProjectId: this.defaultProjectId };
       let operationsExecuted = 0;
       for (const operation of this.operations) {
         // Check for cancellation between operations
@@ -529,10 +539,17 @@ export class BatchTransaction {
   private operations: BatchOperation[] = [];
   private storage: IGraphStorage;
   private governanceHooks?: GovernanceHooks;
+  private defaultProjectId?: string;
 
   /** Set the governance hooks that every operation of this batch obeys, as {@link EntityManager.setGovernanceHooks} does: `canCreate`, `canUpdate` (also for an observation change and for an endpoint of a changed relation), `canDelete`, and `audit` after the save. Without hooks no policy is checked. */
   setGovernanceHooks(hooks: GovernanceHooks | undefined): this {
     this.governanceHooks = hooks;
+    return this;
+  }
+
+  /** Set the project id that a create stamps on an entity without one, as `EntityManager` does with its `defaultProjectId`. */
+  setDefaultProjectId(projectId: string | undefined): this {
+    this.defaultProjectId = projectId;
     return this;
   }
 
@@ -666,7 +683,7 @@ export class BatchTransaction {
 
     // Track per-operation results when stopOnError is false
     const operationResults: OperationResult[] = [];
-    const governance: GovernanceRun = { hooks: this.governanceHooks, events: [] };
+    const governance: GovernanceRun = { hooks: this.governanceHooks, events: [], defaultProjectId: this.defaultProjectId };
     let failedCount = 0;
 
     // Execute operations

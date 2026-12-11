@@ -206,6 +206,9 @@ export const CreateEntitySchema = z.object({
   memoryType: z.string().optional(),
   agentId: z.string().optional(),
   visibility: z.string().optional(),
+  allowedRoles: z.array(z.string()).optional(),
+  visibleFrom: z.string().optional(),
+  visibleUntil: z.string().optional(),
   confirmationCount: z.number().optional(),
   accessCount: z.number().optional(),
   source: z.unknown().optional(),
@@ -296,7 +299,6 @@ export const UpdateEntitySchema = z.object({
   // v1.6.0: Freshness / temporal governance
   ttl: z.number().optional(),
   confidence: z.number().optional(),
-  freshnessScore: z.number().optional(),
   expiresAt: z.string().optional(),
   // v1.8.0: Project scoping
   projectId: z.string().optional(),

@@ -1170,7 +1170,7 @@ describe('WorkThreadManager complete and cancel', () => {
     expect(storage.updateEntity).not.toHaveBeenCalled();
   });
 
-  it.each(methods)('%s rethrows the error of a storage write after it changed the thread in memory', async (method) => {
+  it.each(methods)('%s rethrows the error of a storage write and restores the thread in memory', async (method) => {
     const storage = createMockStorage();
     const manager = new WorkThreadManager(storage);
     const thread = await manager.create('Task');
@@ -1178,7 +1178,7 @@ describe('WorkThreadManager complete and cancel', () => {
     const boom = new Error('storage down');
     (storage.updateEntity as ReturnType<typeof vi.fn>).mockRejectedValueOnce(boom);
     await expect(manager[method](thread.id)).rejects.toBe(boom);
-    expect(manager.get(thread.id)!.status).toBe(method === 'complete' ? 'done' : 'cancelled');
+    expect(manager.get(thread.id)!.status).toBe('active');
   });
 
   it.each(methods)('%s asks canTransition for the target status', async (method) => {

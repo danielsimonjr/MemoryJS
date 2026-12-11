@@ -21,6 +21,7 @@ import { ObservationNormalizer } from '../features/ObservationNormalizer.js';
 import { PatternDetector } from './PatternDetector.js';
 import { ConsolidationPipeline } from './ConsolidationPipeline.js';
 import { passesEntropyFilter } from './EntropyFilter.js';
+import { GovernanceError } from '../features/GovernanceManager.js';
 
 // ==================== Configuration ====================
 
@@ -269,6 +270,23 @@ export class DreamEngine extends EventEmitter {
   }
 
   /**
+   * Update one entity in a sweep. A governance denial skips the entity and the sweep goes on; the phase reports the
+   * count of skipped entities as its `deniedByPolicy` metric. A vanished entity counts as written.
+   *
+   * @returns `false` when the policy refused the update, else `true`.
+   */
+  private async updateUnlessDenied(name: string, updates: Partial<Entity>): Promise<boolean> {
+    try {
+      // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort background dream sweep over a graph snapshot; a concurrently-deleted entity is reconciled next cycle
+      await this.storage.updateEntity(name, updates);
+      return true;
+    } catch (error) {
+      if (error instanceof GovernanceError) return false;
+      throw error;
+    }
+  }
+
+  /**
    * Stop the periodic timer.
    * Any in-flight cycle continues to completion.
    */
@@ -374,6 +392,7 @@ export class DreamEngine extends EventEmitter {
         const graph = await getGraph();
         const now = new Date();
         let anchored = 0;
+        let denied = 0;
 
         for (const entity of graph.entities) {
           const updated: string[] = [];
@@ -391,12 +410,11 @@ export class DreamEngine extends EventEmitter {
           }
 
           if (changed) {
-            // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort background dream sweep over a graph snapshot; a concurrently-deleted entity is reconciled next cycle
-            await this.storage.updateEntity(entity.name, { observations: updated });
+            if (!(await this.updateUnlessDenied(entity.name, { observations: updated }))) denied++;
           }
         }
 
-        return { anchored };
+        return { anchored, deniedByPolicy: denied };
       }
     );
     observationsAnchored = p1.metrics['anchored'] ?? 0;
@@ -410,26 +428,25 @@ export class DreamEngine extends EventEmitter {
         const stale = await this.freshnessManager.getStaleEntities(this.storage);
         const expired = await this.freshnessManager.getExpiredEntities(this.storage);
         let expiredCount = 0;
+        let denied = 0;
 
         // Mark stale entities with reduced confidence
         for (const entity of stale) {
           const currentConfidence = (entity as Entity & { confidence?: number }).confidence ?? 1;
-          // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort background dream sweep over a graph snapshot; a concurrently-deleted entity is reconciled next cycle
-          await this.storage.updateEntity(entity.name, {
-            confidence: Math.max(0, currentConfidence - 0.1),
-          } as Partial<Entity>);
+          const updates = { confidence: Math.max(0, currentConfidence - 0.1) } as Partial<Entity>;
+          if (!(await this.updateUnlessDenied(entity.name, updates))) denied++;
         }
 
         // Mark truly expired entities
         for (const entity of expired) {
-          // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort background dream sweep over a graph snapshot; a concurrently-deleted entity is reconciled next cycle
-          await this.storage.updateEntity(entity.name, {
-            tags: [...(entity.tags ?? []), 'dream:expired'],
-          });
-          expiredCount++;
+          if (await this.updateUnlessDenied(entity.name, { tags: [...(entity.tags ?? []), 'dream:expired'] })) {
+            expiredCount++;
+          } else {
+            denied++;
+          }
         }
 
-        return { stale: stale.length, expired: expiredCount };
+        return { stale: stale.length, expired: expiredCount, deniedByPolicy: denied };
       }
     );
     entitiesExpired = p2.metrics['expired'] ?? 0;
@@ -442,6 +459,7 @@ export class DreamEngine extends EventEmitter {
       async () => {
         const graph = await getGraph();
         let pruned = 0;
+        let denied = 0;
 
         for (const entity of graph.entities) {
           const kept: string[] = [];
@@ -457,12 +475,11 @@ export class DreamEngine extends EventEmitter {
           }
 
           if (changed && kept.length > 0) {
-            // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort background dream sweep over a graph snapshot; a concurrently-deleted entity is reconciled next cycle
-            await this.storage.updateEntity(entity.name, { observations: kept });
+            if (!(await this.updateUnlessDenied(entity.name, { observations: kept }))) denied++;
           }
         }
 
-        return { pruned };
+        return { pruned, deniedByPolicy: denied };
       }
     );
     observationsPruned = p3.metrics['pruned'] ?? 0;
@@ -515,6 +532,7 @@ export class DreamEngine extends EventEmitter {
       async () => {
         const graph = await getGraph();
         let summaries = 0;
+        let denied = 0;
 
         for (const entity of graph.entities) {
           // Only enrich entities with >= 3 observations that lack a summary.
@@ -527,16 +545,14 @@ export class DreamEngine extends EventEmitter {
             );
             if (keywords.length > 0) {
               const summary = `[summary] Key topics: ${keywords.slice(0, 5).join(', ')}.`;
-              // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort background dream sweep over a graph snapshot; a concurrently-deleted entity is reconciled next cycle
-              await this.storage.updateEntity(entity.name, {
-                observations: [...entity.observations, summary],
-              });
-              summaries++;
+              const updates = { observations: [...entity.observations, summary] };
+              if (await this.updateUnlessDenied(entity.name, updates)) summaries++;
+              else denied++;
             }
           }
         }
 
-        return { summaries };
+        return { summaries, deniedByPolicy: denied };
       }
     );
     summariesAdded = p6.metrics['summaries'] ?? 0;

@@ -38,6 +38,7 @@ import { ExperienceExtractor } from '../../agent/ExperienceExtractor.js';
 import { PatternDetector } from '../../agent/PatternDetector.js';
 import { readEnvNumber, readEnvLooseFlag, readEnvNumberOrUndefined } from '../../utils/envConfig.js';
 import { PROBABILITY } from './envBounds.js';
+import { accessStatisticsStorage, asSystemWriter } from '../governedStorage.js';
 
 const probability = (name: string, fallback: number): number => readEnvNumber(name, fallback, PROBABILITY);
 const positiveInt = (name: string, fallback: number): number =>
@@ -156,7 +157,7 @@ export class AgentMemoryFacade {
 
   get accessTracker(): AccessTracker {
     if (!this._accessTracker) {
-      this._accessTracker = new AccessTracker(this.deps.storage);
+      this._accessTracker = new AccessTracker(accessStatisticsStorage(this.deps.storage));
       this.deps.getEntityManager().setAccessTracker(this._accessTracker);
       this.deps.getSearchManager().setAccessTracker(this._accessTracker);
       this.deps.getGraphTraversal().setAccessTracker(this._accessTracker);
@@ -165,7 +166,7 @@ export class AgentMemoryFacade {
   }
 
   get decayEngine(): DecayEngine {
-    return (this._decayEngine ??= new DecayEngine(this.deps.storage, this.accessTracker, {
+    return (this._decayEngine ??= new DecayEngine(asSystemWriter(this.deps.storage, 'DecayEngine'), this.accessTracker, {
       halfLifeHours: readEnvNumber('MEMORY_DECAY_HALF_LIFE_HOURS', 168, { min: 0 }),
       minImportance: readEnvNumber('MEMORY_DECAY_MIN_IMPORTANCE', 0.1, { min: 0 }),
       importanceModulation: readEnvLooseFlag('MEMORY_DECAY_IMPORTANCE_MOD', true),
@@ -210,7 +211,7 @@ export class AgentMemoryFacade {
   /** Rebuilds when none exists or `config` has keys; the timer is not started. */
   dreamEngine(config: DreamEngineConfig = {}): DreamEngine {
     if (!this._dreamEngine || Object.keys(config).length > 0) {
-      this._dreamEngine = new DreamEngine(this.deps.storage, this.agentMemory().consolidationPipeline, {
+      this._dreamEngine = new DreamEngine(asSystemWriter(this.deps.storage, 'DreamEngine'), this.agentMemory().consolidationPipeline, {
         intervalMs: positiveInt('MEMORY_DREAM_INTERVAL_MS', 4 * 60 * 60 * 1000),
         ...config,
       });

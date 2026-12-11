@@ -20,6 +20,8 @@ import { WorkingMemoryManager } from './WorkingMemoryManager.js';
 import type { EpisodicMemoryManager } from './EpisodicMemoryManager.js';
 import { fillDefaults } from '../utils/fillDefaults.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { assertNameNotReserved } from '../core/entityCreateChecks.js';
+import { preflightGovernedWrites, withGovernanceActor } from '../core/governedStorage.js';
 
 /**
  * Configuration for SessionManager.
@@ -198,6 +200,9 @@ export class SessionManager {
       throw new Error(`Session already exists: ${sessionId}`);
     }
 
+    // A caller session id is the entity name: refuse a reserved namespace, as EntityManager does.
+    assertNameNotReserved({ name: sessionId, entityType: 'session' });
+
     // Also check storage for existing session
     const existing = this.storage.getEntityByName(sessionId);
     if (existing) {
@@ -242,22 +247,26 @@ export class SessionManager {
     };
 
     // If continuing from previous, link back
-    if (options?.previousSessionId) {
-      const prevSession = this.storage.getEntityByName(options.previousSessionId);
-      if (prevSession && isSessionEntity(prevSession)) {
-        const relatedIds = prevSession.relatedSessionIds ?? [];
-        if (!relatedIds.includes(sessionId)) {
-          // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort back-link to the previous session; the new session is still created if this races a delete
-          await this.storage.updateEntity(options.previousSessionId, {
-            relatedSessionIds: [...relatedIds, sessionId],
-            lastModified: now,
-          } as Record<string, unknown>);
-        }
-      }
-    }
+    const previousId = options?.previousSessionId;
+    const prevSession = previousId ? this.storage.getEntityByName(previousId) : undefined;
+    const relatedIds = prevSession && isSessionEntity(prevSession) ? prevSession.relatedSessionIds ?? [] : undefined;
+    const backLink = previousId && relatedIds && !relatedIds.includes(sessionId)
+      ? { relatedSessionIds: [...relatedIds, sessionId], lastModified: now } as Record<string, unknown>
+      : undefined;
 
-    // Persist to storage
-    await this.storage.appendEntity(session as Entity);
+    await withGovernanceActor(options?.agentId, async () => {
+      // Check both writes first, so a denial leaves no back-link without its session.
+      const checks = preflightGovernedWrites(this.storage, {
+        create: [session as Entity],
+        update: previousId && backLink ? [{ name: previousId, updates: backLink }] : [],
+      });
+      if (checks) await checks;
+      if (previousId && backLink) {
+        // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- best-effort back-link to the previous session; the new session is still created if this races a delete
+        await this.storage.updateEntity(previousId, backLink);
+      }
+      await this.storage.appendEntity(session as Entity);
+    });
 
     // Track the stored session as active. The storage keeps a copy of
     // `session`, so a later storage update of the session (for example the

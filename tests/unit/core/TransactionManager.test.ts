@@ -554,7 +554,7 @@ describe('TransactionManager operation pins', () => {
     throw new Error('expected the operation to throw');
   }
 
-  it('CREATE_ENTITY adds the entity with the transaction timestamp', () => {
+  it('CREATE_ENTITY adds the entity with an id and the transaction timestamp', () => {
     const graph = baseGraph();
     applyOp(graph, {
       type: OperationType.CREATE_ENTITY,
@@ -564,7 +564,7 @@ describe('TransactionManager operation pins', () => {
       entities: [
         { name: 'a', entityType: 'node', observations: ['x'] },
         { name: 'b', entityType: 'node', observations: [] },
-        { name: 'c', entityType: 'node', observations: ['y'], createdAt: TS, lastModified: TS },
+        { name: 'c', entityType: 'node', observations: ['y'], id: expect.any(String), createdAt: TS, lastModified: TS },
       ],
       relations: [{ from: 'a', to: 'b', relationType: 'knows' }],
     });

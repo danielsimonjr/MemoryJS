@@ -29,6 +29,7 @@ import { VersionConflictError, EntityNotFoundError } from '../utils/errors.js';
 import { validateNonEmpty } from '../utils/index.js';
 import { loadProjectedRecords, matchesDefined } from './recordQuery.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { GovernanceError } from '../features/GovernanceManager.js';
 
 /** Input shape for `propose()`. */
 export interface DecisionInput {
@@ -152,6 +153,7 @@ export class DecisionManager {
     try {
       await this.storage.appendEntity(entity as unknown as Entity);
     } catch (err) {
+      if (err instanceof GovernanceError) throw err;
       throw new Error(
         `DecisionManager.propose: failed to persist '${id}': ${
           err instanceof Error ? err.message : String(err)

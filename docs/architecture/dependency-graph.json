@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 438,
+    "totalFiles": 439,
     "totalModules": 12,
-    "totalExports": 3171
+    "totalExports": 3184
   },
   "entryPoints": [
     {
@@ -1345,6 +1345,13 @@
             "imports": [
               "ProfileManager"
             ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "accessStatisticsStorage",
+              "asSystemWriter"
+            ]
           }
         ],
         "exports": [
@@ -1420,6 +1427,12 @@
             "imports": [
               "validateNonEmpty",
               "validateNonEmptyArray"
+            ]
+          },
+          {
+            "file": "../features/GovernanceManager.js",
+            "imports": [
+              "GovernanceError"
             ]
           }
         ],
@@ -1497,6 +1510,12 @@
             "file": "../core/storageCapabilities.js",
             "imports": [
               "needsLoad"
+            ]
+          },
+          {
+            "file": "../core/entityCreateChecks.js",
+            "imports": [
+              "assertNameNotReserved"
             ]
           }
         ],
@@ -1826,6 +1845,12 @@
             "file": "../utils/fillDefaults.js",
             "imports": [
               "fillDefaults"
+            ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "preflightGovernedWrites"
             ]
           },
           {
@@ -2194,6 +2219,12 @@
             ]
           },
           {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "partitionGovernedDeletes"
+            ]
+          },
+          {
             "file": "../core/storageCache.js",
             "imports": [
               "omitNamedEndpoints"
@@ -2374,6 +2405,12 @@
             "imports": [
               "needsLoad"
             ]
+          },
+          {
+            "file": "../features/GovernanceManager.js",
+            "imports": [
+              "GovernanceError"
+            ]
           }
         ],
         "exports": [
@@ -2551,6 +2588,12 @@
             "imports": [
               "passesEntropyFilter"
             ]
+          },
+          {
+            "file": "../features/GovernanceManager.js",
+            "imports": [
+              "GovernanceError"
+            ]
           }
         ],
         "exports": [
@@ -2654,6 +2697,12 @@
             "file": "../core/storageCapabilities.js",
             "imports": [
               "needsLoad"
+            ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "withGovernanceActor"
             ]
           }
         ],
@@ -2938,6 +2987,12 @@
               "PGSnapshot"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../features/GovernanceManager.js",
+            "imports": [
+              "GovernanceError"
+            ]
           }
         ],
         "exports": [
@@ -3153,6 +3208,24 @@
             "file": "../utils/clamp.js",
             "imports": [
               "clamp01"
+            ]
+          },
+          {
+            "file": "../features/GovernanceManager.js",
+            "imports": [
+              "GovernanceError"
+            ]
+          },
+          {
+            "file": "../core/entityCreateChecks.js",
+            "imports": [
+              "assertNameNotReserved"
+            ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "withGovernanceActor"
             ]
           }
         ],
@@ -3498,6 +3571,12 @@
             "imports": [
               "needsLoad"
             ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "withGovernanceActor"
+            ]
           }
         ],
         "exports": [
@@ -3677,6 +3756,12 @@
             "file": "../core/storageCapabilities.js",
             "imports": [
               "needsLoad"
+            ]
+          },
+          {
+            "file": "../features/GovernanceManager.js",
+            "imports": [
+              "GovernanceError"
             ]
           }
         ],
@@ -3879,6 +3964,12 @@
             "file": "../core/storageCapabilities.js",
             "imports": [
               "needsLoad"
+            ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "withGovernanceActor"
             ]
           }
         ],
@@ -4342,6 +4433,19 @@
             "imports": [
               "needsLoad"
             ]
+          },
+          {
+            "file": "../core/entityCreateChecks.js",
+            "imports": [
+              "assertNameNotReserved"
+            ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "preflightGovernedWrites",
+              "withGovernanceActor"
+            ]
           }
         ],
         "exports": [
@@ -4639,6 +4743,12 @@
               "decodeKeyValueBody",
               "encodeKeyValueBody"
             ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "preflightGovernedWrites"
+            ]
           }
         ],
         "exports": [
@@ -4737,6 +4847,13 @@
             "file": "../core/storageCapabilities.js",
             "imports": [
               "needsLoad"
+            ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "partitionGovernedDeletes",
+              "withGovernanceActor"
             ]
           }
         ],
@@ -17324,12 +17441,6 @@
         "externalDependencies": [],
         "nodeDependencies": [
           {
-            "module": "crypto",
-            "imports": [
-              "randomUUID"
-            ]
-          },
-          {
             "module": "util",
             "imports": [
               "isDeepStrictEqual"
@@ -17371,7 +17482,6 @@
             "file": "../utils/errors.js",
             "imports": [
               "EntityNotFoundError",
-              "InvalidImportanceError",
               "ValidationError",
               "VersionConflictError"
             ]
@@ -17394,6 +17504,7 @@
             "file": "../features/GovernanceManager.js",
             "imports": [
               "GovernanceError",
+              "GovernanceActor",
               "GovernancePolicy"
             ]
           },
@@ -17421,7 +17532,9 @@
             "imports": [
               "validateEntitiesForCreate",
               "assertNameNotReserved",
-              "assertCreateAllowed"
+              "assertCreateAllowed",
+              "assertGraphSizeAllows",
+              "prepareEntityForCreate"
             ]
           },
           {
@@ -17432,12 +17545,6 @@
               "checkCancellation",
               "createProgressReporter",
               "createProgress"
-            ]
-          },
-          {
-            "file": "../utils/constants.js",
-            "imports": [
-              "GRAPH_LIMITS"
             ]
           },
           {
@@ -17836,6 +17943,12 @@
         "externalDependencies": [],
         "nodeDependencies": [],
         "internalDependencies": [
+          {
+            "file": "./governedStorage.js",
+            "imports": [
+              "governStorage"
+            ]
+          },
           {
             "file": "../features/StreamingExporter.js",
             "imports": [
@@ -18653,7 +18766,9 @@
               "validateEntityUpdate",
               "validateRelationForCreate",
               "assertNameNotReserved",
-              "assertCreateAllowed"
+              "assertCreateAllowed",
+              "assertGraphSizeAllows",
+              "prepareEntityForCreate"
             ]
           },
           {
@@ -18935,6 +19050,12 @@
             "file": "../../search/SpellChecker.js",
             "imports": [
               "SpellChecker"
+            ]
+          },
+          {
+            "file": "../governedStorage.js",
+            "imports": [
+              "asSystemWriter"
             ]
           }
         ],
@@ -19320,6 +19441,13 @@
             "file": "./envBounds.js",
             "imports": [
               "PROBABILITY"
+            ]
+          },
+          {
+            "file": "../governedStorage.js",
+            "imports": [
+              "accessStatisticsStorage",
+              "asSystemWriter"
             ]
           }
         ],
@@ -20019,7 +20147,14 @@
       "src/core/entityCreateChecks.ts": {
         "description": "The checks that every path which creates entities applies before it writes. `EntityManager.createEntities`,",
         "externalDependencies": [],
-        "nodeDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "crypto",
+            "imports": [
+              "randomUUID"
+            ]
+          }
+        ],
         "internalDependencies": [
           {
             "file": "../utils/schemas.js",
@@ -20033,7 +20168,15 @@
           {
             "file": "../utils/errors.js",
             "imports": [
+              "InvalidImportanceError",
               "ValidationError"
+            ]
+          },
+          {
+            "file": "../utils/constants.js",
+            "imports": [
+              "GRAPH_LIMITS",
+              "IMPORTANCE_RANGE"
             ]
           },
           {
@@ -20054,18 +20197,102 @@
         "exports": [
           "validateEntitiesForCreate",
           "assertNameNotReserved",
+          "prepareEntityForCreate",
+          "assertGraphSizeAllows",
           "assertCreateAllowed",
           "validateEntityForCreate",
           "validateEntityUpdate",
           "validateRelationForCreate"
         ],
+        "interfaces": [
+          "PrepareEntityOptions"
+        ],
         "functions": [
           "validateEntitiesForCreate",
           "assertNameNotReserved",
+          "prepareEntityForCreate",
+          "assertGraphSizeAllows",
           "assertCreateAllowed",
           "validateEntityForCreate",
           "validateEntityUpdate",
           "validateRelationForCreate"
+        ]
+      },
+      "src/core/governedStorage.ts": {
+        "description": "The governed write gate of the agent-side managers.",
+        "externalDependencies": [],
+        "nodeDependencies": [
+          {
+            "module": "async_hooks",
+            "imports": [
+              "AsyncLocalStorage"
+            ]
+          }
+        ],
+        "internalDependencies": [
+          {
+            "file": "../types/index.js",
+            "imports": [
+              "Entity",
+              "IGraphStorage",
+              "KnowledgeGraph",
+              "Relation",
+              "ReadonlyKnowledgeGraph"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "./EntityManager.js",
+            "imports": [
+              "fireGovernanceAudits",
+              "preflightGovernanceUpdate",
+              "preflightGovernedGraphMutation",
+              "GovernanceAuditEvent",
+              "GovernanceHooks"
+            ]
+          },
+          {
+            "file": "./entityCreateChecks.js",
+            "imports": [
+              "assertCreateAllowed"
+            ]
+          },
+          {
+            "file": "../utils/errors.js",
+            "imports": [
+              "ValidationError"
+            ]
+          },
+          {
+            "file": "../features/GovernanceManager.js",
+            "imports": [
+              "GovernanceError",
+              "SYSTEM_WRITER_PREFIX",
+              "GovernanceActor",
+              "GovernanceWriteContext"
+            ]
+          }
+        ],
+        "exports": [
+          "withGovernanceActor",
+          "systemWriter",
+          "governStorage",
+          "asSystemWriter",
+          "accessStatisticsStorage",
+          "preflightGovernedWrites",
+          "partitionGovernedDeletes"
+        ],
+        "interfaces": [
+          "GovernedWritePlan"
+        ],
+        "functions": [
+          "withGovernanceActor",
+          "systemWriter",
+          "governStorage",
+          "asSystemWriter",
+          "accessStatisticsStorage",
+          "preflightGovernedWrites",
+          "partitionGovernedDeletes"
         ]
       },
       "src/core/index.ts": {
@@ -21228,6 +21455,7 @@
           }
         ],
         "exports": [
+          "SYSTEM_WRITER_PREFIX",
           "GovernanceError",
           "GovernanceTransaction",
           "GovernanceManager"
@@ -21238,9 +21466,14 @@
           "GovernanceManager"
         ],
         "interfaces": [
+          "GovernanceActor",
+          "GovernanceWriteContext",
           "GovernancePolicy",
           "GovernanceOperationOptions",
           "GovernanceManagerOptions"
+        ],
+        "constants": [
+          "SYSTEM_WRITER_PREFIX"
         ]
       },
       "src/features/IOManager.ts": {
@@ -22613,6 +22846,9 @@
               "GovernanceManager",
               "GovernanceTransaction",
               "GovernanceError",
+              "SYSTEM_WRITER_PREFIX",
+              "GovernanceActor",
+              "GovernanceWriteContext",
               "GovernanceManagerOptions",
               "GovernancePolicy",
               "GovernanceOperationOptions"
@@ -22797,6 +23033,9 @@
           "GovernanceManager",
           "GovernanceTransaction",
           "GovernanceError",
+          "SYSTEM_WRITER_PREFIX",
+          "GovernanceActor",
+          "GovernanceWriteContext",
           "GovernanceManagerOptions",
           "GovernancePolicy",
           "GovernanceOperationOptions",
@@ -22934,6 +23173,9 @@
           "GovernanceManager",
           "GovernanceTransaction",
           "GovernanceError",
+          "SYSTEM_WRITER_PREFIX",
+          "GovernanceActor",
+          "GovernanceWriteContext",
           "GovernanceManagerOptions",
           "GovernancePolicy",
           "GovernanceOperationOptions",
@@ -31703,14 +31945,85 @@
           "src/types/agent-memory.ts"
         ],
         [
-          "src/core/TransactionManager.ts",
           "src/core/GraphStorage.ts",
-          "src/core/TransactionManager.ts"
+          "src/core/TransactionManager.ts",
+          "src/core/GraphStorage.ts"
+        ],
+        [
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/core/entityCreateChecks.ts",
+          "src/features/GovernanceManager.ts",
+          "src/core/GraphStorage.ts"
+        ],
+        [
+          "src/core/EntityManager.ts",
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/core/EntityManager.ts"
+        ],
+        [
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/features/IOManager.ts",
+          "src/core/GraphStorage.ts"
+        ],
+        [
+          "src/core/EntityManager.ts",
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/features/IOManager.ts",
+          "src/core/EntityManager.ts"
+        ],
+        [
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/features/IOManager.ts",
+          "src/core/RelationManager.ts",
+          "src/core/GraphStorage.ts"
+        ],
+        [
+          "src/core/EntityManager.ts",
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/features/IOManager.ts",
+          "src/core/RelationManager.ts",
+          "src/core/EntityManager.ts"
+        ],
+        [
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/features/IOManager.ts",
+          "src/features/BackupManager.ts",
+          "src/core/GraphStorage.ts"
+        ],
+        [
+          "src/core/EntityManager.ts",
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/features/IOManager.ts",
+          "src/features/BackupManager.ts",
+          "src/core/EntityManager.ts"
         ],
         [
           "src/features/IOManager.ts",
           "src/features/BackupManager.ts",
           "src/features/IOManager.ts"
+        ],
+        [
+          "src/core/EntityManager.ts",
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/features/IOManager.ts",
+          "src/agent/skills/SkillManager.ts",
+          "src/core/EntityManager.ts"
+        ],
+        [
+          "src/core/GraphStorage.ts",
+          "src/core/TransactionManager.ts",
+          "src/features/IOManager.ts",
+          "src/agent/skills/SkillManager.ts",
+          "src/core/GraphStorage.ts"
         ],
         [
           "src/agent/EntropyFilter.ts",
@@ -31779,9 +32092,9 @@
           "src/adapters/ApiKeyAuthMiddleware.ts"
         ]
       ],
-      "total": 16,
+      "total": 26,
       "runtimeCount": 0,
-      "typeOnlyCount": 16
+      "typeOnlyCount": 26
     },
     "layers": [
       {
@@ -32057,6 +32370,7 @@
           "src/core/context/StorageInfraFacade.ts",
           "src/core/context/envBounds.ts",
           "src/core/entityCreateChecks.ts",
+          "src/core/governedStorage.ts",
           "src/core/index.ts",
           "src/core/mmap/FsReadMmapBackend.ts",
           "src/core/mmap/IMmapBackend.ts",
@@ -32291,32 +32605,32 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 438,
+    "reachableCount": 439,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 438,
+    "totalTypeScriptFiles": 439,
     "totalModules": 12,
-    "totalLinesOfCode": 139084,
-    "totalExports": 3171,
+    "totalLinesOfCode": 139654,
+    "totalExports": 3184,
     "totalClasses": 311,
-    "totalInterfaces": 883,
-    "totalFunctions": 763,
+    "totalInterfaces": 887,
+    "totalFunctions": 772,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 224,
-    "totalReExports": 1867,
-    "totalTypeOnlyImports": 824,
+    "totalConstants": 225,
+    "totalReExports": 1870,
+    "totalTypeOnlyImports": 825,
     "runtimeCircularDeps": 0,
-    "typeOnlyCircularDeps": 16,
+    "typeOnlyCircularDeps": 26,
     "entryRoots": 4,
-    "reachableFiles": 438,
+    "reachableFiles": 439,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "unusedFilesCount": 0,
-    "unusedExportsCount": 186
+    "unusedExportsCount": 190
   }
 }

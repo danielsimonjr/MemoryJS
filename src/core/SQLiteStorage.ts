@@ -831,6 +831,7 @@ export class SQLiteStorage implements IGraphStorage {
     'accessCount', 'lastAccessedAt', 'accessPattern',
     'confirmationCount', 'decayRate',
     'agentId', 'visibility', 'source',
+    'allowedRoles', 'visibleFrom', 'visibleUntil',
     // SessionEntity (types/agent-memory.ts)
     'startedAt', 'endedAt', 'status',
     'goalDescription', 'taskType', 'userIntent',
