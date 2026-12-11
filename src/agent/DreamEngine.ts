@@ -22,6 +22,7 @@ import { PatternDetector } from './PatternDetector.js';
 import { ConsolidationPipeline } from './ConsolidationPipeline.js';
 import { passesEntropyFilter } from './EntropyFilter.js';
 import { GovernanceError } from '../features/GovernanceManager.js';
+import { logger } from '../utils/logger.js';
 
 // ==================== Configuration ====================
 
@@ -262,7 +263,10 @@ export class DreamEngine extends EventEmitter {
 
     this.running = true;
     this.intervalId = setInterval(() => {
-      void this.runDreamCycle();
+      // A throwing listener or onError callback must not become an unhandled rejection.
+      this.runDreamCycle().catch((error: unknown) => {
+        logger.error('[DreamEngine] Scheduled dream cycle failed:', error);
+      });
     }, this.config.intervalMs);
 
     // Prevent the timer from keeping the process alive (mirrors ConsolidationScheduler pattern).

@@ -13,6 +13,7 @@ import {
   durableWriteFile as durableWriteFileShared,
   restrictModeFromStat,
 } from '../utils/durableWriteFile.js';
+import { WriteGate } from '../utils/writeGate.js';
 import { RunExclusiveMutex } from '../utils/RunExclusiveMutex.js';
 import type { KnowledgeGraph, Entity, Relation, ReadonlyKnowledgeGraph, IGraphStorage, LowercaseData } from '../types/index.js';
 import {
@@ -227,8 +228,8 @@ export class GraphStorage implements IGraphStorage {
   /** True when segment mode found no segment files. `clearCache` resets it. */
   private segmentDirKnownEmpty = false;
 
-  /** True after `close()`: a write call is refused. */
-  #closed = false;
+  /** Lifetime of the writes of this storage: closing makes no folder; closed refuses a write call. */
+  readonly #gate = new WriteGate('GraphStorage');
 
   /** Write calls that have started and have not queued for the write lock yet (they wait for the first load). */
   #entering = 0;
@@ -238,7 +239,15 @@ export class GraphStorage implements IGraphStorage {
 
   /** Throws when the storage is closed. A write that queues for the write lock in the tick of its call calls only this. */
   #assertOpen(): void {
-    if (this.#closed) throw new Error('GraphStorage is closed: it accepts no write');
+    this.#gate.assertOpen();
+  }
+
+  /**
+   * Stop making folders: a write still runs, but it fails when the folder of the file is gone. A write call is
+   * still accepted. `ManagerContext.close()` calls this first. Idempotent.
+   */
+  stopCreatingFolders(): void {
+    this.#gate.beginClosing();
   }
 
   /**
@@ -261,7 +270,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns A promise that settles when no write that was called before `close()` is still running.
    */
   async close(): Promise<void> {
-    this.#closed = true;
+    this.#gate.close();
     if (this.#entering > 0) await new Promise<void>((resolve) => this.#enteringWaiters.push(resolve));
     await this.mutex.runExclusive(async () => undefined);
   }
@@ -448,7 +457,7 @@ export class GraphStorage implements IGraphStorage {
    * @param content - Content to write
    */
   private async durableWriteFile(content: string): Promise<void> {
-    await durableWriteFileShared(this.memoryFilePath, content);
+    await durableWriteFileShared(this.memoryFilePath, content, { gate: this.#gate });
   }
 
   /**

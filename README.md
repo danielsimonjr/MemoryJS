@@ -114,8 +114,21 @@ const observations = await ctx.observationManager.getObservationsFor('Node.js');
 
 Full example: [`examples/01-quick-start.ts`](examples/01-quick-start.ts)
 
-`await ctx.close()` releases the storage handles, waits for the background writes of the context (audit, ledger,
-agent memory and column-store writes), and is idempotent. After it settles, a write to the JSONL storage throws.
+### Lifetime of a context
+
+Call `await ctx.closeAsync()` when you are done. `ctx.close()` starts the same close and returns at once.
+
+1. After `await ctx.closeAsync()`, no write that the context started touches a file or a folder.
+2. A write that reached the storage, or that the context started in the background, before the close either
+   completes or reports its failure: the call rejects, or the logger records it. Await your own write calls
+   before you close. The close does not wait for these background writes: tiered-index demotions,
+   interaction-log records, observer-pipeline tags and the profile extraction at session end.
+3. A write call after the close touches no disk. It rejects with `ContextClosedError`.
+4. From the first call of `close()` or `closeAsync()`, no write of the context makes a folder. The decay and
+   consolidation schedulers and the dream engines stop.
+5. `close()` releases the SQLite file handles before it returns. A SQLite write that is still in flight then
+   fails on its own channel. `closeAsync()` lets those writes finish first, then releases the handles.
+6. Both calls are idempotent. `closeAsync()` returns the same promise each time, and the promise never rejects.
 
 ## Core Concepts
 

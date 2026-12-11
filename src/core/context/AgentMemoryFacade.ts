@@ -93,17 +93,29 @@ export class AgentMemoryFacade {
    * @returns A promise that never rejects.
    */
   async whenIdle(): Promise<void> {
-    await Promise.all([this._retiredIdle, this._agentMemory?.whenIdle()]);
+    await Promise.all(this._builtManagers.map((manager) => manager.whenIdle()));
   }
 
-  /** Settles when the writes that replaced managers had in flight have settled. */
-  private _retiredIdle: Promise<void> = Promise.resolve();
+  /**
+   * Stop every timer that this facade started or built: the decay and consolidation schedulers and the dream
+   * engines, also those of a manager that `agentMemory(config)` replaced. A cycle that runs finishes. Builds nothing.
+   */
+  stopBackground(): void {
+    for (const manager of this._builtManagers) manager.stop();
+    for (const stoppable of this._timers) stoppable.stop();
+  }
+
+  /** Every agent memory manager that this facade built, the current one last. */
+  private readonly _builtManagers: AgentMemoryManager[] = [];
+
+  /** Every scheduler and dream engine that this facade built; `stopBackground()` stops each one. */
+  private readonly _timers: Array<{ stop(): void }> = [];
 
   /** Builds the manager when none exists or `config` is truthy; a rebuild drops every cache that captured the old one. */
   agentMemory(config?: AgentMemoryConfig): AgentMemoryManager {
     if (!this._agentMemory || config) {
-      if (this._agentMemory) this._retiredIdle = Promise.all([this._retiredIdle, this._agentMemory.whenIdle()]).then(() => undefined);
       this._agentMemory = new AgentMemoryManager(this.deps.storage, config);
+      this._builtManagers.push(this._agentMemory);
       this._memoryEngine = undefined;
       this._memoryBackend = undefined;
       this._consolidationScheduler = undefined;
@@ -203,6 +215,7 @@ export class AgentMemoryFacade {
           effectiveImportanceThreshold: readEnvNumber('MEMORY_FORGET_THRESHOLD', 0.05, { min: 0 }),
         },
       });
+      this._timers.push(this._decayScheduler);
     }
     return this._decayScheduler;
   }
@@ -218,6 +231,7 @@ export class AgentMemoryFacade {
           duplicateThreshold: readEnvNumber('MEMORY_CONSOLIDATION_DUPLICATE_THRESHOLD', 0.9),
         },
       );
+      this._timers.push(this._consolidationScheduler);
     }
     return this._consolidationScheduler;
   }
@@ -229,6 +243,7 @@ export class AgentMemoryFacade {
         intervalMs: positiveInt('MEMORY_DREAM_INTERVAL_MS', 4 * 60 * 60 * 1000),
         ...config,
       });
+      this._timers.push(this._dreamEngine);
     }
     return this._dreamEngine;
   }

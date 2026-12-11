@@ -54,6 +54,11 @@ export class KnowledgeGovernanceFacade {
     this.deps = deps;
   }
 
+  /** Stop the ledger from making a folder; it still records. Nothing to stop when it was never built. */
+  stopCreatingFolders(): void {
+    this._transitionLedger?.stopCreatingFolders();
+  }
+
   /** Stop the ledger from listening and from starting a write; nothing to stop when it was never built. */
   close(): void {
     this._transitionLedger?.close();

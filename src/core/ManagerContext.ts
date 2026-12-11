@@ -452,8 +452,8 @@ export class ManagerContext {
 
   /**
    * Wait until every governance audit append and every transition ledger append that a write started has settled.
-   * Call it before `close()` when the audit file, the ledger file or their folder goes away next; `close()` itself
-   * does not wait.
+   * Use it to read the audit file or the ledger file while the context stays open; `closeAsync()` waits for these
+   * appends itself.
    *
    * @returns A promise that never rejects.
    */
@@ -462,29 +462,53 @@ export class ManagerContext {
   }
 
   /**
-   * Stops the context and waits for the background writes that it started. The SQLite storage holds file handles,
-   * so it closes before `close()` returns, and a caller that does not await the result still has the handles
-   * released. The JSONL storage holds no handle and closes last, because the writes that the context started
-   * still use it.
-   *
-   * The returned promise settles after: the fire-and-forget writes of the agent memory managers
-   * (`registerAgent`, `recordAccess`, the dream cycle that ends a session), the writes that hold or queue for the
-   * JSONL storage lock, the disposal of owned procedural graphs, governance audit appends, observation
-   * column-store mirror writes and transition ledger appends. Then the ledger stops listening and refuses an
-   * append. From then on the JSONL storage refuses a write with an error, and no write of the context creates a
-   * file or a folder. A write that starts before the promise settles is accepted, and is waited for when it is
-   * one of the writes above. Idempotent; stops no timers.
-   *
-   * @returns A promise that never rejects. A failed sidecar write goes to the logger.
+   * Closes the context and returns at once. It starts the work of {@link closeAsync}, and it also closes the
+   * SQLite storage in this call, so the file handles are free when `close()` returns. A SQLite write that is
+   * still in flight then fails on its own channel (an agent memory write goes to the logger). Use
+   * `await ctx.closeAsync()` to let those writes finish first and to know when the last write has ended.
+   * Idempotent.
    */
-  close(): Promise<void> {
+  close(): void {
+    void this.closeAsync();
+    if (this.holdsFileHandles()) void this.closeStorage();
+  }
+
+  /**
+   * Closes the context and waits for the writes that it started. Idempotent: every call returns the same promise.
+   *
+   * At once, before the first `await`:
+   * - every write of the context stops making folders, so a caller that removes the folder does not get it back;
+   * - the decay and consolidation schedulers and the dream engines stop.
+   *
+   * The promise settles after: the fire-and-forget writes of the agent memory managers, the storage writes that
+   * reached the storage before the call, the disposal of owned procedural graphs, governance audit appends,
+   * observation column-store mirror writes and transition ledger appends. Then the storage closes for good and
+   * the ledger stops listening. A later write call to the storage or the ledger throws a `ContextClosedError`
+   * and touches no file. A write that the caller started and did not await is the caller's to await first.
+   *
+   * @returns A promise that never rejects. A write that fails goes to its own channel (the logger, or `onError`).
+   */
+  closeAsync(): Promise<void> {
+    return (this.closing ??= this.startClose());
+  }
+
+  /** The one promise of {@link closeAsync}. */
+  private closing?: Promise<void>;
+
+  /** Does the synchronous part of the close, then returns the drain. */
+  private startClose(): Promise<void> {
+    (this.storage as { stopCreatingFolders?: () => void }).stopCreatingFolders?.();
+    this.knowledgeFacade.stopCreatingFolders();
+    this.memoryFacade.stopBackground();
     const disposed = this.cognitionFacade.close();
     const hadBloomScreener = this.infra.peekBloomPreScreener() !== null;
     this.infra.close();
     if (hadBloomScreener) this.searchFacade.close();
-    const storage = this.storage as unknown as { close?: () => void };
-    if (this.holdsFileHandles() && typeof storage?.close === 'function') storage.close();
-    return this.settleWrites(disposed);
+    return this.settleWrites(disposed).catch((error: unknown) => {
+      logger.warn('ManagerContext.closeAsync() could not wait for every write', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    });
   }
 
   /** True for a storage that keeps file handles open (SQLite); the JSONL storage opens a file per write. */
@@ -492,9 +516,15 @@ export class ManagerContext {
     return !(this.storage instanceof GraphStorage);
   }
 
+  /** Close the storage for good. The SQLite storage releases its handles in this call. Idempotent. */
+  private closeStorage(): Promise<void> | void {
+    const storage = this.storage as unknown as { close?: (opts?: { final?: boolean }) => Promise<void> | void };
+    return typeof storage?.close === 'function' ? storage.close({ final: true }) : undefined;
+  }
+
   private async settleWrites(disposed: Promise<void>): Promise<void> {
     await this.memoryFacade.whenIdle();
-    if (!this.holdsFileHandles()) await this.storage.close();
+    await this.closeStorage();
     await Promise.all([disposed, this.observationManager.drainShadowWrites(), this.flushAudits()]);
     this.knowledgeFacade.close();
   }

@@ -135,7 +135,7 @@ import {
 } from '../utils/searchCache.js';
 import { NameIndex, RelationIndex, TypeIndex, computeLowercase } from '../utils/indexes.js';
 import { sanitizeObject, validateFilePath, AsyncMutex } from '../utils/index.js';
-import { EntityNotFoundError, DuplicateEntityError, StorageNotLoadedError } from '../utils/errors.js';
+import { ContextClosedError, EntityNotFoundError, DuplicateEntityError, StorageNotLoadedError } from '../utils/errors.js';
 import { setOwnValue } from '../utils/ownValue.js';
 import { logger } from '../utils/logger.js';
 import { readEnvPositiveIntOrDefault } from '../utils/envConfig.js';
@@ -258,6 +258,9 @@ export class SQLiteStorage implements IGraphStorage {
 
   /** True after `close()`. A sync read then serves the retained cache and opens nothing. */
   private closed = false;
+
+  /** True after `close({ final: true })`: the storage never opens again. */
+  #closedForGood = false;
 
   /** True while `initialize()` runs, so a re-entrant call opens nothing. */
   private opening = false;
@@ -1053,6 +1056,7 @@ export class SQLiteStorage implements IGraphStorage {
    * @returns Promise resolving when ready
    */
   async ensureLoaded(): Promise<void> {
+    if (this.#closedForGood) throw new ContextClosedError('SQLiteStorage', 'open');
     if (!this.initialized) {
       this.initialize();
     }
@@ -2274,8 +2278,13 @@ export class SQLiteStorage implements IGraphStorage {
 
   /**
    * Close the database connection (and any pooled read connections).
+   * By default `ensureLoaded()` opens the storage again.
+   *
+   * @param opts - `final: true` closes for good: `ensureLoaded()`, and so every later write, then throws a
+   *   `ContextClosedError` and opens no file. `ManagerContext.close()` uses it.
    */
-  close(): void {
+  close(opts: { final?: boolean } = {}): void {
+    if (opts.final) this.#closedForGood = true;
     // Drop legacy advisor-managed indexes (created by older versions when
     // MEMORY_SQLITE_AUTO_INDEX was set) so existing databases stay clean.
     // Runs regardless of the env flag: the advisor no longer creates them.

@@ -1,3 +1,5 @@
+import { logger } from './logger.js';
+
 /** Mutable interval handle shared by scheduler start/stop helpers. */
 export interface IntervalRunState {
   running: boolean;
@@ -15,7 +17,13 @@ export function beginUnrefInterval(
   }
   state.running = true;
   state.intervalId = setInterval(() => {
-    void tick();
+    // A tick that throws (for example a throwing onError callback) must not become an unhandled rejection.
+    const failed = (error: unknown): void => logger.error('Scheduled interval tick failed:', error);
+    try {
+      Promise.resolve(tick()).catch(failed);
+    } catch (error) {
+      failed(error);
+    }
   }, intervalMs);
   state.intervalId.unref();
   return true;

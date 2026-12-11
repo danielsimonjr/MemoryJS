@@ -36,6 +36,7 @@
 import { promises as fs } from 'fs';
 import { randomBytes } from 'crypto';
 import { basename, dirname, join } from 'path';
+import type { WriteGate } from './writeGate.js';
 
 /** Backoff (ms) between rename attempts after Windows interference. */
 const RENAME_RETRY_DELAYS_MS = [10, 25, 50, 100, 200, 400];
@@ -97,18 +98,34 @@ export async function writeSyncedTmp(
   return tmpPath;
 }
 
+/** Options of {@link durableWriteFile} and {@link durableAppendFile}. */
+export interface DurableWriteOptions {
+  /** Write gate of the owner. Only an open gate makes a missing folder. */
+  gate?: WriteGate;
+}
+
+/** Make the folder of `target` unless the gate of the owner is closing or closed. */
+async function ensureParentFolder(target: string, opts: DurableWriteOptions): Promise<void> {
+  if (opts.gate && !opts.gate.mayCreateFolder) return;
+  await fs.mkdir(dirname(target), { recursive: true, mode: 0o700 });
+}
+
 /**
  * Atomically write `content` to `target`. See module JSDoc for the
  * full contract.
+ *
+ * @param opts - `gate`: the write gate of the owner. A closing or closed gate makes no folder, so the write
+ *   fails when the folder is gone.
  */
 export async function durableWriteFile(
   target: string,
   content: string | Buffer,
+  opts: DurableWriteOptions = {},
 ): Promise<void> {
   // Ensure the parent dir exists. Cheap no-op when it does; saves
   // every caller from having to check + mkdir themselves (the
   // FileSegmentStorage case needs this for the `segments/` subdir).
-  await fs.mkdir(dirname(target), { recursive: true, mode: 0o700 });
+  await ensureParentFolder(target, opts);
   const tmpPath = await writeSyncedTmp(target, content, 'wx');
   await renameOver(tmpPath, target);
   await syncParentDirectory(target);
@@ -173,8 +190,9 @@ export async function syncParentDirectory(target: string): Promise<void> {
 export async function durableAppendFile(
   target: string,
   content: string | Buffer,
+  opts: DurableWriteOptions = {},
 ): Promise<void> {
-  await fs.mkdir(dirname(target), { recursive: true, mode: 0o700 });
+  await ensureParentFolder(target, opts);
   const fd = await fs.open(target, 'a', 0o600);
   try {
     await writeAll(fd, content);
