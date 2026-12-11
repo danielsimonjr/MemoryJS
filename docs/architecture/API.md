@@ -1618,6 +1618,9 @@ async execute(options?: BatchOptions): Promise<BatchResult>
 - `stopOnError: false`: failing operations are skipped and reported per operation in `operationResults`. The successful ones are saved in one write, so the result can be a partial success.
 - The save is one `saveGraph` call. A save failure returns `success: false` with `Failed to save graph: ...`.
 - `signal` cancels only while the call waits for the lock. After the lock is acquired, the batch runs to completion.
+- Each operation applies the checks of the manager that owns it. A create checks the create schema, the reserved `profile-` and `diary-` names and `canCreate`. An update and an observation change ask `canUpdate` with the patch. A delete asks `canDelete`. A relation create or delete asks `canUpdate` for each endpoint. A refused operation fails as any other failing operation does.
+- After a successful save, the `audit` hook gets one event for each operation that changed an entity. A batch or transaction that saves nothing sends no event.
+- `ctx.batch()` uses the governance hooks of the context (`MEMORY_GOVERNANCE_ENABLED=true`). A `BatchTransaction` or a `TransactionManager` that you construct yourself, and `storage.transaction()`, check no policy until you call `setGovernanceHooks(hooks)`, as an `EntityManager` without hooks does.
 
 Use this for atomic multi-operation writes. `GovernanceManager.withTransaction` is not atomic (see below). JSONL storage is single-process.
 
@@ -2054,7 +2057,7 @@ The live graph is never mutated — only the audit-log copies are redacted.
 
 ### Enforcement chokepoint
 
-`MEMORY_GOVERNANCE_ENABLED` was previously read nowhere in `src/`, so setting it did nothing and no mutation path was governed. Now, when it is the strict literal `'true'` (checked once at first `ctx.entityManager` access), `ManagerContext` wires this manager's live policy + audit log directly into `EntityManager` via `EntityManager.setGovernanceHooks()` — so `createEntities`/`updateEntity`/`batchUpdate`/`deleteEntities`/`renameEntity` are policy-checked (`GovernanceError` on denial) and audited (fire-and-forget; an audit-sink failure never fails the underlying write) without requiring the caller to route writes through `withTransaction`. Policy is read live via `getPolicy()`, so a `setPolicy()` call after construction takes effect on the next mutation. Unset env var = zero checks, zero audit calls on `EntityManager` (no governance behavior); `ctx.governanceManager` remains usable manually via `withTransaction` either way.
+`MEMORY_GOVERNANCE_ENABLED` was previously read nowhere in `src/`, so setting it did nothing and no mutation path was governed. Now, when it is the strict literal `'true'` (checked once at first `ctx.entityManager` access), `ManagerContext` wires this manager's live policy + audit log directly into `EntityManager` via `EntityManager.setGovernanceHooks()` — so `createEntities`/`updateEntity`/`batchUpdate`/`deleteEntities`/`renameEntity`, every operation of `ctx.batch()` and the knowledge writes of `ctx.knowledgeRepository` are policy-checked (`GovernanceError` on denial) and audited (fire-and-forget; an audit-sink failure never fails the underlying write) without requiring the caller to route writes through `withTransaction`. Policy is read live via `getPolicy()`, so a `setPolicy()` call after construction takes effect on the next mutation. Unset env var = zero checks, zero audit calls on `EntityManager` (no governance behavior); `ctx.governanceManager` remains usable manually via `withTransaction` either way.
 
 ---
 
@@ -2612,7 +2615,7 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 | Claim | Value | Source |
 |---|---|---|
 | totalExports | 4519 | repo-tools map |
-| totalSourceFiles | 1192 | repo-tools map |
+| totalSourceFiles | 1195 | repo-tools map |
 
 The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 

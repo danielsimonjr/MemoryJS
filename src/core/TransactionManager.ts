@@ -15,7 +15,8 @@ import type { GraphStorage } from './GraphStorage.js';
 import { hasWriteLock } from './storageCapabilities.js';
 import { PROSPECTIVE_STATE_FIELDS } from './persistedEntityFields.js';
 import { validateEntityForCreate, assertNameNotReserved, assertCreateAllowed } from './entityCreateChecks.js';
-import type { GovernanceHooks } from './EntityManager.js';
+import { preflightGovernanceUpdate, fireGovernanceAudits, type GovernanceAuditEvent, type GovernanceHooks } from './EntityManager.js';
+import { GovernanceError } from '../features/GovernanceManager.js';
 import { IOManager } from '../features/IOManager.js';
 import { KnowledgeGraphError } from '../utils/errors.js';
 import { checkCancellation, createProgressReporter, createProgress, sanitizeObject } from '../utils/index.js';
@@ -94,6 +95,50 @@ type GraphOperation = Extract<
 type GraphEffect = 'entitiesCreated' | 'entitiesUpdated' | 'entitiesDeleted' | 'relationsCreated' | 'relationsDeleted';
 
 /**
+ * The governance hooks of one batch or transaction run, with the audit events of the operations that passed. The
+ * caller sends the events after the save, so a run that does not save sends none.
+ */
+interface GovernanceRun {
+  hooks?: GovernanceHooks;
+  events: GovernanceAuditEvent[];
+}
+
+/** Ask `canUpdate` for an entity change, as `EntityManager.updateEntity` does, and keep its audit event. */
+function governUpdate(governance: GovernanceRun | undefined, before: Entity, merged: Entity, updates: Partial<Entity>): void {
+  if (!governance?.hooks) return;
+  const event = preflightGovernanceUpdate(governance.hooks, before, { ...before, ...merged }, updates);
+  if (event) governance.events.push(event);
+}
+
+/** Ask `canDelete` for an entity, as `EntityManager.deleteEntities` does, and keep its audit event. */
+function governDelete(governance: GovernanceRun | undefined, entity: Entity): void {
+  if (!governance?.hooks) return;
+  const { canDelete } = governance.hooks;
+  if (canDelete && !canDelete(entity)) {
+    throw new GovernanceError('delete', entity.name, `Governance policy blocked deletion of entity "${entity.name}"`);
+  }
+  governance.events.push({ operation: 'delete', entityName: entity.name, before: structuredClone(entity) });
+}
+
+/** Ask `canUpdate` for each endpoint of a changed relation, as `RelationManager` does, and keep their audit events. */
+function governRelationEndpoints(
+  governance: GovernanceRun | undefined,
+  graph: KnowledgeGraph,
+  relation: Pick<Relation, 'from' | 'to'>,
+  updates: Partial<Entity>,
+): void {
+  if (!governance?.hooks) return;
+  const events: GovernanceAuditEvent[] = [];
+  for (const name of new Set([relation.from, relation.to])) {
+    const entity = graph.entities.find(e => e.name === name);
+    if (!entity) continue;
+    const event = preflightGovernanceUpdate(governance.hooks, entity, { ...entity, ...updates }, updates);
+    if (event) events.push(event);
+  }
+  governance.events.push(...events);
+}
+
+/**
  * Apply one entity or relation operation to an in-memory graph.
  * The transaction path and the batch path both call this function.
  * The function throws a KnowledgeGraphError when the operation cannot apply.
@@ -108,14 +153,17 @@ type GraphEffect = 'entitiesCreated' | 'entitiesUpdated' | 'entitiesDeleted' | '
  * @param graph - Graph to change in place.
  * @param operation - Operation to apply.
  * @param timestamp - Time to write into the changed records.
+ * @param governance - The governance hooks of the run. Each operation asks its policy before it changes the graph,
+ *   as the managers do, and adds its audit event to the run.
  * @returns Counter name that the operation increments.
  */
 function applyGraphOperation(
   graph: KnowledgeGraph,
   operation: GraphOperation,
   timestamp: string,
-  hooks?: GovernanceHooks,
+  governance?: GovernanceRun,
 ): GraphEffect {
+  const hooks = governance?.hooks;
   switch (operation.type) {
     case 'createEntity': {
       // The checks of `EntityManager.createEntities`, from the same module: the create schema, the reserved names
@@ -135,6 +183,7 @@ function applyGraphOperation(
       if (graph.entities.some(e => e.name === entity.name)) {
         throw new KnowledgeGraphError(`Entity "${entity.name}" already exists`, 'DUPLICATE_ENTITY');
       }
+      if (governance?.hooks) governance.events.push({ operation: 'create', entityName: entity.name, after: structuredClone(entity) });
       graph.entities.push(entity);
       return 'entitiesCreated';
     }
@@ -148,6 +197,7 @@ function applyGraphOperation(
       // Sanitize updates to prevent prototype pollution. The state machine of a prospective intention stays as it is.
       const safe = sanitizeObject(updates as Record<string, unknown>) as Record<string, unknown>;
       if (safe) for (const key of PROSPECTIVE_STATE_FIELDS) delete safe[key];
+      governUpdate(governance, entity, { ...safe, lastModified: timestamp } as Entity, (safe ?? {}) as Partial<Entity>);
       Object.assign(entity, safe);
       entity.lastModified = timestamp;
       return 'entitiesUpdated';
@@ -159,6 +209,7 @@ function applyGraphOperation(
       if (index === -1) {
         throw new KnowledgeGraphError(`Entity "${name}" not found`, 'ENTITY_NOT_FOUND');
       }
+      governDelete(governance, graph.entities[index]);
       graph.entities.splice(index, 1);
       // Delete related relations
       graph.relations = graph.relations.filter(r => r.from !== name && r.to !== name);
@@ -180,6 +231,7 @@ function applyGraphOperation(
           'DUPLICATE_RELATION'
         );
       }
+      governRelationEndpoints(governance, graph, relation, {});
       graph.relations.push(relation);
       return 'relationsCreated';
     }
@@ -195,6 +247,7 @@ function applyGraphOperation(
           'RELATION_NOT_FOUND'
         );
       }
+      governRelationEndpoints(governance, graph, graph.relations[index], {});
       graph.relations.splice(index, 1);
       return 'relationsDeleted';
     }
@@ -210,7 +263,7 @@ export class TransactionManager {
   private preCommitGraph?: KnowledgeGraph;
   private governanceHooks?: GovernanceHooks;
 
-  /** Set the governance hooks whose `canCreate` the creates of this manager obey, as {@link EntityManager.setGovernanceHooks} does; without hooks no policy is checked. */
+  /** Set the governance hooks that every operation of this manager obeys, as {@link EntityManager.setGovernanceHooks} does: `canCreate`, `canUpdate` (also for an endpoint of a changed relation), `canDelete`, and `audit` after the commit. Without hooks no policy is checked. */
   setGovernanceHooks(hooks: GovernanceHooks | undefined): void {
     this.governanceHooks = hooks;
   }
@@ -317,12 +370,13 @@ export class TransactionManager {
       reportProgress?.(createProgress(30, 100, 'graph loaded'));
 
       // Phase 3: Apply all operations (30-80% progress)
+      const governance: GovernanceRun = { hooks: this.governanceHooks, events: [] };
       let operationsExecuted = 0;
       for (const operation of this.operations) {
         // Check for cancellation between operations
         checkCancellation(options?.signal, 'commit');
 
-        this.applyOperation(graph, operation, timestamp);
+        this.applyOperation(graph, operation, timestamp, governance);
         operationsExecuted++;
 
         // Map operation progress (0-100%) to overall progress (30-80%)
@@ -339,6 +393,7 @@ export class TransactionManager {
       // to run: before this point nothing on disk or in the cache has changed.
       this.preCommitGraph = await this.storage.getGraphForMutation();
       await this.storage.saveGraph(graph);
+      fireGovernanceAudits(governance.hooks, governance.events, 'TransactionManager');
       reportProgress?.(createProgress(95, 100, 'graph saved'));
 
       // Clean up transaction state
@@ -427,26 +482,26 @@ export class TransactionManager {
   }
 
   /** Apply one staged operation to the mutable graph copy; throws on conflict. */
-  private applyOperation(graph: KnowledgeGraph, operation: TransactionOperation, timestamp: string): void {
+  private applyOperation(graph: KnowledgeGraph, operation: TransactionOperation, timestamp: string, governance: GovernanceRun): void {
     switch (operation.type) {
       case OperationType.CREATE_ENTITY:
-        applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp, this.governanceHooks);
+        applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp, governance);
         break;
 
       case OperationType.UPDATE_ENTITY:
-        applyGraphOperation(graph, { type: 'updateEntity', data: operation.data }, timestamp);
+        applyGraphOperation(graph, { type: 'updateEntity', data: operation.data }, timestamp, governance);
         break;
 
       case OperationType.DELETE_ENTITY:
-        applyGraphOperation(graph, { type: 'deleteEntity', data: operation.data }, timestamp);
+        applyGraphOperation(graph, { type: 'deleteEntity', data: operation.data }, timestamp, governance);
         break;
 
       case OperationType.CREATE_RELATION:
-        applyGraphOperation(graph, { type: 'createRelation', data: operation.data }, timestamp);
+        applyGraphOperation(graph, { type: 'createRelation', data: operation.data }, timestamp, governance);
         break;
 
       case OperationType.DELETE_RELATION:
-        applyGraphOperation(graph, { type: 'deleteRelation', data: operation.data }, timestamp);
+        applyGraphOperation(graph, { type: 'deleteRelation', data: operation.data }, timestamp, governance);
         break;
 
       default: {
@@ -464,7 +519,7 @@ export class BatchTransaction {
   private storage: IGraphStorage;
   private governanceHooks?: GovernanceHooks;
 
-  /** Set the governance hooks whose `canCreate` the creates of this batch obey, as {@link EntityManager.setGovernanceHooks} does; without hooks no policy is checked. */
+  /** Set the governance hooks that every operation of this batch obeys, as {@link EntityManager.setGovernanceHooks} does: `canCreate`, `canUpdate` (also for an observation change and for an endpoint of a changed relation), `canDelete`, and `audit` after the save. Without hooks no policy is checked. */
   setGovernanceHooks(hooks: GovernanceHooks | undefined): this {
     this.governanceHooks = hooks;
     return this;
@@ -600,6 +655,7 @@ export class BatchTransaction {
 
     // Track per-operation results when stopOnError is false
     const operationResults: OperationResult[] = [];
+    const governance: GovernanceRun = { hooks: this.governanceHooks, events: [] };
     let failedCount = 0;
 
     // Execute operations
@@ -607,7 +663,7 @@ export class BatchTransaction {
       const operation = this.operations[i];
 
       try {
-        this.applyBatchOperation(graph, operation, timestamp, result);
+        this.applyBatchOperation(graph, operation, timestamp, result, governance);
         result.operationsExecuted++;
         if (!stopOnError) {
           operationResults.push({ index: i, success: true });
@@ -640,6 +696,7 @@ export class BatchTransaction {
     if (result.operationsExecuted > 0) {
       try {
         await this.storage.saveGraph(graph);
+        fireGovernanceAudits(governance.hooks, governance.events, 'BatchTransaction');
       } catch (error) {
         result.success = false;
         result.error = `Failed to save graph: ${error instanceof Error ? error.message : String(error)}`;
@@ -729,29 +786,30 @@ export class BatchTransaction {
     graph: KnowledgeGraph,
     operation: BatchOperation,
     timestamp: string,
-    result: BatchResult
+    result: BatchResult,
+    governance: GovernanceRun,
   ): void {
     switch (operation.type) {
       // Each case builds the operation again, so that operation.type is read once
       // (by this switch) and operation.data once, as before the shared function.
       case 'createEntity':
-        result[applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp, this.governanceHooks)]++;
+        result[applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'updateEntity':
-        result[applyGraphOperation(graph, { type: 'updateEntity', data: operation.data }, timestamp)]++;
+        result[applyGraphOperation(graph, { type: 'updateEntity', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'deleteEntity':
-        result[applyGraphOperation(graph, { type: 'deleteEntity', data: operation.data }, timestamp)]++;
+        result[applyGraphOperation(graph, { type: 'deleteEntity', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'createRelation':
-        result[applyGraphOperation(graph, { type: 'createRelation', data: operation.data }, timestamp)]++;
+        result[applyGraphOperation(graph, { type: 'createRelation', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'deleteRelation':
-        result[applyGraphOperation(graph, { type: 'deleteRelation', data: operation.data }, timestamp)]++;
+        result[applyGraphOperation(graph, { type: 'deleteRelation', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'addObservations': {
@@ -763,7 +821,9 @@ export class BatchTransaction {
         // Add only new observations
         const existingSet = new Set(entity.observations);
         const newObs = observations.filter((o: string) => !existingSet.has(o));
-        entity.observations.push(...newObs);
+        const next = [...entity.observations, ...newObs];
+        governUpdate(governance, entity, { ...entity, observations: next, lastModified: timestamp }, { observations: next });
+        entity.observations = next;
         entity.lastModified = timestamp;
         result.entitiesUpdated++;
         break;
@@ -776,7 +836,9 @@ export class BatchTransaction {
           throw new KnowledgeGraphError(`Entity "${name}" not found`, 'ENTITY_NOT_FOUND');
         }
         const toDelete = new Set(observations);
-        entity.observations = entity.observations.filter((o: string) => !toDelete.has(o));
+        const next = entity.observations.filter((o: string) => !toDelete.has(o));
+        governUpdate(governance, entity, { ...entity, observations: next, lastModified: timestamp }, { observations: next });
+        entity.observations = next;
         entity.lastModified = timestamp;
         result.entitiesUpdated++;
         break;
