@@ -242,7 +242,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1008
+      "loc": 1016
     },
     {
       "file": "src/agent/AccessTracker.ts",
@@ -3063,7 +3063,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 85
+      "loc": 86
     },
     {
       "file": "src/utils/parallelUtils.ts",
@@ -3763,7 +3763,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 479
+      "loc": 501
     },
     {
       "file": "tests/unit/adapters/rest-input-security.test.ts",

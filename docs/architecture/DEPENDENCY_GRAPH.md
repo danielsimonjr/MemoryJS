@@ -7791,7 +7791,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/utils/ownValue.ts` - Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup and the
+### `src/utils/ownValue.ts` - Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup, the set
 
 **Exports:**
 - Interfaces: `UnsafeKeyFinding`
@@ -8348,7 +8348,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 440 |
 | Total Modules | 12 |
-| Total Lines of Code | 140556 |
+| Total Lines of Code | 140565 |
 | Total Exports | 3207 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |

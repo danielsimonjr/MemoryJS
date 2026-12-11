@@ -72,7 +72,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/adapters/recursaToolBounds.ts` | src | reachable | 160 |
 | `src/adapters/recursaToolSchemas.ts` | src | reachable | 146 |
 | `src/adapters/recursaToolSupport.ts` | src | reachable | 285 |
-| `src/adapters/RestRouter.ts` | src | reachable | 1008 |
+| `src/adapters/RestRouter.ts` | src | reachable | 1016 |
 | `src/agent/AccessTracker.ts` | src | reachable | 483 |
 | `src/agent/AgentEnvDefaults.ts` | src | reachable | 112 |
 | `src/agent/AgentMemoryConfig.ts` | src | reachable | 256 |
@@ -475,7 +475,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/mutateMapWithFlushRollback.ts` | src | reachable | 76 |
 | `src/utils/nextMonotonicIsoTimestamp.ts` | src | reachable | 15 |
 | `src/utils/operationUtils.ts` | src | reachable | 224 |
-| `src/utils/ownValue.ts` | src | reachable | 85 |
+| `src/utils/ownValue.ts` | src | reachable | 86 |
 | `src/utils/parallelUtils.ts` | src | reachable | 148 |
 | `src/utils/postingIndex.ts` | src | reachable | 24 |
 | `src/utils/promptData.ts` | src | reachable | 23 |
@@ -575,7 +575,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/adapters/RecursaToolAdapter.test.ts` | tests | test | 277 |
 | `tests/unit/adapters/RecursaToolAdapterSafety.test.ts` | tests | test | 242 |
 | `tests/unit/adapters/recursaToolBounds.test.ts` | tests | test | 39 |
-| `tests/unit/adapters/rest-input-binding.test.ts` | tests | test | 479 |
+| `tests/unit/adapters/rest-input-binding.test.ts` | tests | test | 501 |
 | `tests/unit/adapters/rest-input-security.test.ts` | tests | test | 89 |
 | `tests/unit/adapters/rest-security-fixes.test.ts` | tests | test | 321 |
 | `tests/unit/adapters/rest-tenancy.test.ts` | tests | test | 347 |

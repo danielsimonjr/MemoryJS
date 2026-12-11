@@ -21941,7 +21941,7 @@ modules:
         - executeWithPhases
         - processBatchesWithProgress
     src/utils/ownValue.ts:
-      description: "Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup and the"
+      description: "Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup, the set"
       externalDependencies: []
       nodeDependencies: []
       internalDependencies: []
@@ -23075,7 +23075,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 440
   totalModules: 12
-  totalLinesOfCode: 140556
+  totalLinesOfCode: 140565
   totalExports: 3207
   totalClasses: 311
   totalInterfaces: 889
