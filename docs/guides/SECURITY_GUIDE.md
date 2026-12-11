@@ -1152,6 +1152,9 @@ replace a path parameter. Identity comes only from `req.auth`.
 - A reserved key (`__proto__`, `constructor`, `prototype`) in the query, or at
   any depth in the body, gets 400. A body nested deeper than 64 levels gets
   400.
+- `dispatch` serializes the body once. The size check, the scan and the
+  handler all use that JSON copy, so a getter on the caller's object cannot
+  return another value to the handler.
 - The default routes cap `limit` at 200.
 
 **Request budgets.**
