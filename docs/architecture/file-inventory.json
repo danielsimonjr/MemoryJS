@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1214,
+  "totalFiles": 1215,
   "byDisposition": {
     "reachable": 438,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 737,
+    "test": 738,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 442,
-    "tests": 737,
+    "tests": 738,
     "tools": 12,
     "config": 3
   },
@@ -3014,7 +3014,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 79
+      "loc": 80
     },
     {
       "file": "src/utils/jsonlMapFile.ts",
@@ -6458,7 +6458,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 605
+      "loc": 620
     },
     {
       "file": "tests/unit/core/update-entity-prospective-fields.test.ts",
@@ -8104,6 +8104,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 67
+    },
+    {
+      "file": "tests/unit/utils/inFlightWrites.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 38
     },
     {
       "file": "tests/unit/utils/jsonlMapFile.test.ts",

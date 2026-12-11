@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1214
+**Total files**: 1215
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 737 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 738 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 12 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1214** | |
+| **Total** | **1215** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 3 |
 | `examples` | 15 |
 | `src` | 442 |
-| `tests` | 737 |
+| `tests` | 738 |
 | `tools` | 12 |
 
 ## All files
@@ -468,7 +468,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/index.ts` | src | reachable | 458 |
 | `src/utils/indexes.ts` | src | reachable | 457 |
 | `src/utils/IndexHealthMonitor.ts` | src | reachable | 78 |
-| `src/utils/inFlightWrites.ts` | src | reachable | 79 |
+| `src/utils/inFlightWrites.ts` | src | reachable | 80 |
 | `src/utils/jsonlMapFile.ts` | src | reachable | 127 |
 | `src/utils/jsonlRecordFile.ts` | src | reachable | 40 |
 | `src/utils/logger.ts` | src | reachable | 45 |
@@ -960,7 +960,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/temporal-versioning.test.ts` | tests | test | 267 |
 | `tests/unit/core/TransactionBatching.test.ts` | tests | test | 440 |
 | `tests/unit/core/TransactionManager.test.ts` | tests | test | 769 |
-| `tests/unit/core/TransitionLedger.test.ts` | tests | test | 605 |
+| `tests/unit/core/TransitionLedger.test.ts` | tests | test | 620 |
 | `tests/unit/core/update-entity-prospective-fields.test.ts` | tests | test | 145 |
 | `tests/unit/core/visibility-fields-persist.test.ts` | tests | test | 46 |
 | `tests/unit/core/visibility-window.test.ts` | tests | test | 99 |
@@ -1196,6 +1196,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/indexBuckets.test.ts` | tests | test | 98 |
 | `tests/unit/utils/indexes.test.ts` | tests | test | 898 |
 | `tests/unit/utils/IndexHealthMonitor.test.ts` | tests | test | 67 |
+| `tests/unit/utils/inFlightWrites.test.ts` | tests | test | 38 |
 | `tests/unit/utils/jsonlMapFile.test.ts` | tests | test | 162 |
 | `tests/unit/utils/jsonlRecordFile.test.ts` | tests | test | 89 |
 | `tests/unit/utils/logger.test.ts` | tests | test | 253 |

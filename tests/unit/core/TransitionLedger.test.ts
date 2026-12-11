@@ -377,6 +377,21 @@ describe('TransitionLedger', () => {
       expect(readFileSync(file, 'utf-8').trim().split('\n')).toHaveLength(30);
     });
 
+    it.each([
+      ['keeps the recent lines', new Date(0), 3],
+      ['removes every line', new Date(Date.now() + 60_000), 0],
+    ])('compact() with appends still queued %s: disk equals memory, no line twice', async (_label, olderThan, kept) => {
+      const file = path.join(tempDir, 'memory.ledger.jsonl');
+      const queued = [0, 1, 2].map((i) => ledger.append({ entityId: `Q${i}`, field: 'f', from: i, to: i + 1 }));
+      await ledger.compact(olderThan);
+      await Promise.allSettled(queued);
+      const onDisk = existsSync(file) ? readFileSync(file, 'utf-8').split('\n').filter((l) => l.trim()) : [];
+      const ids = onDisk.map((l) => (JSON.parse(l) as TransitionEvent).entityId);
+      expect(ids).toHaveLength(kept);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.sort()).toEqual(ledger.query({}).map((e) => e.entityId).sort());
+    });
+
     it('a failed batch removes exactly its events from memory and rejects each append', async () => {
       await ledger.append({ entityId: 'kept', field: 'f', from: 0, to: 1 });
       // A directory where the ledger file belongs makes every append fail.

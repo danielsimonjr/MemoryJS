@@ -920,7 +920,7 @@ opt-in / require explicit configuration.
 |----------|--------|---------|
 | `MEMORY_STORAGE_TYPE` | `jsonl`, `sqlite` | `jsonl` |
 | `MEMORY_FILE_PATH` | path | (per `ManagerContext` ctor) |
-| `MEMORY_CLOSE_TIMEOUT_MS` | Strict decimal integer ≥ 0 (ms); other text (for example `1e3`) gives the default; clamped to 2^31 - 1 | `30000`. Default bound of `ManagerContext.closeAsync()`: at the bound it logs each pending writer by name, closes the storage and resolves. The `timeoutMs` option wins |
+| `MEMORY_CLOSE_TIMEOUT_MS` | Strict decimal integer ≥ 0 (ms); other text (for example `1e3`) gives the default; clamped to 2^31 - 1 | `30000`. Default bound of `ManagerContext.closeAsync()`: at the bound it logs each pending step by name, starts the storage close and resolves. The `timeoutMs` option wins |
 | `MEMORY_BACKEND` | `sqlite`, `in-memory` | `sqlite` |
 | `MEMORY_SQLITE_SYNCHRONOUS` | `FULL`, `NORMAL`, `OFF` | `NORMAL` (3.0.0, S3 — see [SQLite Storage](#sqlite-storage)) |
 

@@ -19,11 +19,12 @@ export class InFlightWrites {
    * @param run - Starts the write and returns its promise.
    * @returns The promise of `run()`, unchanged.
    */
-  track<T>(run: () => Promise<T>): Promise<T> {
+  track<T>(run: () => Promise<T> | T): Promise<T> {
     this.#count++;
     let result: Promise<T>;
     try {
-      result = run();
+      // A plain value or a synchronous throw becomes a settled promise, so the count always returns to 0.
+      result = Promise.resolve(run());
     } catch (error) {
       result = Promise.reject(error);
     }
