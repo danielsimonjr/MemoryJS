@@ -116,9 +116,9 @@ Full example: [`examples/01-quick-start.ts`](examples/01-quick-start.ts)
 
 ### Lifetime of a context
 
-Call `await ctx.closeAsync()` when you are done. When the promise resolves, nothing that the context itself started in the background is still pending: no late write comes from a listener, a timer, a column-store mirror or a fire-and-forget call. The close stops the schedulers and dream engines that run when it is called; one that is started after the call is not stopped. The promise never rejects, and every call returns the same promise. `ctx.close()` starts the same close and returns at once.
+Call `await ctx.closeAsync()` when you are done. It stops the schedulers and dream engines that run when it is called; one that is started after the call is not stopped. When the promise resolves, nothing that the context itself started in the background is still pending: no late write comes from a listener, a timer, a column-store mirror or a fire-and-forget call. The storage writes that were called before the call have settled, and the storage is closed, also when `close()` was called before or after. The promise never rejects, and every call returns the same promise.
 
-A call that you make after the close is your call: the context neither refuses it nor waits for it. `closeAsync({ timeoutMs })` bounds the wait (default `MEMORY_CLOSE_TIMEOUT_MS`, else 30 000 ms): at the bound it logs each writer that is still pending by name, closes the storage and resolves.
+`ctx.close()` closes the storage and returns at once. It stops no timer and waits for nothing. A call that you make after either close is your call: the context neither refuses it nor waits for it. `closeAsync({ timeoutMs })` bounds the wait, the storage close included. A `timeoutMs` that is not a finite number at or above 0 gives the default: `MEMORY_CLOSE_TIMEOUT_MS` when it is a strict decimal integer, else 30 000 ms. A bound above 2^31 - 1 ms is clamped to it. At the bound the close logs each step that is still pending by name, starts the storage close and resolves.
 
 ## Core Concepts
 

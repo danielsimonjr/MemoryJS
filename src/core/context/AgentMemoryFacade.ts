@@ -129,6 +129,12 @@ export class AgentMemoryFacade {
     for (const timer of this.#retiredTimers) timer.stop();
   }
 
+  /** Drop every replaced manager and engine that this facade keeps. `closeAsync()` calls it at the end. */
+  releaseRetired(): void {
+    this.retiredManagers.clear();
+    this.#retiredTimers.clear();
+  }
+
   /**
    * Replaced managers that still had a pending write or a running timer. A manager leaves the set when its
    * writes settle and no timer of it runs, so an idle replaced manager is free for garbage collection.

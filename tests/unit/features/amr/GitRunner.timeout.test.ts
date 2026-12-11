@@ -63,4 +63,18 @@ describe('GitRunner.run after a timeout', () => {
     expect(error).toBeInstanceOf(AmrGitError);
     expect((error as AmrGitError).code).toBe('timeout-alive');
   });
+
+  it('reports timeout-alive exactly after killAttempts grace periods, not one earlier or later', async () => {
+    vi.useFakeTimers();
+    const { child } = fakeChild();
+    const spawn = vi.fn(() => child) as never;
+    let outcome: unknown = 'pending';
+    void new GitRunner(process.cwd(), { timeoutMs: 100, killGraceMs: 50, killAttempts: 2, spawn })
+      .run(['status', '--porcelain'])
+      .catch((e: unknown) => (outcome = e));
+    await vi.advanceTimersByTimeAsync(100 + 2 * 50 - 1);
+    expect(outcome).toBe('pending');
+    await vi.advanceTimersByTimeAsync(1);
+    expect((outcome as AmrGitError).code).toBe('timeout-alive');
+  });
 });

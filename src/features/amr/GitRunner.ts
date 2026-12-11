@@ -10,6 +10,7 @@
  * @module features/amr/GitRunner
  * @experimental
  */
+import { MAX_TIMER_MS } from '../../utils/timerLimits.js';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import { isAbsolute } from 'node:path';
@@ -27,7 +28,7 @@ export interface GitRunnerConfig {
   /** Longest wait for a killed process tree to exit, in milliseconds. */
   killGraceMs: number;
   /** Kill attempts after a timeout, each followed by `killGraceMs`, before the runner reports a live child. */
-  killAttempts: number;
+  killAttempts?: number;
   /** Prefix added to every commit message. */
   commitPrefix: string;
   /** Environment variables added to the child after the `GIT_*` filter. */
@@ -35,11 +36,11 @@ export interface GitRunnerConfig {
   /** Largest sum of path lengths in one `add`, `restore` or `rm` call. Longer lists run in chunks. */
   maxArgChars: number;
   /** Function that starts a child process. Tests pass a fake. */
-  spawn: typeof spawn;
+  spawn?: typeof spawn;
 }
 
 /** The one place for every git runner default. */
-export const AMR_GIT_DEFAULTS: GitRunnerConfig = {
+export const AMR_GIT_DEFAULTS: Required<GitRunnerConfig> = {
   gitBinary: 'git',
   binaryArgs: [],
   timeoutMs: 30_000,
@@ -52,8 +53,6 @@ export const AMR_GIT_DEFAULTS: GitRunnerConfig = {
 };
 
 
-/** Largest delay that a Node timer accepts. A larger delay fires at once. */
-const MAX_TIMER_MS = 2_147_483_647;
 
 /** Code of an {@link AmrGitError}. */
 export type AmrGitErrorCode =
@@ -219,7 +218,7 @@ function killTree(child: ChildProcess, spawnFn: typeof spawn): Promise<void> {
 /** Runs the allow-listed git commands of one repository root. */
 export class GitRunner {
   /** Settings in use, after the defaults are merged. */
-  readonly config: GitRunnerConfig;
+  readonly config: Required<GitRunnerConfig>;
   /** Absolute path that every git call uses as its working folder. */
   readonly root: string;
 

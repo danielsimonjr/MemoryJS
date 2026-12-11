@@ -65,11 +65,11 @@ export const GOVERNED_VIEW_INTERCEPTED = [
 /**
  * The members that the view forwards to the storage unchanged. None of them changes entity or relation content:
  * they answer from a derived index or return a copy (`getGraphForMutation`), write derived data (`storeEmbedding`,
- * `removeEmbedding`, `clearAllEmbeddings`, `compact`), or manage the life cycle (`ensureLoaded`, `flush`, `close`,
+ * `removeEmbedding`, `clearAllEmbeddings`, `compact`), or manage the life cycle (`ensureLoaded`, `flush`, `close`, `whenWritesSettled`,
  * `clearCache`). `graphMutex` is the write lock that the managers share.
  */
 export const GOVERNED_VIEW_FORWARDED = [
-  'graphMutex', 'ensureLoaded', 'isLoaded', 'getGraphForMutation', 'compact', 'clearCache', 'flush', 'close',
+  'graphMutex', 'ensureLoaded', 'isLoaded', 'getGraphForMutation', 'compact', 'clearCache', 'flush', 'close', 'whenWritesSettled',
   'hasEntity', 'getEntityTypes', 'getLowercased', 'hasCachedRelation', 'hasRelations', 'getFilePath', 'getPendingAppends',
   'getEntitiesByObservationWord', 'getEntitiesByAnyObservationWord', 'getEntitiesByAllObservationWords',
   'getObservationIndexStats', 'fullTextSearch', 'simpleSearch', 'countSessionEntities',

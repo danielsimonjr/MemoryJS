@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { existsSync, promises as fs } from 'fs';
+import { existsSync, mkdirSync, readFileSync, promises as fs } from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import { TransitionLedger } from '../../../src/core/TransitionLedger.js';
@@ -364,6 +364,31 @@ describe('TransitionLedger', () => {
 
       const after = await ledger.append({ entityId: 'C', field: 'f', from: 1, to: 2 });
       expect(after.entityId).toBe('C');
+    });
+  });
+
+  describe('durability and failed batches', () => {
+    it('lines queued in one turn are on disk before the next macrotask, without an await', async () => {
+      const file = path.join(tempDir, 'memory.ledger.jsonl');
+      for (let i = 0; i < 30; i++) void ledger.append({ entityId: `E${i}`, field: 'f', from: i, to: i + 1 });
+      // A process that exits now keeps every line: they reach the file in the microtask after the calls.
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(readFileSync(file, 'utf-8').trim().split('\n')).toHaveLength(30);
+    });
+
+    it('a failed batch removes exactly its events from memory and rejects each append', async () => {
+      await ledger.append({ entityId: 'kept', field: 'f', from: 0, to: 1 });
+      // A directory where the ledger file belongs makes every append fail.
+      const file = path.join(tempDir, 'memory.ledger.jsonl');
+      await fs.rm(file);
+      mkdirSync(file);
+      const results = await Promise.allSettled([
+        ledger.append({ entityId: 'A', field: 'f', from: 1, to: 2 }),
+        ledger.append({ entityId: 'B', field: 'f', from: 1, to: 2 }),
+      ]);
+      expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+      expect(ledger.query({}).map((e) => e.entityId)).toEqual(['kept']);
     });
   });
 

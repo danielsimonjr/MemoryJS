@@ -8,7 +8,7 @@
  * @module core/TransitionLedger
  */
 
-import { promises as fs, readFileSync } from 'fs';
+import { appendFileSync, mkdirSync, promises as fs, readFileSync, writeFileSync } from 'fs';
 import { randomBytes } from 'crypto';
 import * as path from 'path';
 import type { GraphEventEmitter } from './GraphEventEmitter.js';
@@ -98,8 +98,10 @@ export class TransitionLedger {
   private readonly filePath: string;
   /** Appends that `attachToEmitter` listeners started and that have not settled. */
   readonly #pendingAppends = new Set<Promise<TransitionEvent>>();
-  /** Tail of the chain of file writes, so lines reach the file in the order of the `append` calls. */
-  #writeChain: Promise<void> = Promise.resolve();
+  /** Lines that `append` queued and the next flush writes, in the order of the calls. */
+  #queue: Array<{ line: string; event: TransitionEvent; settle: (error?: unknown) => void }> = [];
+  /** True while a flush of {@link #queue} is scheduled. */
+  #flushScheduled = false;
   /** True after the events were read from the file. */
   private loaded = false;
 
@@ -137,38 +139,46 @@ export class TransitionLedger {
     this.loadSyncIfCold();
     this.events.push(fullEvent);
 
-    try {
-      await this.#serialized(() => this.#writeLine(JSON.stringify(fullEvent) + '\n'));
-    } catch (error) {
-      // Memory holds only the events that are on disk: a failed line leaves memory too.
-      const at = this.events.indexOf(fullEvent);
-      if (at >= 0) this.events.splice(at, 1);
-      throw error;
-    }
-
+    await new Promise<void>((resolve, reject) => {
+      this.#queue.push({ line: JSON.stringify(fullEvent) + '\n', event: fullEvent, settle: (error) => (error === undefined ? resolve() : reject(error)) });
+      if (!this.#flushScheduled) {
+        this.#flushScheduled = true;
+        queueMicrotask(() => this.#flush());
+      }
+    });
     return fullEvent;
   }
 
   /**
-   * Run one file write after the writes that were queued before it. Two concurrent `fs.appendFile` calls can
-   * land in either order, and a compaction that rewrites the file must not overtake an append.
-   * A failed write does not stop the writes after it.
+   * Write every queued line in one synchronous append, in the order of the `append` calls. A line is on disk
+   * before the turn of its call ends, so a process that exits right after the writes keeps every line. A failed
+   * batch removes exactly its events from memory, and each of its `append` calls rejects.
    */
-  #serialized(job: () => Promise<void>): Promise<void> {
-    const run = this.#writeChain.then(job);
-    this.#writeChain = run.catch(() => undefined);
-    return run;
+  #flush(): void {
+    this.#flushScheduled = false;
+    const batch = this.#queue.splice(0);
+    if (batch.length === 0) return;
+    try {
+      this.#appendText(batch.map((item) => item.line).join(''));
+    } catch (error) {
+      // Memory holds only the events that are on disk: the failed lines leave memory too.
+      const failed = new Set(batch.map((item) => item.event));
+      this.events = this.events.filter((event) => !failed.has(event));
+      for (const item of batch) item.settle(error);
+      return;
+    }
+    for (const item of batch) item.settle();
   }
 
-  /** Append one line to the file. A missing folder is made once. */
-  async #writeLine(line: string): Promise<void> {
+  /** Append text to the file. A missing folder is made once. */
+  #appendText(text: string): void {
     try {
-      await fs.appendFile(this.filePath, line, 'utf-8');
+      appendFileSync(this.filePath, text, 'utf-8');
     } catch (error: unknown) {
       // If the directory does not exist, create it and retry.
       if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
-        await fs.mkdir(path.dirname(this.filePath), { recursive: true });
-        await fs.appendFile(this.filePath, line, 'utf-8');
+        mkdirSync(path.dirname(this.filePath), { recursive: true });
+        appendFileSync(this.filePath, text, 'utf-8');
       } else {
         throw error;
       }
@@ -279,6 +289,8 @@ export class TransitionLedger {
    * @returns Number of compacted (removed) entries
    */
   async compact(olderThan: Date): Promise<number> {
+    // Queued lines go to the file first, so the rewrite neither drops nor repeats them.
+    this.#flush();
     this.loadSyncIfCold();
     const threshold = olderThan.toISOString();
     const before = this.events.length;
@@ -287,7 +299,7 @@ export class TransitionLedger {
 
     if (removed > 0) {
       const content = this.events.map(e => JSON.stringify(e)).join('\n');
-      await this.#serialized(() => fs.writeFile(this.filePath, content ? content + '\n' : '', 'utf-8'));
+      writeFileSync(this.filePath, content ? content + '\n' : '', 'utf-8');
     }
 
     return removed;

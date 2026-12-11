@@ -33,6 +33,7 @@
  * @module core/PostgreSQLStorage
  */
 
+import { InFlightWrites, trackWriteMethods } from '../utils/inFlightWrites.js';
 import { relationKeyOf } from './storageCache.js';
 import { borrowGraphView, deepCopyPlain } from '../utils/graphCopy.js';
 import { computeLowercase } from '../utils/indexes.js';
@@ -265,6 +266,22 @@ CREATE INDEX IF NOT EXISTS idx_relations_type ON relations(relation_type);
  * ```
  */
 export class PostgreSQLStorage implements IGraphStorage {
+  /** Write calls that have not settled; {@link whenWritesSettled} waits for them. */
+  readonly #writes = new InFlightWrites();
+
+  static {
+    trackWriteMethods(PostgreSQLStorage.prototype, (self) => (self as PostgreSQLStorage).#writes);
+  }
+
+  /**
+   * Wait until every write call that started before this call has settled. Opens nothing.
+   *
+   * @returns A promise that never rejects.
+   */
+  whenWritesSettled(): Promise<void> {
+    return this.#writes.whenIdle();
+  }
+
   private readonly connectionString: string;
   private pool: PgPool | null = null;
 

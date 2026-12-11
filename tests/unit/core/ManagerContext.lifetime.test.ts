@@ -191,7 +191,7 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
       vi.spyOn(TransitionLedger.prototype, 'append').mockImplementation(never);
       void ctx.transitionLedger;
       await ctx.entityManager.createEntities([{ name: 'a', entityType: 't', observations: [] }]);
-      expect(await closeAtBound(ctx)).toEqual(['transition ledger appends']);
+      expect(await closeAtBound(ctx)).toEqual(['transition ledger appends', 'storage close']);
     });
 
     it('a never-settling agent memory write', async () => {
@@ -206,7 +206,7 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
       const { ctx } = open();
       vi.spyOn(AuditLog.prototype, 'append').mockImplementation(never);
       await ctx.entityManager.createEntities([{ name: 'a', entityType: 't', observations: [] }]);
-      expect(await closeAtBound(ctx)).toEqual(['governance audit appends']);
+      expect(await closeAtBound(ctx)).toEqual(['governance audit appends', 'storage close']);
     });
 
     it('a never-settling column-store mirror write', async () => {
@@ -214,7 +214,7 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
       const { ctx } = open();
       vi.spyOn(JsonlColumnStore.prototype, 'put').mockImplementation(never);
       await ctx.entityManager.createEntities([{ name: 'a', entityType: 't', observations: ['x'] }]);
-      expect(await closeAtBound(ctx)).toEqual(['observation column-store mirror writes']);
+      expect(await closeAtBound(ctx)).toEqual(['observation column-store mirror writes', 'storage close']);
     });
 
     it.runIf(type === 'jsonl')('a held JSONL write lock', async () => {
@@ -245,27 +245,37 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
 });
 
 describe('ManagerContext lifetime: background timers', () => {
-  it('close() stops the decay and consolidation schedulers and the dream engines that run', async () => {
+  function startAll() {
     vi.stubEnv('MEMORY_AUTO_DECAY', 'true');
     vi.stubEnv('MEMORY_CONSOLIDATION_SCHEDULER_ENABLED', 'true');
     const dir = makeTempDir('memoryjs-life-bg-');
     const ctx = new ManagerContext(join(dir, 'memory.jsonl'));
-    const decay = ctx.decayScheduler!;
-    const consolidation = ctx.consolidationScheduler!;
-    const dream = ctx.dreamEngine();
-    decay.start();
-    consolidation.start();
-    dream.start();
-    const oldDream = ctx.agentMemory().decayScheduler;
-    oldDream.start();
-    // A replacement keeps the running timers of the replaced manager and engines reachable for close().
+    const timers = [ctx.decayScheduler!, ctx.consolidationScheduler!, ctx.dreamEngine()];
+    for (const t of timers) t.start();
+    const old = ctx.agentMemory();
+    old.startDreaming({ intervalMs: 60_000 });
+    // A replacement keeps the running timers of the replaced manager reachable for closeAsync().
     ctx.agentMemory({} as never);
+    return { ctx, all: [...timers, { isRunning: () => old.hasBackgroundWork() }] };
+  }
+
+  it('close() stops no timer, as in 6.0.0', async () => {
+    const { ctx, all } = startAll();
     ctx.close();
-    expect(decay.isRunning()).toBe(false);
-    expect(consolidation.isRunning()).toBe(false);
-    expect(dream.isRunning()).toBe(false);
-    expect(oldDream.isRunning()).toBe(false);
+    expect(all.map((t) => t.isRunning())).toEqual([true, true, true, true]);
     await ctx.closeAsync();
+    expect(all.map((t) => t.isRunning())).toEqual([false, false, false, false]);
+  });
+
+  it('closeAsync() stops the schedulers and dream engines that run, and releases the replaced managers', async () => {
+    const { ctx, all } = startAll();
+    const retired = (ctx as unknown as { memoryFacade: { retiredManagers: Set<unknown> } }).memoryFacade.retiredManagers;
+    // A replaced manager that stays busy after the stop: only the end of the drain releases it.
+    const busy = { stop: () => undefined, whenIdle: () => Promise.resolve(), hasBackgroundWork: () => true };
+    retired.add(busy);
+    await ctx.closeAsync();
+    expect(all.map((t) => t.isRunning())).toEqual([false, false, false, false]);
+    expect(retired.size).toBe(0);
   });
 
   it('the first cycle of start() with a throwing onError is logged, not lost', async () => {
