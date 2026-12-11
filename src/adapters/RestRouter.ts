@@ -539,19 +539,14 @@ export class RestRouter {
       const query: Record<string, string> = Object.create(null);
       // A repeated key is comma-joined, as the RestRequest.query contract says.
       for (const [k, v] of new URLSearchParams(target.query)) query[k] = k in query ? `${query[k]},${v}` : v;
-      const headers: Record<string, string> = {};
-      for (const [k, v] of Object.entries(req.headers)) {
-        if (typeof v === 'string') headers[k.toLowerCase()] = v;
-        else if (Array.isArray(v)) headers[k.toLowerCase()] = v.join(',');
-      }
-
       const restReq: RestRequest = {
         method,
         path: target.path,
         params: {},
         query,
         body: null,
-        headers,
+        // The authorization step checks and lowercases the raw headers, as for dispatch.
+        headers: req.headers as Record<string, string>,
         clientAddress: req.socket?.remoteAddress,
       };
       // Reject unauthorized requests before buffering or parsing their body.
@@ -561,7 +556,7 @@ export class RestRouter {
         restRes = authorized.response;
         res.setHeader('connection', 'close');
       } else {
-        const body = await readJsonBody(req, headers, this.maxBodyBytes, this.bodyTimeoutMs);
+        const body = await readJsonBody(req, authorized.req.headers, this.maxBodyBytes, this.bodyTimeoutMs);
         restRes = await this.dispatchRoutes({ ...authorized.req, body });
       }
 

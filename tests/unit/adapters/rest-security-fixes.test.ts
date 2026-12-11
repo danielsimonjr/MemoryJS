@@ -185,6 +185,14 @@ describe('S7 and S8: header names in any letter case, malformed header values', 
       .dispatch(request({ path: '/h', headers: { Accept: ['a', 'b'] as never } }));
     expect(joined).toEqual({ status: 200, body: { accept: 'a, b' } });
   });
+
+  it('serve applies the same header rules as dispatch', async () => {
+    const { router, key } = setup();
+    expect((await serve(router, 'GET', '/x', { authorization: [`Bearer ${key}`, 'Bearer other'] })).status).toBe(400);
+    expect((await serve(router, 'GET', '/x', { 'x-api-key': [key] })).status).toBe(400);
+    const echo = new RestRouter(ctx, { allowUnauthenticated: true }).get('/h', (req) => ({ status: 200, body: req.headers }));
+    expect(await serve(echo, 'GET', '/h', { accept: ['a', 'b'] })).toEqual({ status: 200, body: { accept: 'a, b' } });
+  });
 });
 
 describe('S6: a request target that new URL refuses', () => {
