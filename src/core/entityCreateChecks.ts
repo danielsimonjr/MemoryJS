@@ -7,7 +7,9 @@
  */
 
 import { CreateEntitySchema, BatchCreateEntitiesSchema, UpdateEntitySchema, CreateRelationSchema } from '../utils/schemas.js';
-import { ValidationError } from '../utils/errors.js';
+import { randomUUID } from 'node:crypto';
+import { InvalidImportanceError, ValidationError } from '../utils/errors.js';
+import { GRAPH_LIMITS, IMPORTANCE_RANGE } from '../utils/constants.js';
 import { GovernanceError, type GovernancePolicy } from '../features/GovernanceManager.js';
 import type { Entity } from '../types/index.js';
 
@@ -50,6 +52,58 @@ export function assertNameNotReserved(entity: { name: string; entityType: string
         []
       );
     }
+  }
+}
+
+/** Options of {@link prepareEntityForCreate}. */
+export interface PrepareEntityOptions {
+  /** The time of the create. */
+  timestamp: string;
+  /** The project id to stamp on an entity that has none. */
+  defaultProjectId?: string;
+  /** Replace `createdAt` and `lastModified` with `timestamp` (the batch path). Else keep a value that the input has. */
+  replaceTimestamps?: boolean;
+}
+
+/**
+ * Build the stored form of a new entity. `EntityManager.createEntities`, `ctx.batch()` and `TransactionManager` call
+ * this one function, so the stored form cannot drift between them: a fresh `id` unless the input has one, the two
+ * timestamps, lowercase tags, an importance in the range 0 to 10, and the default project id.
+ *
+ * @param input - The entity as the caller gave it.
+ * @param options - The time of the create and the context defaults.
+ * @returns The entity to store.
+ * @throws InvalidImportanceError - When `importance` is outside the range 0 to 10.
+ */
+export function prepareEntityForCreate(input: Entity, options: PrepareEntityOptions): Entity {
+  const { timestamp, defaultProjectId, replaceTimestamps } = options;
+  const entity: Entity = {
+    ...input,
+    id: input.id ?? randomUUID(),
+    createdAt: replaceTimestamps ? timestamp : input.createdAt || timestamp,
+    lastModified: replaceTimestamps ? timestamp : input.lastModified || timestamp,
+  };
+  if (input.tags) entity.tags = input.tags.map(tag => tag.toLowerCase());
+  if (input.importance !== undefined && (input.importance < IMPORTANCE_RANGE.MIN || input.importance > IMPORTANCE_RANGE.MAX)) {
+    throw new InvalidImportanceError(input.importance, IMPORTANCE_RANGE.MIN, IMPORTANCE_RANGE.MAX);
+  }
+  if (entity.projectId === undefined && defaultProjectId !== undefined) entity.projectId = defaultProjectId;
+  return entity;
+}
+
+/**
+ * Refuse a create that would take the graph over `GRAPH_LIMITS.MAX_ENTITIES`.
+ *
+ * @param current - The number of entities in the graph.
+ * @param adding - The number of entities to add.
+ * @throws ValidationError - When the sum is over the limit.
+ */
+export function assertGraphSizeAllows(current: number, adding: number): void {
+  if (current + adding > GRAPH_LIMITS.MAX_ENTITIES) {
+    throw new ValidationError(
+      'Graph size limit exceeded',
+      [`Adding ${adding} entities would exceed maximum of ${GRAPH_LIMITS.MAX_ENTITIES} entities`],
+    );
   }
 }
 

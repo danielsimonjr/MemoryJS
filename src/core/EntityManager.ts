@@ -8,7 +8,6 @@
  */
 
 import { relationKeyOf } from './storageCache.js';
-import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type {
   Entity,
@@ -20,7 +19,6 @@ import type { GraphStorage } from './GraphStorage.js';
 import type { AccessTracker } from '../agent/AccessTracker.js';
 import {
   EntityNotFoundError,
-  InvalidImportanceError,
   ValidationError,
   VersionConflictError,
 } from '../utils/errors.js';
@@ -238,7 +236,7 @@ export interface GetEntityOptions {
   /** Task ID for access context */
   taskId?: string;
 }
-import { validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed } from './entityCreateChecks.js';
+import { validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, prepareEntityForCreate } from './entityCreateChecks.js';
 import {
   UpdateEntitySchema,
   EntityNamesSchema,
@@ -246,20 +244,7 @@ import {
   createProgressReporter,
   createProgress,
 } from '../utils/index.js';
-import { GRAPH_LIMITS } from '../utils/constants.js';
 import { borrowGraphView } from '../utils/graphCopy.js';
-
-/**
- * Minimum importance value (least important).
- * Note: Use IMPORTANCE_RANGE from constants.ts for external access.
- */
-const MIN_IMPORTANCE = 0;
-
-/**
- * Maximum importance value (most important).
- * Note: Use IMPORTANCE_RANGE from constants.ts for external access.
- */
-const MAX_IMPORTANCE = 10;
 
 /**
  * Manages entity operations with automatic timestamp handling.
@@ -513,12 +498,7 @@ export class EntityManager {
       // Check graph size limits
       // OPT-2: O(1) NameIndex membership instead of building an O(N) Set per call.
       const entitiesToAdd = entities.filter(e => !this.storage.hasEntity(e.name));
-      if (graph.entities.length + entitiesToAdd.length > GRAPH_LIMITS.MAX_ENTITIES) {
-        throw new ValidationError(
-          'Graph size limit exceeded',
-          [`Adding ${entitiesToAdd.length} entities would exceed maximum of ${GRAPH_LIMITS.MAX_ENTITIES} entities`]
-        );
-      }
+      assertGraphSizeAllows(graph.entities.length, entitiesToAdd.length);
 
       // Check for cancellation before processing
       checkCancellation(options?.signal, 'createEntities');
@@ -530,35 +510,8 @@ export class EntityManager {
         // Check for cancellation periodically
         checkCancellation(options?.signal, 'createEntities');
 
-        const entity: Entity = {
-          ...e,
-          // Stable opaque identifier: assigned at creation, preserved
-          // across renames. Caller-supplied ids win (import/replication
-          // flows); absent ids get a fresh UUID.
-          id: e.id ?? randomUUID(),
-          createdAt: e.createdAt || timestamp,
-          lastModified: e.lastModified || timestamp,
-        };
-
-        // Normalize tags to lowercase
-        if (e.tags) {
-          entity.tags = e.tags.map(tag => tag.toLowerCase());
-        }
-
-        // Validate importance
-        if (e.importance !== undefined) {
-          if (e.importance < MIN_IMPORTANCE || e.importance > MAX_IMPORTANCE) {
-            throw new InvalidImportanceError(e.importance, MIN_IMPORTANCE, MAX_IMPORTANCE);
-          }
-          entity.importance = e.importance;
-        }
-
-        // Auto-stamp projectId from context default if not explicit
-        if (entity.projectId === undefined && this.defaultProjectId !== undefined) {
-          entity.projectId = this.defaultProjectId;
-        }
-
-        newEntities.push(entity);
+        // The shared create routine: id, timestamps, tags, importance range and default project id.
+        newEntities.push(prepareEntityForCreate(e, { timestamp, defaultProjectId: this.defaultProjectId }));
         processed++;
         reportProgress?.(createProgress(processed, entitiesToAdd.length, 'createEntities'));
       }

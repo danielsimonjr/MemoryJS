@@ -406,7 +406,7 @@ export class ManagerContext {
 
   /** Runs `fn` over a batch builder, then executes it; if `fn` throws, the queued work is cleared and the error rethrown. */
   async batch(fn: (b: BatchTransaction) => void | Promise<void>, options: BatchOptions = {}) {
-    const builder = new BatchTransaction(this.storage).setGovernanceHooks(this.knowledgeFacade.getGovernanceHooks());
+    const builder = new BatchTransaction(this.storage).setGovernanceHooks(this.knowledgeFacade.getGovernanceHooks()).setDefaultProjectId(this.defaultProjectId);
     try {
       await fn(builder);
     } catch (err) {
