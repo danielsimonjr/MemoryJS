@@ -2075,9 +2075,12 @@ The agent-side managers that `ManagerContext` builds write through a governed vi
   - A write for a caller identity carries `{ kind: 'caller', id }`, for example the `agentId` of `createWorkingMemory`, `startSession`, `createEpisode`, `heuristicManager.add`, `prospectiveMemory.schedule*` and every `MultiAgentMemoryManager` write.
   - A maintenance write carries the system writer `{ kind: 'system', id: 'system:<Component>' }`. The system writers are `system:DecayEngine`, `system:ConsolidationPipeline`, `system:DreamEngine` and `system:FreshnessManager`.
   - A write without a known identity carries no actor.
+  - A caller agent id that starts with `system:` is refused with a `ValidationError`. A policy that trusts system writers checks `actor.kind === 'system'`.
 - The audit entry stores the actor id in `agentId`.
 - `DecayEngine.forgetWeakMemories` deletes the entities that the policy allows. It returns the denied names in `ForgetResult.deniedByPolicy`.
-- `SessionManager.startSession` checks its back-link update and its create before the first write.
+- `WorkingMemoryManager.clearExpired` clears the expired memories that the policy allows. It lists the denied names in `lastDeniedByPolicy`.
+- A `DreamEngine` update phase skips a denied entity and reports the count as the phase metric `deniedByPolicy`.
+- `SessionManager.startSession`, `ConsolidationPipeline.mergeMemories` and the `WorkThreadManager` methods check all their writes before the first write. A denial leaves storage and the in-memory state of the manager unchanged.
 - `AccessTracker` writes only access statistics (`accessCount`, `lastAccessedAt`, `accessHistory`) and does not go through the gate.
 - A context without governance (`MEMORY_GOVERNANCE_ENABLED` unset) writes as before.
 - A manager that you construct yourself over a plain storage is not governed. Use the managers of `ManagerContext` for governed writes.
