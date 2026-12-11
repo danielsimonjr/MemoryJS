@@ -26,6 +26,8 @@ export interface GitRunnerConfig {
   timeoutMs: number;
   /** Longest wait for a killed process tree to exit, in milliseconds. */
   killGraceMs: number;
+  /** Kill attempts after a timeout, each followed by `killGraceMs`, before the runner reports a live child. */
+  killAttempts: number;
   /** Prefix added to every commit message. */
   commitPrefix: string;
   /** Environment variables added to the child after the `GIT_*` filter. */
@@ -42,14 +44,13 @@ export const AMR_GIT_DEFAULTS: GitRunnerConfig = {
   binaryArgs: [],
   timeoutMs: 30_000,
   killGraceMs: 5_000,
+  killAttempts: 3,
   commitPrefix: 'memory: ',
   env: {},
   maxArgChars: 24_000,
   spawn,
 };
 
-/** Kill attempts after a timeout, each followed by one grace period, before the runner reports a live child. */
-const KILL_ATTEMPTS = 3;
 
 /** Largest delay that a Node timer accepts. A larger delay fires at once. */
 const MAX_TIMER_MS = 2_147_483_647;
@@ -238,6 +239,10 @@ export class GitRunner {
       binaryArgs: Array.isArray(config.binaryArgs) ? [...config.binaryArgs] : [...AMR_GIT_DEFAULTS.binaryArgs],
       timeoutMs: timerOr(config.timeoutMs, AMR_GIT_DEFAULTS.timeoutMs),
       killGraceMs: timerOr(config.killGraceMs, AMR_GIT_DEFAULTS.killGraceMs),
+      killAttempts:
+        typeof config.killAttempts === 'number' && Number.isInteger(config.killAttempts) && config.killAttempts > 0
+          ? config.killAttempts
+          : AMR_GIT_DEFAULTS.killAttempts,
       commitPrefix: typeof config.commitPrefix === 'string' ? config.commitPrefix : AMR_GIT_DEFAULTS.commitPrefix,
       env: { ...AMR_GIT_DEFAULTS.env, ...(config.env ?? {}) },
       maxArgChars:
@@ -289,7 +294,7 @@ export class GitRunner {
           void killTree(child, this.config.spawn);
           grace = setTimeout(() => {
             if (exited()) return;
-            if (++graces < KILL_ATTEMPTS) return kill();
+            if (++graces < this.config.killAttempts) return kill();
             child.removeListener('exit', onExit);
             reject(new AmrGitError('timeout-alive', 'git command timed out and the child is still alive'));
           }, this.config.killGraceMs);

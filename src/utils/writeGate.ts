@@ -20,7 +20,10 @@ import { ContextClosedError } from './errors.js';
 export class WriteGate {
   private state: 'open' | 'closing' | 'closed' = 'open';
 
-  /** @param owner - Name of the owner, for the error text. */
+  /**
+   * Make an open gate.
+   * @param owner - Name of the owner, for the error text.
+   */
   constructor(private readonly owner: string) {}
 
   /** True only while the gate is open: a write may make a missing folder. */

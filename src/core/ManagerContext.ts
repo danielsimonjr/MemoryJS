@@ -521,16 +521,33 @@ export class ManagerContext {
     return !(this.storage instanceof GraphStorage);
   }
 
-  /** Close the storage for good. The SQLite storage releases its handles in this call. Idempotent. */
-  private closeStorage(): Promise<void> | void {
-    const storage = this.storage as unknown as { close?: (opts?: { final?: boolean }) => Promise<void> | void };
-    return typeof storage?.close === 'function' ? storage.close({ final: true }) : undefined;
+  /** The one call of the storage `close`; see {@link closeStorage}. */
+  private storageClosed?: Promise<void>;
+
+  /**
+   * Close the storage for good, once. The SQLite storage releases its handles in this call. The promise never
+   * rejects: a failed close goes to the logger.
+   */
+  private closeStorage(): Promise<void> {
+    return (this.storageClosed ??= (() => {
+      const storage = this.storage as unknown as { close?: (opts?: { final?: boolean }) => Promise<void> | void };
+      try {
+        return Promise.resolve(typeof storage?.close === 'function' ? storage.close({ final: true }) : undefined);
+      } catch (error) {
+        return Promise.reject(error);
+      }
+    })().catch((error: unknown) => {
+      logger.warn('ManagerContext: the storage close failed', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }));
   }
 
+  /** Wait for each step; a failed step does not skip the steps after it. */
   private async settleWrites(disposed: Promise<void>): Promise<void> {
     await this.memoryFacade.whenIdle();
     await this.closeStorage();
-    await Promise.all([disposed, this.observationManager.drainShadowWrites(), this.flushAudits()]);
+    await Promise.allSettled([disposed, this.observationManager.drainShadowWrites(), this.flushAudits()]);
     this.knowledgeFacade.close();
     this.writeGate.close();
   }

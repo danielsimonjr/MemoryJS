@@ -196,7 +196,7 @@ afterEach(() => {
 
 describe('GitRunner', () => {
   it('has one place for defaults', () => {
-    expect(AMR_GIT_DEFAULTS).toEqual({ gitBinary: 'git', binaryArgs: [], timeoutMs: 30_000, killGraceMs: 5_000, commitPrefix: 'memory: ', env: {}, maxArgChars: 24_000 });
+    expect(AMR_GIT_DEFAULTS).toEqual({ gitBinary: 'git', binaryArgs: [], timeoutMs: 30_000, killGraceMs: 5_000, killAttempts: 3, commitPrefix: 'memory: ', env: {}, maxArgChars: 24_000, spawn: expect.any(Function) });
   });
 
   it('rejects a relative or empty root', () => {
@@ -616,10 +616,21 @@ describe('writeAmrFile', () => {
     const head = rawGit(root, env, 'rev-parse', 'HEAD');
     const res = await writeAmrFile(root, 'notes/a.md', '- a\n', { runner: new GitRunner(root, { env, timeoutMs: 600 }), message: 'slow' });
     expect(res).toMatchObject({ ok: false, reason: 'git-failed' });
-    await new Promise((r) => setTimeout(r, 5_000));
+    // The runner settles only after the child has exited, so no commit can land later.
     expect(rawGit(root, env, 'rev-parse', 'HEAD')).toBe(head);
     expect(rawGit(root, env, 'status', '--porcelain')).toBe('');
     expect(existsSync(join(root, 'notes'))).toBe(false);
+  });
+
+  it('a git that outlives every kill: git-alive, the file stays and nothing is unstaged', async () => {
+    const { root, env } = makeRepo();
+    const runner = new GitRunner(root, { env });
+    vi.spyOn(runner, 'commitFiles').mockRejectedValue(new AmrGitError('timeout-alive', 'alive'));
+    const unstage = vi.spyOn(runner, 'unstage');
+    const res = await writeAmrFile(root, 'a.md', '- a\n', { runner, message: 'x' });
+    expect(res).toMatchObject({ ok: false, reason: 'git-alive' });
+    expect(readFileSync(join(root, 'a.md'), 'utf8')).toBe('- a\n');
+    expect(unstage).not.toHaveBeenCalled();
   });
 
   it('serializes concurrent writes to one root', async () => {

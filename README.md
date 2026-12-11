@@ -118,7 +118,7 @@ Full example: [`examples/01-quick-start.ts`](examples/01-quick-start.ts)
 
 Call `await ctx.closeAsync()` when you are done. `ctx.close()` starts the same close and returns at once.
 
-1. After `await ctx.closeAsync()`, no write that the context started touches a file or a folder.
+1. After `await ctx.closeAsync()`, no write that the context started touches a file or a folder. The one exception is a tiered-index demotion (`MEMORY_TIERED_INDEX`, see item 2).
 2. A write that reached the storage, or that the context started in the background, before the close either
    completes or reports its failure: the call rejects, or the logger records it. Await your own write calls
    before you close. The close does not wait for these background writes: tiered-index demotions,

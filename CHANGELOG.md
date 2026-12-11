@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+
+- A write through a `ManagerContext` after `close()` or `closeAsync()` throws `ContextClosedError` and touches no file. Before, a JSONL write after the close ran and made its folder again, and a SQLite write opened the database again and kept the handle. The signature of `close()` does not change: it still returns `void`.
+
 ### Added
 
 - `ManagerContext.closeAsync()` closes the context and returns one promise that settles after the writes that the context started: the fire-and-forget writes of the agent memory managers (also those of a manager that `agentMemory(config)` replaced), the storage writes that reached the storage before the call, the disposal of owned procedural graphs, governance audit appends, observation column-store mirror writes and transition ledger appends. Then the storage closes for good and the ledger stops listening. The promise never rejects. `close()` keeps its `void` signature and starts the same close. The README section "Lifetime of a context" states the contract.
@@ -14,14 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `GraphStorage.close()` refuses every later write call and waits for the writes that were called before it. A read still works. `GraphStorage.stopCreatingFolders()` keeps writes running but makes no folder.
 - `SQLiteStorage.close({ final: true })` closes for good: `ensureLoaded()` and every later write throw `ContextClosedError` and open no file. `close()` without the option keeps the old behaviour (`ensureLoaded()` opens the storage again).
 - `TransitionLedger.flush()`, `close()` and `stopCreatingFolders()`. `flush()` waits for the appends that `attachToEmitter` listeners start. `close()` detaches those listeners and refuses `append()`. `ManagerContext.flushAudits()` waits for the ledger appends as well as the audit appends.
-- `GitRunnerConfig.spawn` (experimental AMR): the function that starts a git child. Tests pass a fake.
+- `GitRunnerConfig.spawn` and `GitRunnerConfig.killAttempts` (experimental AMR): the function that starts a git child (tests pass a fake), and the number of kills after a timeout (default 3).
 
 ### Changed
 
-- **Behaviour change:** a write after `ManagerContext.close()` throws `ContextClosedError`. Before, a JSONL write after the close ran and made its folder again, and a SQLite write opened the database again and kept the handle.
 - **Behaviour change:** from the first call of `close()` or `closeAsync()`, no write of the context makes a folder, so a caller that removes the folder does not get it back. A write that is still in flight then fails on its own channel.
 - **Behaviour change:** `close()` stops the decay and consolidation schedulers and the dream engines that the context built, also those of a replaced agent memory manager. Before, they kept running after the close.
-- **Behaviour change (experimental AMR):** `GitRunner.run` settles after a timeout only once the child has exited. It kills the child up to three times, each followed by `killGraceMs`. A child that is still alive gives the new error code `timeout-alive`, and `writeAmrFile`, `writeAmrFiles` and `commitAmrEdits` then return the new reason `git-alive` without a restore or an unstage, because that git can still commit. Before, the runner rejected after one grace period while the child could still commit, and the restore raced it.
+- **Behaviour change (experimental AMR):** `GitRunner.run` settles after a timeout only once the child has exited. It kills the child up to `killAttempts` times, each followed by `killGraceMs`. A child that is still alive gives the new error code `timeout-alive`, and `writeAmrFile`, `writeAmrFiles` and `commitAmrEdits` then return the new reason `git-alive` without a restore or an unstage, because that git can still commit. Before, the runner rejected after one grace period while the child could still commit, and the restore raced it.
 - A ledger append that fails in a `ManagerContext` is logged with `logger.warn`, and the event leaves the memory of the ledger, so memory and disk agree. Before, the failure was silent and the event stayed in memory.
 - A scheduled tick of `DecayScheduler`, `ConsolidationScheduler` or `DreamEngine` that throws (for example a throwing `onError` callback or listener) is logged. Before, it was an unhandled rejection.
 - `MEMORYJS_LATE_WRITE_PROBE=<ms>` is an opt-in test mode (`tests/setup/lateWriteProbe.ts`). It delays every async write into the temp folder of the run by that many milliseconds and fails a test file whose write starts after the test removed its folder, also a write that was called before the removal. The error holds the operation, the path, the test name and a stack.

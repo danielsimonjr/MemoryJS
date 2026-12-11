@@ -7,11 +7,12 @@
  * I4: the close is idempotent and never rejects; `close()` without await stops the folder creation at once.
  */
 
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { existsSync, readdirSync, rmSync } from 'fs';
 import { dirname, join } from 'path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import { ContextClosedError } from '../../../src/utils/errors.js';
+import { logger } from '../../../src/utils/logger.js';
 import { makeTempDir, cleanupTempDirs } from '../../helpers/tempStorage.js';
 
 const BACKENDS = [
@@ -26,6 +27,7 @@ beforeEach(() => {
 afterEach(() => {
   if (savedLedger === undefined) delete process.env.MEMORY_TRANSITION_LEDGER;
   else process.env.MEMORY_TRANSITION_LEDGER = savedLedger;
+  vi.restoreAllMocks();
   cleanupTempDirs();
 });
 
@@ -118,6 +120,25 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
     await settle();
     expect(existsSync(dir)).toBe(false);
   });
+
+  it.runIf(type === 'sqlite')(
+    'close() without await during an agent write: the handles are free at once, the write fails and is logged (C, I2)',
+    async () => {
+      const { ctx, dir } = open();
+      await ctx.storage.ensureLoaded();
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+      ctx.agentMemory().registerAgent('agent_c', { name: 'C', type: 'llm' } as never);
+      ctx.close();
+      expect((ctx.storage as unknown as { db: unknown }).db).toBeNull();
+      // Windows refuses to remove a folder that holds an open database file.
+      rmSync(dir, { recursive: true, force: true });
+      await ctx.closeAsync();
+      await settle();
+      expect(existsSync(dir)).toBe(false);
+      // The write met a closed database: it reports the failure, whatever its error class.
+      expect(error).toHaveBeenCalledWith('[AgentMemoryManager.registerAgent] failed:', expect.any(Error));
+    },
+  );
 
   it('the ref index and the tag aliases refuse a write after the close and make no folder (B, I3)', async () => {
     const { ctx, dir } = open();
