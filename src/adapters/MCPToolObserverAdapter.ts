@@ -20,6 +20,7 @@
  */
 
 import type { ToolCallObserver } from '../agent/ToolCallObserver.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * Best-effort extraction of a tool name from an arbitrary MCP-like
@@ -58,20 +59,29 @@ export class MCPToolObserverAdapter {
    * `observeComplete`; on throw calls `observeError` and re-throws the
    * original error (preserves stack and type). The handler is awaited
    * once — callers retain control over retries and abort signals.
+   * An observer failure is logged at warn level and never changes the
+   * outcome of the tool call.
    */
   async wrapToolCall<T>(envelope: unknown, handler: () => Promise<T>): Promise<T> {
     const toolName = extractToolName(envelope);
     const callId = this.observer.observeStart(toolName, envelope as Record<string, unknown>);
+    let result: T;
     try {
-      const result = await handler();
-      await this.observer.observeComplete(callId);
-      return result;
+      result = await handler();
     } catch (err) {
-      await this.observer.observeError(
-        callId,
-        err instanceof Error ? err : String(err),
-      );
+      await this.observe(() => this.observer.observeError(callId, err instanceof Error ? err : String(err)));
       throw err;
+    }
+    await this.observe(() => this.observer.observeComplete(callId));
+    return result;
+  }
+
+  /** Run one observer step; log its failure instead of passing it on. */
+  private async observe(step: () => unknown): Promise<void> {
+    try {
+      await step();
+    } catch (err) {
+      logger.warn('[MCPToolObserverAdapter] observer failed:', err);
     }
   }
 }
