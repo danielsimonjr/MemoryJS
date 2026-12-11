@@ -57,6 +57,7 @@ import type {
   ObservationDedupFilter,
 } from './ObservationDedupManager.js';
 import { createHash } from 'crypto';
+import { isDeepStrictEqual } from 'util';
 import type { ReflectionScope } from '../types/agent-memory.js';
 import { fillDefaults } from '../utils/fillDefaults.js';
 import { asRollbackWriter, preflightGovernedWrites } from '../core/governedStorage.js';
@@ -1039,17 +1040,23 @@ export class ConsolidationPipeline {
     });
   }
 
-  /** Put the survivor's pre-merge field values back after a failed delta merge. */
+  /**
+   * Put the survivor's pre-merge field values back after a failed delta merge. A field that no longer holds the
+   * value that the merge wrote was changed by another writer, so the rollback keeps it.
+   */
   private async restoreSurvivor(
     before: AgentEntity,
     updates: Partial<AgentEntity>,
     cause: unknown
   ): Promise<void> {
     try {
+      const current = this.storage.getEntityByName(before.name) as unknown as Record<string, unknown> | undefined;
       const restore: Record<string, unknown> = {};
       for (const key of Object.keys(updates)) {
+        if (key !== 'lastModified' && current && !isDeepStrictEqual(current[key], (updates as Record<string, unknown>)[key])) continue;
         restore[key] = (before as unknown as Record<string, unknown>)[key];
       }
+      if (Object.keys(restore).every(key => key === 'lastModified')) return;
       const writer = asRollbackWriter(this.storage, 'ConsolidationPipeline');
       if (!(await writer.updateEntity(before.name, restore as Partial<Entity>))) {
         throw new Error(`survivor '${before.name}' no longer exists`);
