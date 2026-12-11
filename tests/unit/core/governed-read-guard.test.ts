@@ -95,6 +95,19 @@ describe.each(['jsonl', 'sqlite'] as const)('governed read guard on the %s backe
       expect(theirs(raw).observations).toEqual(['about theirs']);
     });
 
+    it(`[${mode}] a list that a caller writes stays the caller's: a later change of it does not reach the cache`, async () => {
+      process.env.NODE_ENV = mode;
+      const { raw, view } = await setup({});
+      const observations = ['written'];
+      await view.updateEntity('mine', { observations });
+      const tags = ['t'];
+      await view.updateEntities!([{ name: 'mine', updates: { tags } }]);
+      observations.push('changed later');
+      tags.push('changed later');
+      expect(raw.getEntityByName('mine')!.observations).toEqual(['written']);
+      expect(raw.getEntityByName('mine')!.tags).toEqual(['t']);
+    });
+
     it(`[${mode}] a read after a write through any door shows the stored state`, async () => {
       process.env.NODE_ENV = mode;
       const { raw, view } = await setup({});

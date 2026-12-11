@@ -29,7 +29,7 @@ import {
   type GovernanceHooks,
 } from './EntityManager.js';
 import { assertCreateAllowed } from './entityCreateChecks.js';
-import { frozenCopy } from '../utils/graphCopy.js';
+import { deepCopyPlain, frozenCopy } from '../utils/graphCopy.js';
 import { ValidationError } from '../utils/errors.js';
 import {
   GovernanceError,
@@ -311,6 +311,9 @@ function makeView(state: GateState): IGraphStorage {
       audit(hooks, withAfter(events));
     },
     async updateEntity(entityName: string, updates: Partial<Entity>): Promise<boolean> {
+      // The storage keeps the lists of `updates`, so the view passes a copy: a later change of the caller's list
+      // cannot reach the cache.
+      updates = deepCopyPlain(updates);
       const hooks = active();
       if (!hooks) return target.updateEntity(entityName, updates);
       await ensureLoaded(target);
@@ -364,6 +367,7 @@ function makeView(state: GateState): IGraphStorage {
   if (target.updateEntities) {
     const updateEntities = target.updateEntities.bind(target);
     overrides.updateEntities = async (batch, options) => {
+      batch = batch.map(({ name, updates }) => ({ name, updates: deepCopyPlain(updates) }));
       const hooks = active();
       if (!hooks) {
         const result = await updateEntities(batch, options);
