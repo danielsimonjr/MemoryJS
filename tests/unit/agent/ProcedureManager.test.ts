@@ -43,6 +43,17 @@ describe('3B.4 Procedural Memory', () => {
 
   // -------- Manager.addProcedure / getProcedure --------
   describe('addProcedure / getProcedure', () => {
+    it('refuses two steps with one order before it writes anything', async () => {
+      await expect(manager.addProcedure({
+        id: 'proc-twice',
+        steps: [
+          { order: 1, action: 'a', parameters: {} },
+          { order: 1, action: 'b', parameters: {} },
+        ],
+      })).rejects.toThrow(/appears more than once/);
+      expect(await manager.getProcedure('proc-twice')).toBeFalsy();
+    });
+
     it('persists steps and metadata through entity storage', async () => {
       const proc = await manager.addProcedure({
         name: 'reset-password',

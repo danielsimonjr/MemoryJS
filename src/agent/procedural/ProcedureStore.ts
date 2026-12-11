@@ -39,6 +39,7 @@
  * @module agent/procedural/ProcedureStore
  */
 
+import { assertNoRepeatedNames } from '../../core/entityCreateChecks.js';
 import type { Entity, Relation } from '../../types/index.js';
 import type { EntityManager } from '../../core/EntityManager.js';
 import type { RelationManager } from '../../core/RelationManager.js';
@@ -562,6 +563,8 @@ function assertProcedureOrAbsent(id: string, entity: Entity | null | undefined):
  */
 function validateProcedureGraph(procedure: Procedure): void {
   const { entities, relations } = buildStepGraph(procedure);
+  // Two steps with one order map to one step entity; refuse them before the first write.
+  assertNoRepeatedNames([procedure.id, ...entities.map(e => e.name)]);
   const entityCheck = BatchCreateEntitiesSchema.safeParse([procedureEntity(procedure), ...entities]);
   if (!entityCheck.success) {
     throw new ValidationError(

@@ -105,6 +105,18 @@ withBothBackends('PracticeTaskGenerator', (backend) => {
     expect(llm.calls).toBe(1);
   });
 
+  it('two LLM drafts with the same content store one task entity', async () => {
+    const storage = backend.create();
+    const draft = {
+      input: 'Summarise the ledger entries for region zone1.', category: 'custom', sources: ['doc-c.md'],
+      rubric: [{ id: 'c1', text: 'states the total', kind: 'fact', expected: 'total' }],
+    };
+    const llm = scriptedLlm([JSON.stringify({ tasks: [draft, draft] })]);
+    const { tasks } = await new PracticeTaskGenerator({ storage }).generate({ nodes: nodesWithOverlap(), sources: SOURCES, llmProvider: llm });
+    expect(new Set(tasks.map((t) => t.id)).size).toBe(1);
+    expect((await storage.loadGraph()).entities.filter(isTaskEntity)).toHaveLength(1);
+  });
+
   it('falls back to templates after two malformed LLM replies', async () => {
     const storage = backend.create();
     const llm = scriptedLlm(['garbage', '{"tasks": []}']);

@@ -154,7 +154,9 @@ export class PracticeTaskGenerator {
     const drafts =
       (await this.llmDrafts(input, leaves, allowed, count)) ?? templateDrafts(leaves, input.sources, count);
 
-    const tasks = drafts.map((d) => toRecord(d));
+    // A task id comes from the task content, so two equal drafts give one id: the first is kept.
+    const ids = new Set<string>();
+    const tasks = drafts.map((d) => toRecord(d)).filter((t) => !ids.has(t.id) && ids.add(t.id) !== undefined);
     const now = nowIso();
     const fresh: Entity[] = [];
     for (const task of tasks) {
