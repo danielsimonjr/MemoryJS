@@ -9,6 +9,7 @@
 import type { Entity, Relation } from '../types/index.js';
 import { escapeCsvCell } from '../utils/entityUtils.js';
 import { ValidationError } from '../utils/errors.js';
+import { isUtcDateTime, VISIBILITY_WINDOW_DATE_MESSAGE } from '../utils/visibilityWindow.js';
 
 /**
  * Version of the CSV and GraphML format that this module writes.
@@ -69,8 +70,6 @@ export function csvEntityRow(entity: Entity): string {
 
 /** The visibility levels that `VisibilityResolver` knows. */
 export const VISIBILITY_LEVELS: ReadonlySet<string> = new Set(['private', 'team', 'org', 'shared', 'public']);
-/** A UTC date-time in the one form that `VisibilityResolver` compares as text. */
-const UTC_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
 
 /**
  * The error text for an access-control value that `VisibilityResolver` cannot read, or `undefined` for a good value.
@@ -81,8 +80,8 @@ export function accessControlValueError(field: AccessControlField, value: unknow
     return `visibility: '${String(value)}' is not one of ${[...VISIBILITY_LEVELS].join(', ')}`;
   }
   if ((field === 'visibleFrom' || field === 'visibleUntil')
-    && (typeof value !== 'string' || !UTC_DATE_TIME.test(value) || Number.isNaN(Date.parse(value)))) {
-    return `${field}: '${String(value)}' is not a UTC date-time such as 2026-01-02T03:04:05.000Z`;
+    && !isUtcDateTime(value)) {
+    return `${field}: '${String(value)}' ${VISIBILITY_WINDOW_DATE_MESSAGE}`;
   }
   return undefined;
 }
