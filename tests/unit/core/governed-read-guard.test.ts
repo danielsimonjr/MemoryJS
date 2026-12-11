@@ -91,6 +91,36 @@ describe.each(['jsonl', 'sqlite'] as const)('governed read guard on the %s backe
       expect(theirs(raw).observations).toEqual(['about theirs']);
     });
 
+    it(`[${mode}] a read after a write through any door shows the stored state`, async () => {
+      process.env.NODE_ENV = mode;
+      const { raw, view } = await setup({});
+      const names = async () => (await view.loadGraph()).entities.map(e => `${e.name}:${e.importance ?? '-'}`);
+      const relationCount = async () => (await view.loadGraph()).relations.length;
+      await view.loadGraph();
+      await raw.updateEntity('theirs', { importance: 4 });
+      expect(await names()).toEqual(['mine:-', 'theirs:4']);
+      expect(view.getEntityByName('theirs')!.importance).toBe(4);
+      await raw.appendEntity(entity('added'));
+      await view.updateEntity('mine', { importance: 2 });
+      expect(await names()).toEqual(['mine:2', 'theirs:4', 'added:-']);
+      await raw.appendRelation({ from: 'added', to: 'mine', relationType: 'r' });
+      expect(await relationCount()).toBe(2);
+      await raw.deleteRelations!([{ from: 'mine', to: 'theirs', relationType: 'knows' }]);
+      expect((await view.loadGraph()).relations.map(r => r.from)).toEqual(['added']);
+      await raw.deleteEntities!(['added']);
+      expect(await names()).toEqual(['mine:2', 'theirs:4']);
+      // A failed write leaves the read state as it was.
+      await expect(raw.renameEntity!('mine', 'theirs')).rejects.toThrow();
+      expect(await names()).toEqual(['mine:2', 'theirs:4']);
+      for (let i = 0; i < 100; i++) await raw.updateEntity('mine', { importance: i % 10 });
+      for (let i = 0; i < 70; i++) await raw.appendEntity(entity(`bulk${i}`));
+      for (let i = 0; i < 70; i++) await raw.updateEntity(`bulk${i}`, { importance: 1 });
+      const graph = await view.loadGraph();
+      expect(graph.entities).toHaveLength(72);
+      expect(graph.entities.every(e => e.name === 'mine' || e.name === 'theirs' || e.importance === 1)).toBe(true);
+      expect(graph.entities[0].importance).toBe(9);
+    });
+
     it(`[${mode}] readers and a saved graph never carry an unasked change of a protected entity`, async () => {
       process.env.NODE_ENV = mode;
       const { raw, view } = await setup();
