@@ -124,4 +124,26 @@ describe('governed write gate: atomicity and actor integrity', () => {
     expect((await ctx.storage.loadGraph()).entities.map(e => e.name)).toEqual([parent.id]);
     expect(threads.list()).toHaveLength(1);
   });
+
+  it('DreamEngine: a denied entity is skipped and reported, the sweep updates the others', async () => {
+    const ctx = fresh();
+    const obs = ['alpha project budget review', 'beta release planning meeting', 'gamma customer feedback notes'];
+    await ctx.entityManager.createEntities([
+      { name: 'e1', entityType: 'note', observations: obs },
+      { name: 'e2', entityType: 'note', observations: obs },
+      { name: 'e3', entityType: 'note', observations: obs },
+    ] as Entity[]);
+    ctx.governanceManager.setPolicy({ canUpdate: (e) => e.name !== 'e1' });
+    const phases = {
+      temporalAnchoring: false, freshnessSweep: false, entropyPruning: false, consolidation: false,
+      compression: false, entityEnrichment: true, patternPromotion: false, graphHygiene: false,
+    };
+    const result = await ctx.dreamEngine({ phases }).runDreamCycle();
+    const phase = result.phases.find(p => p.name === 'entityEnrichment');
+    expect(phase?.errors).toEqual([]);
+    expect(phase?.metrics).toMatchObject({ summaries: 2, deniedByPolicy: 1 });
+    const graph = await ctx.storage.loadGraph();
+    const summarized = graph.entities.filter(e => e.observations.some(o => o.startsWith('[summary]'))).map(e => e.name);
+    expect(summarized.sort()).toEqual(['e2', 'e3']);
+  });
 });
