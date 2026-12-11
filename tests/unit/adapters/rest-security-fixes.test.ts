@@ -186,6 +186,15 @@ describe('S7 and S8: header names in any letter case, malformed header values', 
     expect(joined).toEqual({ status: 200, body: { accept: 'a, b' } });
   });
 
+  it('checks the size of the same body that the handler gets', async () => {
+    let reads = 0;
+    const big = 'x'.repeat(64);
+    const req = { ...request({ path: '/b' }), get body() { return reads++ === 0 ? big : 'ok'; } };
+    const router = new RestRouter(ctx, { allowUnauthenticated: true, maxBodyBytes: 16 })
+      .get('/b', (r) => ({ status: 200, body: r.body }));
+    expect((await router.dispatch(req as RestRequest)).status).toBe(413);
+  });
+
   it('serve applies the same header rules as dispatch', async () => {
     const { router, key } = setup();
     expect((await serve(router, 'GET', '/x', { authorization: [`Bearer ${key}`, 'Bearer other'] })).status).toBe(400);

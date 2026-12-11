@@ -265,10 +265,12 @@ export class RestRouter {
   async dispatch(req: RestRequest): Promise<RestResponse> {
     const authorized = this.authorize(req);
     if (!authorized.ok) return authorized.response;
-    if (req.body !== null && req.body !== undefined) {
+    // Check the copy that the handler gets: a getter on the caller's object can change.
+    const { body } = authorized.req;
+    if (body !== null && body !== undefined) {
       let bytes: number;
       try {
-        bytes = Buffer.byteLength(JSON.stringify(req.body));
+        bytes = Buffer.byteLength(JSON.stringify(body));
       } catch {
         return errorResponse(new HttpInputError(400, 'Invalid request body'));
       }
