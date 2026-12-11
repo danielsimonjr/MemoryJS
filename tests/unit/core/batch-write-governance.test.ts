@@ -212,7 +212,7 @@ describe('batch and transaction writes: governance and audit', () => {
       expect((await ctx.batch(b => { b.updateEntity('A', { importance: 1 }); })).success).toBe(false);
       expect((await ctx.batch(b => { b.deleteEntity('A'); })).success).toBe(false);
       expect((await ctx.batch(b => { b.updateEntity('B', { importance: 1 }); })).success).toBe(true);
-      await new Promise(r => setTimeout(r, 50));
+      await ctx.flushAudits();
       const entries = await ctx.auditLog.query({ entityName: 'B' });
       expect(entries.some(e => e.operation === 'update')).toBe(true);
     });
