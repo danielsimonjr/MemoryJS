@@ -23,8 +23,8 @@ function pathFor(backend: Backend): string {
 
 const open: ManagerContext[] = [];
 
-afterEach(() => {
-  for (const ctx of open.splice(0)) ctx.close();
+afterEach(async () => {
+  for (const ctx of open.splice(0)) await ctx.closeAsync();
   cleanupTempDirs();
 });
 
@@ -68,7 +68,7 @@ for (const backend of BACKENDS) {
         process.env.MEMORY_MMAP_THRESHOLD_BYTES = '1';
       }
     });
-    afterEach(() => {
+    afterEach(async () => {
       for (const [key, value] of saved) {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;

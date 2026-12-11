@@ -18,7 +18,7 @@ describe('ManagerContext.flushAudits', () => {
       expect(lines).toHaveLength(20);
       // A context that never built its governance manager has nothing to wait for.
       await expect(new ManagerContext(path.join(dir, 'other.jsonl')).flushAudits()).resolves.toBeUndefined();
-      ctx.close();
+      await ctx.closeAsync();
     } finally {
       if (saved === undefined) delete process.env.MEMORY_GOVERNANCE_ENABLED;
       else process.env.MEMORY_GOVERNANCE_ENABLED = saved;

@@ -16,12 +16,18 @@ describe('agent-side managers obey the governance policy', () => {
   let tmpDir: string;
   let counter = 0;
   let savedFlag: string | undefined;
-  const fresh = (): ManagerContext => new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+  const contexts: ManagerContext[] = [];
+  const fresh = (): ManagerContext => {
+    const ctx = new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+    contexts.push(ctx);
+    return ctx;
+  };
 
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-agent-gov-'));
   });
-  afterAll(() => {
+  afterAll(async () => {
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   beforeEach(() => {
@@ -70,7 +76,7 @@ describe('agent-side managers obey the governance policy', () => {
     ctx.governanceManager.setPolicy(policy('none'));
     await run(ctx);
     expect((await names(ctx)).length).toBeGreaterThan(0);
-    await new Promise(resolve => setTimeout(resolve, 20));
+    await ctx.flushAudits();
     const entries = await ctx.governanceManager.auditLog.query({});
     expect(entries.some(entry => entry.operation === 'create')).toBe(true);
   });
@@ -89,7 +95,7 @@ describe('agent-side managers obey the governance policy', () => {
     ctx.governanceManager.setPolicy(policy('none', seen));
     const memory = await ctx.agentMemory().workingMemory.createWorkingMemory('s1', 'the user likes tea', { agentId: 'agent-a' });
     expect(seen).toContainEqual({ actor: { kind: 'caller', id: 'agent-a' } });
-    await new Promise(resolve => setTimeout(resolve, 20));
+    await ctx.flushAudits();
     const entries = await ctx.governanceManager.auditLog.query({ entityName: memory.name });
     expect(entries[0]?.agentId).toBe('agent-a');
   });
@@ -142,7 +148,7 @@ describe('agent-side managers obey the governance policy', () => {
       const result = await ctx.decayEngine.forgetWeakMemories({ effectiveImportanceThreshold: 100 });
       expect(result.forgottenNames).toContain(name);
       expect(await names(ctx)).not.toContain(name);
-      await new Promise(resolve => setTimeout(resolve, 20));
+      await ctx.flushAudits();
       const entries = await ctx.governanceManager.auditLog.query({ entityName: name, operation: 'delete' });
       expect(entries[0]?.agentId).toBe('system:DecayEngine');
     });

@@ -47,7 +47,7 @@ const ctx = new ManagerContext('./memory.jsonl');
 // or pass storageType explicitly.
 const sqlite = new ManagerContext({ storagePath: './memory.db', storageType: 'sqlite' });
 
-await ctx.close(); // release file handles and timers
+await ctx.closeAsync(); // wait for the writes, stop the timers, release the file handles
 ```
 
 Conventions used throughout:

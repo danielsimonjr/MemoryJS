@@ -21,7 +21,7 @@ describe.each(['jsonl', 'sqlite'] as const)('ProspectiveMemoryManager sweeps und
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `memoryjs-prospective-deny-${backend}-`));
   });
   afterAll(async () => {
-    for (const ctx of contexts) await (ctx.storage as { close?: () => Promise<void> | void }).close?.();
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   beforeEach(() => {

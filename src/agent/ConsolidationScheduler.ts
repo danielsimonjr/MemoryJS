@@ -16,7 +16,7 @@
 
 import { EventEmitter } from 'events';
 import { logger } from '../utils/logger.js';
-import { beginUnrefInterval, stopUnrefInterval, type IntervalRunState } from '../utils/unrefInterval.js';
+import { beginUnrefInterval, stopUnrefInterval, trackIntervalRun, whenIntervalIdle, type IntervalRunState } from '../utils/unrefInterval.js';
 import type { ConsolidationPipeline } from './ConsolidationPipeline.js';
 import type { CompressionManager } from '../features/CompressionManager.js';
 import type { ConsolidationResult } from '../types/agent-memory.js';
@@ -133,6 +133,17 @@ export class ConsolidationScheduler extends EventEmitter {
       return;
     }
     this.initialCyclePromise = this.runConsolidationCycle();
+    // A throwing onError callback must not become a silent or unhandled failure.
+    trackIntervalRun(this.intervalState, this.initialCyclePromise.catch((error: unknown) => logger.error('Scheduled interval tick failed:', error)));
+  }
+
+  /**
+   * Wait until every scheduled cycle that started has settled. Call it after `stop()`.
+   *
+   * @returns A promise that never rejects.
+   */
+  whenIdle(): Promise<void> {
+    return whenIntervalIdle(this.intervalState);
   }
 
   /**

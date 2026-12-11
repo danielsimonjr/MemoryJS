@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { promises as fs } from 'fs';
+import { existsSync, mkdirSync, readFileSync, promises as fs } from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import { TransitionLedger } from '../../../src/core/TransitionLedger.js';
@@ -24,6 +24,8 @@ describe('TransitionLedger', () => {
   });
 
   afterEach(async () => {
+    // An append that a listener started can still be writing; wait for it before the folder goes.
+    await ledger.flush();
     await fs.rm(tempDir, { recursive: true, force: true });
   });
 
@@ -336,6 +338,73 @@ describe('TransitionLedger', () => {
       await ledger2.load();
       expect(ledger2.size).toBe(20);
     });
+
+    it('writes the lines in the order of the appends', async () => {
+      const count = 400;
+      const appends = Array.from({ length: count }, (_, i) =>
+        ledger.append({ entityId: `E${String(i).padStart(4, '0')}`, field: 'importance', from: i, to: i + 1 }),
+      );
+      await Promise.all(appends);
+
+      const lines = (await fs.readFile(path.join(tempDir, 'memory.ledger.jsonl'), 'utf-8')).trim().split('\n');
+      const ids = lines.map((line) => (JSON.parse(line) as TransitionEvent).entityId);
+      expect(ids).toEqual(Array.from({ length: count }, (_, i) => `E${String(i).padStart(4, '0')}`));
+    });
+
+    it('one failed append does not stop the appends after it', async () => {
+      const blocked = path.join(tempDir, 'blocked');
+      await fs.writeFile(blocked, 'a file where a folder should be');
+      const broken = new TransitionLedger(path.join(blocked, 'memory.jsonl'));
+
+      const results = await Promise.allSettled([
+        broken.append({ entityId: 'A', field: 'f', from: 1, to: 2 }),
+        broken.append({ entityId: 'B', field: 'f', from: 1, to: 2 }),
+      ]);
+      expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+
+      const after = await ledger.append({ entityId: 'C', field: 'f', from: 1, to: 2 });
+      expect(after.entityId).toBe('C');
+    });
+  });
+
+  describe('durability and failed batches', () => {
+    it('lines queued in one turn are on disk before the next macrotask, without an await', async () => {
+      const file = path.join(tempDir, 'memory.ledger.jsonl');
+      for (let i = 0; i < 30; i++) void ledger.append({ entityId: `E${i}`, field: 'f', from: i, to: i + 1 });
+      // A process that exits now keeps every line: they reach the file in the microtask after the calls.
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(readFileSync(file, 'utf-8').trim().split('\n')).toHaveLength(30);
+    });
+
+    it.each([
+      ['keeps the recent lines', new Date(0), 3],
+      ['removes every line', new Date(Date.now() + 60_000), 0],
+    ])('compact() with appends still queued %s: disk equals memory, no line twice', async (_label, olderThan, kept) => {
+      const file = path.join(tempDir, 'memory.ledger.jsonl');
+      const queued = [0, 1, 2].map((i) => ledger.append({ entityId: `Q${i}`, field: 'f', from: i, to: i + 1 }));
+      await ledger.compact(olderThan);
+      await Promise.allSettled(queued);
+      const onDisk = existsSync(file) ? readFileSync(file, 'utf-8').split('\n').filter((l) => l.trim()) : [];
+      const ids = onDisk.map((l) => (JSON.parse(l) as TransitionEvent).entityId);
+      expect(ids).toHaveLength(kept);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.sort()).toEqual(ledger.query({}).map((e) => e.entityId).sort());
+    });
+
+    it('a failed batch removes exactly its events from memory and rejects each append', async () => {
+      await ledger.append({ entityId: 'kept', field: 'f', from: 0, to: 1 });
+      // A directory where the ledger file belongs makes every append fail.
+      const file = path.join(tempDir, 'memory.ledger.jsonl');
+      await fs.rm(file);
+      mkdirSync(file);
+      const results = await Promise.allSettled([
+        ledger.append({ entityId: 'A', field: 'f', from: 1, to: 2 }),
+        ledger.append({ entityId: 'B', field: 'f', from: 1, to: 2 }),
+      ]);
+      expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+      expect(ledger.query({}).map((e) => e.entityId)).toEqual(['kept']);
+    });
   });
 
   // ==================== attachToEmitter ====================
@@ -348,6 +417,36 @@ describe('TransitionLedger', () => {
       ledger.attachToEmitter(emitter);
     });
 
+    it('flush waits for the appends that the listeners started', async () => {
+      const ledgerFile = path.join(tempDir, 'memory.ledger.jsonl');
+      emitter.emitEntityCreated({ name: 'Alice', entityType: 'person', observations: [] });
+      // The listener returns before the file write ends, so nothing is on disk yet.
+      expect(existsSync(ledgerFile)).toBe(false);
+
+      await ledger.flush();
+
+      const lines = (await fs.readFile(ledgerFile, 'utf-8')).trim().split('\n');
+      expect(lines).toHaveLength(1);
+      expect(JSON.parse(lines[0]!)).toMatchObject({ entityId: 'Alice', field: 'entity' });
+    });
+
+    it('flush resolves at once when no append is pending', async () => {
+      await expect(ledger.flush()).resolves.toBeUndefined();
+    });
+
+    it('flush never rejects: a failed append reaches onError and flush still resolves', async () => {
+      const blocker = path.join(tempDir, 'blocker');
+      await fs.writeFile(blocker, 'a file where the ledger folder should be');
+      const broken = new TransitionLedger(path.join(blocker, 'memory.jsonl'));
+      const errors: unknown[] = [];
+      broken.attachToEmitter(emitter, (err) => errors.push(err));
+
+      emitter.emitEntityCreated({ name: 'Bob', entityType: 'person', observations: [] });
+      await expect(broken.flush()).resolves.toBeUndefined();
+
+      expect(errors).toHaveLength(1);
+    });
+
     it('should capture entity:created events', async () => {
       emitter.emitEntityCreated({
         name: 'Alice',
@@ -358,7 +457,7 @@ describe('TransitionLedger', () => {
       });
 
       // Wait for async append
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -375,7 +474,7 @@ describe('TransitionLedger', () => {
         { importance: 5 }
       );
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -392,7 +491,7 @@ describe('TransitionLedger', () => {
         { importance: 5, lastModified: '2024-01-01T00:00:00Z' }
       );
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       // Should only have 1 event (importance), not 2
       expect(ledger.size).toBe(1);
@@ -407,7 +506,7 @@ describe('TransitionLedger', () => {
         importance: 8,
       });
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -423,7 +522,7 @@ describe('TransitionLedger', () => {
         relationType: 'works_at',
       });
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -435,7 +534,7 @@ describe('TransitionLedger', () => {
     it('should capture relation:deleted events', async () => {
       emitter.emitRelationDeleted('Alice', 'TechCorp', 'works_at');
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -447,7 +546,7 @@ describe('TransitionLedger', () => {
     it('should not record observation:added directly (DES-3: entity:updated is the source)', async () => {
       emitter.emitObservationAdded('Alice', ['Loves TypeScript', 'Plays piano']);
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(0);
     });
@@ -455,7 +554,7 @@ describe('TransitionLedger', () => {
     it('should not record observation:deleted directly (DES-3: entity:updated is the source)', async () => {
       emitter.emitObservationDeleted('Alice', ['Outdated info']);
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(0);
     });
@@ -467,7 +566,7 @@ describe('TransitionLedger', () => {
         { observations: ['Loves TypeScript'] }
       );
 
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger.flush();
 
       expect(ledger.size).toBe(1);
       const events = ledger.query({ entityId: 'Alice' });
@@ -487,13 +586,13 @@ describe('TransitionLedger', () => {
       const unsub = ledger2.attachToEmitter(emitter2);
 
       emitter2.emitEntityCreated({ name: 'Test', entityType: 'test', observations: [] });
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger2.flush();
       expect(ledger2.size).toBe(1);
 
       unsub();
 
       emitter2.emitEntityCreated({ name: 'Test2', entityType: 'test', observations: [] });
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await ledger2.flush();
       expect(ledger2.size).toBe(1); // No new event captured
     });
   });

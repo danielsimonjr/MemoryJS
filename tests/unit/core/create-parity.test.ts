@@ -13,11 +13,18 @@ import type { Entity } from '../../../src/types/index.js';
 describe('create parity: ctx.batch(), TransactionManager and EntityManager.createEntities', () => {
   let tmpDir: string;
   let counter = 0;
-  const fresh = (): ManagerContext =>
-    new ManagerContext({ storagePath: path.join(tmpDir, `p-${counter++}.jsonl`), defaultProjectId: 'proj-1' });
+  const contexts: ManagerContext[] = [];
+  const fresh = (): ManagerContext => {
+    const ctx = new ManagerContext({ storagePath: path.join(tmpDir, `p-${counter++}.jsonl`), defaultProjectId: 'proj-1' });
+    contexts.push(ctx);
+    return ctx;
+  };
 
   beforeAll(() => { tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-create-parity-')); });
-  afterAll(() => { fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 }); });
+  afterAll(async () => {
+    for (const ctx of contexts) await ctx.closeAsync();
+    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
+  });
   afterEach(() => { delete process.env.MEMORY_GOVERNANCE_ENABLED; });
 
   const inputs: Array<Omit<Entity, 'createdAt' | 'lastModified'>> = [

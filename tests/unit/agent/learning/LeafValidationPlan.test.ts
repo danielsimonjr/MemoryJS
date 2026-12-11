@@ -45,7 +45,7 @@ describe('ScratchKnowledge matcher (S3)', () => {
         expect(copy.markdown).toBe(live.markdown);
       }
     } finally {
-      ctx.close();
+      await ctx.closeAsync();
     }
   });
 

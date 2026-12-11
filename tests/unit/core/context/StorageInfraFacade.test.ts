@@ -28,8 +28,8 @@ function makeContext(env: Partial<Record<(typeof FLAGS)[number], string>> = {}):
   return ctx;
 }
 
-afterEach(() => {
-  for (const ctx of contexts.splice(0)) ctx.close();
+afterEach(async () => {
+  for (const ctx of contexts.splice(0)) await ctx.closeAsync();
   for (const flag of FLAGS) vi.unstubAllEnvs();
   cleanupTempDirs();
 });
@@ -102,20 +102,20 @@ describe('StorageInfraFacade via ManagerContext', () => {
     expect(events!.listenerCount()).toBe(before);
   });
 
-  it('bloomPreScreener subscribes exactly five invalidation listeners and close() removes them', () => {
+  it('bloomPreScreener subscribes exactly five invalidation listeners and close() removes them', async () => {
     const ctx = makeContext({ MEMORY_FUZZY_BLOOM_PRESCREEN: 'true' });
     const events = ctx.storage.events!;
     const before = events.listenerCount();
     expect(ctx.bloomPreScreener).not.toBeNull();
     expect(events.listenerCount()).toBe(before + 5);
-    ctx.close();
+    await ctx.closeAsync();
     expect(events.listenerCount()).toBe(before);
   });
 
-  it('close() forgets the Bloom pre-screener so the next access re-resolves it', () => {
+  it('close() forgets the Bloom pre-screener so the next access re-resolves it', async () => {
     const ctx = makeContext({ MEMORY_FUZZY_BLOOM_PRESCREEN: 'true' });
     const first = ctx.bloomPreScreener;
-    ctx.close();
+    await ctx.closeAsync();
     const second = ctx.bloomPreScreener;
     expect(second).not.toBeNull();
     expect(second).not.toBe(first);

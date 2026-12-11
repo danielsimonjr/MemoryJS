@@ -72,7 +72,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       publishedSkillCount: published.skillCount,
     };
   } finally {
-    ctx.close();
+    await ctx.closeAsync();
   }
 }
 

@@ -61,7 +61,7 @@ describe.each(["jsonl", "sqlite"] as const)(
           ],
         });
       } finally {
-        ctx.close();
+        await ctx.closeAsync();
       }
 
       const ctx2 = new ManagerContext(file);
@@ -72,7 +72,7 @@ describe.each(["jsonl", "sqlite"] as const)(
           { content: "Fact two", meta: { source: ["https://e.test/3"] } },
         ]);
       } finally {
-        ctx2.close();
+        await ctx2.closeAsync();
       }
     });
   },

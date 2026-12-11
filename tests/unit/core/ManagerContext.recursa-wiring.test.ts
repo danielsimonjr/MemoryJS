@@ -51,8 +51,8 @@ describe('Recursa ManagerContext getters', () => {
     }
   });
 
-  afterEach(() => {
-    for (const ctx of contexts.splice(0)) ctx.close();
+  afterEach(async () => {
+    for (const ctx of contexts.splice(0)) await ctx.closeAsync();
     for (const key of ENV_KEYS) {
       if (savedEnv[key] === undefined) delete process.env[key];
       else process.env[key] = savedEnv[key];
@@ -130,11 +130,11 @@ describe('Recursa ManagerContext getters', () => {
       expect(loaded.tokens).toBeGreaterThan(0);
     });
 
-    it('close() is idempotent', () => {
+    it('close() is idempotent', async () => {
       const ctx = newCtx(backend);
       void ctx.skillManager;
       void ctx.knowledgeRepository;
-      ctx.close();
+      await ctx.closeAsync();
       expect(() => ctx.close()).not.toThrow();
       expect(() => ctx.close()).not.toThrow();
     });

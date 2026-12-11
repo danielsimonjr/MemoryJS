@@ -24,7 +24,7 @@ describe('importGraph asks the policy with the importer as the actor', () => {
   afterAll(async () => {
     if (savedFlag === undefined) delete process.env.MEMORY_GOVERNANCE_ENABLED;
     else process.env.MEMORY_GOVERNANCE_ENABLED = savedFlag;
-    for (const ctx of contexts) await (ctx.storage as { close?: () => Promise<void> | void }).close?.();
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
 

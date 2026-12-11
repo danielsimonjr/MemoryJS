@@ -127,6 +127,7 @@ function isStaleFtsPostingError(error: unknown): boolean {
   );
 }
 import { RunExclusiveMutex } from '../utils/RunExclusiveMutex.js';
+import { InFlightWrites, trackWriteMethods } from '../utils/inFlightWrites.js';
 import type { KnowledgeGraph, Entity, Relation, ReadonlyKnowledgeGraph, IGraphStorage, LowercaseData } from '../types/index.js';
 import {
   clearAllSearchCaches,
@@ -206,6 +207,22 @@ interface AppendDescriptor<T> {
  * ```
  */
 export class SQLiteStorage implements IGraphStorage {
+  /** Write calls that have not settled; {@link whenWritesSettled} waits for them. */
+  readonly #writes = new InFlightWrites();
+
+  static {
+    trackWriteMethods(SQLiteStorage.prototype, (self) => (self as SQLiteStorage).#writes);
+  }
+
+  /**
+   * Wait until every write call that started before this call has settled. Opens nothing.
+   *
+   * @returns A promise that never rejects.
+   */
+  whenWritesSettled(): Promise<void> {
+    return this.#writes.whenIdle();
+  }
+
   /**
    * Mutex for thread-safe access to storage operations.
    * Prevents concurrent writes from corrupting the cache.

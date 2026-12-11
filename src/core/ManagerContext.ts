@@ -31,7 +31,8 @@ import { AgentBookkeepingFacade } from './context/AgentBookkeepingFacade.js';
 import { KnowledgeGovernanceFacade } from './context/KnowledgeGovernanceFacade.js';
 import { LearningFacade, type LearningLoopDeps } from './context/LearningFacade.js';
 import { BootstrapFacade, type BootstrapperOptions } from './context/BootstrapFacade.js';
-import { readEnvNumber, type EnvNumberBounds } from '../utils/envConfig.js';
+import { readEnvNumber, readEnvStrictInt, type EnvNumberBounds } from '../utils/envConfig.js';
+import { MAX_TIMER_MS } from '../utils/timerLimits.js';
 import { HierarchyManager } from './HierarchyManager.js';
 import { GraphTraversal } from './GraphTraversal.js';
 import type { LLMQueryPlannerConfig } from '../search/LLMQueryPlanner.js';
@@ -451,8 +452,9 @@ export class ManagerContext {
   }
 
   /**
-   * Wait until every governance audit append that a write started has settled. Call it before `close()` when the
-   * audit file or its folder goes away next; `close()` itself does not wait.
+   * Wait until every governance audit append and every transition ledger append that a write started has settled.
+   * Use it to read the audit file or the ledger file while the context stays open; `closeAsync()` waits for these
+   * appends itself.
    *
    * @returns A promise that never rejects.
    */
@@ -461,16 +463,119 @@ export class ManagerContext {
   }
 
   /**
-   * Disposes owned procedural graphs, detaches the Bloom pre-screener and closes storage
-   * (the JSONL storage has no `close`). Idempotent; stops no timers.
+   * Disposes owned procedural graphs, detaches the Bloom pre-screener and closes the storage. Idempotent; stops
+   * no timers and waits for nothing. Use `await ctx.closeAsync()` to stop the timers and wait for the background
+   * work of the context.
    */
   close(): void {
-    this.cognitionFacade.close();
+    this.#disposals.push(this.cognitionFacade.close());
     const hadBloomScreener = this.infra.peekBloomPreScreener() !== null;
     this.infra.close();
     if (hadBloomScreener) this.searchFacade.close();
-    const storage = this.storage as unknown as { close?: () => void };
-    if (typeof storage?.close === 'function') storage.close();
+    void this.#closeStorageNow();
+  }
+
+  /**
+   * Closes the context and waits for the background work that the context itself started. Idempotent: every
+   * call returns the same promise, and the options of the first call apply.
+   *
+   * At once, the decay and consolidation schedulers and the dream engines that run now stop. A scheduler or
+   * engine that is started after the call is not stopped. Then the promise waits for: the cycles of those
+   * schedulers and engines that already run, the fire-and-forget writes of the agent memory managers, the
+   * storage writes that were called before the close, the disposal of owned procedural graphs, the observation
+   * column-store mirror writes, the governance audit appends and the transition ledger appends. Then the storage
+   * closes, also after a `close()` call.
+   *
+   * A call that the caller makes after the close is the caller's call: the context neither refuses it nor waits
+   * for it.
+   *
+   * @param options - `timeoutMs`: the longest wait, in milliseconds. A value that is not a finite number at or
+   *   above 0 gives the default: `MEMORY_CLOSE_TIMEOUT_MS` (a strict decimal integer), else 30 000. A value above
+   *   2^31 - 1 is clamped to it. At the bound, each step that is still pending is logged by name, the storage
+   *   close starts, and the promise resolves.
+   * @returns A promise that never rejects. A write that fails goes to its own channel (the logger, or `onError`).
+   */
+  closeAsync(options: { timeoutMs?: number } = {}): Promise<void> {
+    return (this.#closing ??= this.#startClose(closeTimeoutMs(options.timeoutMs)));
+  }
+
+  /** The one promise of {@link closeAsync}. ES-private, so no subclass field can collide with it. */
+  #closing?: Promise<void>;
+
+  /** The procedural-graph disposals that `close()` started. */
+  readonly #disposals: Array<Promise<void>> = [];
+
+  /** Does the synchronous part of the close, then returns the bounded drain. */
+  #startClose(timeoutMs: number): Promise<void> {
+    this.memoryFacade.stopBackground();
+    this.#disposals.push(this.cognitionFacade.close());
+    const hadBloomScreener = this.infra.peekBloomPreScreener() !== null;
+    this.infra.close();
+    if (hadBloomScreener) this.searchFacade.close();
+    const agentWrites = this.memoryFacade.whenIdle();
+    const cycles = this.memoryFacade.whenTimersIdle();
+    // The writes of a cycle or an agent memory manager reach the storage first; then the storage writes settle.
+    const storageWrites = Promise.all([agentWrites, cycles]).then(() => this.#storageWritesSettled());
+    // A storage write emits its events when it ends, and a listener starts a sidecar write then: drain the
+    // sidecars again after the storage writes.
+    const sidecar = (drain: () => Promise<unknown>): Promise<unknown> =>
+      Promise.all([drain(), storageWrites.then(drain)]);
+    const writers: Record<string, Promise<unknown>> = {
+      'agent memory writes': agentWrites,
+      'scheduler and dream cycles': cycles,
+      'storage writes': storageWrites,
+      'procedural graph disposal': Promise.all(this.#disposals),
+      'observation column-store mirror writes': sidecar(() => this.observationManager.drainShadowWrites()),
+      'governance audit appends': sidecar(() => this.knowledgeFacade.flushGovernanceAudits()),
+      'transition ledger appends': sidecar(() => this.knowledgeFacade.flushLedger()),
+    };
+    // A mirror resync reads the storage, so the storage closes after every other step.
+    let closeStarted = false;
+    const startStorageClose = (): Promise<void> => {
+      closeStarted = true;
+      return this.#closeStorageNow();
+    };
+    const steps: Record<string, Promise<unknown>> = {
+      ...writers,
+      'storage close': Promise.allSettled(Object.values(writers)).then(startStorageClose),
+    };
+    return settleWithin(steps, timeoutMs).then((pending) => {
+      this.memoryFacade.releaseRetired();
+      if (pending.length === 0) return;
+      logger.warn('ManagerContext.closeAsync() reached its time bound', { pending, timeoutMs });
+      if (!closeStarted) void startStorageClose();
+    });
+  }
+
+  /**
+   * Wait for the storage writes that were called before. A manager write queues on the shared write lock before it
+   * reaches the storage, so the wait first takes that lock once, behind every queued write.
+   */
+  async #storageWritesSettled(): Promise<void> {
+    const lock = (this.storage as unknown as { graphMutex?: { acquire(): Promise<() => void> } }).graphMutex;
+    if (lock) {
+      try {
+        (await lock.acquire())();
+      } catch (error) {
+        logger.warn('ManagerContext.closeAsync() could not take the write lock', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    const storage = this.storage as unknown as { whenWritesSettled?: () => Promise<void> };
+    if (this.storage instanceof GraphStorage) return this.storage.close();
+    return typeof storage.whenWritesSettled === 'function' ? storage.whenWritesSettled() : Promise.resolve();
+  }
+
+  /** Call the storage `close`; a throw goes to the logger. */
+  #closeStorageNow(): Promise<void> {
+    const storage = this.storage as unknown as { close?: () => Promise<void> | void };
+    try {
+      return Promise.resolve(typeof storage?.close === 'function' ? storage.close() : undefined).catch(logCloseFailure);
+    } catch (error) {
+      logCloseFailure(error);
+      return Promise.resolve();
+    }
   }
 
   // ==================== Test probes: peek without building ====================
@@ -502,4 +607,46 @@ export class ManagerContext {
   protected getEnvNumber(key: string, defaultValue: number, bounds?: EnvNumberBounds): number {
     return readEnvNumber(key, defaultValue, bounds);
   }
+}
+
+/** Default bound of `closeAsync()`, in milliseconds. */
+const CLOSE_TIMEOUT_DEFAULT_MS = 30_000;
+
+/**
+ * The bound of `closeAsync()`: the option when it is a finite number at or above 0, else the strict decimal
+ * `MEMORY_CLOSE_TIMEOUT_MS`, else 30 000; never above the largest timer delay.
+ *
+ * @internal
+ */
+export function closeTimeoutMs(given: unknown): number {
+  const ms =
+    typeof given === 'number' && Number.isFinite(given) && given >= 0
+      ? given
+      : (readEnvStrictInt('MEMORY_CLOSE_TIMEOUT_MS', { min: 0 }) ?? CLOSE_TIMEOUT_DEFAULT_MS);
+  return Math.min(ms, MAX_TIMER_MS);
+}
+
+/** Log a storage close that failed. */
+function logCloseFailure(error: unknown): void {
+  logger.warn('ManagerContext: the storage close failed', { error: error instanceof Error ? error.message : String(error) });
+}
+
+/**
+ * Wait until every writer settles or `timeoutMs` passes.
+ *
+ * @returns The names of the writers that were still pending at the bound; empty when all settled.
+ */
+async function settleWithin(writers: Record<string, Promise<unknown>>, timeoutMs: number): Promise<string[]> {
+  const pending = new Set(Object.keys(writers));
+  const all = Promise.allSettled(
+    Object.entries(writers).map(([name, p]) => p.then(() => pending.delete(name), () => pending.delete(name))),
+  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const bound = new Promise<void>((resolve) => {
+    // A referenced timer: a wait on a pure promise chain must still reach the bound and log.
+    timer = setTimeout(resolve, timeoutMs);
+  });
+  await Promise.race([all, bound]);
+  clearTimeout(timer);
+  return [...pending];
 }

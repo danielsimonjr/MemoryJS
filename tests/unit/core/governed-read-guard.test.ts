@@ -22,7 +22,7 @@ describe.each(['jsonl', 'sqlite'] as const)('governed read guard on the %s backe
     process.env.NODE_ENV = savedEnv;
   });
   afterAll(async () => {
-    for (const ctx of contexts) await (ctx.storage as { close?: () => Promise<void> | void }).close?.();
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
 

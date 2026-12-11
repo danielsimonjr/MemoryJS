@@ -8,7 +8,7 @@
  * @module core/TransitionLedger
  */
 
-import { promises as fs, readFileSync } from 'fs';
+import { appendFileSync, mkdirSync, promises as fs, readFileSync, writeFileSync } from 'fs';
 import { randomBytes } from 'crypto';
 import * as path from 'path';
 import type { GraphEventEmitter } from './GraphEventEmitter.js';
@@ -96,6 +96,12 @@ export interface TransitionFilter {
 export class TransitionLedger {
   private events: TransitionEvent[] = [];
   private readonly filePath: string;
+  /** Appends that `attachToEmitter` listeners started and that have not settled. */
+  readonly #pendingAppends = new Set<Promise<TransitionEvent>>();
+  /** Lines that `append` queued and the next flush writes, in the order of the calls. */
+  #queue: Array<{ line: string; event: TransitionEvent; settle: (error?: unknown) => void }> = [];
+  /** True while a flush of {@link #queue} is scheduled. */
+  #flushScheduled = false;
   /** True after the events were read from the file. */
   private loaded = false;
 
@@ -133,19 +139,50 @@ export class TransitionLedger {
     this.loadSyncIfCold();
     this.events.push(fullEvent);
 
+    await new Promise<void>((resolve, reject) => {
+      this.#queue.push({ line: JSON.stringify(fullEvent) + '\n', event: fullEvent, settle: (error) => (error === undefined ? resolve() : reject(error)) });
+      if (!this.#flushScheduled) {
+        this.#flushScheduled = true;
+        queueMicrotask(() => this.#flush());
+      }
+    });
+    return fullEvent;
+  }
+
+  /**
+   * Write every queued line in one synchronous append, in the order of the `append` calls. A line is on disk
+   * before the turn of its call ends, so a process that exits right after the writes keeps every line. A failed
+   * batch removes exactly its events from memory, and each of its `append` calls rejects.
+   */
+  #flush(): void {
+    this.#flushScheduled = false;
+    const batch = this.#queue.splice(0);
+    if (batch.length === 0) return;
     try {
-      await fs.appendFile(this.filePath, JSON.stringify(fullEvent) + '\n', 'utf-8');
+      this.#appendText(batch.map((item) => item.line).join(''));
+    } catch (error) {
+      // Memory holds only the events that are on disk: the failed lines leave memory too.
+      const failed = new Set(batch.map((item) => item.event));
+      this.events = this.events.filter((event) => !failed.has(event));
+      for (const item of batch) item.settle(error);
+      return;
+    }
+    for (const item of batch) item.settle();
+  }
+
+  /** Append text to the file. A missing folder is made once. */
+  #appendText(text: string): void {
+    try {
+      appendFileSync(this.filePath, text, 'utf-8');
     } catch (error: unknown) {
-      // If directory doesn't exist, create it and retry
+      // If the directory does not exist, create it and retry.
       if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
-        await fs.mkdir(path.dirname(this.filePath), { recursive: true });
-        await fs.appendFile(this.filePath, JSON.stringify(fullEvent) + '\n', 'utf-8');
+        mkdirSync(path.dirname(this.filePath), { recursive: true });
+        appendFileSync(this.filePath, text, 'utf-8');
       } else {
         throw error;
       }
     }
-
-    return fullEvent;
   }
 
   /**
@@ -252,6 +289,8 @@ export class TransitionLedger {
    * @returns Number of compacted (removed) entries
    */
   async compact(olderThan: Date): Promise<number> {
+    // Queued lines go to the file first, so the rewrite neither drops nor repeats them.
+    this.#flush();
     this.loadSyncIfCold();
     const threshold = olderThan.toISOString();
     const before = this.events.length;
@@ -260,7 +299,7 @@ export class TransitionLedger {
 
     if (removed > 0) {
       const content = this.events.map(e => JSON.stringify(e)).join('\n');
-      await fs.writeFile(this.filePath, content ? content + '\n' : '', 'utf-8');
+      writeFileSync(this.filePath, content ? content + '\n' : '', 'utf-8');
     }
 
     return removed;
@@ -318,6 +357,19 @@ export class TransitionLedger {
   // ==================== Event Emitter Integration ====================
 
   /**
+   * Wait until every append that an `attachToEmitter` listener started has settled.
+   *
+   * A listener cannot return a promise to the code that emitted the event, so a caller that must
+   * not lose a ledger line, or must remove the ledger folder next, awaits this first. A listener
+   * that is already detached still has its started appends counted.
+   *
+   * @returns A promise that never rejects: a failed append goes to the `onError` handler.
+   */
+  async flush(): Promise<void> {
+    while (this.#pendingAppends.size > 0) await Promise.allSettled([...this.#pendingAppends]);
+  }
+
+  /**
    * Attach the ledger to a GraphEventEmitter to automatically record
    * all entity, relation, and observation state changes.
    *
@@ -328,7 +380,11 @@ export class TransitionLedger {
   attachToEmitter(emitter: GraphEventEmitter, onError?: (error: unknown) => void): () => void {
     const unsubscribers: (() => void)[] = [];
     const handleAppend = (event: Omit<TransitionEvent, 'id' | 'timestamp'>) => {
-      this.append(event).catch((err) => {
+      const pending = this.append(event);
+      this.#pendingAppends.add(pending);
+      const settle = (): void => { this.#pendingAppends.delete(pending); };
+      pending.then(settle, settle);
+      pending.catch((err) => {
         if (onError) onError(err);
       });
     };

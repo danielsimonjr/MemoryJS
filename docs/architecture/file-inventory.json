@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1203,
+  "totalFiles": 1215,
   "byDisposition": {
-    "reachable": 436,
+    "reachable": 438,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 728,
+    "test": 738,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 440,
-    "tests": 728,
+    "src": 442,
+    "tests": 738,
     "tools": 12,
     "config": 3
   },
@@ -270,7 +270,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 748
+      "loc": 761
     },
     {
       "file": "src/agent/AgentReflectionManager.ts",
@@ -396,7 +396,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 234
+      "loc": 245
     },
     {
       "file": "src/agent/ContextProfileManager.ts",
@@ -424,7 +424,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 237
+      "loc": 247
     },
     {
       "file": "src/agent/DecisionManager.ts",
@@ -452,7 +452,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 676
+      "loc": 695
     },
     {
       "file": "src/agent/EntropyFilter.ts",
@@ -1775,14 +1775,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 219
+      "loc": 224
     },
     {
       "file": "src/core/context/AgentMemoryFacade.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 279
+      "loc": 355
     },
     {
       "file": "src/core/context/BootstrapFacade.ts",
@@ -1803,7 +1803,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 171
+      "loc": 186
     },
     {
       "file": "src/core/context/LearningFacade.ts",
@@ -1866,7 +1866,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1981
+      "loc": 2065
     },
     {
       "file": "src/core/GraphTraversal.ts",
@@ -1894,7 +1894,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 506
+      "loc": 653
     },
     {
       "file": "src/core/mmap/FsReadMmapBackend.ts",
@@ -1943,7 +1943,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 965
+      "loc": 982
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -1985,7 +1985,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2737
+      "loc": 2754
     },
     {
       "file": "src/core/storageCache.ts",
@@ -2020,7 +2020,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 467
+      "loc": 523
     },
     {
       "file": "src/features/amr/AmrCodec.ts",
@@ -2055,14 +2055,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 738
+      "loc": 751
     },
     {
       "file": "src/features/amr/GitRunner.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 533
+      "loc": 556
     },
     {
       "file": "src/features/amr/index.ts",
@@ -3010,6 +3010,13 @@
       "loc": 78
     },
     {
+      "file": "src/utils/inFlightWrites.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 80
+    },
+    {
       "file": "src/utils/jsonlMapFile.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
@@ -3178,6 +3185,13 @@
       "loc": 1059
     },
     {
+      "file": "src/utils/timerLimits.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 10
+    },
+    {
       "file": "src/utils/timing.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
@@ -3196,7 +3210,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 32
+      "loc": 62
     },
     {
       "file": "src/utils/validation.ts",
@@ -3304,11 +3318,18 @@
       "loc": 25
     },
     {
+      "file": "tests/helpers/tempLeaks.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 140
+    },
+    {
       "file": "tests/helpers/tempStorage.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 96
+      "loc": 100
     },
     {
       "file": "tests/integration/agent/access-tracking.test.ts",
@@ -3661,11 +3682,18 @@
       "loc": 464
     },
     {
+      "file": "tests/setup/lateWriteProbe.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 91
+    },
+    {
       "file": "tests/setup/tempLeakGate.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 35
+      "loc": 66
     },
     {
       "file": "tests/test-utils/inject-flush-failure.ts",
@@ -4365,7 +4393,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 63
+      "loc": 64
     },
     {
       "file": "tests/unit/agent/knowledge/KnowledgeRepository.rollback.test.ts",
@@ -5548,14 +5576,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 232
+      "loc": 238
     },
     {
       "file": "tests/unit/core/agent-manager-governance.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 190
+      "loc": 196
     },
     {
       "file": "tests/unit/core/appendFallback.test.ts",
@@ -5569,7 +5597,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 146
+      "loc": 152
     },
     {
       "file": "tests/unit/core/batch-create-persisted-fields.test.ts",
@@ -5604,7 +5632,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 215
+      "loc": 221
     },
     {
       "file": "tests/unit/core/BatchTransaction.test.ts",
@@ -5688,14 +5716,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 129
+      "loc": 164
     },
     {
       "file": "tests/unit/core/context/KnowledgeGovernanceFacade.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 99
+      "loc": 113
     },
     {
       "file": "tests/unit/core/context/LazyGetters.freshness-temporal.test.ts",
@@ -5744,7 +5772,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 131
+      "loc": 138
     },
     {
       "file": "tests/unit/core/entity-id.test.ts",
@@ -5807,7 +5835,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 88
+      "loc": 94
     },
     {
       "file": "tests/unit/core/governed-read-guard.test.ts",
@@ -5857,6 +5885,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 480
+    },
+    {
+      "file": "tests/unit/core/GraphStorage.close.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 68
     },
     {
       "file": "tests/unit/core/GraphStorage.test.ts",
@@ -5999,6 +6034,20 @@
       "loc": 114
     },
     {
+      "file": "tests/unit/core/ManagerContext.close.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 151
+    },
+    {
+      "file": "tests/unit/core/ManagerContext.closeOrders.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 178
+    },
+    {
       "file": "tests/unit/core/ManagerContext.learningLoop.facade.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6020,11 +6069,25 @@
       "loc": 209
     },
     {
+      "file": "tests/unit/core/ManagerContext.lifetime.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 315
+    },
+    {
       "file": "tests/unit/core/ManagerContext.recursa-wiring.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
       "loc": 199
+    },
+    {
+      "file": "tests/unit/core/ManagerContext.subclass.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 25
     },
     {
       "file": "tests/unit/core/ManagerContext.test.ts",
@@ -6108,7 +6171,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 203
+      "loc": 217
     },
     {
       "file": "tests/unit/core/ObservationManager.test.ts",
@@ -6395,7 +6458,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 521
+      "loc": 620
     },
     {
       "file": "tests/unit/core/update-entity-prospective-fields.test.ts",
@@ -6465,7 +6528,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 1412
+      "loc": 1447
+    },
+    {
+      "file": "tests/unit/features/amr/GitRunner.timeout.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 81
     },
     {
       "file": "tests/unit/features/amr/observationMetaMeta.test.ts",
@@ -6893,6 +6963,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 330
+    },
+    {
+      "file": "tests/unit/helpers/tempLeaks.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 128
     },
     {
       "file": "tests/unit/lint-rules/lint-rules.test.ts",
@@ -8029,6 +8106,13 @@
       "loc": 67
     },
     {
+      "file": "tests/unit/utils/inFlightWrites.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 38
+    },
+    {
       "file": "tests/unit/utils/jsonlMapFile.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -8432,7 +8516,7 @@
       "package": "(root)",
       "area": "config",
       "disposition": "config",
-      "loc": 72
+      "loc": 76
     },
     {
       "file": "vitest.postgres.config.ts",

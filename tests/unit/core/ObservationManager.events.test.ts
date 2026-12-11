@@ -21,7 +21,7 @@ import type {
   ObservationAddedEvent,
   ObservationDeletedEvent,
 } from '../../../src/types/types.js';
-import { withBothBackends, makeTempDir, removeTempDir } from '../../helpers/tempStorage.js';
+import { withBothBackends, makeTempDir } from '../../helpers/tempStorage.js';
 
 /** Seed the same three entities on every backend. */
 async function seed(storage: IGraphStorage): Promise<void> {
@@ -53,10 +53,19 @@ function deletedEvents(log: GraphEvent[]): ObservationDeletedEvent[] {
 }
 
 describe('ObservationManager event emission (DES-3)', () => {
-  const cleanups: Array<() => void> = [];
-  afterEach(() => {
-    for (const fn of cleanups.splice(0)) fn();
+  const cleanups: Array<() => void | Promise<void>> = [];
+  afterEach(async () => {
+    // Run every cleanup even when one throws, then report the first failure.
+    let firstError: unknown;
+    for (const fn of cleanups.splice(0)) {
+      try {
+        await fn();
+      } catch (err) {
+        firstError ??= err;
+      }
+    }
     vi.restoreAllMocks();
+    if (firstError !== undefined) throw firstError;
   });
 
   withBothBackends('observation:added / observation:deleted', (backend) => {
@@ -189,14 +198,19 @@ describe('ObservationManager event emission (DES-3)', () => {
       await seed(storage);
       const dir = makeTempDir('memoryjs-ledger-');
       const ledger = new TransitionLedger(`${dir}/ledger.jsonl`);
-      const detach = ledger.attachToEmitter(storage.events!);
-      cleanups.push(detach, () => removeTempDir(dir));
+      cleanups.push(ledger.attachToEmitter(storage.events!));
 
-      await manager.addObservations([{ entityName: 'Alice', contents: ['Ledger probe'] }]);
-      expect(ledger.query({ entityId: 'Alice', field: 'observations' })).toHaveLength(1);
+      try {
+        await manager.addObservations([{ entityName: 'Alice', contents: ['Ledger probe'] }]);
+        expect(ledger.query({ entityId: 'Alice', field: 'observations' })).toHaveLength(1);
 
-      await manager.deleteObservations([{ entityName: 'Alice', observations: ['Ledger probe'] }]);
-      expect(ledger.query({ entityId: 'Alice', field: 'observations' })).toHaveLength(2);
+        await manager.deleteObservations([{ entityName: 'Alice', observations: ['Ledger probe'] }]);
+        expect(ledger.query({ entityId: 'Alice', field: 'observations' })).toHaveLength(2);
+      } finally {
+        // The ledger appends after its listener returns. `withBothBackends` removes `dir` in its own
+        // afterEach, which runs before this file's afterEach, so the write must end inside the test.
+        await ledger.flush();
+      }
     });
   });
 });

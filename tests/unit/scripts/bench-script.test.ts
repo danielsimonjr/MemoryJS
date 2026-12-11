@@ -17,7 +17,7 @@ const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8')) as {
 
 /** Performance test files that `vitest list` selects when `RUN_PERF` has the given value. */
 function listedPerformanceFiles(runPerf: string | undefined): string[] {
-  const env: NodeJS.ProcessEnv = { ...process.env, MEMORYJS_TEMP_LEAK_PREFIXES: 'no-such-prefix-' };
+  const env: NodeJS.ProcessEnv = { ...process.env };
   delete env.RUN_PERF;
   if (runPerf !== undefined) env.RUN_PERF = runPerf;
   const vitest = fileURLToPath(new URL('node_modules/vitest/vitest.mjs', root));

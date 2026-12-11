@@ -10,9 +10,9 @@
 - **Dormant files** (runtime code on disk, unreachable from any entry/build root): 0
   - **Orphaned (reachable from nothing — delete/wire candidates)**: 0
   - **Test-only (exercised by a test, ships nothing)**: 0
-- **Potentially unused exports**: 193
+- **Potentially unused exports**: 194
   - **Unreferenced anywhere (deletion candidates)**: 5
-  - **Referenced in-module (type contracts / helpers backing live exports)**: 188
+  - **Referenced in-module (type contracts / helpers backing live exports)**: 189
 
 Seeded reachability roots (4):
 
@@ -443,6 +443,10 @@ support exports that ARE used, so they cannot be deleted in isolation.
 ### `src/utils/durableWriteFile.ts`
 
 - `DurableReplaceError` (class) — 3 in-file refs
+
+### `src/utils/inFlightWrites.ts`
+
+- `TRACKED_WRITE_METHODS` (constant) — 1 in-file ref
 
 ### `src/utils/jsonlMapFile.ts`
 

@@ -18,7 +18,7 @@ describe.each(['jsonl', 'sqlite'] as const)('governed storage doors on the %s ba
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `memoryjs-gov-doors-${backend}-`));
   });
   afterAll(async () => {
-    for (const ctx of contexts) await (ctx.storage as { close?: () => Promise<void> | void }).close?.();
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
 

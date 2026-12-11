@@ -44,7 +44,7 @@ describe('ManagerContext.createProceduralGraph', () => {
     const close = vi.spyOn(InMemoryProceduralGraphBacking.prototype, 'close');
     const ctx = new ManagerContext(join(tempDir(), 'memory.jsonl'));
     await ctx.createProceduralGraph({ backing: { type: 'memory' } });
-    ctx.close();
+    await ctx.closeAsync();
     await Promise.resolve();
     expect(close).toHaveBeenCalled();
   });
@@ -54,7 +54,7 @@ describe('ManagerContext.createProceduralGraph', () => {
     const close = vi.spyOn(backing, 'close');
     const ctx = new ManagerContext(join(tempDir(), 'memory.jsonl'));
     await ctx.createProceduralGraph({ backing });
-    ctx.close();
+    await ctx.closeAsync();
     await Promise.resolve();
     expect(close).not.toHaveBeenCalled();
   });
@@ -70,6 +70,6 @@ describe('ManagerContext.createProceduralGraph', () => {
     });
     expect(created.ok).toBe(true);
     expect(existsSync(join(dir, 'memory-procedural-graph.jsonl'))).toBe(true);
-    ctx.close();
+    await ctx.closeAsync();
   });
 });

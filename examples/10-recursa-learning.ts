@@ -83,7 +83,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       stepRequestsHandled: steps,
     };
   } finally {
-    ctx.close();
+    await ctx.closeAsync();
   }
 }
 

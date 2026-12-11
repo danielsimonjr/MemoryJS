@@ -66,7 +66,7 @@ export async function main(
       hybridLayers: hybrid[0]?.matchedLayers ?? [],
     };
   } finally {
-    ctx.close();
+    await ctx.closeAsync();
   }
 }
 

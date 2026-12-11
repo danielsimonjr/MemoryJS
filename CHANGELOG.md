@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ManagerContext.closeAsync({ timeoutMs? })` closes the context and returns one promise. At once it stops the decay and consolidation schedulers and the dream engines that run (also those of a replaced agent memory manager or dream engine that still ran). The promise settles after the background work that the context started: the cycles of those schedulers and engines that already ran, the fire-and-forget writes of the agent memory managers, the storage writes that were called before the call (on JSONL, SQLite and PostgreSQL), the disposal of owned procedural graphs, the observation column-store mirror writes, the governance audit appends and the transition ledger appends. Then the storage closes, also when `close()` was called before or after. The promise never rejects, and every call returns the same promise. The wait has a bound: `timeoutMs` when it is a finite number at or above 0, else `MEMORY_CLOSE_TIMEOUT_MS` when it is a strict decimal integer, else 30 000 ms; a bound above 2^31 - 1 ms is clamped to it. The storage close is inside the bound. At the bound the close logs each pending step by name, starts the storage close and resolves. A call after the close is the caller's call: the context neither refuses it nor waits for it. The README section "Lifetime of a context" states the rule.
+- `GraphStorage.close()` waits for the writes that were called before it and refuses nothing. It is a new public member name: a subclass of `GraphStorage` that already defines `close` overrides it.
+- `SQLiteStorage.whenWritesSettled()` and `PostgreSQLStorage.whenWritesSettled()` wait for the write calls that started before the call.
+- `TransitionLedger.flush()` waits for the appends that `attachToEmitter` listeners started. `ManagerContext.flushAudits()` waits for the ledger appends as well as the audit appends.
+- `whenIdle()` on `DecayScheduler`, `ConsolidationScheduler` and `DreamEngine` waits for the scheduled cycles that started.
+- Optional `GitRunnerConfig.spawn` and `GitRunnerConfig.killAttempts` (experimental AMR): the function that starts a git child (default `child_process.spawn`), and the number of kills after a timeout (default 3).
+- `MEMORYJS_LATE_WRITE_PROBE=<ms>` is an opt-in test mode (`tests/setup/lateWriteProbe.ts`). It delays every async write into the temp folder of the run by that many milliseconds and fails a test file whose write starts after the test removed its folder. The error holds the operation, the path, the test name and a stack.
+
+### Changed
+
+- A replaced agent memory manager is released as soon as it has no pending write and no running timer. `closeAsync()` releases every replaced manager at its end.
+- `AgentMemoryManager.whenIdle()` also waits for the cycles of its decay scheduler and dream engine that started.
+- **Experimental AMR:** `GitRunner.run` settles after a timeout only once the child has exited. It kills the child up to `killAttempts` times, each followed by `killGraceMs`. A child that is still alive gives the error code `timeout-alive`. `writeAmrFile`, `writeAmrFiles` and `commitAmrEdits` then return the reason `git-alive` without a restore or an unstage, because that git can still commit. Before, the runner rejected after one grace period while the child could still commit, and the restore raced it.
+- `TransitionLedger` writes the lines that were queued in one turn with one synchronous append, in the order of the `append` calls. A line is on disk before the turn of its call ends, so a process that exits right after its writes keeps every line, as in 6.0.0. The append is synchronous file I/O in the event loop: one batch measured a median of 0.3 ms and a maximum of 2.5 ms for 1 line, and a median of 0.5 ms and a maximum of 2.0 ms for 30 lines (200 batches each, on the test machine). On SQLite, an asynchronous chained append lost 29 of 30 lines in 20 of 20 runs of a burst followed by `process.exit(0)` (measured on SQLite only). A failed append removes exactly its events from memory, and each of its `append` calls rejects; in a `ManagerContext` each failure is logged with `logger.warn`.
+
+### Fixed
+
+- `TransitionLedger` wrote concurrent appends in any order, and `compact()` could overtake an append.
+- A scheduled tick of `DecayScheduler`, `ConsolidationScheduler` or `DreamEngine` that throws, also the first cycle of `start()`, is logged. It was an unhandled rejection.
+- Test gate: each run writes into its own temp folder (`TMPDIR`, `TEMP` and `TMP` point at it), so a second run on the same machine cannot add an entry to the first run. The gate lists every entry that remains and names the test file that most likely made each one. `makeTempDir` puts the test file name into the folder name. Setup removes only the run folders of dead processes. `MEMORYJS_TEMP_LEAK_PREFIXES` is gone; `MEMORYJS_TEMP_LEAK_IGNORE` lists name prefixes to skip.
+- Tests await `ctx.closeAsync()` before they remove a folder, and wait with `flushAudits()` or `flush()` in place of a fixed sleep. The examples and the baseline benchmark await `ctx.closeAsync()`.
+
 ## [6.0.0] - 2026-12-11
 
 ### Breaking

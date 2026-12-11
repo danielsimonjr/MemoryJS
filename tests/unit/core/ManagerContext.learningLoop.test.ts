@@ -82,8 +82,8 @@ describe.each(BACKENDS)('ManagerContext.learningLoop on $name storage', (backend
     process.env.MEMORY_EMBEDDING_PROVIDER = 'none';
   });
 
-  afterEach(() => {
-    for (const ctx of contexts.splice(0)) ctx.close();
+  afterEach(async () => {
+    for (const ctx of contexts.splice(0)) await ctx.closeAsync();
     for (const [key, value] of Object.entries(savedEnv)) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;

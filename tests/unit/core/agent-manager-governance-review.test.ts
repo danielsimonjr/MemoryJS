@@ -12,12 +12,18 @@ describe('governed write gate: atomicity and actor integrity', () => {
   let tmpDir: string;
   let counter = 0;
   let savedFlag: string | undefined;
-  const fresh = (): ManagerContext => new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+  const contexts: ManagerContext[] = [];
+  const fresh = (): ManagerContext => {
+    const ctx = new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+    contexts.push(ctx);
+    return ctx;
+  };
 
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-agent-gov-review-'));
   });
-  afterAll(() => {
+  afterAll(async () => {
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   beforeEach(() => {
@@ -204,13 +210,13 @@ describe('governed write gate: atomicity and actor integrity', () => {
     const kept = await wm.createWorkingMemory('s1', 'allowed', { agentId: 'agent-a' });
     await ctx.entityManager.updateEntity(kept.name, { allowedRoles: ['admin'], visibleUntil: '2030-01-01T00:00:00.000Z' } as never);
     expect((await ctx.storage.loadGraph()).entities.map(e => e.name)).toEqual([kept.name]);
-    (ctx.storage as unknown as { close(): void }).close();
+    await ctx.closeAsync();
 
     const reopened = new ManagerContext({ storagePath: file, storageType: 'sqlite' });
     const entity = (await reopened.storage.loadGraph()).entities.find(e => e.name === kept.name) as Record<string, unknown>;
     expect(entity.allowedRoles).toEqual(['admin']);
     expect(entity.visibleUntil).toBe('2030-01-01T00:00:00.000Z');
-    (reopened.storage as unknown as { close(): void }).close();
+    await reopened.closeAsync();
   });
 
   it.each(['jsonl', 'sqlite'] as const)('MemoryEngine.addTurn stores the turn and its hash in one write (%s)', async (storageType) => {
@@ -226,6 +232,6 @@ describe('governed write gate: atomicity and actor integrity', () => {
     ctx.governanceManager.setPolicy({ canCreate: () => false });
     await expect(ctx.memoryEngine.addTurn('another turn', { sessionId: 's1', role: 'user' } as never)).rejects.toBeInstanceOf(GovernanceError);
     expect((await ctx.storage.loadGraph()).entities).toHaveLength(1);
-    if (storageType === 'sqlite') (ctx.storage as unknown as { close(): void }).close();
+    await ctx.closeAsync();
   });
 });

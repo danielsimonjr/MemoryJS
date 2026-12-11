@@ -14,13 +14,19 @@ import type { Entity } from '../../../src/types/index.js';
 describe('batch and transaction creates: reserved names and governance', () => {
   let tmpDir: string;
   let counter = 0;
-  const fresh = (): ManagerContext => new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+  const contexts: ManagerContext[] = [];
+  const fresh = (): ManagerContext => {
+    const ctx = new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+    contexts.push(ctx);
+    return ctx;
+  };
   const entity = (name: string, entityType: string): Omit<Entity, 'createdAt' | 'lastModified'> => ({ name, entityType, observations: [] });
 
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-batch-gov-'));
   });
-  afterAll(() => {
+  afterAll(async () => {
+    for (const ctx of contexts) await ctx.closeAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
 

@@ -20,6 +20,7 @@ import type { FailureManager } from '../../agent/FailureManager.js';
 import type { GraphStorage } from '../GraphStorage.js';
 import { readEnvLooseFlag } from '../../utils/envConfig.js';
 import { sidecarPath } from '../../utils/sidecarPath.js';
+import { logger } from '../../utils/logger.js';
 
 /** Constructor dependencies of {@link KnowledgeGovernanceFacade}. */
 export interface KnowledgeGovernanceFacadeDeps {
@@ -53,9 +54,19 @@ export class KnowledgeGovernanceFacade {
     this.deps = deps;
   }
 
-  /** Wait for the pending governance audit appends; nothing to wait for when the manager was never built. */
+  /** Wait for the pending governance audit appends and ledger appends; nothing to wait for in a member that was never built. */
   async flushAudits(): Promise<void> {
+    await Promise.all([this.flushGovernanceAudits(), this.flushLedger()]);
+  }
+
+  /** Wait for the pending governance audit appends; nothing to wait for when the manager was never built. */
+  async flushGovernanceAudits(): Promise<void> {
     await this._governanceManager?.flushAudits();
+  }
+
+  /** Wait for the pending transition ledger appends; nothing to wait for when the ledger was never built. */
+  async flushLedger(): Promise<void> {
+    await this._transitionLedger?.flush();
   }
 
   get governanceManager(): GovernanceManager {
@@ -95,7 +106,11 @@ export class KnowledgeGovernanceFacade {
     if (this._transitionLedger === undefined) {
       if (readEnvLooseFlag('MEMORY_TRANSITION_LEDGER', false)) {
         this._transitionLedger = new TransitionLedger(this.deps.storage.getFilePath());
-        this._transitionLedger.attachToEmitter(this.deps.storage.events);
+        this._transitionLedger.attachToEmitter(this.deps.storage.events, (error: unknown) => {
+          logger.warn('TransitionLedger append failed; the transition is not on disk', {
+            error: error instanceof Error ? error.message : String(error),
+          });
+        });
       } else {
         this._transitionLedger = null;
       }

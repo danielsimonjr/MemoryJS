@@ -81,8 +81,8 @@ describe('CMP-2 ctx.bloomPreScreener (MEMORY_FUZZY_BLOOM_PRESCREEN)', () => {
     else process.env[ENV] = value;
   }
 
-  afterEach(() => {
-    for (const ctx of contexts.splice(0)) ctx.close();
+  afterEach(async () => {
+    for (const ctx of contexts.splice(0)) await ctx.closeAsync();
     for (const dir of dirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
     if (savedEnv === undefined) delete process.env[ENV];
     else process.env[ENV] = savedEnv;
@@ -166,7 +166,7 @@ describe('CMP-2 ctx.bloomPreScreener (MEMORY_FUZZY_BLOOM_PRESCREEN)', () => {
     const first = ctx.bloomPreScreener;
     expect(first).not.toBeNull();
     expect(ctx.searchManager.fuzzySearcher.hasBloomPreScreener()).toBe(true);
-    ctx.close();
+    await ctx.closeAsync();
     expect(ctx.searchManager.fuzzySearcher.hasBloomPreScreener()).toBe(false);
     const second = ctx.bloomPreScreener;
     expect(second).not.toBe(first);

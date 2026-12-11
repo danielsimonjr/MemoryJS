@@ -298,7 +298,7 @@ describe.each(VARIANTS)('storage safety net - $label', (variant) => {
         await first.entityManager.createEntities(seedEntities());
         await first.relationManager.createRelations(seedRelations());
       } finally {
-        first.close();
+        await first.closeAsync();
       }
 
       const reloaded = await loadThroughContext(options);

@@ -5,6 +5,8 @@
  */
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import {
   KnowledgeGovernanceFacade,
   type KnowledgeGovernanceFacadeDeps,
@@ -87,6 +89,18 @@ describe('KnowledgeGovernanceFacade', () => {
     expect(hooks).toBeDefined();
     expect(typeof hooks?.canCreate).toBe('function');
     expect(facade.getGovernanceHooks()).toBe(hooks);
+  });
+
+  it('flushAudits also waits for the ledger appends that a write started', async () => {
+    vi.stubEnv('MEMORY_TRANSITION_LEDGER', 'true');
+    const { facade, deps } = makeFacade();
+    const ledgerFile = join(dirname(deps.storage.getFilePath()), 'memory.ledger.jsonl');
+    expect(facade.transitionLedger).not.toBeNull();
+    deps.storage.events.emitEntityCreated({ name: 'Alice', entityType: 'person', observations: [] });
+
+    await facade.flushAudits();
+
+    expect(readFileSync(ledgerFile, 'utf-8').trim().split('\n')).toHaveLength(1);
   });
 
   it('transitionLedger caches its env-gated result, so a later flag flip has no effect', () => {

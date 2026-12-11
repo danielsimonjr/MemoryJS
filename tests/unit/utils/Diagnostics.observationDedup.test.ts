@@ -24,11 +24,11 @@ async function seed(filePath: string, name: 'jsonl' | 'sqlite'): Promise<void> {
   ]);
   // Close the seeding context: Windows cannot remove a temp dir while a
   // SQLite connection inside it is still open (EBUSY on rmSync).
-  ctx.close();
+  await ctx.closeAsync();
 }
 
-function closeCtx(ctx: ManagerContext): void {
-  ctx.close();
+async function closeCtx(ctx: ManagerContext): Promise<void> {
+  await ctx.closeAsync();
 }
 
 describe('ctx.diagnostics() observationDedup opt-in (DES-12)', () => {
@@ -55,15 +55,15 @@ describe('ctx.diagnostics() observationDedup opt-in (DES-12)', () => {
         bytesSaved: 0,
       });
       expect(ctx.observationStore.size()).toBe(0);
-      closeCtx(ctx);
+      await closeCtx(ctx);
     });
 
-    it('leaves observationDedup undefined when nothing is cached', () => {
+    it('leaves observationDedup undefined when nothing is cached', async () => {
       process.env.MEMORY_STORAGE_TYPE = backend.name;
       const ctx = new ManagerContext(pathFor(backend.name));
       const report = ctx.diagnostics({ observationDedup: true });
       expect(report.observationDedup).toBeUndefined();
-      closeCtx(ctx);
+      await closeCtx(ctx);
     });
   });
 
@@ -81,7 +81,7 @@ describe('ctx.diagnostics() observationDedup opt-in (DES-12)', () => {
       expect(report.observationDedup?.uniqueObservations).toBe(3);
       expect(report.observationDedup?.dedupRatio).toBeCloseTo(5 / 3, 5);
       expect(report.observationDedup?.bytesSaved).toBe(SHARED.length * 2);
-      closeCtx(ctx);
+      await closeCtx(ctx);
     });
 
     it('does not populate ctx.observationStore (throwaway store only)', async () => {
@@ -93,7 +93,7 @@ describe('ctx.diagnostics() observationDedup opt-in (DES-12)', () => {
       await ctx.storage.loadGraph();
       ctx.diagnostics({ observationDedup: true });
       expect(ctx.observationStore.size()).toBe(0);
-      closeCtx(ctx);
+      await closeCtx(ctx);
     });
 
     it('omits observationDedup without the opt-in and does not load the graph', async () => {
@@ -112,7 +112,7 @@ describe('ctx.diagnostics() observationDedup opt-in (DES-12)', () => {
       const explicitFalse = ctx.diagnostics({ observationDedup: false });
       expect(loadSpy).not.toHaveBeenCalled();
       expect(explicitFalse.observationDedup).toBeUndefined();
-      closeCtx(ctx);
+      await closeCtx(ctx);
     });
   });
 

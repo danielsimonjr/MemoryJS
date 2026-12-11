@@ -271,6 +271,7 @@ Vitest with 30s timeout. Coverage excludes `index.ts` barrel files. Custom `per-
 |----------|--------|---------|
 | `MEMORY_STORAGE_TYPE` | `jsonl`, `sqlite` | `jsonl` |
 | `MEMORY_FILE_PATH` | Custom storage file path | - |
+| `MEMORY_CLOSE_TIMEOUT_MS` | Strict decimal integer ≥ 0 (ms); other text gives the default; clamped to 2^31 - 1 | `30000` (bound of `closeAsync()`; the `timeoutMs` option wins) |
 | `SKIP_BENCHMARKS` | `true`, `false` | `false` |
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error` | (none) |
 

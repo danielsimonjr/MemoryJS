@@ -48,7 +48,7 @@ describe.each(BACKENDS)('Recursa 6C: bootstrap, split, recursive learn on $name'
   const savedEmbed = process.env.MEMORY_EMBEDDING_PROVIDER;
 
   afterEach(async () => {
-    if (context) await context.close();
+    if (context) await context.closeAsync();
     context = undefined;
     if (root) rmSync(root, { recursive: true, force: true });
     root = undefined;
