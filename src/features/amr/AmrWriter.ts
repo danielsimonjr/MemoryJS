@@ -30,7 +30,16 @@ export type AmrWriteReason =
   | 'not-root'
   | 'stage-mismatch'
   | 'git-failed'
+  | 'git-alive'
   | 'io-error';
+
+/**
+ * True for a git child that timed out and did not exit after every kill. It can still commit, so the
+ * writer neither restores nor unstages, and reports `git-alive`.
+ */
+function isLiveGit(e: unknown): boolean {
+  return e instanceof AmrGitError && e.code === 'timeout-alive';
+}
 
 /** Result of {@link writeAmrFile}. */
 export type AmrWriteResult =
@@ -582,6 +591,8 @@ async function writeBatchLocked(
     );
     return res.committed ? { ok: true, committed: true, sha: res.sha } : { ok: true, committed: false };
   } catch (e) {
+    // A git that is still alive can still commit: a restore now would race it. The files stay as written.
+    if (isLiveGit(e)) return { ok: false, reason: 'git-alive', left: touched.map((t) => t.relPath) };
     if (e instanceof StagedRefusal) return fail(e.reason, e.path, e.hits);
     return fail(e instanceof AmrGitError && e.code === 'stage-mismatch' ? 'stage-mismatch' : 'git-failed');
   }
@@ -728,6 +739,8 @@ async function commitEditsLocked(root: string, realRoot: string, opts: AmrEditOp
     );
     return res.committed ? { ok: true, committed: true, sha: res.sha } : { ok: true, committed: false };
   } catch (e) {
+    // A git that is still alive can still commit: an unstage now would race it.
+    if (isLiveGit(e)) return { ok: false, reason: 'git-alive' };
     await opts.runner.unstage(paths);
     if (e instanceof StagedRefusal) {
       return e.hits !== undefined ? { ok: false, reason: e.reason, path: e.path, hits: e.hits } : { ok: false, reason: e.reason, path: e.path };

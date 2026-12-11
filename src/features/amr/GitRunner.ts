@@ -32,6 +32,8 @@ export interface GitRunnerConfig {
   env: Record<string, string>;
   /** Largest sum of path lengths in one `add`, `restore` or `rm` call. Longer lists run in chunks. */
   maxArgChars: number;
+  /** Function that starts a child process. Tests pass a fake. */
+  spawn: typeof spawn;
 }
 
 /** The one place for every git runner default. */
@@ -43,7 +45,11 @@ export const AMR_GIT_DEFAULTS: GitRunnerConfig = {
   commitPrefix: 'memory: ',
   env: {},
   maxArgChars: 24_000,
+  spawn,
 };
+
+/** Kill attempts after a timeout, each followed by one grace period, before the runner reports a live child. */
+const KILL_ATTEMPTS = 3;
 
 /** Largest delay that a Node timer accepts. A larger delay fires at once. */
 const MAX_TIMER_MS = 2_147_483_647;
@@ -52,6 +58,7 @@ const MAX_TIMER_MS = 2_147_483_647;
 export type AmrGitErrorCode =
   | 'refused'
   | 'timeout'
+  | 'timeout-alive'
   | 'spawn'
   | 'not-clean'
   | 'not-root'
@@ -187,12 +194,12 @@ function timerOr(v: unknown, fallback: number): number {
  * @param child - Child that `spawn` started.
  * @returns A promise that settles when the kill command is done. It never rejects.
  */
-function killTree(child: ChildProcess): Promise<void> {
+function killTree(child: ChildProcess, spawnFn: typeof spawn): Promise<void> {
   const pid = child.pid;
   if (pid === undefined) return Promise.resolve();
   if (process.platform === 'win32') {
     return new Promise<void>((done) => {
-      const tk = spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { shell: false, stdio: 'ignore', windowsHide: true });
+      const tk = spawnFn('taskkill', ['/pid', String(pid), '/T', '/F'], { shell: false, stdio: 'ignore', windowsHide: true });
       tk.once('error', () => {
         child.kill('SIGKILL');
         done();
@@ -237,6 +244,7 @@ export class GitRunner {
         typeof config.maxArgChars === 'number' && Number.isInteger(config.maxArgChars) && config.maxArgChars > 0
           ? config.maxArgChars
           : AMR_GIT_DEFAULTS.maxArgChars,
+      spawn: typeof config.spawn === 'function' ? config.spawn : AMR_GIT_DEFAULTS.spawn,
     };
   }
 
@@ -251,7 +259,7 @@ export class GitRunner {
     const argv = [...this.config.binaryArgs, '--no-replace-objects', '--literal-pathspecs', ...args];
     return new Promise<GitRunResult>((resolve, reject) => {
       let settled = false;
-      const child = spawn(this.config.gitBinary, argv, {
+      const child = this.config.spawn(this.config.gitBinary, argv, {
         cwd: this.root,
         shell: false,
         env: childEnv(this.config.env),
@@ -266,18 +274,29 @@ export class GitRunner {
       const timer = setTimeout(() => {
         if (settled) return;
         settled = true;
-        // Reject once the child has exited, so no process keeps its working folder open.
-        // A bounded wait keeps a child that will not die from hanging the caller.
-        const fail = (): void => reject(new AmrGitError('timeout', 'git command timed out'));
-        const grace = setTimeout(fail, this.config.killGraceMs);
-        const exited = new Promise<void>((done) => {
-          if (child.exitCode !== null || child.signalCode !== null) done();
-          else child.once('exit', () => done());
-        });
-        void Promise.all([exited, killTree(child)]).then(() => {
-          clearTimeout(grace);
-          fail();
-        });
+        // Reject only once the child has exited: a caller that rolls back must not race a git that still
+        // commits. The kill runs again after each grace period. When the child is still alive after the
+        // last one, the error says so, and the caller must not undo the work blindly.
+        let graces = 0;
+        let grace: ReturnType<typeof setTimeout> | undefined;
+        const exited = (): boolean => child.exitCode !== null || child.signalCode !== null;
+        const onExit = (): void => {
+          if (grace !== undefined) clearTimeout(grace);
+          reject(new AmrGitError('timeout', 'git command timed out'));
+        };
+        const kill = (): void => {
+          if (exited()) return;
+          void killTree(child, this.config.spawn);
+          grace = setTimeout(() => {
+            if (exited()) return;
+            if (++graces < KILL_ATTEMPTS) return kill();
+            child.removeListener('exit', onExit);
+            reject(new AmrGitError('timeout-alive', 'git command timed out and the child is still alive'));
+          }, this.config.killGraceMs);
+        };
+        if (exited()) return onExit();
+        child.once('exit', onExit);
+        kill();
       }, this.config.timeoutMs);
       child.once('error', () => {
         clearTimeout(timer);
