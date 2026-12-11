@@ -35,6 +35,7 @@ import type { EntityManager } from '../core/EntityManager.js';
 import { patchVersionedRecord } from './versionedWriteFailure.js';
 import { matchesDefined } from './recordQuery.js';
 import { validateNonEmpty, validateNonEmptyArray } from '../utils/index.js';
+import { GovernanceError } from '../features/GovernanceManager.js';
 
 /** Discriminated return from `archive`. Mirrors `MarkResolvedResult`. */
 export type ArchiveReflectionResult =
@@ -179,6 +180,7 @@ export class AgentReflectionManager {
     try {
       await this.storage.appendEntity(entity as unknown as Entity);
     } catch (err) {
+      if (err instanceof GovernanceError) throw err;
       const cause = err instanceof Error ? err.message : String(err);
       throw new Error(`AgentReflectionManager.create: failed to persist '${id}': ${cause}`);
     }

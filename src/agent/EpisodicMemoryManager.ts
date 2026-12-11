@@ -12,6 +12,7 @@ import type { IGraphStorage, Entity, Relation } from '../types/types.js';
 import type { AgentEntity } from '../types/agent-memory.js';
 import { isAgentEntity } from '../types/agent-memory.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { withGovernanceActor } from '../core/governedStorage.js';
 
 /**
  * Relation types for episodic memory structure.
@@ -158,7 +159,7 @@ export class EpisodicMemoryManager {
     };
 
     // Persist entity
-    await this.storage.appendEntity(entity as Entity);
+    await withGovernanceActor(options?.agentId, () => this.storage.appendEntity(entity as Entity));
 
     // Link to previous event if specified and auto-link enabled
     if (options?.previousEventId && this.config.autoLinkTemporal) {

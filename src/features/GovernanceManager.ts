@@ -63,9 +63,35 @@ export class GovernanceError extends KnowledgeGraphError {
  * };
  * ```
  */
+/**
+ * The identity on whose behalf a governed write runs.
+ *
+ * - `caller`: a write for a caller-supplied identity, for example the `agentId` of a working memory.
+ * - `system`: a maintenance write that no caller asked for (decay, consolidation, dream cycles, index upkeep).
+ *   Its `id` is `system:<Component>`, for example `system:DecayEngine`. See {@link SYSTEM_WRITER_PREFIX}.
+ */
+export interface GovernanceActor {
+  /** `caller` for a write on behalf of a caller identity, `system` for a maintenance write. */
+  kind: 'caller' | 'system';
+  /** The caller identity, or `system:<Component>` for a system write. */
+  id: string;
+}
+
+/** The prefix of every system-writer actor id. A policy matches it to allow or deny maintenance writes. */
+export const SYSTEM_WRITER_PREFIX = 'system:';
+
+/**
+ * The context that a governed write passes to a policy as its last argument.
+ * Writes through `EntityManager`, `RelationManager` and `ObservationManager` pass no context.
+ */
+export interface GovernanceWriteContext {
+  /** The identity of the write. Absent when the write has no known identity. */
+  actor?: GovernanceActor;
+}
+
 export interface GovernancePolicy {
-  /** Return false to block creation of this entity */
-  canCreate?: (entity: Omit<Entity, 'createdAt' | 'lastModified'>) => boolean;
+  /** Return false to block creation of this entity. `context` carries the actor of an agent-manager write. */
+  canCreate?: (entity: Omit<Entity, 'createdAt' | 'lastModified'>, context?: GovernanceWriteContext) => boolean;
   /**
    * Return false to block update of this entity.
    *
@@ -75,9 +101,9 @@ export interface GovernancePolicy {
    * against the original single-parameter signature keep working
    * unchanged (extra arguments are ignored by shorter functions).
    */
-  canUpdate?: (entity: Entity, updates?: Partial<Entity>) => boolean;
-  /** Return false to block deletion of this entity */
-  canDelete?: (entity: Entity) => boolean;
+  canUpdate?: (entity: Entity, updates?: Partial<Entity>, context?: GovernanceWriteContext) => boolean;
+  /** Return false to block deletion of this entity. `context` carries the actor of an agent-manager write. */
+  canDelete?: (entity: Entity, context?: GovernanceWriteContext) => boolean;
 }
 
 // ==================== GovernanceTransaction ====================

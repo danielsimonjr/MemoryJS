@@ -59,6 +59,7 @@ import type { IDistillationPolicy } from './DistillationPolicy.js';
 import { resolveRoleProfile } from './RoleProfiles.js';
 import { DreamEngine, type DreamEngineConfig, type DreamCycleResult } from './DreamEngine.js';
 import { ProfileManager } from './ProfileManager.js';
+import { accessStatisticsStorage, asSystemWriter } from '../core/governedStorage.js';
 
 /**
  * Options for `createMemory`. The session id and content are required. The other fields set importance, expiry, owner and visibility.
@@ -149,11 +150,11 @@ export class AgentMemoryManager extends EventEmitter {
   // ==================== Component Accessors ====================
 
   get accessTracker(): AccessTracker {
-    return (this._accessTracker ??= new AccessTracker(this.storage));
+    return (this._accessTracker ??= new AccessTracker(accessStatisticsStorage(this.storage)));
   }
 
   get decayEngine(): DecayEngine {
-    return (this._decayEngine ??= new DecayEngine(this.storage, this.accessTracker, this.config.decay));
+    return (this._decayEngine ??= new DecayEngine(asSystemWriter(this.storage, 'DecayEngine'), this.accessTracker, this.config.decay));
   }
 
   get decayScheduler(): DecayScheduler {
@@ -179,7 +180,7 @@ export class AgentMemoryManager extends EventEmitter {
 
   get consolidationPipeline(): ConsolidationPipeline {
     return (this._consolidationPipeline ??= new ConsolidationPipeline(
-      this.storage, this.workingMemory, this.decayEngine, this.config.consolidation
+      asSystemWriter(this.storage, 'ConsolidationPipeline'), this.workingMemory, this.decayEngine, this.config.consolidation
     ));
   }
 
@@ -613,7 +614,7 @@ export class AgentMemoryManager extends EventEmitter {
   startDreaming(config: DreamEngineConfig = {}): void {
     if (!this._dreamEngine) {
       this._dreamEngine = new DreamEngine(
-        this.storage,
+        asSystemWriter(this.storage, 'DreamEngine'),
         this.consolidationPipeline,
         config
       );
@@ -638,7 +639,7 @@ export class AgentMemoryManager extends EventEmitter {
   async runDreamCycle(): Promise<DreamCycleResult> {
     if (!this._dreamEngine) {
       this._dreamEngine = new DreamEngine(
-        this.storage,
+        asSystemWriter(this.storage, 'DreamEngine'),
         this.consolidationPipeline
       );
     }

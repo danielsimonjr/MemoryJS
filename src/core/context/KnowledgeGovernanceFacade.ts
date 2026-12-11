@@ -69,13 +69,14 @@ export class KnowledgeGovernanceFacade {
     if (!this._governanceHooks) {
       const gov = this.governanceManager;
       this._governanceHooks = {
-        canCreate: (entity) => gov.getPolicy().canCreate?.(entity) ?? true,
-        canUpdate: (entity, updates) => gov.getPolicy().canUpdate?.(entity, updates) ?? true,
-        canDelete: (entity) => gov.getPolicy().canDelete?.(entity) ?? true,
+        canCreate: (entity, context) => gov.getPolicy().canCreate?.(entity, context) ?? true,
+        canUpdate: (entity, updates, context) => gov.getPolicy().canUpdate?.(entity, updates, context) ?? true,
+        canDelete: (entity, context) => gov.getPolicy().canDelete?.(entity, context) ?? true,
         audit: (event) =>
           gov.appendAudit({
             operation: event.operation,
             entityName: event.entityName,
+            agentId: event.actor?.id,
             before: event.before,
             after: event.after,
             status: 'committed',

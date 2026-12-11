@@ -26,7 +26,7 @@ import {
 } from '../utils/errors.js';
 import type { RefIndex, RefEntry } from './RefIndex.js';
 import { EntityStateMachine } from './EntityStateMachine.js';
-import { GovernanceError, type GovernancePolicy } from '../features/GovernanceManager.js';
+import { GovernanceError, type GovernanceActor, type GovernancePolicy } from '../features/GovernanceManager.js';
 import { logger } from '../utils/logger.js';
 import { deleteNamesFromSnapshot } from './storageCache.js';
 import { appendEntitiesWithFallback, needsLoad } from './storageCapabilities.js';
@@ -54,6 +54,8 @@ export interface GovernanceAuditEvent {
   before?: object;
   /** Entity snapshot after the mutation (absent for deletes). */
   after?: object;
+  /** The actor of an agent-manager write (see `GovernanceActor`). Absent for core-manager writes. */
+  actor?: GovernanceActor;
 }
 
 /**

@@ -20,6 +20,7 @@ import { hash31 } from '../utils/entityUtils.js';
 import type { ExclusionManager } from './ExclusionManager.js';
 import { requireWorkingMemoryEntity } from './workingMemoryGuard.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { withGovernanceActor } from '../core/governedStorage.js';
 
 /**
  * Configuration for WorkingMemoryManager.
@@ -305,7 +306,7 @@ export class WorkingMemoryManager {
     };
 
     // Persist to storage
-    await this.storage.appendEntity(entity as Entity);
+    await withGovernanceActor(options?.agentId, () => this.storage.appendEntity(entity as Entity));
 
     // Update session index
     if (!this.sessionIndex.has(sessionId)) {

@@ -34,6 +34,8 @@ import { isHeuristicMemory, toIsoDateTime } from '../types/agent-memory.js';
 import type { EntityManager } from '../core/EntityManager.js';
 import { VersionConflictError, EntityNotFoundError } from '../utils/errors.js';
 import { clamp01 } from '../utils/clamp.js';
+import { GovernanceError } from '../features/GovernanceManager.js';
+import { withGovernanceActor } from '../core/governedStorage.js';
 
 /** Input shape for `add`. */
 export interface AddHeuristicOptions {
@@ -146,8 +148,9 @@ export class HeuristicManager {
       heuristicRecord: record,
     };
     try {
-      await this.storage.appendEntity(entity as unknown as Entity);
+      await withGovernanceActor(options.agentId, () => this.storage.appendEntity(entity as unknown as Entity));
     } catch (err) {
+      if (err instanceof GovernanceError) throw err;
       const cause = err instanceof Error ? err.message : String(err);
       throw new Error(`HeuristicManager.add: failed to persist '${id}': ${cause}`);
     }

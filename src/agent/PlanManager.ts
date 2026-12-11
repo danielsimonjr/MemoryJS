@@ -41,6 +41,7 @@ import { isPlanMemory, toIsoDateTime } from '../types/agent-memory.js';
 import { loadProjectedRecords, matchesDefined } from './recordQuery.js';
 import { validateNonEmpty } from '../utils/index.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { GovernanceError } from '../features/GovernanceManager.js';
 
 /** Configuration for `PlanManager`. */
 export interface PlanManagerConfig {
@@ -163,6 +164,7 @@ export class PlanManager {
     try {
       await this.storage.appendEntity(entity as unknown as Entity);
     } catch (err) {
+      if (err instanceof GovernanceError) throw err;
       const cause = err instanceof Error ? err.message : String(err);
       throw new Error(`PlanManager.createPlan: failed to persist plan '${planId}': ${cause}`);
     }

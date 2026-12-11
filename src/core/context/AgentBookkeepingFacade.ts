@@ -21,6 +21,7 @@ import { ProjectContextManager } from '../../agent/ProjectContextManager.js';
 import { ToolAffordanceManager } from '../../agent/ToolAffordanceManager.js';
 import { ToolCallObserver } from '../../agent/ToolCallObserver.js';
 import { SpellChecker } from '../../search/SpellChecker.js';
+import { asSystemWriter } from '../governedStorage.js';
 
 /** Constructor dependencies of {@link AgentBookkeepingFacade}. */
 export interface AgentBookkeepingFacadeDeps {
@@ -53,7 +54,7 @@ export class AgentBookkeepingFacade {
   }
 
   get freshnessManager(): FreshnessManager {
-    return (this._freshnessManager ??= new FreshnessManager(this.deps.storage));
+    return (this._freshnessManager ??= new FreshnessManager(asSystemWriter(this.deps.storage, 'FreshnessManager')));
   }
 
   get heuristicManager(): HeuristicManager {

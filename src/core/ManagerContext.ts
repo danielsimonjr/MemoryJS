@@ -4,6 +4,7 @@
  * @module core/ManagerContext
  */
 
+import { governStorage } from './governedStorage.js';
 import { StreamingExporter } from '../features/StreamingExporter.js';
 import { logger } from '../utils/logger.js';
 import { IndexHealthMonitor } from '../utils/IndexHealthMonitor.js';
@@ -109,6 +110,9 @@ export class ManagerContext {
       ? createStorage({ type: opts.storageType, path: validatedPath })
       : createStorageFromPath(validatedPath)) as GraphStorage;
 
+    // The agent facades get the governed write gate; it reads the context hooks on every write.
+    const governed = governStorage(this.storage, () => this.knowledgeFacade.getGovernanceHooks()) as GraphStorage;
+
     // The facades build nothing here; every thunk reads the public getter so spies on it see the call.
     this.infra = new StorageInfraFacade({
       storage: this.storage,
@@ -136,13 +140,13 @@ export class ManagerContext {
       ...(opts.skillPublishRoot !== undefined ? { skillPublishRoot: opts.skillPublishRoot } : {}),
     });
     this.bookkeepingFacade = new AgentBookkeepingFacade({
-      storage: this.storage,
+      storage: governed,
       getEntityManager: () => this.entityManager,
       getObservationManager: () => this.observationManager,
       getSemanticSearch: () => this.semanticSearch,
     });
     this.cognitionFacade = new AgentCognitionFacade({
-      storage: this.storage,
+      storage: governed,
       getEntityManager: () => this.entityManager,
       getRelationManager: () => this.relationManager,
       getGraphTraversal: () => this.graphTraversal,
@@ -170,7 +174,7 @@ export class ManagerContext {
       learningLoop: (d) => this.learningLoop(d),
     });
     this.memoryFacade = new AgentMemoryFacade({
-      storage: this.storage,
+      storage: governed,
       getEntityManager: () => this.entityManager,
       getSearchManager: () => this.searchManager,
       getGraphTraversal: () => this.graphTraversal,

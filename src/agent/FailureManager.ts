@@ -49,6 +49,7 @@ import {
   PROCEDURE_STEP_ENTITY_TYPE,
 } from './procedural/ProcedureStore.js';
 import type { PGSnapshot } from '../types/proceduralGraph.js';
+import { GovernanceError } from '../features/GovernanceManager.js';
 
 /** Configuration for `FailureManager`. */
 export interface FailureManagerConfig {
@@ -184,6 +185,7 @@ export class FailureManager {
       await this.appendFailures(built.map((b) => b.entity as unknown as Entity));
       return built.map((b) => b.record);
     } catch (err) {
+      if (err instanceof GovernanceError) throw err;
       const cause = err instanceof Error ? err.message : String(err);
       if (built.length === 1) {
         throw new Error(`FailureManager.record: failed to persist failure '${built[0]!.record.id}': ${cause}`);
