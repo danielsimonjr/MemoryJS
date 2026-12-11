@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1179
+**Total files**: 1181
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 708 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 710 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1179** | |
+| **Total** | **1181** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 3 |
 | `examples` | 15 |
 | `src` | 438 |
-| `tests` | 708 |
+| `tests` | 710 |
 | `tools` | 10 |
 
 ## All files
@@ -62,17 +62,17 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `examples/14-procedural-graph.ts` | examples | example | 63 |
 | `examples/15-sqlite.ts` | examples | example | 61 |
 | `src/adapters/AmrToolAdapter.ts` | src | reachable | 161 |
-| `src/adapters/ApiKeyAuthMiddleware.ts` | src | reachable | 193 |
+| `src/adapters/ApiKeyAuthMiddleware.ts` | src | reachable | 210 |
 | `src/adapters/index.ts` | src | reachable | 69 |
 | `src/adapters/LangChainMemoryAdapter.ts` | src | reachable | 194 |
-| `src/adapters/MCPToolObserverAdapter.ts` | src | reachable | 78 |
+| `src/adapters/MCPToolObserverAdapter.ts` | src | reachable | 88 |
 | `src/adapters/pagination.ts` | src | reachable | 92 |
-| `src/adapters/RateLimiter.ts` | src | reachable | 206 |
+| `src/adapters/RateLimiter.ts` | src | reachable | 217 |
 | `src/adapters/RecursaToolAdapter.ts` | src | reachable | 302 |
-| `src/adapters/recursaToolBounds.ts` | src | reachable | 141 |
+| `src/adapters/recursaToolBounds.ts` | src | reachable | 160 |
 | `src/adapters/recursaToolSchemas.ts` | src | reachable | 146 |
-| `src/adapters/recursaToolSupport.ts` | src | reachable | 248 |
-| `src/adapters/RestRouter.ts` | src | reachable | 751 |
+| `src/adapters/recursaToolSupport.ts` | src | reachable | 320 |
+| `src/adapters/RestRouter.ts` | src | reachable | 937 |
 | `src/agent/AccessTracker.ts` | src | reachable | 483 |
 | `src/agent/AgentEnvDefaults.ts` | src | reachable | 112 |
 | `src/agent/AgentMemoryConfig.ts` | src | reachable | 256 |
@@ -572,9 +572,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/adapters/RecursaToolAdapterSafety.test.ts` | tests | test | 242 |
 | `tests/unit/adapters/recursaToolBounds.test.ts` | tests | test | 39 |
 | `tests/unit/adapters/rest-input-security.test.ts` | tests | test | 89 |
+| `tests/unit/adapters/rest-security-fixes.test.ts` | tests | test | 321 |
 | `tests/unit/adapters/rest-tenancy.test.ts` | tests | test | 347 |
 | `tests/unit/adapters/rest-unscoped-warning.test.ts` | tests | test | 46 |
 | `tests/unit/adapters/RestRouter.test.ts` | tests | test | 203 |
+| `tests/unit/adapters/tool-adapter-fixes.test.ts` | tests | test | 193 |
 | `tests/unit/agent/AccessTracker.recordBatch.test.ts` | tests | test | 101 |
 | `tests/unit/agent/AccessTracker.test.ts` | tests | test | 746 |
 | `tests/unit/agent/ActiveRetrieval.test.ts` | tests | test | 222 |

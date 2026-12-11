@@ -45,7 +45,7 @@ import type { SkillId } from '../types/skills.js';
 import type { CriterionResult, SolveResult, TaskRecord } from '../types/learning.js';
 import { SkillPublisher } from '../agent/skills/SkillPublisher.js';
 import { dirname } from 'path';
-import { boundResult, DEFAULT_MAX_BYTES } from './recursaToolBounds.js';
+import { boundResult, checkMaxBytes, DEFAULT_MAX_BYTES } from './recursaToolBounds.js';
 import {
   ToolFailure,
   defineTool,
@@ -94,7 +94,7 @@ export interface RecursaToolDeps {
    * their optional `dir` argument must be a relative subpath strictly below it (else `invalid_args`).
    */
   publishDir?: string;
-  /** Byte budget of a bounded result. Default 65536. */
+  /** Byte budget of a bounded result: an integer of at least 64 (else the factory throws `RangeError`). Default 65536. */
   maxBytes?: number;
 }
 
@@ -117,7 +117,7 @@ const UNCONFIGURED_SOLVER: LearningSolver = {
  * const out = await tools.call('recursa.knowledge.load', { role: 'solver', taskHint: 'ledger totals' });
  */
 export function createRecursaTools(ctx: ManagerContext, deps: RecursaToolDeps = {}): RecursaToolSet {
-  const maxBytes = deps.maxBytes ?? DEFAULT_MAX_BYTES;
+  const maxBytes = checkMaxBytes(deps.maxBytes ?? DEFAULT_MAX_BYTES);
   const judge = deps.judge ?? new DeterministicJudge();
 
   const loopOf = (): LearningLoop => {

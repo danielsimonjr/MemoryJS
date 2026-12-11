@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 438,
     "totalModules": 12,
-    "totalExports": 3169
+    "totalExports": 3171
   },
   "entryPoints": [
     {
@@ -95,6 +95,7 @@
             "file": "./recursaToolBounds.js",
             "imports": [
               "boundResult",
+              "checkMaxBytes",
               "DEFAULT_MAX_BYTES"
             ]
           },
@@ -219,6 +220,12 @@
               "ToolCallObserver"
             ],
             "typeOnly": true
+          },
+          {
+            "file": "../utils/logger.js",
+            "imports": [
+              "logger"
+            ]
           }
         ],
         "exports": [
@@ -354,6 +361,7 @@
             "file": "./recursaToolBounds.js",
             "imports": [
               "boundResult",
+              "checkMaxBytes",
               "DEFAULT_MAX_BYTES"
             ]
           },
@@ -662,15 +670,19 @@
         "internalDependencies": [],
         "exports": [
           "DEFAULT_MAX_BYTES",
+          "MIN_MAX_BYTES",
+          "checkMaxBytes",
           "byteSize",
           "boundResult"
         ],
         "functions": [
+          "checkMaxBytes",
           "byteSize",
           "boundResult"
         ],
         "constants": [
-          "DEFAULT_MAX_BYTES"
+          "DEFAULT_MAX_BYTES",
+          "MIN_MAX_BYTES"
         ]
       },
       "src/adapters/recursaToolSchemas.ts": {
@@ -770,6 +782,12 @@
             "file": "../utils/ownValue.js",
             "imports": [
               "UNSAFE_RECORD_KEYS"
+            ]
+          },
+          {
+            "file": "../utils/logger.js",
+            "imports": [
+              "logger"
             ]
           }
         ],
@@ -32281,14 +32299,14 @@
   "statistics": {
     "totalTypeScriptFiles": 438,
     "totalModules": 12,
-    "totalLinesOfCode": 138769,
-    "totalExports": 3169,
+    "totalLinesOfCode": 139084,
+    "totalExports": 3171,
     "totalClasses": 311,
     "totalInterfaces": 883,
-    "totalFunctions": 762,
+    "totalFunctions": 763,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 223,
+    "totalConstants": 224,
     "totalReExports": 1867,
     "totalTypeOnlyImports": 824,
     "runtimeCircularDeps": 0,
@@ -32299,6 +32317,6 @@
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "unusedFilesCount": 0,
-    "unusedExportsCount": 185
+    "unusedExportsCount": 186
   }
 }

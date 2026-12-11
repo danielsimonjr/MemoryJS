@@ -34,6 +34,11 @@ export type RestMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 /** Framework-agnostic request envelope. */
 export interface RestRequest {
   method: RestMethod;
+  /**
+   * Request path, without a query string. The router replaces it with its canonical form before
+   * authentication (see {@link canonicalPath}), so the scope mapping, `onReject`, the route
+   * matcher and the handler all see the same value.
+   */
   path: string;
   /** Path parameters extracted by the router (e.g. `{ name: 'alice' }`). */
   params: Record<string, string>;
@@ -41,12 +46,18 @@ export interface RestRequest {
   query: Record<string, string>;
   /** Parsed JSON body, or null when the request had none. */
   body: unknown;
-  /** Subset of incoming headers, lowercase keys. */
+  /**
+   * Incoming headers. `dispatch` accepts any letter case and gives handlers lowercase keys.
+   * A repeated value (an array) is joined with `, `, except for `authorization` and `x-api-key`:
+   * a repeated or non-string credential header gets 400, because the router cannot tell which
+   * copy a proxy wrote.
+   */
   headers: Record<string, string>;
   /**
    * Authenticated principal, attached by the router when an
    * {@link ApiKeyAuthMiddleware} is configured (Sec9). Absent on
-   * unauthenticated routers.
+   * unauthenticated routers. The router is the only writer: `dispatch`
+   * and `serve` drop a value that the caller puts here.
    */
   auth?: AuthContext;
   /**
@@ -253,40 +264,55 @@ export class RestRouter {
    */
   async dispatch(req: RestRequest): Promise<RestResponse> {
     const authorized = this.authorize(req);
-    if ('status' in authorized) return authorized;
-    if (req.body !== null && req.body !== undefined) {
+    if (!authorized.ok) return authorized.response;
+    // Check the copy that the handler gets: a getter on the caller's object can change.
+    const { body } = authorized.req;
+    if (body !== null && body !== undefined) {
       let bytes: number;
       try {
-        bytes = Buffer.byteLength(JSON.stringify(req.body));
+        bytes = Buffer.byteLength(JSON.stringify(body));
       } catch {
         return errorResponse(new HttpInputError(400, 'Invalid request body'));
       }
       if (bytes > this.maxBodyBytes) return errorResponse(new HttpInputError(413, 'Request body too large'));
     }
-    return this.dispatchRoutes(authorized);
+    return this.dispatchRoutes(authorized.req);
   }
 
   /**
    * Apply the pre-authentication budget, authentication and the accepted-
    * request limiter. Returns the request with `auth` attached, or the
-   * rejection response.
+   * rejection response, as a tagged result that no request field can forge.
    */
-  private authorize(req: RestRequest): RestRequest | RestResponse {
-    const client = req.clientAddress ? `addr:${clientBucket(req.clientAddress)}` : undefined;
+  private authorize(original: RestRequest): Authorization {
+    const req = snapshot(original);
+    if (req === undefined) return reject(errorResponse(new HttpInputError(400, 'Invalid request')));
+    const path = canonicalPath(req.path);
+    if (path instanceof HttpInputError) return reject(errorResponse(path));
+    const headers = normalizeHeaders(req.headers);
+    if (headers instanceof HttpInputError) return reject(errorResponse(headers));
+    if (req.clientAddress !== undefined && typeof req.clientAddress !== 'string') {
+      return reject(errorResponse(new HttpInputError(400, 'Invalid client address')));
+    }
+    // The router is the only writer of `auth`: a caller-supplied value must not choose the
+    // tenancy scope or the limiter bucket.
+    let checked: RestRequest = { ...req, path, headers };
+    delete checked.auth;
+    const client = checked.clientAddress ? `addr:${clientBucket(checked.clientAddress)}` : undefined;
     if (this.auth) {
-      const outcome = this.auth.authenticate(req);
+      const outcome = this.auth.authenticate(checked);
       if (!outcome.ok) {
-        if (outcome.response.status !== 401 || !this.preAuthLimiter || !client) return outcome.response;
+        if (outcome.response.status !== 401 || !this.preAuthLimiter || !client) return reject(outcome.response);
         const verdict = this.preAuthLimiter.check(client);
-        return verdict.allowed ? outcome.response : tooManyRequests(verdict.resetAt);
+        return reject(verdict.allowed ? outcome.response : tooManyRequests(verdict.resetAt));
       }
-      req = { ...req, auth: outcome.auth };
+      checked = { ...checked, auth: outcome.auth };
     }
     if (this.rateLimiter) {
-      const verdict = this.rateLimiter.check(req.auth ? `key:${req.auth.keyId}` : client ?? 'addr:unknown');
-      if (!verdict.allowed) return tooManyRequests(verdict.resetAt);
+      const verdict = this.rateLimiter.check(checked.auth ? `key:${checked.auth.keyId}` : client ?? 'addr:unknown');
+      if (!verdict.allowed) return reject(tooManyRequests(verdict.resetAt));
     }
-    return req;
+    return { ok: true, req: checked };
   }
 
   private async dispatchRoutes(req: RestRequest): Promise<RestResponse> {
@@ -298,8 +324,9 @@ export class RestRouter {
         const enriched: RestRequest = { ...req, params: { ...req.params, ...params } };
         return await route.handler(enriched, this.ctx);
       } catch (err) {
-        logger.error(`[RestRouter] ${route.method} ${route.pattern} threw:`, err);
-        return errorResponse(err);
+        const response = errorResponse(err);
+        logFailure(response, `[RestRouter] ${route.method} ${route.pattern} threw:`, err);
+        return response;
       }
     }
     return notFound();
@@ -342,6 +369,12 @@ export class RestRouter {
    * are unique across projects, a scoped key that creates an existing name
    * gets 409. A key without `projectIds`, and an unauthenticated router,
    * keep full access.
+   *
+   * **Security note.** The two 409 answers show that a hidden entity exists:
+   * a scoped `POST` of a name that another project holds, and a scoped
+   * `DELETE` of an entity with a relation to an entity the key cannot see.
+   * Names are unique across projects, so any answer other than 201 for a
+   * taken name reveals the name. Do not put secret data in entity names.
    */
   static withDefaults(ctx: ManagerContext, options?: RestRouterOptions): RestRouter {
     if (!options?.auth && !options?.allowUnauthenticated) {
@@ -506,33 +539,29 @@ export class RestRouter {
   async serve(req: IncomingMessage, res: ServerResponse): Promise<void> {
     try {
       const method = (req.method ?? 'GET').toUpperCase() as RestMethod;
-      const url = new URL(req.url ?? '/', 'http://localhost');
+      const target = splitTarget(req.url ?? '/');
       const query: Record<string, string> = Object.create(null);
-      for (const [k, v] of url.searchParams) query[k] = v;
-      const headers: Record<string, string> = {};
-      for (const [k, v] of Object.entries(req.headers)) {
-        if (typeof v === 'string') headers[k.toLowerCase()] = v;
-        else if (Array.isArray(v)) headers[k.toLowerCase()] = v.join(',');
-      }
-
+      // A repeated key is comma-joined, as the RestRequest.query contract says.
+      for (const [k, v] of new URLSearchParams(target.query)) query[k] = k in query ? `${query[k]},${v}` : v;
       const restReq: RestRequest = {
         method,
-        path: url.pathname,
+        path: target.path,
         params: {},
         query,
         body: null,
-        headers,
+        // The authorization step checks and lowercases the headers, as for dispatch.
+        headers: distinctHeaders(req) as Record<string, string>,
         clientAddress: req.socket?.remoteAddress,
       };
       // Reject unauthorized requests before buffering or parsing their body.
       let restRes: RestResponse;
       const authorized = this.authorize(restReq);
-      if ('status' in authorized) {
-        restRes = authorized;
+      if (!authorized.ok) {
+        restRes = authorized.response;
         res.setHeader('connection', 'close');
       } else {
-        authorized.body = await readJsonBody(req, headers, this.maxBodyBytes, this.bodyTimeoutMs);
-        restRes = await this.dispatchRoutes(authorized);
+        const body = await readJsonBody(req, authorized.req.headers, this.maxBodyBytes, this.bodyTimeoutMs);
+        restRes = await this.dispatchRoutes({ ...authorized.req, body });
       }
 
       res.statusCode = restRes.status;
@@ -548,9 +577,9 @@ export class RestRouter {
       }
       res.end(JSON.stringify(restRes.body));
     } catch (err) {
-      logger.error('[RestRouter.serve] unhandled error:', err);
+      const response = errorResponse(err);
+      logFailure(response, '[RestRouter.serve] request failed:', err);
       if (!res.headersSent) {
-        const response = errorResponse(err);
         res.statusCode = response.status;
         // A rejected body may be unread. Close after sending the response.
         res.setHeader('connection', 'close');
@@ -576,8 +605,7 @@ async function readJsonBody(
   if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) {
     throw new HttpInputError(413, 'Request body too large');
   }
-  const ctype = headers['content-type'] ?? '';
-  if (!ctype.includes('json')) return null;
+  if (!isJsonMediaType(headers['content-type'] ?? '')) return null;
   let timedOut = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
@@ -618,6 +646,20 @@ async function readJsonBody(
 }
 
 /**
+ * Whether a `Content-Type` value names JSON: the media type `application/json` or any
+ * `type/subtype+json`, compared without letter case, with parameters ignored.
+ *
+ * @param value - Header value.
+ * @returns `true` for a JSON media type.
+ */
+function isJsonMediaType(value: string): boolean {
+  const media = value.split(';', 1)[0]!.trim().toLowerCase();
+  const match = /^([a-z0-9!#$&^_.+-]+)\/([a-z0-9!#$&^_.+-]+)$/.exec(media);
+  if (!match) return false;
+  return media === 'application/json' || match[2]!.endsWith('+json');
+}
+
+/**
  * Match a request path against a pattern. Returns the extracted
  * params on success, `null` on miss. Patterns use `:name` segments.
  */
@@ -630,17 +672,155 @@ function matchPath(pattern: string, path: string): Record<string, string> | null
   for (let i = 0; i < patternParts.length; i++) {
     const pat = patternParts[i]!;
     const seg = pathParts[i]!;
+    // The path is canonical (see canonicalPath), so each segment decodes without error.
+    const value = decodeURIComponent(seg);
     if (pat.startsWith(':')) {
-      try {
-        params[pat.slice(1)] = decodeURIComponent(seg);
-      } catch {
-        throw new HttpInputError(400, 'Invalid URL encoding');
-      }
-    } else if (pat !== seg) {
+      params[pat.slice(1)] = value;
+    } else if (pat !== value) {
       return null;
     }
   }
   return params;
+}
+
+/** Headers that carry a credential: a repeated value is refused, never merged or picked. */
+const CREDENTIAL_HEADERS: ReadonlySet<string> = new Set(['authorization', 'x-api-key']);
+
+/**
+ * Lowercase the header names and check the values. Missing headers count as none.
+ *
+ * @param raw - Headers as received.
+ * @returns Headers with lowercase keys, or the 400 error to answer.
+ */
+function normalizeHeaders(raw: unknown): Record<string, string> | HttpInputError {
+  const out: Record<string, string> = Object.create(null);
+  if (raw === undefined || raw === null) return out;
+  const invalid = new HttpInputError(400, 'Invalid request header');
+  if (typeof raw !== 'object' || Array.isArray(raw)) return invalid;
+  for (const [key, value] of Object.entries(raw)) {
+    if (value === undefined) continue;
+    const name = key.toLowerCase();
+    const credential = CREDENTIAL_HEADERS.has(name);
+    let text: string;
+    if (typeof value === 'string') text = value;
+    else if (!credential && Array.isArray(value) && value.every((v) => typeof v === 'string')) text = value.join(', ');
+    else return invalid;
+    if (name in out) {
+      if (credential) return invalid;
+      out[name] = `${out[name]}, ${text}`;
+    } else {
+      out[name] = text;
+    }
+  }
+  return out;
+}
+
+/**
+ * Headers of an incoming message with each copy of a repeated header kept. Node keeps only the
+ * first `Authorization` and joins a repeated `X-Api-Key` into one value, so the router reads the raw
+ * header list. A message without a raw list gives its `headers` object.
+ *
+ * @param req - Incoming message.
+ * @returns Header values: a string, or an array for a repeated header.
+ */
+function distinctHeaders(req: IncomingMessage): Record<string, string | string[]> {
+  const raw = req.rawHeaders;
+  if (!Array.isArray(raw) || raw.length === 0) return req.headers as Record<string, string | string[]>;
+  const out: Record<string, string | string[]> = Object.create(null);
+  for (let i = 0; i + 1 < raw.length; i += 2) {
+    const name = raw[i]!.toLowerCase();
+    const value = raw[i + 1]!;
+    const prev = out[name];
+    out[name] = prev === undefined ? value : Array.isArray(prev) ? [...prev, value] : [prev, value];
+  }
+  return out;
+}
+
+/** Fields of a request that the router reads; each is read once, also from a prototype. */
+const REQUEST_FIELDS = ['method', 'path', 'params', 'query', 'body', 'headers', 'clientAddress'] as const;
+
+/**
+ * Copy a request to a plain object, reading each field once, so that a getter cannot give the
+ * checks one value and the handler another. Other own fields are kept.
+ *
+ * @param req - Request as received.
+ * @returns The copy, or `undefined` when reading the request throws.
+ */
+function snapshot(req: RestRequest): RestRequest | undefined {
+  try {
+    const copy: Record<string, unknown> = { ...req };
+    for (const field of REQUEST_FIELDS) copy[field] = Object.prototype.hasOwnProperty.call(copy, field) ? copy[field] : req[field];
+    return copy as unknown as RestRequest;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Outcome of the router's authorization step. */
+type Authorization = { ok: true; req: RestRequest } | { ok: false; response: RestResponse };
+
+function reject(response: RestResponse): Authorization {
+  return { ok: false, response };
+}
+
+/** Characters that `encodeURIComponent` escapes but a path segment may hold literally (RFC 3986 pchar). */
+const SEGMENT_LITERALS = /%(24|26|2B|2C|3B|3D|3A|40)/g;
+
+/**
+ * Canonical form of a request path. The router computes it once, before authentication, and gives
+ * the same value to the scope mapping, `onReject`, the route matcher and the handler, so the
+ * three can never disagree about which route a request reaches.
+ *
+ * Rule: the path starts with `/` and holds no `?` or `#`. Empty segments are dropped (repeated
+ * and trailing slashes collapse). Each segment is percent-decoded and encoded again in one
+ * spelling, so `%61` becomes `a` and an encoded slash stays `%2F` inside its segment. A segment
+ * that decodes to `.` or `..` is refused, because the router does not resolve dot segments.
+ * Letter case is kept: route matching is case-sensitive, so a scope mapping must compare
+ * case-sensitively as well.
+ *
+ * @param raw - Path as received.
+ * @returns The canonical path, or the 400 error to answer.
+ */
+function canonicalPath(raw: unknown): string | HttpInputError {
+  if (typeof raw !== 'string' || !raw.startsWith('/') || /[?#]/.test(raw)) {
+    return new HttpInputError(400, 'Invalid request path');
+  }
+  const segments: string[] = [];
+  for (const segment of raw.split('/')) {
+    if (segment === '') continue;
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(segment);
+    } catch {
+      return new HttpInputError(400, 'Invalid URL encoding');
+    }
+    if (decoded === '.' || decoded === '..') return new HttpInputError(400, 'Invalid request path');
+    segments.push(encodeURIComponent(decoded).replace(SEGMENT_LITERALS, (m) => decodeURIComponent(m)));
+  }
+  return `/${segments.join('/')}`;
+}
+
+/**
+ * Split an HTTP request target into its path and query string without resolving it. An
+ * absolute-form target (`http://host/path`) keeps only its path and query. A target that is
+ * neither gives a path that {@link canonicalPath} refuses.
+ *
+ * @param target - `IncomingMessage.url`.
+ * @returns The raw path and the query string (without `?`).
+ */
+function splitTarget(target: string): { path: string; query: string } {
+  let rest = target;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(rest)) {
+    // The authority ends at the first `/`, `?` or `#` (RFC 3986); what follows is the path.
+    const after = rest.indexOf('//') + 2;
+    const end = rest.slice(after).search(/[/?#]/);
+    rest = end < 0 ? '/' : rest.slice(after + end);
+    if (!rest.startsWith('/')) rest = `/${rest}`;
+  }
+  const hash = rest.indexOf('#');
+  if (hash >= 0) rest = rest.slice(0, hash);
+  const q = rest.indexOf('?');
+  return q < 0 ? { path: rest, query: '' } : { path: rest.slice(0, q), query: rest.slice(q + 1) };
 }
 
 class HttpInputError extends Error {
@@ -717,6 +897,12 @@ function clientBucket(address: string): string {
     return [groups[6]! >> 8, groups[6]! & 255, groups[7]! >> 8, groups[7]! & 255].join('.');
   }
   return `${groups.slice(0, 4).map((g) => g.toString(16)).join(':')}::/64`;
+}
+
+/** Log a failed request: error level for a 5xx, warn level for an expected 4xx. */
+function logFailure(response: RestResponse, message: string, err: unknown): void {
+  if (response.status >= 500) logger.error(message, err);
+  else logger.warn(message, err);
 }
 
 function notFound(): RestResponse {
