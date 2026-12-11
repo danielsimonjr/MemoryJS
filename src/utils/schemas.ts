@@ -10,6 +10,7 @@
 import { z, type ZodSchema } from './schema.js';
 import { IMPORTANCE_RANGE } from './constants.js';
 import { ValidationError } from './errors.js';
+import { contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH } from './prospectiveFireCap.js';
 
 // ==================== Constants ====================
 
@@ -213,7 +214,10 @@ export const CreateEntitySchema = z.object({
   lifecycle: prospectiveLifecycleSchema.optional(),
   maxFireCount: z.number().int().min(1).optional(),
   cancelOnEvent: triggerConditionSchema.optional(),
-}).strict();
+}).strict().refine(entity => !contradictsFireCap(entity.lifecycle, entity.maxFireCount), {
+  message: FIRE_COUNT_CAP_MESSAGE,
+  path: FIRE_COUNT_CAP_PATH,
+});
 
 /**
  * Entity update input schema.

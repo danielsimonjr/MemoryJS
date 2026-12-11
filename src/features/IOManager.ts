@@ -21,6 +21,7 @@ import { BackupManager } from './BackupManager.js';
 import { EntitySchema, CreateEntitySchema, RelationSchema, type SafeParseSchema } from '../utils/schemas.js';
 import { OPTIONAL_PERSISTED_ENTITY_FIELDS } from '../core/persistedEntityFields.js';
 import { setOwnValue } from '../utils/ownValue.js';
+import { contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH } from '../utils/prospectiveFireCap.js';
 import {
   CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, newerFormatWarning,
   csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy,
@@ -424,6 +425,12 @@ function readJsonEntity(raw: unknown, index: number, errors: string[], warnings:
       return undefined;
     }
     setOwnValue(entity as unknown as Record<string, unknown>, key, checked ? checked.data : source[key]);
+  }
+  // Each stored field passed its own schema above; the count and the cap of one intention are checked together here.
+  const { lifecycle, maxFireCount } = entity as unknown as { lifecycle?: { status: string; fireCount: number }; maxFireCount?: number };
+  if (contradictsFireCap(lifecycle, maxFireCount)) {
+    errors.push(`${label}: ${FIRE_COUNT_CAP_PATH.join('.')}: ${FIRE_COUNT_CAP_MESSAGE}`);
+    return undefined;
   }
   for (const key of unknown) warnings.push(`${label}: unknown field "${key}" ignored`);
   return entity;

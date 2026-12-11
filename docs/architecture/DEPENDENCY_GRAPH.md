@@ -46,7 +46,7 @@ The codebase is organized into the following modules:
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 59 files
+- **utils**: 60 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **437** of 437 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -5504,6 +5504,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/schemas.js` | `EntitySchema, CreateEntitySchema, RelationSchema, SafeParseSchema` | Import |
 | `../core/persistedEntityFields.js` | `OPTIONAL_PERSISTED_ENTITY_FIELDS` | Import |
 | `../utils/ownValue.js` | `setOwnValue` | Import |
+| `../utils/prospectiveFireCap.js` | `contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH` | Import |
 | `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, newerFormatWarning, csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy` | Import |
 | `./markdownText.js` | `mdCode, mdText` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
@@ -7732,6 +7733,14 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/prospectiveFireCap.ts` - The rule that ties the `fireCount` of a prospective intention to its `maxFireCount`.
+
+**Exports:**
+- Functions: `contradictsFireCap`
+- Constants: `FIRE_COUNT_CAP_MESSAGE`, `FIRE_COUNT_CAP_PATH`
+
+---
+
 ### `src/utils/relationHelpers.ts` - Relation Helper Utilities
 
 **Internal Dependencies:**
@@ -7776,6 +7785,7 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `./schema.js` | `z, ZodSchema` | Import |
 | `./constants.js` | `IMPORTANCE_RANGE` | Import |
 | `./errors.js` | `ValidationError` | Import |
+| `./prospectiveFireCap.js` | `contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH` | Import |
 
 **Exports:**
 - Interfaces: `ValidationResult`, `SafeParseFailure`, `SafeParseSchema`
@@ -7969,10 +7979,10 @@ Reachable from a root: **436** of 436 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/context/SearchFacade` | 25 files | 1 file |
 | `src/agent/learning/types` | 5 files | 20 files |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
+| `src/features/IOManager` | 21 files | 4 files |
 | `src/agent/ContextWindowManager` | 19 files | 5 files |
 | `src/agent/learning/LearningTrace` | 13 files | 11 files |
 | `src/cli/formatters` | 4 files | 20 files |
-| `src/features/IOManager` | 20 files | 4 files |
 | `src/utils/envConfig` | 1 file | 22 files |
 | `src/agent/skills/SkillManager` | 13 files | 9 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
@@ -8140,7 +8150,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...49 more]
+        N94[...50 more]
     end
 
     subgraph Workers
@@ -8231,21 +8241,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 436 |
+| Total TypeScript Files | 437 |
 | Total Modules | 12 |
-| Total Lines of Code | 138490 |
-| Total Exports | 3160 |
+| Total Lines of Code | 138534 |
+| Total Exports | 3163 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 883 |
-| Total Functions | 755 |
+| Total Functions | 756 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 823 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 436 |
+| Reachable Files | 437 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

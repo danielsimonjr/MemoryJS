@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 436,
+    "totalFiles": 437,
     "totalModules": 12,
-    "totalExports": 3160
+    "totalExports": 3163
   },
   "entryPoints": [
     {
@@ -21254,6 +21254,14 @@
             ]
           },
           {
+            "file": "../utils/prospectiveFireCap.js",
+            "imports": [
+              "contradictsFireCap",
+              "FIRE_COUNT_CAP_MESSAGE",
+              "FIRE_COUNT_CAP_PATH"
+            ]
+          },
+          {
             "file": "./csvFormat.js",
             "imports": [
               "CSV_ENTITY_HEADER",
@@ -30878,6 +30886,24 @@
           "escapePromptData"
         ]
       },
+      "src/utils/prospectiveFireCap.ts": {
+        "description": "The rule that ties the `fireCount` of a prospective intention to its `maxFireCount`.",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [],
+        "exports": [
+          "FIRE_COUNT_CAP_MESSAGE",
+          "FIRE_COUNT_CAP_PATH",
+          "contradictsFireCap"
+        ],
+        "functions": [
+          "contradictsFireCap"
+        ],
+        "constants": [
+          "FIRE_COUNT_CAP_MESSAGE",
+          "FIRE_COUNT_CAP_PATH"
+        ]
+      },
       "src/utils/relationHelpers.ts": {
         "description": "Relation Helper Utilities",
         "externalDependencies": [],
@@ -31019,6 +31045,14 @@
             "file": "./errors.js",
             "imports": [
               "ValidationError"
+            ]
+          },
+          {
+            "file": "./prospectiveFireCap.js",
+            "imports": [
+              "contradictsFireCap",
+              "FIRE_COUNT_CAP_MESSAGE",
+              "FIRE_COUNT_CAP_PATH"
             ]
           }
         ],
@@ -32120,6 +32154,7 @@
           "src/utils/parallelUtils.ts",
           "src/utils/postingIndex.ts",
           "src/utils/promptData.ts",
+          "src/utils/prospectiveFireCap.ts",
           "src/utils/relationHelpers.ts",
           "src/utils/relationValidation.ts",
           "src/utils/schema.ts",
@@ -32152,28 +32187,28 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 436,
+    "reachableCount": 437,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 436,
+    "totalTypeScriptFiles": 437,
     "totalModules": 12,
-    "totalLinesOfCode": 138490,
-    "totalExports": 3160,
+    "totalLinesOfCode": 138534,
+    "totalExports": 3163,
     "totalClasses": 311,
     "totalInterfaces": 883,
-    "totalFunctions": 755,
+    "totalFunctions": 756,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 221,
+    "totalConstants": 223,
     "totalReExports": 1867,
     "totalTypeOnlyImports": 823,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
     "entryRoots": 4,
-    "reachableFiles": 436,
+    "reachableFiles": 437,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,

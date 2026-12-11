@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1169,
+  "totalFiles": 1171,
   "byDisposition": {
-    "reachable": 432,
+    "reachable": 433,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 700,
+    "test": 701,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 436,
-    "tests": 700,
+    "src": 437,
+    "tests": 701,
     "tools": 10,
     "config": 3
   },
@@ -2153,7 +2153,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1725
+      "loc": 1732
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -3073,6 +3073,13 @@
       "loc": 23
     },
     {
+      "file": "src/utils/prospectiveFireCap.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 33
+    },
+    {
       "file": "src/utils/relationHelpers.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
@@ -3105,7 +3112,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 922
+      "loc": 926
     },
     {
       "file": "src/utils/SchemaValidator.ts",
@@ -6550,6 +6557,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 197
+    },
+    {
+      "file": "tests/unit/features/IOManager.prospectiveRoundTrip.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 163
     },
     {
       "file": "tests/unit/features/IOManager.rdf-export.test.ts",
