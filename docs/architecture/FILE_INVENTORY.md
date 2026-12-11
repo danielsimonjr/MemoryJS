@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1199
+**Total files**: 1202
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 724 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 727 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 12 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1199** | |
+| **Total** | **1202** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 3 |
 | `examples` | 15 |
 | `src` | 440 |
-| `tests` | 724 |
+| `tests` | 727 |
 | `tools` | 12 |
 
 ## All files
@@ -302,7 +302,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/entityCreateChecks.ts` | src | reachable | 195 |
 | `src/core/EntityManager.ts` | src | reachable | 1556 |
 | `src/core/EntityStateMachine.ts` | src | reachable | 104 |
-| `src/core/governedStorage.ts` | src | reachable | 692 |
+| `src/core/governedStorage.ts` | src | reachable | 746 |
 | `src/core/GraphEventEmitter.ts` | src | reachable | 427 |
 | `src/core/GraphStorage.ts` | src | reachable | 1981 |
 | `src/core/GraphTraversal.ts` | src | reachable | 1461 |
@@ -506,6 +506,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/examples/examples.test.ts` | tests | test | 254 |
 | `tests/file-path.test.ts` | tests | test | 235 |
 | `tests/helpers/__tests__/mockStorage.test.ts` | tests | test | 101 |
+| `tests/helpers/governedPostgresChecks.ts` | tests | test | 137 |
 | `tests/helpers/mockStorage.ts` | tests | test | 129 |
 | `tests/helpers/postgresTestDatabase.ts` | tests | test | 118 |
 | `tests/helpers/slowTest.ts` | tests | test | 25 |
@@ -524,6 +525,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/integration/hybrid-search.test.ts` | tests | test | 332 |
 | `tests/integration/MemoryEngineStorage.test.ts` | tests | test | 182 |
 | `tests/integration/operation-progress.test.ts` | tests | test | 270 |
+| `tests/integration/postgres-governed.integration.test.ts` | tests | test | 35 |
 | `tests/integration/postgres-resilience.integration.test.ts` | tests | test | 242 |
 | `tests/integration/postgres-roundtrip.integration.test.ts` | tests | test | 550 |
 | `tests/integration/postgres-schema.integration.test.ts` | tests | test | 309 |
@@ -867,6 +869,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/governance-actor.test.ts` | tests | test | 88 |
 | `tests/unit/core/governed-read-guard.test.ts` | tests | test | 174 |
 | `tests/unit/core/governed-storage-doors.test.ts` | tests | test | 133 |
+| `tests/unit/core/governed-view-surface.test.ts` | tests | test | 129 |
 | `tests/unit/core/GraphEventEmitter.observation.test.ts` | tests | test | 78 |
 | `tests/unit/core/GraphEventEmitter.payload.test.ts` | tests | test | 99 |
 | `tests/unit/core/GraphEventEmitter.test.ts` | tests | test | 519 |
@@ -910,7 +913,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/ObservationManager.test.ts` | tests | test | 386 |
 | `tests/unit/core/ObservationStore.test.ts` | tests | test | 95 |
 | `tests/unit/core/optimistic-concurrency.test.ts` | tests | test | 133 |
-| `tests/unit/core/PostgreSQLStorage.test.ts` | tests | test | 693 |
+| `tests/unit/core/PostgreSQLStorage.test.ts` | tests | test | 703 |
 | `tests/unit/core/rebuild-native.test.ts` | tests | test | 53 |
 | `tests/unit/core/recursa-record-persistence.test.ts` | tests | test | 98 |
 | `tests/unit/core/RefIndex.test.ts` | tests | test | 634 |

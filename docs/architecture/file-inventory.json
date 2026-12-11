@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1199,
+  "totalFiles": 1202,
   "byDisposition": {
     "reachable": 436,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 724,
+    "test": 727,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 440,
-    "tests": 724,
+    "tests": 727,
     "tools": 12,
     "config": 3
   },
@@ -1852,7 +1852,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 692
+      "loc": 746
     },
     {
       "file": "src/core/GraphEventEmitter.ts",
@@ -3276,6 +3276,13 @@
       "loc": 101
     },
     {
+      "file": "tests/helpers/governedPostgresChecks.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 137
+    },
+    {
       "file": "tests/helpers/mockStorage.ts",
       "package": "(root)",
       "area": "tests",
@@ -3400,6 +3407,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 270
+    },
+    {
+      "file": "tests/integration/postgres-governed.integration.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 35
     },
     {
       "file": "tests/integration/postgres-resilience.integration.test.ts",
@@ -5803,6 +5817,13 @@
       "loc": 133
     },
     {
+      "file": "tests/unit/core/governed-view-surface.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 129
+    },
+    {
       "file": "tests/unit/core/GraphEventEmitter.observation.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6108,7 +6129,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 693
+      "loc": 703
     },
     {
       "file": "tests/unit/core/rebuild-native.test.ts",

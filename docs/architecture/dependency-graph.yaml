@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 440
   totalModules: 12
-  totalExports: 3204
+  totalExports: 3206
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -13608,6 +13608,8 @@ modules:
             - GovernanceActor
             - GovernanceWriteContext
       exports:
+        - GOVERNED_VIEW_INTERCEPTED
+        - GOVERNED_VIEW_FORWARDED
         - withGovernanceActor
         - systemWriter
         - governStorage
@@ -13629,6 +13631,9 @@ modules:
         - preflightGovernedWrites
         - partitionGovernedDeletes
         - bindCallerActor
+      constants:
+        - GOVERNED_VIEW_INTERCEPTED
+        - GOVERNED_VIEW_FORWARDED
     src/core/index.ts:
       description: Core Module Barrel Export
       externalDependencies: []
@@ -23062,14 +23067,14 @@ reachability:
 statistics:
   totalTypeScriptFiles: 440
   totalModules: 12
-  totalLinesOfCode: 140424
-  totalExports: 3204
+  totalLinesOfCode: 140478
+  totalExports: 3206
   totalClasses: 311
   totalInterfaces: 888
   totalFunctions: 785
   totalTypeGuards: 54
   totalEnums: 4
-  totalConstants: 232
+  totalConstants: 234
   totalReExports: 1870
   totalTypeOnlyImports: 827
   runtimeCircularDeps: 0

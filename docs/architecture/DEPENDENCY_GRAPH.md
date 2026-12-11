@@ -5215,6 +5215,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 - Interfaces: `GovernedWritePlan`
 - Types: `GovernanceHooksSource`
 - Functions: `withGovernanceActor`, `systemWriter`, `governStorage`, `asSystemWriter`, `asRollbackWriter`, `accessStatisticsStorage`, `preflightGovernedWrites`, `partitionGovernedDeletes`, `bindCallerActor`
+- Constants: `GOVERNED_VIEW_INTERCEPTED`, `GOVERNED_VIEW_FORWARDED`
 
 ---
 
@@ -8345,8 +8346,8 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 440 |
 | Total Modules | 12 |
-| Total Lines of Code | 140424 |
-| Total Exports | 3204 |
+| Total Lines of Code | 140478 |
+| Total Exports | 3206 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |
 | Total Interfaces | 888 |
