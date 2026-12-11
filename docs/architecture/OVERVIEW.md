@@ -281,16 +281,16 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1211 | repo-tools map |
-| totalLinesOfCode | 341801 | repo-tools map |
-| totalExports | 4554 | repo-tools map |
-| totalTypeOnlyImports | 1400 | repo-tools map |
+| totalSourceFiles | 1213 | repo-tools map |
+| totalLinesOfCode | 342437 | repo-tools map |
+| totalExports | 4561 | repo-tools map |
+| totalTypeOnlyImports | 1406 | repo-tools map |
 | totalModules | 7 | repo-tools map |
 | entryRoots | 13 | repo-tools map |
 | reachableFiles | 439 | repo-tools map |
 | dormantFiles | 0 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |
-| typeOnlyCircularDeps | 51 | repo-tools map |
+| typeOnlyCircularDeps | 56 | repo-tools map |
 
 The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 

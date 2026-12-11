@@ -516,6 +516,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | Module | Import |
 |--------|--------|
 | `crypto` | `createHash` |
+| `util` | `isDeepStrictEqual` |
 
 **Internal Dependencies:**
 | File | Imports | Type |
@@ -5195,16 +5196,18 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports | Type |
 |------|---------|------|
 | `../types/index.js` | `Entity, IGraphStorage, KnowledgeGraph, Relation, ReadonlyKnowledgeGraph` | Import (type-only) |
+| `../types/index.js` | `GraphEvent` | Import (type-only) |
+| `../types/index.js` | `IGraphEventEmitter` | Import (type-only) |
 | `./EntityManager.js` | `fireGovernanceAudits, preflightGovernanceUpdate, preflightGovernedGraphMutation, GovernanceAuditEvent, GovernanceHooks` | Import |
 | `./entityCreateChecks.js` | `assertCreateAllowed` | Import |
-| `../utils/graphCopy.js` | `deepFreeze` | Import |
+| `../utils/graphCopy.js` | `frozenCopy` | Import |
 | `../utils/errors.js` | `ValidationError` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError, SYSTEM_WRITER_PREFIX, GovernanceActor, GovernanceWriteContext` | Import |
 
 **Exports:**
 - Interfaces: `GovernedWritePlan`
 - Types: `GovernanceHooksSource`
-- Functions: `withGovernanceActor`, `systemWriter`, `governStorage`, `asSystemWriter`, `asRollbackWriter`, `accessStatisticsStorage`, `preflightGovernedWrites`, `partitionGovernedDeletes`
+- Functions: `withGovernanceActor`, `systemWriter`, `governStorage`, `asSystemWriter`, `asRollbackWriter`, `accessStatisticsStorage`, `preflightGovernedWrites`, `partitionGovernedDeletes`, `bindCallerActor`
 
 ---
 
@@ -5556,7 +5559,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/features/IOManager.ts` - Raw text of the first GraphML `<data key="...">` element in one node or edge body (no entity decoding).
+### `src/features/IOManager.ts` - `includeRestricted: true` lets an export write restricted entities (`isRestricted`) into a format whose readers can
 
 **Node.js Built-in Dependencies:**
 | Module | Import |
@@ -5570,6 +5573,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../core/EntityManager.js` | `EntityManager, fireGovernanceAudits, preflightGovernedGraphMutation, GovernanceHooks` | Import |
 | `../core/RelationManager.js` | `RelationManager` | Import |
+| `../core/governedStorage.js` | `bindCallerActor` | Import |
 | `../utils/errors.js` | `FileOperationError` | Import |
 | `../utils/index.js` | `compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress, validateFilePath, sanitizeObject, formatZodErrors` | Import |
 | `../utils/entityUtils.js` | `escapeRegExp, unescapeCsvFormula` | Import |
@@ -5579,7 +5583,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../core/persistedEntityFields.js` | `OPTIONAL_PERSISTED_ENTITY_FIELDS` | Import |
 | `../utils/ownValue.js` | `setOwnValue` | Import |
 | `../utils/prospectiveFireCap.js` | `contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH` | Import |
-| `./csvFormat.js` | `ACCESS_CONTROL_FIELDS, ACCESS_CONTROL_LIST_FIELDS, ACCESS_CONTROL_VERSION, CSV_ENTITY_HEADER, CSV_ENTITY_HEADER_V2, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, LIST_ESCAPE_VERSION, accessControlText, newerFormatWarning, AccessControlField, csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy` | Import |
+| `./csvFormat.js` | `ACCESS_CONTROL_FIELDS, ACCESS_CONTROL_LIST_FIELDS, ACCESS_CONTROL_VERSION, CSV_ENTITY_HEADER, CSV_ENTITY_HEADER_V2, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, LIST_ESCAPE_VERSION, accessControlText, accessControlValueError, assertExportable, newerFormatWarning, AccessControlField, csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy` | Import |
 | `./markdownText.js` | `mdCode, mdText` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `durableWriteFile` | Import |
@@ -5591,7 +5595,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Classes: `IOManager`
-- Interfaces: `PiiRedactionOption`, `IngestInput`, `IngestTokenUsage`, `IngestProduced`, `IngestValidationFeedback`, `IngestOptions`, `IngestResult`, `BackupMetadata`, `BackupInfo`, `SplitOptions`, `SplitResult`, `VisualizeOptions`, `IOManagerOptions`
+- Interfaces: `PiiRedactionOption`, `RestrictedExportOption`, `IngestInput`, `IngestTokenUsage`, `IngestProduced`, `IngestValidationFeedback`, `IngestOptions`, `IngestResult`, `BackupMetadata`, `BackupInfo`, `SplitOptions`, `SplitResult`, `VisualizeOptions`, `IOManagerOptions`
 - Types: `ExportFormat`, `ImportFormat`, `MergeStrategy`, `IngestMode`
 - Functions: `readGraphMlDataValue`
 - Constants: `INGEST_DERIVED_FROM_RELATION`, `INGEST_MANIFEST_ENTITY_TYPE`, `INGEST_CHUNK_PREFIX`
@@ -5668,7 +5672,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/types.js` | `Entity, ReadonlyKnowledgeGraph, LongRunningOperationOptions` | Import (type-only) |
 | `../utils/index.js` | `checkCancellation, createProgressReporter, createProgress, validateFilePath` | Import |
 | `../utils/entityUtils.js` | `escapeCsvCell` | Import |
-| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_RELATION_HEADER, csvEntityRow, csvRelationRow` | Import |
+| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_RELATION_HEADER, assertExportable, csvEntityRow, csvRelationRow` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `restrictSensitiveFilePermissions` | Import |
 
@@ -5773,6 +5777,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./AmrWriter.js` | `checkAmrWritePath, checkFileText, writeAmrFiles, AmrFileText` | Import |
 | `./GitRunner.js` | `GitRunner` | Import (type-only) |
 | `./SecretScanner.js` | `loadSecretPatterns, scanForSecrets, SecretPattern` | Import |
+| `../csvFormat.js` | `isRestricted` | Import |
 
 **Exports:**
 - Interfaces: `AmrSyncOptions`, `AmrSyncDefaults`, `AmrFileReport`, `AmrExportReport`, `AmrImportEntity`, `AmrImportReport`, `AmrImportOptions`
@@ -5875,11 +5880,12 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../types/index.js` | `Entity, Relation` | Import (type-only) |
 | `../utils/entityUtils.js` | `escapeCsvCell` | Import |
+| `../utils/errors.js` | `ValidationError` | Import |
 
 **Exports:**
 - Types: `AccessControlField`
-- Functions: `csvEntityRow`, `accessControlText`, `csvRelationRow`, `joinList`, `splitList`
-- Constants: `FORMAT_VERSION`, `LIST_ESCAPE_VERSION`, `ACCESS_CONTROL_VERSION`, `ACCESS_CONTROL_FIELDS`, `ACCESS_CONTROL_LIST_FIELDS`, `CSV_FORMAT_MARKER`, `CSV_FORMAT_MARKER_PATTERN`, `GRAPHML_FORMAT_KEY`, `GRAPHML_FORMAT_NAME`, `newerFormatWarning`, `CSV_ENTITY_HEADER_V2`, `CSV_ENTITY_HEADER`, `CSV_RELATION_HEADER`, `splitListLegacy`
+- Functions: `csvEntityRow`, `accessControlValueError`, `isRestricted`, `assertExportable`, `accessControlText`, `csvRelationRow`, `joinList`, `splitList`
+- Constants: `FORMAT_VERSION`, `LIST_ESCAPE_VERSION`, `ACCESS_CONTROL_VERSION`, `ACCESS_CONTROL_FIELDS`, `ACCESS_CONTROL_LIST_FIELDS`, `CSV_FORMAT_MARKER`, `CSV_FORMAT_MARKER_PATTERN`, `GRAPHML_FORMAT_KEY`, `GRAPHML_FORMAT_NAME`, `newerFormatWarning`, `CSV_ENTITY_HEADER_V2`, `CSV_ENTITY_HEADER`, `CSV_RELATION_HEADER`, `VISIBILITY_LEVELS`, `splitListLegacy`
 
 ---
 
@@ -7629,7 +7635,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ownValue.js` | `setOwnValue` | Import |
 
 **Exports:**
-- Functions: `deepCopyPlain`, `deepFreeze`, `isReadViewGuardEnabled`, `borrowGraphView`
+- Functions: `deepCopyPlain`, `deepFreeze`, `frozenCopy`, `isReadViewGuardEnabled`, `borrowGraphView`
 
 ---
 
@@ -8033,7 +8039,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/GraphStorage` | 18 files | 47 files |
 | `src/core/EntityManager` | 13 files | 51 files |
 | `src/utils/index` | 37 files | 27 files |
-| `src/utils/errors` | 0 files | 54 files |
+| `src/utils/errors` | 0 files | 55 files |
 | `src/core/ManagerContext` | 40 files | 12 files |
 | `src/search/index` | 51 files | 1 file |
 | `src/utils/logger` | 0 files | 41 files |
@@ -8052,9 +8058,9 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/cli/commands/index` | 26 files | 1 file |
 | `src/core/RelationManager` | 9 files | 18 files |
 | `src/core/context/SearchFacade` | 25 files | 1 file |
+| `src/features/IOManager` | 22 files | 4 files |
 | `src/agent/learning/types` | 5 files | 20 files |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
-| `src/features/IOManager` | 21 files | 4 files |
 | `src/agent/ContextWindowManager` | 19 files | 5 files |
 | `src/agent/learning/LearningTrace` | 13 files | 11 files |
 | `src/cli/formatters` | 4 files | 20 files |
@@ -8088,7 +8094,7 @@ These components close only through type imports and are safe (erased at runtime
 - 4 files: src/agent/learning/RecursiveChildren.ts, src/agent/learning/RecursiveDrive.ts, src/agent/learning/RecursiveLearner.ts, src/agent/learning/RecursiveMerge.ts. Shortest cycle: src/agent/learning/RecursiveChildren.ts -> src/agent/learning/RecursiveLearner.ts -> src/agent/learning/RecursiveChildren.ts
 - 2 files: src/agent/procedural/graph/ProceduralGraphSession.ts, src/agent/procedural/graph/ProceduralGuidance.ts. Shortest cycle: src/agent/procedural/graph/ProceduralGraphSession.ts -> src/agent/procedural/graph/ProceduralGuidance.ts -> src/agent/procedural/graph/ProceduralGraphSession.ts
 - 6 files: src/agent/procedural/graph/backing/IProceduralGraphBacking.ts, src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts, src/agent/procedural/graph/backing/JsonlProceduralGraphBacking.ts, src/agent/procedural/graph/backing/LockedProceduralGraphBacking.ts, src/agent/procedural/graph/backing/ProceduralGraphState.ts, src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts. Shortest cycle: src/agent/procedural/graph/backing/IProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-- 10 files: src/agent/skills/SkillManager.ts, src/agent/skills/SkillPublisher.ts, src/core/EntityManager.ts, src/core/GraphStorage.ts, src/core/RelationManager.ts, src/core/TransactionManager.ts, src/core/entityCreateChecks.ts, src/features/BackupManager.ts, src/features/GovernanceManager.ts, src/features/IOManager.ts. Shortest cycle: src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/core/GraphStorage.ts
+- 11 files: src/agent/skills/SkillManager.ts, src/agent/skills/SkillPublisher.ts, src/core/EntityManager.ts, src/core/GraphStorage.ts, src/core/RelationManager.ts, src/core/TransactionManager.ts, src/core/entityCreateChecks.ts, src/core/governedStorage.ts, src/features/BackupManager.ts, src/features/GovernanceManager.ts, src/features/IOManager.ts. Shortest cycle: src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/core/GraphStorage.ts
 - 3 files: src/types/agent-memory.ts, src/types/learning.ts, src/types/skills.ts. Shortest cycle: src/types/agent-memory.ts -> src/types/learning.ts -> src/types/agent-memory.ts
 
 ---
@@ -8316,15 +8322,15 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 439 |
 | Total Modules | 12 |
-| Total Lines of Code | 139957 |
-| Total Exports | 3193 |
+| Total Lines of Code | 140213 |
+| Total Exports | 3199 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |
-| Total Interfaces | 887 |
-| Total Functions | 776 |
-| Total Type Guards | 52 |
+| Total Interfaces | 888 |
+| Total Functions | 781 |
+| Total Type Guards | 53 |
 | Total Enums | 4 |
-| Type-only Imports | 825 |
+| Type-only Imports | 827 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 9 |
 | Entry/Build Roots | 4 |

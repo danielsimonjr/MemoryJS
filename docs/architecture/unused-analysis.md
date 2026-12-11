@@ -10,9 +10,9 @@
 - **Dormant files** (runtime code on disk, unreachable from any entry/build root): 0
   - **Orphaned (reachable from nothing — delete/wire candidates)**: 0
   - **Test-only (exercised by a test, ships nothing)**: 0
-- **Potentially unused exports**: 190
+- **Potentially unused exports**: 192
   - **Unreferenced anywhere (deletion candidates)**: 5
-  - **Referenced in-module (type contracts / helpers backing live exports)**: 185
+  - **Referenced in-module (type contracts / helpers backing live exports)**: 187
 
 Seeded reachability roots (4):
 
@@ -369,6 +369,7 @@ support exports that ARE used, so they cannot be deleted in isolation.
 
 ### `src/features/IOManager.ts`
 
+- `RestrictedExportOption` (interface) — 4 in-file refs
 - `IngestTokenUsage` (interface) — 2 in-file refs
 - `IngestValidationFeedback` (interface) — 2 in-file refs
 - `IOManagerOptions` (interface) — 1 in-file ref
@@ -377,6 +378,10 @@ support exports that ARE used, so they cannot be deleted in isolation.
 ### `src/features/amr/GitRunner.ts`
 
 - `StagedVerifier` (type) — 1 in-file ref
+
+### `src/features/csvFormat.ts`
+
+- `VISIBILITY_LEVELS` (constant) — 2 in-file refs
 
 ### `src/search/HybridSearchManager.ts`
 

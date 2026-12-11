@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 439,
     "totalModules": 12,
-    "totalExports": 3193
+    "totalExports": 3199
   },
   "entryPoints": [
     {
@@ -1679,6 +1679,12 @@
             "module": "crypto",
             "imports": [
               "createHash"
+            ]
+          },
+          {
+            "module": "util",
+            "imports": [
+              "isDeepStrictEqual"
             ]
           }
         ],
@@ -20256,6 +20262,20 @@
             "typeOnly": true
           },
           {
+            "file": "../types/index.js",
+            "imports": [
+              "GraphEvent"
+            ],
+            "typeOnly": true
+          },
+          {
+            "file": "../types/index.js",
+            "imports": [
+              "IGraphEventEmitter"
+            ],
+            "typeOnly": true
+          },
+          {
             "file": "./EntityManager.js",
             "imports": [
               "fireGovernanceAudits",
@@ -20274,7 +20294,7 @@
           {
             "file": "../utils/graphCopy.js",
             "imports": [
-              "deepFreeze"
+              "frozenCopy"
             ]
           },
           {
@@ -20301,7 +20321,8 @@
           "asRollbackWriter",
           "accessStatisticsStorage",
           "preflightGovernedWrites",
-          "partitionGovernedDeletes"
+          "partitionGovernedDeletes",
+          "bindCallerActor"
         ],
         "interfaces": [
           "GovernedWritePlan"
@@ -20314,7 +20335,8 @@
           "asRollbackWriter",
           "accessStatisticsStorage",
           "preflightGovernedWrites",
-          "partitionGovernedDeletes"
+          "partitionGovernedDeletes",
+          "bindCallerActor"
         ]
       },
       "src/core/index.ts": {
@@ -21499,7 +21521,7 @@
         ]
       },
       "src/features/IOManager.ts": {
-        "description": "Raw text of the first GraphML `<data key=\"...\">` element in one node or edge body (no entity decoding).",
+        "description": "`includeRestricted: true` lets an export write restricted entities (`isRestricted`) into a format whose readers can",
         "externalDependencies": [],
         "nodeDependencies": [
           {
@@ -21548,6 +21570,12 @@
             "file": "../core/RelationManager.js",
             "imports": [
               "RelationManager"
+            ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "bindCallerActor"
             ]
           },
           {
@@ -21635,6 +21663,8 @@
               "GRAPHML_FORMAT_NAME",
               "LIST_ESCAPE_VERSION",
               "accessControlText",
+              "accessControlValueError",
+              "assertExportable",
               "newerFormatWarning",
               "AccessControlField",
               "csvEntityRow",
@@ -21722,6 +21752,7 @@
         ],
         "interfaces": [
           "PiiRedactionOption",
+          "RestrictedExportOption",
           "IngestInput",
           "IngestTokenUsage",
           "IngestProduced",
@@ -21926,6 +21957,7 @@
               "CSV_ENTITY_HEADER",
               "CSV_FORMAT_MARKER",
               "CSV_RELATION_HEADER",
+              "assertExportable",
               "csvEntityRow",
               "csvRelationRow"
             ]
@@ -22252,6 +22284,12 @@
               "loadSecretPatterns",
               "scanForSecrets",
               "SecretPattern"
+            ]
+          },
+          {
+            "file": "../csvFormat.js",
+            "imports": [
+              "isRestricted"
             ]
           }
         ],
@@ -22722,6 +22760,12 @@
             "imports": [
               "escapeCsvCell"
             ]
+          },
+          {
+            "file": "../utils/errors.js",
+            "imports": [
+              "ValidationError"
+            ]
           }
         ],
         "exports": [
@@ -22738,8 +22782,12 @@
           "CSV_ENTITY_HEADER_V2",
           "CSV_ENTITY_HEADER",
           "CSV_RELATION_HEADER",
+          "VISIBILITY_LEVELS",
           "splitListLegacy",
           "csvEntityRow",
+          "accessControlValueError",
+          "isRestricted",
+          "assertExportable",
           "accessControlText",
           "csvRelationRow",
           "joinList",
@@ -22747,6 +22795,9 @@
         ],
         "functions": [
           "csvEntityRow",
+          "accessControlValueError",
+          "isRestricted",
+          "assertExportable",
           "accessControlText",
           "csvRelationRow",
           "joinList",
@@ -22766,6 +22817,7 @@
           "CSV_ENTITY_HEADER_V2",
           "CSV_ENTITY_HEADER",
           "CSV_RELATION_HEADER",
+          "VISIBILITY_LEVELS",
           "splitListLegacy"
         ]
       },
@@ -29825,12 +29877,14 @@
         "exports": [
           "deepCopyPlain",
           "deepFreeze",
+          "frozenCopy",
           "isReadViewGuardEnabled",
           "borrowGraphView"
         ],
         "functions": [
           "deepCopyPlain",
           "deepFreeze",
+          "frozenCopy",
           "isReadViewGuardEnabled",
           "borrowGraphView"
         ]
@@ -32543,16 +32597,16 @@
   "statistics": {
     "totalTypeScriptFiles": 439,
     "totalModules": 12,
-    "totalLinesOfCode": 139957,
-    "totalExports": 3193,
+    "totalLinesOfCode": 140213,
+    "totalExports": 3199,
     "totalClasses": 311,
-    "totalInterfaces": 887,
-    "totalFunctions": 776,
-    "totalTypeGuards": 52,
+    "totalInterfaces": 888,
+    "totalFunctions": 781,
+    "totalTypeGuards": 53,
     "totalEnums": 4,
-    "totalConstants": 230,
+    "totalConstants": 231,
     "totalReExports": 1870,
-    "totalTypeOnlyImports": 825,
+    "totalTypeOnlyImports": 827,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 9,
     "entryRoots": 4,
@@ -32561,6 +32615,6 @@
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "unusedFilesCount": 0,
-    "unusedExportsCount": 190
+    "unusedExportsCount": 192
   }
 }

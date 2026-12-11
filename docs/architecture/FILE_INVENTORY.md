@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1194
+**Total files**: 1196
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 720 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 722 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 12 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1194** | |
+| **Total** | **1196** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 3 |
 | `examples` | 15 |
 | `src` | 439 |
-| `tests` | 720 |
+| `tests` | 722 |
 | `tools` | 12 |
 
 ## All files
@@ -93,7 +93,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/CollaborativeSynthesis.ts` | src | reachable | 357 |
 | `src/agent/ConflictResolver.ts` | src | reachable | 464 |
 | `src/agent/connectivity.ts` | src | reachable | 66 |
-| `src/agent/ConsolidationPipeline.ts` | src | reachable | 2183 |
+| `src/agent/ConsolidationPipeline.ts` | src | reachable | 2190 |
 | `src/agent/ConsolidationScheduler.ts` | src | reachable | 234 |
 | `src/agent/ContextProfileManager.ts` | src | reachable | 301 |
 | `src/agent/ContextWindowManager.ts` | src | reachable | 2005 |
@@ -218,7 +218,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/reconstruction/CueTagContentGraph.ts` | src | reachable | 257 |
 | `src/agent/reconstruction/index.ts` | src | reachable | 21 |
 | `src/agent/reconstruction/MemoryDistiller.ts` | src | reachable | 476 |
-| `src/agent/reconstruction/MemoryGraphBridge.ts` | src | reachable | 229 |
+| `src/agent/reconstruction/MemoryGraphBridge.ts` | src | reachable | 237 |
 | `src/agent/reconstruction/MemoryReconstructor.ts` | src | reachable | 386 |
 | `src/agent/reconstruction/MemoryToolkit.ts` | src | reachable | 111 |
 | `src/agent/reconstruction/ReconstructiveMemory.ts` | src | reachable | 151 |
@@ -269,7 +269,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/cli/commands/hierarchy.ts` | src | reachable | 66 |
 | `src/cli/commands/index.ts` | src | reachable | 68 |
 | `src/cli/commands/inspect.ts` | src | reachable | 261 |
-| `src/cli/commands/io.ts` | src | reachable | 71 |
+| `src/cli/commands/io.ts` | src | reachable | 73 |
 | `src/cli/commands/maintenance.ts` | src | reachable | 188 |
 | `src/cli/commands/observation.ts` | src | reachable | 80 |
 | `src/cli/commands/observationDedup.ts` | src | reachable | 83 |
@@ -302,7 +302,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/entityCreateChecks.ts` | src | reachable | 191 |
 | `src/core/EntityManager.ts` | src | reachable | 1549 |
 | `src/core/EntityStateMachine.ts` | src | reachable | 104 |
-| `src/core/governedStorage.ts` | src | reachable | 536 |
+| `src/core/governedStorage.ts` | src | reachable | 666 |
 | `src/core/GraphEventEmitter.ts` | src | reachable | 427 |
 | `src/core/GraphStorage.ts` | src | reachable | 1981 |
 | `src/core/GraphTraversal.ts` | src | reachable | 1461 |
@@ -330,7 +330,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/features/amr/AmrCodec.ts` | src | reachable | 556 |
 | `src/features/amr/AmrFrontMatter.ts` | src | reachable | 156 |
 | `src/features/amr/AmrReader.ts` | src | reachable | 753 |
-| `src/features/amr/AmrSync.ts` | src | reachable | 1519 |
+| `src/features/amr/AmrSync.ts` | src | reachable | 1520 |
 | `src/features/amr/AmrWriter.ts` | src | reachable | 738 |
 | `src/features/amr/GitRunner.ts` | src | reachable | 533 |
 | `src/features/amr/index.ts` | src | reachable | 65 |
@@ -342,18 +342,18 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/features/BackupManager.ts` | src | reachable | 416 |
 | `src/features/CompressionManager.ts` | src | reachable | 708 |
 | `src/features/ContradictionDetector.ts` | src | reachable | 211 |
-| `src/features/csvFormat.ts` | src | reachable | 134 |
+| `src/features/csvFormat.ts` | src | reachable | 200 |
 | `src/features/FactExtractor.ts` | src | reachable | 353 |
 | `src/features/FreshnessManager.ts` | src | reachable | 309 |
 | `src/features/GovernanceManager.ts` | src | reachable | 753 |
 | `src/features/index.ts` | src | reachable | 187 |
-| `src/features/IOManager.ts` | src | reachable | 1779 |
+| `src/features/IOManager.ts` | src | reachable | 1790 |
 | `src/features/KeywordExtractor.ts` | src | reachable | 150 |
 | `src/features/markdownText.ts` | src | reachable | 44 |
 | `src/features/ObservableDataModelAdapter.ts` | src | reachable | 360 |
 | `src/features/ObservationNormalizer.ts` | src | reachable | 274 |
 | `src/features/SemanticForget.ts` | src | reachable | 189 |
-| `src/features/StreamingExporter.ts` | src | reachable | 191 |
+| `src/features/StreamingExporter.ts` | src | reachable | 192 |
 | `src/features/TagManager.ts` | src | reachable | 255 |
 | `src/index.ts` | src | build-entry | 36 |
 | `src/search/BasicSearch.ts` | src | reachable | 169 |
@@ -461,7 +461,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/fieldPath.ts` | src | reachable | 35 |
 | `src/utils/fillDefaults.ts` | src | reachable | 18 |
 | `src/utils/formatters.ts` | src | reachable | 197 |
-| `src/utils/graphCopy.ts` | src | reachable | 97 |
+| `src/utils/graphCopy.ts` | src | reachable | 127 |
 | `src/utils/halfLife.ts` | src | reachable | 40 |
 | `src/utils/ids.ts` | src | reachable | 23 |
 | `src/utils/IIndexHealth.ts` | src | reachable | 47 |
@@ -748,7 +748,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/readsOnFreshContext.test.ts` | tests | test | 211 |
 | `tests/unit/agent/reconstruction/CueTagContentGraph.test.ts` | tests | test | 88 |
 | `tests/unit/agent/reconstruction/MemoryDistiller.test.ts` | tests | test | 121 |
-| `tests/unit/agent/reconstruction/MemoryGraphBridge.test.ts` | tests | test | 121 |
+| `tests/unit/agent/reconstruction/MemoryGraphBridge.test.ts` | tests | test | 147 |
 | `tests/unit/agent/reconstruction/MemoryToolkit.test.ts` | tests | test | 61 |
 | `tests/unit/agent/reconstruction/ReconstructiveMemory.test.ts` | tests | test | 135 |
 | `tests/unit/agent/recordQuery.test.ts` | tests | test | 23 |
@@ -757,7 +757,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/RelationConsolidator.test.ts` | tests | test | 978 |
 | `tests/unit/agent/removeOnFreshStorage.test.ts` | tests | test | 72 |
 | `tests/unit/agent/RoleProfiles.test.ts` | tests | test | 255 |
-| `tests/unit/agent/rollback-identity.test.ts` | tests | test | 70 |
+| `tests/unit/agent/rollback-identity.test.ts` | tests | test | 88 |
 | `tests/unit/agent/RuleEvaluator.test.ts` | tests | test | 310 |
 | `tests/unit/agent/SalienceEngine-heap-pins.test.ts` | tests | test | 179 |
 | `tests/unit/agent/SalienceEngine.test.ts` | tests | test | 874 |
@@ -864,6 +864,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/EntityManager.test.ts` | tests | test | 903 |
 | `tests/unit/core/EntityStateMachine.test.ts` | tests | test | 65 |
 | `tests/unit/core/governance-actor.test.ts` | tests | test | 88 |
+| `tests/unit/core/governed-read-guard.test.ts` | tests | test | 153 |
 | `tests/unit/core/governed-storage-doors.test.ts` | tests | test | 133 |
 | `tests/unit/core/GraphEventEmitter.observation.test.ts` | tests | test | 78 |
 | `tests/unit/core/GraphEventEmitter.payload.test.ts` | tests | test | 99 |
@@ -953,7 +954,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/exports-barrels.test.ts` | tests | test | 198 |
 | `tests/unit/features/amr/AmrCodec.test.ts` | tests | test | 561 |
 | `tests/unit/features/amr/AmrReader.test.ts` | tests | test | 718 |
-| `tests/unit/features/amr/AmrSync.test.ts` | tests | test | 1099 |
+| `tests/unit/features/amr/AmrSync.test.ts` | tests | test | 1116 |
 | `tests/unit/features/amr/AmrWriter.test.ts` | tests | test | 1412 |
 | `tests/unit/features/amr/observationMetaMeta.test.ts` | tests | test | 80 |
 | `tests/unit/features/AnalyticsManager.test.ts` | tests | test | 400 |
@@ -975,7 +976,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/io-manager-ingest.test.ts` | tests | test | 148 |
 | `tests/unit/features/io-manager-split.test.ts` | tests | test | 52 |
 | `tests/unit/features/io-manager-visualize.test.ts` | tests | test | 83 |
-| `tests/unit/features/IOManager.accessControlRoundTrip.test.ts` | tests | test | 88 |
+| `tests/unit/features/IOManager.accessControlRoundTrip.test.ts` | tests | test | 156 |
 | `tests/unit/features/IOManager.backendRoundTrip.test.ts` | tests | test | 74 |
 | `tests/unit/features/IOManager.csvEdgeCases.test.ts` | tests | test | 89 |
 | `tests/unit/features/IOManager.csvRoundTrip.test.ts` | tests | test | 233 |
@@ -985,6 +986,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/IOManager.graphmlDataValue.test.ts` | tests | test | 50 |
 | `tests/unit/features/IOManager.graphmlWhitespace.test.ts` | tests | test | 188 |
 | `tests/unit/features/IOManager.importErrors.test.ts` | tests | test | 83 |
+| `tests/unit/features/IOManager.importGovernance.test.ts` | tests | test | 100 |
 | `tests/unit/features/IOManager.importWarnings.test.ts` | tests | test | 73 |
 | `tests/unit/features/IOManager.jsonRoundTrip.test.ts` | tests | test | 163 |
 | `tests/unit/features/IOManager.largeGraph.test.ts` | tests | test | 92 |
