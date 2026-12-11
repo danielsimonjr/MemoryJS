@@ -27,6 +27,7 @@ import {
   type GovernanceHooks,
 } from './EntityManager.js';
 import { assertCreateAllowed } from './entityCreateChecks.js';
+import { ValidationError } from '../utils/errors.js';
 import {
   GovernanceError,
   SYSTEM_WRITER_PREFIX,
@@ -56,9 +57,17 @@ const callerActor = new AsyncLocalStorage<GovernanceActor>();
  * @param agentId - The caller identity. Without one, `fn` runs with no caller actor.
  * @param fn - The work to run.
  * @returns The result of `fn`.
+ * @throws ValidationError - When `agentId` starts with the system-writer prefix (the promise rejects). A caller
+ *   cannot take the identity of a system writer.
  */
 export function withGovernanceActor<T>(agentId: string | undefined, fn: () => Promise<T>): Promise<T> {
   if (!agentId) return fn();
+  if (agentId.startsWith(SYSTEM_WRITER_PREFIX)) {
+    return Promise.reject(new ValidationError(
+      `Agent id '${agentId}' is reserved: the '${SYSTEM_WRITER_PREFIX}' prefix names a system writer`,
+      [`agentId:reserved-prefix`],
+    ));
+  }
   return callerActor.run({ kind: 'caller', id: agentId }, fn);
 }
 
