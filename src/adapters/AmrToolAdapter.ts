@@ -28,7 +28,7 @@ import { AMR_READER_DEFAULTS, checkAmr, loadAmrContext, type AmrReaderOptions } 
 import { exportAmr, importAmr, type AmrSyncMode, type AmrSyncOptions } from '../features/amr/AmrSync.js';
 import { GitRunner } from '../features/amr/GitRunner.js';
 import { commitAmrEdits, AMR_COMMIT_MESSAGE_MAX_CHARS } from '../features/amr/AmrWriter.js';
-import { boundResult, DEFAULT_MAX_BYTES } from './recursaToolBounds.js';
+import { boundResult, checkMaxBytes, DEFAULT_MAX_BYTES } from './recursaToolBounds.js';
 import {
   ToolFailure,
   defineTool,
@@ -51,7 +51,7 @@ export interface AmrToolDeps {
   allowWrite?: boolean;
   /** Namespace of the exported and imported files. Not an argument of any tool. */
   namespace?: string;
-  /** Byte budget of a bounded result. Default 65536. */
+  /** Byte budget of a bounded result: an integer of at least 64 (else the factory throws `RangeError`). Default 65536. */
   maxBytes?: number;
 }
 
@@ -155,6 +155,6 @@ export function createAmrTools(ctx: ManagerContext, deps: AmrToolDeps): AmrToolS
     }),
   ];
 
-  const maxBytes = deps.maxBytes ?? DEFAULT_MAX_BYTES;
+  const maxBytes = checkMaxBytes(deps.maxBytes ?? DEFAULT_MAX_BYTES);
   return makeToolSet(tools, (_tool, result) => boundResult(result, maxBytes));
 }
