@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1205,
+  "totalFiles": 1207,
   "byDisposition": {
     "reachable": 436,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 730,
+    "test": 732,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 440,
-    "tests": 730,
+    "tests": 732,
     "tools": 12,
     "config": 3
   },
@@ -1803,7 +1803,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 171
+      "loc": 176
     },
     {
       "file": "src/core/context/LearningFacade.ts",
@@ -1894,7 +1894,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 507
+      "loc": 518
     },
     {
       "file": "src/core/mmap/FsReadMmapBackend.ts",
@@ -2020,7 +2020,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 486
+      "loc": 504
     },
     {
       "file": "src/features/amr/AmrCodec.ts",
@@ -3308,7 +3308,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 70
+      "loc": 75
     },
     {
       "file": "tests/helpers/tempStorage.ts",
@@ -3666,6 +3666,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 464
+    },
+    {
+      "file": "tests/setup/lateWriteProbe.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 66
     },
     {
       "file": "tests/setup/tempLeakGate.ts",
@@ -4127,7 +4134,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 86
+      "loc": 84
     },
     {
       "file": "tests/unit/agent/DreamEngine.test.ts",
@@ -4372,7 +4379,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 63
+      "loc": 64
     },
     {
       "file": "tests/unit/agent/knowledge/KnowledgeRepository.rollback.test.ts",
@@ -4960,7 +4967,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 81
+      "loc": 79
     },
     {
       "file": "tests/unit/agent/ProspectiveMemoryManager.conditional.test.ts",
@@ -5555,14 +5562,14 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 232
+      "loc": 238
     },
     {
       "file": "tests/unit/core/agent-manager-governance.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 190
+      "loc": 196
     },
     {
       "file": "tests/unit/core/appendFallback.test.ts",
@@ -5576,7 +5583,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 146
+      "loc": 152
     },
     {
       "file": "tests/unit/core/batch-create-persisted-fields.test.ts",
@@ -5611,7 +5618,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 215
+      "loc": 221
     },
     {
       "file": "tests/unit/core/BatchTransaction.test.ts",
@@ -5751,7 +5758,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 131
+      "loc": 138
     },
     {
       "file": "tests/unit/core/entity-id.test.ts",
@@ -5814,7 +5821,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 88
+      "loc": 94
     },
     {
       "file": "tests/unit/core/governed-read-guard.test.ts",
@@ -5828,7 +5835,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 135
+      "loc": 133
     },
     {
       "file": "tests/unit/core/governed-view-surface.test.ts",
@@ -6004,6 +6011,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 114
+    },
+    {
+      "file": "tests/unit/core/ManagerContext.close.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 66
     },
     {
       "file": "tests/unit/core/ManagerContext.learningLoop.facade.test.ts",
@@ -8446,7 +8460,7 @@
       "package": "(root)",
       "area": "config",
       "disposition": "config",
-      "loc": 72
+      "loc": 76
     },
     {
       "file": "vitest.postgres.config.ts",
