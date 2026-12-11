@@ -107,6 +107,29 @@ describe('S1: one canonical path for the scope lookup and the router', () => {
   });
 });
 
+describe('S9: the limiter survives a clock step back', () => {
+  it('a step back neither locks a client out nor grants tokens; a step forward refills from the new anchor', () => {
+    let now = 1_000_000;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const limiter = new RateLimiter({ capacity: 3, refillPerSecond: 1 });
+      expect(limiter.check('k')).toMatchObject({ allowed: true, remaining: 2 });
+      now -= 10_000;
+      expect(limiter.peek('k')).toMatchObject({ allowed: true, remaining: 2 });
+      expect(limiter.check('k')).toMatchObject({ allowed: true, remaining: 1 });
+      expect(limiter.check('k')).toMatchObject({ allowed: true, remaining: 0 });
+      const denied = limiter.check('k');
+      expect(denied.allowed).toBe(false);
+      expect(Date.parse(denied.resetAt!) - now).toBe(1000);
+      now += 1000;
+      expect(limiter.check('k')).toMatchObject({ allowed: true, remaining: 0 });
+      expect(limiter.prune(60_000)).toBe(0);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+});
+
 describe('S3: a request field cannot pose as a rejection', () => {
   it('a request with a status field still reaches its route', async () => {
     const router = new RestRouter(ctx).get('/x', () => ({ status: 200, body: { ok: true } }));
