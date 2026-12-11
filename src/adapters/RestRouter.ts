@@ -259,7 +259,7 @@ export class RestRouter {
    */
   async dispatch(req: RestRequest): Promise<RestResponse> {
     const authorized = this.authorize(req);
-    if ('status' in authorized) return authorized;
+    if (!authorized.ok) return authorized.response;
     if (req.body !== null && req.body !== undefined) {
       let bytes: number;
       try {
@@ -269,17 +269,17 @@ export class RestRouter {
       }
       if (bytes > this.maxBodyBytes) return errorResponse(new HttpInputError(413, 'Request body too large'));
     }
-    return this.dispatchRoutes(authorized);
+    return this.dispatchRoutes(authorized.req);
   }
 
   /**
    * Apply the pre-authentication budget, authentication and the accepted-
    * request limiter. Returns the request with `auth` attached, or the
-   * rejection response.
+   * rejection response, as a tagged result that no request field can forge.
    */
-  private authorize(req: RestRequest): RestRequest | RestResponse {
+  private authorize(req: RestRequest): Authorization {
     const path = canonicalPath(req.path);
-    if (path instanceof HttpInputError) return errorResponse(path);
+    if (path instanceof HttpInputError) return reject(errorResponse(path));
     // The router is the only writer of `auth`: a caller-supplied value must not choose the
     // tenancy scope or the limiter bucket.
     req = { ...req, path };
@@ -288,17 +288,17 @@ export class RestRouter {
     if (this.auth) {
       const outcome = this.auth.authenticate(req);
       if (!outcome.ok) {
-        if (outcome.response.status !== 401 || !this.preAuthLimiter || !client) return outcome.response;
+        if (outcome.response.status !== 401 || !this.preAuthLimiter || !client) return reject(outcome.response);
         const verdict = this.preAuthLimiter.check(client);
-        return verdict.allowed ? outcome.response : tooManyRequests(verdict.resetAt);
+        return reject(verdict.allowed ? outcome.response : tooManyRequests(verdict.resetAt));
       }
       req = { ...req, auth: outcome.auth };
     }
     if (this.rateLimiter) {
       const verdict = this.rateLimiter.check(req.auth ? `key:${req.auth.keyId}` : client ?? 'addr:unknown');
-      if (!verdict.allowed) return tooManyRequests(verdict.resetAt);
+      if (!verdict.allowed) return reject(tooManyRequests(verdict.resetAt));
     }
-    return req;
+    return { ok: true, req };
   }
 
   private async dispatchRoutes(req: RestRequest): Promise<RestResponse> {
@@ -539,12 +539,12 @@ export class RestRouter {
       // Reject unauthorized requests before buffering or parsing their body.
       let restRes: RestResponse;
       const authorized = this.authorize(restReq);
-      if ('status' in authorized) {
-        restRes = authorized;
+      if (!authorized.ok) {
+        restRes = authorized.response;
         res.setHeader('connection', 'close');
       } else {
-        authorized.body = await readJsonBody(req, headers, this.maxBodyBytes, this.bodyTimeoutMs);
-        restRes = await this.dispatchRoutes(authorized);
+        const body = await readJsonBody(req, headers, this.maxBodyBytes, this.bodyTimeoutMs);
+        restRes = await this.dispatchRoutes({ ...authorized.req, body });
       }
 
       res.statusCode = restRes.status;
@@ -651,6 +651,13 @@ function matchPath(pattern: string, path: string): Record<string, string> | null
     }
   }
   return params;
+}
+
+/** Outcome of the router's authorization step. */
+type Authorization = { ok: true; req: RestRequest } | { ok: false; response: RestResponse };
+
+function reject(response: RestResponse): Authorization {
+  return { ok: false, response };
 }
 
 /** Characters that `encodeURIComponent` escapes but a path segment may hold literally (RFC 3986 pchar). */

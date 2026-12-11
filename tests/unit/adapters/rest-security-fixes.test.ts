@@ -107,6 +107,16 @@ describe('S1: one canonical path for the scope lookup and the router', () => {
   });
 });
 
+describe('S3: a request field cannot pose as a rejection', () => {
+  it('a request with a status field still reaches its route', async () => {
+    const router = new RestRouter(ctx).get('/x', () => ({ status: 200, body: { ok: true } }));
+    const forged = { ...request({ path: '/x' }), status: 418 } as RestRequest;
+    expect(await router.dispatch(forged)).toEqual({ status: 200, body: { ok: true } });
+    const viaServe = await serve(router, 'GET', '/x');
+    expect(viaServe).toEqual({ status: 200, body: { ok: true } });
+  });
+});
+
 describe('S2: the router is the only writer of req.auth', () => {
   it('drops a caller-supplied auth on an unauthenticated router (handler and limiter key)', async () => {
     const rateLimiter = new RateLimiter({ capacity: 1, refillPerSecond: 0 });
