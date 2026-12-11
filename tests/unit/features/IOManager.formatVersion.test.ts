@@ -19,32 +19,32 @@ describe('IOManager import: format version and dry run', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('warns on a CSV marker with a newer version and reads the file as version 2', async () => {
-    const csv = fresh().ioManager.exportGraph(graph, 'csv').replace('# memoryjs-csv v2', '# memoryjs-csv v3');
+  it('warns on a CSV marker with a newer version and reads the file as version 3', async () => {
+    const csv = fresh().ioManager.exportGraph(graph, 'csv').replace('# memoryjs-csv v3', '# memoryjs-csv v4');
     const ctx = fresh();
     const result = await ctx.ioManager.importGraph('csv', csv);
     expect(result.errors).toEqual([]);
-    expect(result.warnings).toEqual(['CSV format version 3 is newer than version 2; the file is read as version 2']);
+    expect(result.warnings).toEqual(['CSV format version 4 is newer than version 3; the file is read as version 3']);
     expect((await ctx.storage.loadGraph()).entities[0].observations).toEqual(['a\\;b', 'c']);
   });
 
-  it('has no warning for a CSV marker of version 2', async () => {
+  it('has no warning for a CSV marker of version 3', async () => {
     const result = await fresh().ioManager.importGraph('csv', fresh().ioManager.exportGraph(graph, 'csv'));
     expect(result.warnings).toEqual([]);
   });
 
-  it('warns on a GraphML marker with a newer version and reads the file as version 2', async () => {
-    const xml = fresh().ioManager.exportGraph(graph, 'graphml').replace('<data key="g0">2</data>', '<data key="g0">7</data>');
+  it('warns on a GraphML marker with a newer version and reads the file as version 3', async () => {
+    const xml = fresh().ioManager.exportGraph(graph, 'graphml').replace('<data key="g0">3</data>', '<data key="g0">7</data>');
     const ctx = fresh();
     const result = await ctx.ioManager.importGraph('graphml', xml);
-    expect(result.warnings).toEqual(['GraphML format version 7 is newer than version 2; the file is read as version 2']);
+    expect(result.warnings).toEqual(['GraphML format version 7 is newer than version 3; the file is read as version 3']);
     expect((await ctx.storage.loadGraph()).entities[0].observations).toEqual(['a\\;b', 'c']);
   });
 
   it('finds the marker under another key id, in another attribute order and with single quotes', async () => {
     const xml = fresh().ioManager.exportGraph(graph, 'graphml')
       .replace('<key id="g0" for="graph" attr.name="memoryjs_format" attr.type="int"/>', "<key attr.type='int' attr.name='memoryjs_format' for='graph' id='k9'/>")
-      .replace('<data key="g0">2</data>', "<data key='k9'>2</data>");
+      .replace('<data key="g0">3</data>', "<data key='k9'>3</data>");
     const ctx = fresh();
     await ctx.ioManager.importGraph('graphml', xml);
     expect((await ctx.storage.loadGraph()).entities[0].observations).toEqual(['a\\;b', 'c']);

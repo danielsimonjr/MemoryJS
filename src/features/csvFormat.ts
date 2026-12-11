@@ -9,8 +9,26 @@
 import type { Entity, Relation } from '../types/index.js';
 import { escapeCsvCell } from '../utils/entityUtils.js';
 
-/** Version of the list escaping and of the formula guard that this module writes. */
-export const FORMAT_VERSION = 2;
+/**
+ * Version of the CSV and GraphML format that this module writes.
+ * - Version 2 escapes the lists and guards the cells against spreadsheet formulas.
+ * - Version 3 adds the access-control fields (`ACCESS_CONTROL_FIELDS`).
+ */
+export const FORMAT_VERSION = 3;
+/** The first version with escaped lists and guarded cells. A reader reads them from this version on. */
+export const LIST_ESCAPE_VERSION = 2;
+/** The first version that carries the access-control fields. */
+export const ACCESS_CONTROL_VERSION = 3;
+
+/**
+ * The entity fields that decide who can read a memory (`VisibilityResolver`). Every importable format carries them,
+ * so an export and an import keep each restriction.
+ */
+export const ACCESS_CONTROL_FIELDS = ['agentId', 'visibility', 'allowedRoles', 'visibleFrom', 'visibleUntil'] as const;
+/** One access-control field. */
+export type AccessControlField = typeof ACCESS_CONTROL_FIELDS[number];
+/** The access-control fields that hold a list of strings. */
+export const ACCESS_CONTROL_LIST_FIELDS: ReadonlySet<AccessControlField> = new Set(['allowedRoles']);
 /** First line of every CSV that the writer writes: it tells the reader to undo the list escapes and the formula guard. */
 export const CSV_FORMAT_MARKER = `# memoryjs-csv v${FORMAT_VERSION}`;
 /** A CSV format marker line; the capture is the version number. */
@@ -24,8 +42,10 @@ export const GRAPHML_FORMAT_NAME = 'memoryjs_format';
 export const newerFormatWarning = (format: 'CSV' | 'GraphML', version: string): string =>
   `${format} format version ${version} is newer than version ${FORMAT_VERSION}; the file is read as version ${FORMAT_VERSION}`;
 
-/** Header line of the entity section of the importable CSV. */
-export const CSV_ENTITY_HEADER = 'name,entityType,observations,createdAt,lastModified,tags,importance';
+/** Header line of the entity section of a version 1 or 2 CSV. */
+export const CSV_ENTITY_HEADER_V2 = 'name,entityType,observations,createdAt,lastModified,tags,importance';
+/** Header line of the entity section of the importable CSV: the version 2 columns, then the access-control fields. */
+export const CSV_ENTITY_HEADER = `${CSV_ENTITY_HEADER_V2},${ACCESS_CONTROL_FIELDS.join(',')}`;
 /** Header line of the relation section of the importable CSV. */
 export const CSV_RELATION_HEADER = 'from,to,relationType,createdAt,lastModified';
 
@@ -42,7 +62,16 @@ export function csvEntityRow(entity: Entity): string {
   return [
     firstCell(entity.name), cell(entity.entityType), cell(observationsStr), cell(entity.createdAt),
     cell(entity.lastModified), cell(tagsStr), cell(importanceStr),
+    ...ACCESS_CONTROL_FIELDS.map(field => cell(accessControlText(entity, field))),
   ].join(',');
+}
+
+/** Text of one access-control field for a CSV cell or a GraphML data element; `undefined` when the field is absent. */
+export function accessControlText(entity: Entity, field: AccessControlField): string | undefined {
+  const value = (entity as unknown as Record<string, unknown>)[field];
+  if (value === undefined || value === null) return undefined;
+  if (ACCESS_CONTROL_LIST_FIELDS.has(field) && Array.isArray(value)) return joinList(value.map(String));
+  return String(value);
 }
 
 /** One relation row of the importable CSV. */

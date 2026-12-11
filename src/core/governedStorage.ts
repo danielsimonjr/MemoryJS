@@ -491,20 +491,17 @@ function guardedReaders(target: IGraphStorage, guard: ReadGuard): Partial<IGraph
     getRelationsFor: (name: string) => relationList(target.getRelationsFor(name)),
   };
   if (target.getRelationsInGraphOrder) {
-    const read = target.getRelationsInGraphOrder.bind(target);
-    readers.getRelationsInGraphOrder = (name: string) => relationList(read(name));
+    readers.getRelationsInGraphOrder = (name: string) => relationList(target.getRelationsInGraphOrder!(name));
   }
   if (target.getEntitiesByContentHash) {
-    const read = target.getEntitiesByContentHash.bind(target);
     readers.getEntitiesByContentHash = (hash: string) => {
-      const found = read(hash);
+      const found = target.getEntitiesByContentHash!(hash);
       return Array.isArray(found) ? entityList(found) : found.then(entityList);
     };
   }
   if (target.getSessionEntities) {
-    const read = target.getSessionEntities.bind(target);
     readers.getSessionEntities = (sessionId, options) => {
-      const found = read(sessionId, options);
+      const found = target.getSessionEntities!(sessionId, options);
       return Array.isArray(found) ? entityList(found) : found.then(entityList);
     };
   }
