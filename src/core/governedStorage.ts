@@ -460,6 +460,8 @@ interface ReadGuard {
   entity(live: Entity): Entity;
   relation(live: Relation): Relation;
   graph(live: ReadonlyKnowledgeGraph): ReadonlyKnowledgeGraph;
+  /** The frozen copies of the entities of one type, kept until an entity changes; each read gets its own list. */
+  entitiesOfType(entityType: string, live: () => readonly Entity[]): Entity[];
   /** Drop the copies after a write through a governed view, when no storage event reports that write. */
   written(): void;
 }
@@ -493,7 +495,9 @@ function createReadGuard(target: IGraphStorage): ReadGuard {
   // Without storage events nothing tells the guard about a write by another path, so it keeps no copy.
   const keep = target.events !== undefined;
   const freeze = frozenCopy;
+  const byType = new Map<string, Entity[]>();
   const clear = (): void => {
+    byType.clear();
     entities = new WeakMap();
     relations = new WeakMap();
     graphCopy = null;
@@ -511,6 +515,7 @@ function createReadGuard(target: IGraphStorage): ReadGuard {
       if (graphCopy) graphCopy.relationsChanged = true;
       return;
     }
+    byType.clear();
     if (typeof name === 'string' && event.type !== 'entity:renamed' && event.type !== 'entity:deleted') {
       const live = target.getEntityByName(name);
       if (live) entities.delete(live);
@@ -583,6 +588,15 @@ function createReadGuard(target: IGraphStorage): ReadGuard {
       graphCopy = keep ? { live, frozen, changed: new Set(), relationsChanged: false } : null;
       return fresh(frozen);
     },
+    entitiesOfType(entityType, live) {
+      if (!keep) return live().map(e => guard.entity(e));
+      let list = byType.get(entityType);
+      if (!list) {
+        list = live().map(e => guard.entity(e));
+        byType.set(entityType, list);
+      }
+      return list.slice();
+    },
     written,
   };
   return guard;
@@ -649,7 +663,7 @@ function guardedReaders(target: IGraphStorage, guard: ReadGuard): Partial<IGraph
       const live = target.getEntityByName(name);
       return live && guard.entity(live);
     },
-    getEntitiesByType: (entityType: string) => entityList(target.getEntitiesByType(entityType)),
+    getEntitiesByType: (entityType: string) => guard.entitiesOfType(entityType, () => target.getEntitiesByType(entityType)),
     getRelationsFrom: (name: string) => relationList(target.getRelationsFrom(name)),
     getRelationsTo: (name: string) => relationList(target.getRelationsTo(name)),
     getRelationsFor: (name: string) => relationList(target.getRelationsFor(name)),

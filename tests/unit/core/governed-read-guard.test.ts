@@ -117,7 +117,15 @@ describe.each(['jsonl', 'sqlite'] as const)('governed read guard on the %s backe
       await raw.updateEntity('theirs', { importance: 4 });
       expect(await names()).toEqual(['mine:-', 'theirs:4']);
       expect(view.getEntityByName('theirs')!.importance).toBe(4);
+      expect(view.getEntitiesByType('note').map(e => e.name)).toEqual(['mine', 'theirs']);
       await raw.appendEntity(entity('added'));
+      expect(view.getEntitiesByType('note').map(e => e.name)).toEqual(['mine', 'theirs', 'added']);
+      await raw.updateEntity('added', { entityType: 'other' });
+      expect(view.getEntitiesByType('note').map(e => e.name)).toEqual(['mine', 'theirs']);
+      await raw.updateEntity('added', { entityType: 'note' });
+      const listed = view.getEntitiesByType('note');
+      listed.pop();
+      expect(view.getEntitiesByType('note')).toHaveLength(3);
       await view.updateEntity('mine', { importance: 2 });
       expect(await names()).toEqual(['mine:2', 'theirs:4', 'added:-']);
       await raw.appendRelation({ from: 'added', to: 'mine', relationType: 'r' });
