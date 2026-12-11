@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1168,
+  "totalFiles": 1179,
   "byDisposition": {
-    "reachable": 432,
+    "reachable": 434,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 699,
+    "test": 708,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 436,
-    "tests": 699,
+    "src": 438,
+    "tests": 708,
     "tools": 10,
     "config": 3
   },
@@ -676,7 +676,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 455
+      "loc": 459
     },
     {
       "file": "src/agent/knowledge/knowledgeRevision.ts",
@@ -1201,7 +1201,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 687
+      "loc": 688
     },
     {
       "file": "src/agent/rbac/index.ts",
@@ -1803,7 +1803,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 164
+      "loc": 165
     },
     {
       "file": "src/core/context/LearningFacade.ts",
@@ -1827,11 +1827,18 @@
       "loc": 169
     },
     {
+      "file": "src/core/entityCreateChecks.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 117
+    },
+    {
       "file": "src/core/EntityManager.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1622
+      "loc": 1593
     },
     {
       "file": "src/core/EntityStateMachine.ts",
@@ -1999,7 +2006,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 766
+      "loc": 868
     },
     {
       "file": "src/core/TransitionLedger.ts",
@@ -2153,7 +2160,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1707
+      "loc": 1735
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -3073,6 +3080,13 @@
       "loc": 23
     },
     {
+      "file": "src/utils/prospectiveFireCap.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 33
+    },
+    {
       "file": "src/utils/relationHelpers.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
@@ -3105,7 +3119,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 922
+      "loc": 962
     },
     {
       "file": "src/utils/SchemaValidator.ts",
@@ -4291,6 +4305,13 @@
       "loc": 102
     },
     {
+      "file": "tests/unit/agent/knowledge/KnowledgeRepository.governance.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 63
+    },
+    {
       "file": "tests/unit/agent/knowledge/KnowledgeRepository.rollback.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -4883,7 +4904,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 724
+      "loc": 742
     },
     {
       "file": "tests/unit/agent/rbac.test.ts",
@@ -5460,11 +5481,46 @@
       "loc": 115
     },
     {
+      "file": "tests/unit/core/batch-create-governance.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 146
+    },
+    {
+      "file": "tests/unit/core/batch-create-persisted-fields.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 89
+    },
+    {
+      "file": "tests/unit/core/batch-create-validation.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 123
+    },
+    {
       "file": "tests/unit/core/batch-prospective-fields.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
       "loc": 48
+    },
+    {
+      "file": "tests/unit/core/batch-update-relation-validation.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 71
+    },
+    {
+      "file": "tests/unit/core/batch-write-governance.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 215
     },
     {
       "file": "tests/unit/core/BatchTransaction.test.ts",
@@ -6388,7 +6444,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 43
+      "loc": 63
     },
     {
       "file": "tests/unit/features/ingest-provenance-modes.test.ts",
@@ -6468,6 +6524,13 @@
       "loc": 50
     },
     {
+      "file": "tests/unit/features/IOManager.graphmlWhitespace.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 188
+    },
+    {
       "file": "tests/unit/features/IOManager.importErrors.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6545,11 +6608,25 @@
       "loc": 197
     },
     {
+      "file": "tests/unit/features/IOManager.prospectiveRoundTrip.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 190
+    },
+    {
       "file": "tests/unit/features/IOManager.rdf-export.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
       "loc": 290
+    },
+    {
+      "file": "tests/unit/features/IOManager.rdfCarriageReturn.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 35
     },
     {
       "file": "tests/unit/features/IOManager.relationProperties.test.ts",
@@ -6584,7 +6661,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 81
+      "loc": 82
     },
     {
       "file": "tests/unit/features/ObservableDataModelAdapter.test.ts",
@@ -7865,7 +7942,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 25
+      "loc": 75
     },
     {
       "file": "tests/unit/utils/protoKeyCopies.test.ts",

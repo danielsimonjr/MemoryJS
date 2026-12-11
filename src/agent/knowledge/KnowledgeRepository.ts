@@ -33,7 +33,7 @@ import {
 } from '../../types/agent-memory.js';
 import type { FailureRecord } from '../../types/agent-memory.js';
 import { BatchTransaction } from '../../core/TransactionManager.js';
-import { EntityManager } from '../../core/EntityManager.js';
+import { EntityManager, type GovernanceHooks } from '../../core/EntityManager.js';
 import type { GraphStorage } from '../../core/GraphStorage.js';
 import type { InstructionSetManager } from './InstructionSetManager.js';
 import {
@@ -117,6 +117,8 @@ export interface KnowledgeRepositoryOptions {
   failures: FailureLookupLike;
   /** Snapshot write path (pass `ctx.entityManager` for governance). Defaults to a plain `EntityManager`. */
   entityManager?: EntityManager;
+  /** Governance hooks that the batch of `applyRevision` obeys (`ctx.knowledgeRepository` passes the hooks of the context). Without hooks no policy is checked. */
+  governanceHooks?: GovernanceHooks;
 }
 
 /**
@@ -188,6 +190,7 @@ export class KnowledgeRepository {
   private readonly skills: SkillManagerLike;
   private readonly failures: FailureLookupLike;
   private readonly entityManager: EntityManager;
+  private readonly governanceHooks?: GovernanceHooks;
   private queue: Promise<unknown> = Promise.resolve();
 
   /**
@@ -201,6 +204,7 @@ export class KnowledgeRepository {
     this.skills = options.skills;
     this.failures = options.failures;
     this.entityManager = options.entityManager ?? new EntityManager(options.storage as GraphStorage);
+    this.governanceHooks = options.governanceHooks;
   }
 
   /**
@@ -435,7 +439,7 @@ export class KnowledgeRepository {
     writes: readonly PlannedWrite[],
   ): Promise<{ failedOpIndex: number; reason: string } | undefined> {
     if (writes.length === 0) return undefined;
-    const batch = new BatchTransaction(this.storage);
+    const batch = new BatchTransaction(this.storage).setGovernanceHooks(this.governanceHooks);
     for (const write of writes) {
       if (write.kind === 'create') {
         batch.createEntity(write.entity as unknown as Omit<Entity, 'createdAt' | 'lastModified'>);

@@ -16,7 +16,7 @@ const TYPED: Record<string, unknown> = {
   accessCount: 2, source: { agent: 'x' },
   trigger: { kind: 'time', at: ISO }, action: { kind: 'inject-context' }, lifecycle: { status: 'pending', fireCount: 0 },
   maxFireCount: 2, cancelOnEvent: { text: 'cancel' }, isWorkingMemory: true, markedForPromotion: false,
-  relatedSessionIds: ['s1'], failureCauses: ['c1'], memoryCount: 5, consolidatedCount: 1,
+  relatedSessionIds: ['s1'], failureCauses: ['c1'], memoryCount: 5, consolidatedCount: 1, decayRate: 0.1,
 };
 const valueFor = (key: string): unknown => TYPED[key] ?? (key.endsWith('Record') || key === 'exclusionRule' ? { key, n: 1 } : `v-${key}`);
 

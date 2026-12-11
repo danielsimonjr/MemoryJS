@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 436
+  totalFiles: 438
   totalModules: 12
-  totalExports: 3160
+  totalExports: 3169
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -5853,6 +5853,7 @@ modules:
         - file: ../../core/EntityManager.js
           imports:
             - EntityManager
+            - GovernanceHooks
         - file: ../../core/GraphStorage.js
           imports:
             - GraphStorage
@@ -11861,9 +11862,13 @@ modules:
           imports:
             - appendEntitiesWithFallback
             - needsLoad
+        - file: ./entityCreateChecks.js
+          imports:
+            - validateEntitiesForCreate
+            - assertNameNotReserved
+            - assertCreateAllowed
         - file: ../utils/index.js
           imports:
-            - BatchCreateEntitiesSchema
             - UpdateEntitySchema
             - EntityNamesSchema
             - checkCancellation
@@ -12609,6 +12614,22 @@ modules:
         - file: ./persistedEntityFields.js
           imports:
             - PROSPECTIVE_STATE_FIELDS
+        - file: ./entityCreateChecks.js
+          imports:
+            - validateEntityForCreate
+            - validateEntityUpdate
+            - validateRelationForCreate
+            - assertNameNotReserved
+            - assertCreateAllowed
+        - file: ./EntityManager.js
+          imports:
+            - preflightGovernanceUpdate
+            - fireGovernanceAudits
+            - GovernanceAuditEvent
+            - GovernanceHooks
+        - file: ../features/GovernanceManager.js
+          imports:
+            - GovernanceError
         - file: ../features/IOManager.js
           imports:
             - IOManager
@@ -13374,6 +13395,42 @@ modules:
         - PROBABILITY
       constants:
         - PROBABILITY
+    src/core/entityCreateChecks.ts:
+      description: The checks that every path which creates entities applies before it writes. `EntityManager.createEntities`,
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: ../utils/schemas.js
+          imports:
+            - CreateEntitySchema
+            - BatchCreateEntitiesSchema
+            - UpdateEntitySchema
+            - CreateRelationSchema
+        - file: ../utils/errors.js
+          imports:
+            - ValidationError
+        - file: ../features/GovernanceManager.js
+          imports:
+            - GovernanceError
+            - GovernancePolicy
+        - file: ../types/index.js
+          imports:
+            - Entity
+          typeOnly: true
+      exports:
+        - validateEntitiesForCreate
+        - assertNameNotReserved
+        - assertCreateAllowed
+        - validateEntityForCreate
+        - validateEntityUpdate
+        - validateRelationForCreate
+      functions:
+        - validateEntitiesForCreate
+        - assertNameNotReserved
+        - assertCreateAllowed
+        - validateEntityForCreate
+        - validateEntityUpdate
+        - validateRelationForCreate
     src/core/index.ts:
       description: Core Module Barrel Export
       externalDependencies: []
@@ -14240,6 +14297,11 @@ modules:
         - file: ../utils/ownValue.js
           imports:
             - setOwnValue
+        - file: ../utils/prospectiveFireCap.js
+          imports:
+            - contradictsFireCap
+            - FIRE_COUNT_CAP_MESSAGE
+            - FIRE_COUNT_CAP_PATH
         - file: ./csvFormat.js
           imports:
             - CSV_ENTITY_HEADER
@@ -21656,6 +21718,20 @@ modules:
         - escapePromptData
       functions:
         - escapePromptData
+    src/utils/prospectiveFireCap.ts:
+      description: The rule that ties the `fireCount` of a prospective intention to its `maxFireCount`.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - FIRE_COUNT_CAP_MESSAGE
+        - FIRE_COUNT_CAP_PATH
+        - contradictsFireCap
+      functions:
+        - contradictsFireCap
+      constants:
+        - FIRE_COUNT_CAP_MESSAGE
+        - FIRE_COUNT_CAP_PATH
     src/utils/relationHelpers.ts:
       description: Relation Helper Utilities
       externalDependencies: []
@@ -21769,6 +21845,11 @@ modules:
         - file: ./errors.js
           imports:
             - ValidationError
+        - file: ./prospectiveFireCap.js
+          imports:
+            - contradictsFireCap
+            - FIRE_COUNT_CAP_MESSAGE
+            - FIRE_COUNT_CAP_PATH
       exports:
         - EntitySchema
         - CreateEntitySchema
@@ -22504,6 +22585,7 @@ dependencyGraph:
         - src/core/context/SearchFacade.ts
         - src/core/context/StorageInfraFacade.ts
         - src/core/context/envBounds.ts
+        - src/core/entityCreateChecks.ts
         - src/core/index.ts
         - src/core/mmap/FsReadMmapBackend.ts
         - src/core/mmap/IMmapBackend.ts
@@ -22684,6 +22766,7 @@ dependencyGraph:
         - src/utils/parallelUtils.ts
         - src/utils/postingIndex.ts
         - src/utils/promptData.ts
+        - src/utils/prospectiveFireCap.ts
         - src/utils/relationHelpers.ts
         - src/utils/relationValidation.ts
         - src/utils/schema.ts
@@ -22708,27 +22791,27 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 436
+  reachableCount: 438
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 436
+  totalTypeScriptFiles: 438
   totalModules: 12
-  totalLinesOfCode: 138472
-  totalExports: 3160
+  totalLinesOfCode: 138769
+  totalExports: 3169
   totalClasses: 311
   totalInterfaces: 883
-  totalFunctions: 755
+  totalFunctions: 762
   totalTypeGuards: 52
   totalEnums: 4
-  totalConstants: 221
+  totalConstants: 223
   totalReExports: 1867
-  totalTypeOnlyImports: 823
+  totalTypeOnlyImports: 824
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
   entryRoots: 4
-  reachableFiles: 436
+  reachableFiles: 438
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0

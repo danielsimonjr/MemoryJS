@@ -10,6 +10,7 @@
 import { z, type ZodSchema } from './schema.js';
 import { IMPORTANCE_RANGE } from './constants.js';
 import { ValidationError } from './errors.js';
+import { contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH } from './prospectiveFireCap.js';
 
 // ==================== Constants ====================
 
@@ -201,19 +202,58 @@ export const CreateEntitySchema = z.object({
   coverageRecord: z.unknown().optional(),
   taskRecord: z.unknown().optional(),
   learningTraceRecord: z.unknown().optional(),
+  reflectionRecord: z.unknown().optional(),
   memoryType: z.string().optional(),
   agentId: z.string().optional(),
   visibility: z.string().optional(),
   confirmationCount: z.number().optional(),
   accessCount: z.number().optional(),
   source: z.unknown().optional(),
+  // The other AgentEntity, SessionEntity and ArtifactEntity fields, with the validators of `UpdateEntitySchema`.
+  // The create schema lists every field of `OPTIONAL_PERSISTED_ENTITY_FIELDS`, so a create can write each stored field.
+  sessionId: z.string().optional(),
+  conversationId: z.string().optional(),
+  taskId: z.string().optional(),
+  expiresAt: z.string().optional(),
+  isWorkingMemory: z.boolean().optional(),
+  promotedAt: z.string().optional(),
+  promotedFrom: z.string().optional(),
+  markedForPromotion: z.boolean().optional(),
+  lastAccessedAt: z.string().optional(),
+  accessPattern: z.string().optional(),
+  decayRate: z.number().optional(),
+  startedAt: z.string().optional(),
+  endedAt: z.string().optional(),
+  status: z.string().optional(),
+  goalDescription: z.string().optional(),
+  taskType: z.string().optional(),
+  userIntent: z.string().optional(),
+  memoryCount: z.number().optional(),
+  consolidatedCount: z.number().optional(),
+  previousSessionId: z.string().optional(),
+  relatedSessionIds: z.array(z.string()).optional(),
+  outcome: z.unknown().optional(),
+  failureCauses: z.array(z.string()).optional(),
+  artifactType: z.string().optional(),
+  toolName: z.string().optional(),
+  shortId: z.string().optional(),
+  // Subclass-manager record fields (the owning managers validate their shapes)
+  decisionRecord: z.unknown().optional(),
+  exclusionRule: z.unknown().optional(),
+  projectContextRecord: z.unknown().optional(),
+  toolAffordanceRecord: z.unknown().optional(),
+  prospectiveRecord: z.unknown().optional(),
+  failureRecord: z.unknown().optional(),
   // ProspectiveEntity (types/agent-memory.ts)
   trigger: prospectiveTriggerSchema.optional(),
   action: prospectiveActionSchema.optional(),
   lifecycle: prospectiveLifecycleSchema.optional(),
   maxFireCount: z.number().int().min(1).optional(),
   cancelOnEvent: triggerConditionSchema.optional(),
-}).strict();
+}).strict().refine(entity => !contradictsFireCap(entity.lifecycle, entity.maxFireCount), {
+  message: FIRE_COUNT_CAP_MESSAGE,
+  path: FIRE_COUNT_CAP_PATH,
+});
 
 /**
  * Entity update input schema.
