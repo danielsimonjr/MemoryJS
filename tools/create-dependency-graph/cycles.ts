@@ -126,3 +126,22 @@ function shortestCycle(edges: ReadonlyMap<string, readonly string[]>, members: R
   }
   return best!;
 }
+
+/**
+ * Split the cycles of an import graph by kind. A runtime component is a strongly connected component of the runtime
+ * edges. A type-only component is a component of all edges that holds no runtime cycle: it closes only through a
+ * type-only import.
+ *
+ * @param all - Every import edge.
+ * @param runtime - The runtime import edges only.
+ * @returns The runtime components and the type-only components, each sorted as `findCycleComponents` sorts.
+ */
+export function classifyCycleComponents(
+  all: ImportGraph,
+  runtime: ImportGraph,
+): { runtimeComponents: CycleComponent[]; typeOnlyComponents: CycleComponent[] } {
+  const runtimeComponents = findCycleComponents(runtime);
+  const inRuntimeCycle = new Set(runtimeComponents.flatMap((c) => c.members));
+  const typeOnlyComponents = findCycleComponents(all).filter((c) => !c.members.some((m) => inRuntimeCycle.has(m)));
+  return { runtimeComponents, typeOnlyComponents };
+}

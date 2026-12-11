@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findCycleComponents } from '../../../tools/create-dependency-graph/cycles.ts';
+import { classifyCycleComponents, findCycleComponents } from '../../../tools/create-dependency-graph/cycles.ts';
 
 // A fixture import graph: two cycles that share b (one component), a separate two-file cycle, a self-import and
 // a chain with no cycle.
@@ -39,10 +39,20 @@ describe('dependency-graph cycle report', () => {
 
   it('gives the same report for every file order and edge order', () => {
     const expected = findCycleComponents(new Map(EDGES));
-    for (let seed = 1; seed <= 20; seed++) {
+    for (let seed = 1; seed <= 50; seed++) {
       const graph = new Map(shuffled(EDGES, seed).map(([file, deps]) => [file, shuffled(deps, seed + 100)] as [string, string[]]));
       expect(findCycleComponents(graph)).toEqual(expected);
     }
+  });
+
+  it('a component that holds a runtime cycle is runtime; one that closes only through a type edge is type-only', () => {
+    // a <-> b at runtime and b -> c -> a through type edges: one component of all edges that holds a runtime cycle.
+    // p -> q at runtime and q -> p through a type edge: cyclic only with the type edge.
+    const all = new Map<string, string[]>([['a', ['b']], ['b', ['a', 'c']], ['c', ['a']], ['p', ['q']], ['q', ['p']], ['s', ['s']]]);
+    const runtime = new Map<string, string[]>([['a', ['b']], ['b', ['a']], ['c', []], ['p', ['q']], ['q', []], ['s', []]]);
+    const { runtimeComponents, typeOnlyComponents } = classifyCycleComponents(all, runtime);
+    expect(runtimeComponents.map((c) => c.members)).toEqual([['a', 'b']]);
+    expect(typeOnlyComponents.map((c) => c.members)).toEqual([['p', 'q'], ['s']]);
   });
 
   it('reports no component for an acyclic graph', () => {

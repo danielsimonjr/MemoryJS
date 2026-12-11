@@ -47,7 +47,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import yaml from 'js-yaml';
 import { basename, dirname, join, relative } from 'path';
-import { findCycleComponents, type CycleComponent } from './cycles.ts';
+import { classifyCycleComponents, findCycleComponents, type CycleComponent } from './cycles.ts';
 
 /**
  * Banner prepended to every generated Markdown report in docs/architecture/.
@@ -1524,11 +1524,7 @@ function detectCircularDependencies(files: ParsedFile[]): CircularDependencyResu
   }
 
   const allComponents = findCycleComponents(allGraph);
-  const runtimeComponents = findCycleComponents(runtimeGraph);
-  // A component of the full graph that is also a component of the runtime graph is a runtime cycle; every other
-  // component needs a type-only import to close.
-  const runtimeKeys = new Set(runtimeComponents.map((c) => c.members.join('\n')));
-  const typeOnlyComponents = allComponents.filter((c) => !runtimeKeys.has(c.members.join('\n')));
+  const { runtimeComponents, typeOnlyComponents } = classifyCycleComponents(allGraph, runtimeGraph);
 
   return {
     all: allComponents.map((c) => c.cycle),
