@@ -22,7 +22,10 @@ describe.each(['jsonl', 'sqlite'] as const)('rollback after an I/O failure on th
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `memoryjs-rollback-${backend}-`));
   });
   afterAll(async () => {
-    for (const ctx of contexts) await (ctx.storage as { close?: () => Promise<void> | void }).close?.();
+    for (const ctx of contexts) {
+      await ctx.flushAudits();
+      await (ctx.storage as { close?: () => Promise<void> | void }).close?.();
+    }
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   beforeEach(() => {
