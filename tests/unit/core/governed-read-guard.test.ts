@@ -78,7 +78,9 @@ describe.each(['jsonl', 'sqlite'] as const)('governed read guard on the %s backe
 
     it(`[${mode}] a policy hook gets frozen copies, so it cannot change the cache`, async () => {
       process.env.NODE_ENV = mode;
+      const frozenArguments: boolean[] = [];
       const tamper = (e: Entity): boolean => {
+        frozenArguments.push(Object.isFrozen(e) && Object.isFrozen(e.observations));
         try { (e as { visibility?: string }).visibility = 'public'; } catch { /* frozen */ }
         try { e.observations.push('hook'); } catch { /* frozen */ }
         return true;
@@ -87,6 +89,8 @@ describe.each(['jsonl', 'sqlite'] as const)('governed read guard on the %s backe
       await view.updateEntity('theirs', { importance: 1 });
       await view.appendRelation({ from: 'theirs', to: 'mine', relationType: 'sees' });
       await view.deleteEntities!(['mine']);
+      expect(frozenArguments.length).toBeGreaterThanOrEqual(4);
+      expect(frozenArguments.every(Boolean)).toBe(true);
       expect(theirs(raw).visibility).toBe('private');
       expect(theirs(raw).observations).toEqual(['about theirs']);
     });
