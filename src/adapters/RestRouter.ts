@@ -46,7 +46,12 @@ export interface RestRequest {
   query: Record<string, string>;
   /** Parsed JSON body, or null when the request had none. */
   body: unknown;
-  /** Subset of incoming headers, lowercase keys. */
+  /**
+   * Incoming headers. `dispatch` accepts any letter case and gives handlers lowercase keys.
+   * A repeated value (an array) is joined with `, `, except for `authorization` and `x-api-key`:
+   * a repeated or non-string credential header gets 400, because the router cannot tell which
+   * copy a proxy wrote.
+   */
   headers: Record<string, string>;
   /**
    * Authenticated principal, attached by the router when an
@@ -280,9 +285,14 @@ export class RestRouter {
   private authorize(req: RestRequest): Authorization {
     const path = canonicalPath(req.path);
     if (path instanceof HttpInputError) return reject(errorResponse(path));
+    const headers = normalizeHeaders(req.headers);
+    if (headers instanceof HttpInputError) return reject(errorResponse(headers));
+    if (req.clientAddress !== undefined && typeof req.clientAddress !== 'string') {
+      return reject(errorResponse(new HttpInputError(400, 'Invalid client address')));
+    }
     // The router is the only writer of `auth`: a caller-supplied value must not choose the
     // tenancy scope or the limiter bucket.
-    req = { ...req, path };
+    req = { ...req, path, headers };
     delete req.auth;
     const client = req.clientAddress ? `addr:${clientBucket(req.clientAddress)}` : undefined;
     if (this.auth) {
@@ -651,6 +661,38 @@ function matchPath(pattern: string, path: string): Record<string, string> | null
     }
   }
   return params;
+}
+
+/** Headers that carry a credential: a repeated value is refused, never merged or picked. */
+const CREDENTIAL_HEADERS: ReadonlySet<string> = new Set(['authorization', 'x-api-key']);
+
+/**
+ * Lowercase the header names and check the values. Missing headers count as none.
+ *
+ * @param raw - Headers as received.
+ * @returns Headers with lowercase keys, or the 400 error to answer.
+ */
+function normalizeHeaders(raw: unknown): Record<string, string> | HttpInputError {
+  const out: Record<string, string> = Object.create(null);
+  if (raw === undefined || raw === null) return out;
+  const invalid = new HttpInputError(400, 'Invalid request header');
+  if (typeof raw !== 'object' || Array.isArray(raw)) return invalid;
+  for (const [key, value] of Object.entries(raw)) {
+    if (value === undefined) continue;
+    const name = key.toLowerCase();
+    const credential = CREDENTIAL_HEADERS.has(name);
+    let text: string;
+    if (typeof value === 'string') text = value;
+    else if (!credential && Array.isArray(value) && value.every((v) => typeof v === 'string')) text = value.join(', ');
+    else return invalid;
+    if (name in out) {
+      if (credential) return invalid;
+      out[name] = `${out[name]}, ${text}`;
+    } else {
+      out[name] = text;
+    }
+  }
+  return out;
 }
 
 /** Outcome of the router's authorization step. */

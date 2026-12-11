@@ -107,6 +107,51 @@ describe('S1: one canonical path for the scope lookup and the router', () => {
   });
 });
 
+describe('S7 and S8: header names in any letter case, malformed header values', () => {
+  function setup() {
+    const store = new APIKeyStore();
+    const key = store.issue({ scopes: [] }).plaintext;
+    const auth = new ApiKeyAuthMiddleware({ store });
+    const router = new RestRouter(ctx, { auth }).get('/x', () => ({ status: 200, body: { ok: true } }));
+    return { router, auth, key };
+  }
+
+  it('reads Authorization and X-Api-Key in any letter case (dispatch and extractKey)', async () => {
+    const { router, auth, key } = setup();
+    for (const headers of [{ Authorization: `Bearer ${key}` }, { AUTHORIZATION: `bearer ${key}` }, { 'X-API-Key': key }]) {
+      expect((await router.dispatch(request({ path: '/x', headers }))).status).toBe(200);
+      expect(auth.extractKey(request({ headers }))).toBe(key);
+    }
+  });
+
+  it('answers 400, never rejects, for a repeated or non-string credential header', async () => {
+    const { router, key } = setup();
+    const bad: unknown[] = [
+      { authorization: [`Bearer ${key}`] },
+      { authorization: [`Bearer ${key}`, 'Bearer other'] },
+      { 'x-api-key': 42 },
+      { authorization: `Bearer ${key}`, Authorization: 'Bearer other' },
+      { accept: { nested: true } },
+    ];
+    for (const headers of bad) {
+      expect((await router.dispatch(request({ path: '/x', headers: headers as never }))).status).toBe(400);
+    }
+  });
+
+  it('treats missing headers as empty and refuses a non-string clientAddress', async () => {
+    const { router, key } = setup();
+    expect((await router.dispatch(request({ path: '/x', headers: undefined as never }))).status).toBe(401);
+    const res = await router.dispatch(
+      request({ path: '/x', headers: { authorization: `Bearer ${key}` }, clientAddress: 7 as never }),
+    );
+    expect(res.status).toBe(400);
+    const joined = await new RestRouter(ctx, { allowUnauthenticated: true })
+      .get('/h', (req) => ({ status: 200, body: req.headers }))
+      .dispatch(request({ path: '/h', headers: { Accept: ['a', 'b'] as never } }));
+    expect(joined).toEqual({ status: 200, body: { accept: 'a, b' } });
+  });
+});
+
 describe('S6: a request target that new URL refuses', () => {
   it.each(['//[', '/[', '//[::1', 'http://[/x'])('%s gets a 4xx before authentication and logs no error', async (url) => {
     const store = new APIKeyStore();
