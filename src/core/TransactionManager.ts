@@ -14,6 +14,7 @@ import type {
 import type { GraphStorage } from './GraphStorage.js';
 import { hasWriteLock } from './storageCapabilities.js';
 import { PROSPECTIVE_STATE_FIELDS } from './persistedEntityFields.js';
+import { validateEntityForCreate } from './entityCreateChecks.js';
 import { IOManager } from '../features/IOManager.js';
 import { KnowledgeGraphError } from '../utils/errors.js';
 import { checkCancellation, createProgressReporter, createProgress, sanitizeObject } from '../utils/index.js';
@@ -111,6 +112,12 @@ type GraphEffect = 'entitiesCreated' | 'entitiesUpdated' | 'entitiesDeleted' | '
 function applyGraphOperation(graph: KnowledgeGraph, operation: GraphOperation, timestamp: string): GraphEffect {
   switch (operation.type) {
     case 'createEntity': {
+      // The same create schema as `EntityManager.createEntities`. The entity is stored as given, as there.
+      // The two timestamps are replaced below, so a stale value in the data is not checked.
+      const checked: Record<string, unknown> = { ...operation.data };
+      delete checked.createdAt;
+      delete checked.lastModified;
+      validateEntityForCreate(checked);
       const entity: Entity = {
         ...operation.data,
         createdAt: timestamp,

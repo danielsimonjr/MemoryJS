@@ -39,7 +39,7 @@ The codebase is organized into the following modules:
 - **adapters**: 12 files
 - **agent**: 180 files
 - **cli**: 35 files
-- **core**: 37 files
+- **core**: 38 files
 - **features**: 28 files
 - **entry**: 1 file
 - **search**: 63 files
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **437** of 437 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -4492,7 +4492,8 @@ Reachable from a root: **437** of 437 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/logger.js` | `logger` | Import |
 | `./storageCache.js` | `deleteNamesFromSnapshot` | Import |
 | `./storageCapabilities.js` | `appendEntitiesWithFallback, needsLoad` | Import |
-| `../utils/index.js` | `BatchCreateEntitiesSchema, UpdateEntitySchema, EntityNamesSchema, checkCancellation, createProgressReporter, createProgress` | Import |
+| `./entityCreateChecks.js` | `validateEntitiesForCreate` | Import |
+| `../utils/index.js` | `UpdateEntitySchema, EntityNamesSchema, checkCancellation, createProgressReporter, createProgress` | Import |
 | `../utils/constants.js` | `GRAPH_LIMITS` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
 
@@ -4805,6 +4806,7 @@ Reachable from a root: **437** of 437 files. Dormant: **0** (0 orphaned, 0 test-
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
 | `./persistedEntityFields.js` | `PROSPECTIVE_STATE_FIELDS` | Import |
+| `./entityCreateChecks.js` | `validateEntityForCreate` | Import |
 | `../features/IOManager.js` | `IOManager` | Import |
 | `../utils/errors.js` | `KnowledgeGraphError` | Import |
 | `../utils/index.js` | `checkCancellation, createProgressReporter, createProgress, sanitizeObject` | Import |
@@ -5132,6 +5134,19 @@ Reachable from a root: **437** of 437 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Constants: `PROBABILITY`
+
+---
+
+### `src/core/entityCreateChecks.ts` - The checks that every path which creates entities applies before it writes. `EntityManager.createEntities`,
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../utils/schemas.js` | `CreateEntitySchema, BatchCreateEntitiesSchema` | Import |
+| `../utils/errors.js` | `ValidationError` | Import |
+
+**Exports:**
+- Functions: `validateEntitiesForCreate`, `validateEntityForCreate`
 
 ---
 
@@ -7957,9 +7972,9 @@ Reachable from a root: **437** of 437 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/agent/index` | 70 files | 1 file |
 | `src/core/GraphStorage` | 18 files | 47 files |
 | `src/utils/index` | 37 files | 27 files |
-| `src/core/EntityManager` | 13 files | 49 files |
+| `src/core/EntityManager` | 14 files | 49 files |
+| `src/utils/errors` | 0 files | 53 files |
 | `src/search/index` | 51 files | 1 file |
-| `src/utils/errors` | 0 files | 52 files |
 | `src/core/ManagerContext` | 39 files | 12 files |
 | `src/utils/logger` | 0 files | 39 files |
 | `src/types/learning` | 2 files | 34 files |
@@ -8078,7 +8093,7 @@ graph TD
         N40[ObservationManager]
         N41[ObservationStore]
         N42[PostgreSQLStorage]
-        N43[...27 more]
+        N43[...28 more]
     end
 
     subgraph Features
@@ -8241,21 +8256,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 437 |
+| Total TypeScript Files | 438 |
 | Total Modules | 12 |
-| Total Lines of Code | 138534 |
-| Total Exports | 3163 |
+| Total Lines of Code | 138584 |
+| Total Exports | 3165 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 883 |
-| Total Functions | 756 |
+| Total Functions | 758 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 823 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 437 |
+| Reachable Files | 438 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

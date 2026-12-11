@@ -4289,6 +4289,7 @@
           "coverageRecord": {},
           "taskRecord": {},
           "learningTraceRecord": {},
+          "reflectionRecord": {},
           "memoryType": {
             "type": "string"
           },
@@ -5160,6 +5161,7 @@
             "coverageRecord": {},
             "taskRecord": {},
             "learningTraceRecord": {},
+            "reflectionRecord": {},
             "memoryType": {
               "type": "string"
             },

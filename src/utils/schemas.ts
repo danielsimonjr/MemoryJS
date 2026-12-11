@@ -202,6 +202,7 @@ export const CreateEntitySchema = z.object({
   coverageRecord: z.unknown().optional(),
   taskRecord: z.unknown().optional(),
   learningTraceRecord: z.unknown().optional(),
+  reflectionRecord: z.unknown().optional(),
   memoryType: z.string().optional(),
   agentId: z.string().optional(),
   visibility: z.string().optional(),

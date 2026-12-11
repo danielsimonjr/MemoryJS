@@ -236,8 +236,8 @@ export interface GetEntityOptions {
   /** Task ID for access context */
   taskId?: string;
 }
+import { validateEntitiesForCreate } from './entityCreateChecks.js';
 import {
-  BatchCreateEntitiesSchema,
   UpdateEntitySchema,
   EntityNamesSchema,
   checkCancellation,
@@ -490,14 +490,10 @@ export class EntityManager {
     checkCancellation(options?.signal, 'createEntities');
 
     // Validate input
-    const validation = BatchCreateEntitiesSchema.safeParse(entities);
-    if (!validation.success) {
-      const errors = validation.error.issues.map((e) => `${e.path.join('.')}: ${e.message}`);
-      throw new ValidationError('Invalid entity data', errors);
-    }
+    const validated = validateEntitiesForCreate(entities);
 
     // Reserve the profile-* namespace for ProfileManager
-    for (const e of validation.data) {
+    for (const e of validated) {
       if (e.name.startsWith('profile-') && e.entityType !== 'profile') {
         throw new ValidationError(
           `Entity name '${e.name}' is reserved for the profile system. ` +

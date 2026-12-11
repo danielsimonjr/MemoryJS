@@ -1,9 +1,9 @@
 {
   "metadata": {
     "name": "@danielsimonjr/memoryjs",
-    "totalFiles": 437,
+    "totalFiles": 438,
     "totalModules": 12,
-    "totalExports": 3163
+    "totalExports": 3165
   },
   "entryPoints": [
     {
@@ -17398,9 +17398,14 @@
             ]
           },
           {
+            "file": "./entityCreateChecks.js",
+            "imports": [
+              "validateEntitiesForCreate"
+            ]
+          },
+          {
             "file": "../utils/index.js",
             "imports": [
-              "BatchCreateEntitiesSchema",
               "UpdateEntitySchema",
               "EntityNamesSchema",
               "checkCancellation",
@@ -18618,6 +18623,12 @@
             "file": "./persistedEntityFields.js",
             "imports": [
               "PROSPECTIVE_STATE_FIELDS"
+            ]
+          },
+          {
+            "file": "./entityCreateChecks.js",
+            "imports": [
+              "validateEntityForCreate"
             ]
           },
           {
@@ -19963,6 +19974,34 @@
         ],
         "constants": [
           "PROBABILITY"
+        ]
+      },
+      "src/core/entityCreateChecks.ts": {
+        "description": "The checks that every path which creates entities applies before it writes. `EntityManager.createEntities`,",
+        "externalDependencies": [],
+        "nodeDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "../utils/schemas.js",
+            "imports": [
+              "CreateEntitySchema",
+              "BatchCreateEntitiesSchema"
+            ]
+          },
+          {
+            "file": "../utils/errors.js",
+            "imports": [
+              "ValidationError"
+            ]
+          }
+        ],
+        "exports": [
+          "validateEntitiesForCreate",
+          "validateEntityForCreate"
+        ],
+        "functions": [
+          "validateEntitiesForCreate",
+          "validateEntityForCreate"
         ]
       },
       "src/core/index.ts": {
@@ -31953,6 +31992,7 @@
           "src/core/context/SearchFacade.ts",
           "src/core/context/StorageInfraFacade.ts",
           "src/core/context/envBounds.ts",
+          "src/core/entityCreateChecks.ts",
           "src/core/index.ts",
           "src/core/mmap/FsReadMmapBackend.ts",
           "src/core/mmap/IMmapBackend.ts",
@@ -32187,19 +32227,19 @@
       "src/sqlite.ts",
       "src/workers/levenshteinWorker.ts"
     ],
-    "reachableCount": 437,
+    "reachableCount": 438,
     "dormantCount": 0,
     "orphaned": [],
     "testOnly": []
   },
   "statistics": {
-    "totalTypeScriptFiles": 437,
+    "totalTypeScriptFiles": 438,
     "totalModules": 12,
-    "totalLinesOfCode": 138534,
-    "totalExports": 3163,
+    "totalLinesOfCode": 138584,
+    "totalExports": 3165,
     "totalClasses": 311,
     "totalInterfaces": 883,
-    "totalFunctions": 756,
+    "totalFunctions": 758,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 223,
@@ -32208,7 +32248,7 @@
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 16,
     "entryRoots": 4,
-    "reachableFiles": 437,
+    "reachableFiles": 438,
     "dormantFiles": 0,
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
