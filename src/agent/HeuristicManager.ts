@@ -35,6 +35,7 @@ import type { EntityManager } from '../core/EntityManager.js';
 import { VersionConflictError, EntityNotFoundError } from '../utils/errors.js';
 import { clamp01 } from '../utils/clamp.js';
 import { GovernanceError } from '../features/GovernanceManager.js';
+import { assertNameNotReserved } from '../core/entityCreateChecks.js';
 import { withGovernanceActor } from '../core/governedStorage.js';
 
 /** Input shape for `add`. */
@@ -114,6 +115,7 @@ export class HeuristicManager {
   /** Register a new heuristic. Returns the generated `HeuristicId`. */
   async add(options: AddHeuristicOptions): Promise<HeuristicId> {
     const id = options.id ?? (`h_${randomUUID()}` as HeuristicId);
+    assertNameNotReserved({ name: id, entityType: 'heuristic' });
     if (options.id !== undefined) {
       await this.storage.ensureLoaded();
       if (isHeuristicMemory(this.storage.getEntityByName(id))) {

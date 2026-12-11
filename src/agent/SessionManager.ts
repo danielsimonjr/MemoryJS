@@ -20,6 +20,7 @@ import { WorkingMemoryManager } from './WorkingMemoryManager.js';
 import type { EpisodicMemoryManager } from './EpisodicMemoryManager.js';
 import { fillDefaults } from '../utils/fillDefaults.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { assertNameNotReserved } from '../core/entityCreateChecks.js';
 import { preflightGovernedWrites, withGovernanceActor } from '../core/governedStorage.js';
 
 /**
@@ -198,6 +199,9 @@ export class SessionManager {
     if (this.activeSessions.has(sessionId)) {
       throw new Error(`Session already exists: ${sessionId}`);
     }
+
+    // A caller session id is the entity name: refuse a reserved namespace, as EntityManager does.
+    assertNameNotReserved({ name: sessionId, entityType: 'session' });
 
     // Also check storage for existing session
     const existing = this.storage.getEntityByName(sessionId);

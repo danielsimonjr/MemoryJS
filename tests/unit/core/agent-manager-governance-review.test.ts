@@ -169,4 +169,18 @@ describe('governed write gate: atomicity and actor integrity', () => {
       .rejects.toThrow(/reserved/);
     expect((await ctx.storage.loadGraph()).entities).toEqual([]);
   });
+
+  it('SessionManager.startSession refuses a caller session id in a reserved namespace', async () => {
+    const ctx = fresh();
+    await expect(ctx.agentMemory().sessionManager.startSession({ sessionId: 'profile-agent-a' }))
+      .rejects.toThrow(/reserved/);
+    expect((await ctx.storage.loadGraph()).entities).toEqual([]);
+  });
+
+  it('HeuristicManager.add refuses a caller id in a reserved namespace', async () => {
+    const ctx = fresh();
+    await expect(ctx.heuristicManager.add({ id: 'diary-agent-a', condition: 'c', action: 'a' } as never))
+      .rejects.toThrow(/reserved/);
+    expect((await ctx.storage.loadGraph()).entities).toEqual([]);
+  });
 });
