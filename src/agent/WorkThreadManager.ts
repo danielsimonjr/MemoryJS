@@ -29,6 +29,7 @@
 import { randomBytes } from 'crypto';
 import type { IGraphStorage, Entity, Relation } from '../types/types.js';
 import { decodeKeyValueBody, encodeKeyValueBody } from './keyValueLine.js';
+import { preflightGovernedWrites } from '../core/governedStorage.js';
 
 // ==================== Types ====================
 
@@ -321,10 +322,8 @@ export class WorkThreadManager {
       metadata: options?.metadata,
     };
 
-    // Store in memory
-    this.threads.set(id, thread);
-
-    // Persist as entity
+    // Persist as entity. The policy sees every write before the first one; the thread enters the in-memory map
+    // only after its entity is stored.
     const entity: Entity = {
       name: id,
       entityType: WORK_THREAD_ENTITY_TYPE,
@@ -332,7 +331,13 @@ export class WorkThreadManager {
       createdAt: now,
       lastModified: now,
     };
+    const checked = preflightGovernedWrites(this.storage, {
+      create: [entity],
+      update: options?.parentId ? [{ name: options.parentId, updates: {} }] : [],
+    });
+    if (checked) await checked;
     await this.storage.appendEntity(entity);
+    this.threads.set(id, thread);
 
     // Create parent-child relation if applicable
     if (options?.parentId) {
@@ -438,11 +443,12 @@ export class WorkThreadManager {
       throw new Error(`Blocking would create a circular dependency`);
     }
 
+    const before = { ...thread };
     thread.status = 'blocked';
     thread.blockedBy = [...blockedBy];
     thread.updatedAt = new Date().toISOString();
 
-    await this.persistThread(thread);
+    await this.persistThread(thread, before, blockedBy);
 
     // Create blocked_by relations
     for (const blockerId of blockedBy) {
@@ -495,11 +501,13 @@ export class WorkThreadManager {
     }
 
     // Transition based on whether thread has an owner
+    const before = { ...thread };
+    const previousBlockers = thread.blockedBy ?? [];
     thread.status = thread.owner ? 'active' : 'open';
     thread.blockedBy = undefined;
     thread.updatedAt = new Date().toISOString();
 
-    await this.persistThread(thread);
+    await this.persistThread(thread, before, previousBlockers);
 
     // Remove blocked_by relations via loadGraph (read-only) + targeted save
     const graph = await this.storage.loadGraph();
@@ -626,9 +634,10 @@ export class WorkThreadManager {
     if (!thread) {
       throw new Error(`Thread not found: ${threadId}`);
     }
+    const before = { ...thread };
     apply(thread);
     thread.updatedAt = new Date().toISOString();
-    await this.persistThread(thread);
+    await this.persistThread(thread, before);
     return { ...thread };
   }
 
@@ -674,12 +683,36 @@ export class WorkThreadManager {
    * observation lines. Relations (`child_of` / `blocked_by`) are managed
    * by `create` / `block` / `unblock`, not here.
    */
-  private async persistThread(thread: WorkThread): Promise<void> {
-    // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- entity existence-checked by callers; closing this microtask-gap TOCTOU race needs storage-level atomic check-and-set (task #55)
-    await this.storage.updateEntity(thread.id, {
-      observations: encodeThreadObservations(thread),
-      lastModified: thread.updatedAt,
-    });
+  private async persistThread(
+    thread: WorkThread,
+    before?: WorkThread,
+    relatedThreads: readonly string[] = [],
+  ): Promise<void> {
+    try {
+      // The relation writes that follow update each related thread as an endpoint: check them first too.
+      // Without governance the check is synchronous, so the write keeps its microtask timing.
+      const checked = preflightGovernedWrites(this.storage, {
+        update: [
+          { name: thread.id, updates: { observations: encodeThreadObservations(thread) } },
+          ...relatedThreads.map((name) => ({ name, updates: {} })),
+        ],
+      });
+      if (checked) await checked;
+      // eslint-disable-next-line memoryjs/no-unused-updateentity-return -- entity existence-checked by callers; closing this microtask-gap TOCTOU race needs storage-level atomic check-and-set (task #55)
+      await this.storage.updateEntity(thread.id, {
+        observations: encodeThreadObservations(thread),
+        lastModified: thread.updatedAt,
+      });
+    } catch (error) {
+      // A refused or failed write leaves the in-memory thread as it was.
+      if (before) {
+        for (const key of Object.keys(thread) as Array<keyof WorkThread>) {
+          if (!(key in before)) delete thread[key];
+        }
+        Object.assign(thread, before);
+      }
+      throw error;
+    }
   }
 }
 

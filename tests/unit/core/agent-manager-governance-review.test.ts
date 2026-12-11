@@ -86,4 +86,42 @@ describe('governed write gate: atomicity and actor integrity', () => {
       .rejects.toBeInstanceOf(GovernanceError);
     expect(await ctx.refIndex.listRefs()).toEqual([]);
   });
+
+  it('WorkThreadManager: a denied write leaves the in-memory thread and the map unchanged', async () => {
+    const ctx = fresh();
+    const threads = ctx.agentMemory().workThreadManager;
+    const parent = await threads.create('parent');
+    const blocker = await threads.create('blocker');
+    ctx.governanceManager.setPolicy({ canCreate: () => false });
+    await expect(threads.create('child')).rejects.toBeInstanceOf(GovernanceError);
+    expect(threads.list().map(t => t.id).sort()).toEqual([parent.id, blocker.id].sort());
+
+    ctx.governanceManager.setPolicy({ canUpdate: () => false });
+    await expect(threads.claim(parent.id, 'agent-a')).rejects.toBeInstanceOf(GovernanceError);
+    expect(threads.get(parent.id)?.status).toBe('open');
+    expect(threads.get(parent.id)?.owner).toBeUndefined();
+  });
+
+  it('WorkThreadManager.block: a denial on the blocker endpoint leaves the thread unblocked in storage and memory', async () => {
+    const ctx = fresh();
+    const threads = ctx.agentMemory().workThreadManager;
+    const a = await threads.create('a');
+    const b = await threads.create('b');
+    await threads.claim(a.id, 'agent-a');
+    ctx.governanceManager.setPolicy({ canUpdate: (e) => e.name !== b.id });
+    await expect(threads.block(a.id, [b.id])).rejects.toBeInstanceOf(GovernanceError);
+    expect(threads.get(a.id)?.status).toBe('active');
+    const stored = (await ctx.storage.loadGraph()).entities.find(e => e.name === a.id);
+    expect(stored?.observations.join('\n')).not.toContain('blocked');
+  });
+
+  it('WorkThreadManager.create with a parent: a denial on the parent endpoint stores nothing', async () => {
+    const ctx = fresh();
+    const threads = ctx.agentMemory().workThreadManager;
+    const parent = await threads.create('parent');
+    ctx.governanceManager.setPolicy({ canUpdate: (e) => e.name !== parent.id });
+    await expect(threads.create('child', { parentId: parent.id })).rejects.toBeInstanceOf(GovernanceError);
+    expect((await ctx.storage.loadGraph()).entities.map(e => e.name)).toEqual([parent.id]);
+    expect(threads.list()).toHaveLength(1);
+  });
 });
