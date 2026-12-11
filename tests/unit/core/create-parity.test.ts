@@ -63,4 +63,19 @@ describe('create parity: ctx.batch() and EntityManager.createEntities', () => {
     expect(asked).toEqual(['new']);
     void GovernanceError;
   });
+
+  it('a duplicate name inside one call: createEntities keeps the first, a batch refuses the whole batch', async () => {
+    const twice = [
+      { name: 'twin', entityType: 'note', observations: ['1'] },
+      { name: 'twin', entityType: 'note', observations: ['2'] },
+    ];
+    const viaManager = fresh();
+    const managerOutcome = await viaManager.entityManager.createEntities(structuredClone(twice) as Entity[]).then(() => 'ok', () => 'error');
+    const viaBatch = fresh();
+    const result = await viaBatch.batch(b => { for (const e of structuredClone(twice)) b.createEntity(e); });
+    const managerNames = (await viaManager.storage.loadGraph()).entities.map(e => e.name);
+    const batchNames = (await viaBatch.storage.loadGraph()).entities.map(e => e.name);
+    expect({ outcome: managerOutcome, names: managerNames }).toEqual({ outcome: 'ok', names: ['twin'] });
+    expect({ outcome: result.success ? 'ok' : 'error', names: batchNames }).toEqual({ outcome: 'error', names: [] });
+  });
 });
