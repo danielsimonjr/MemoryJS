@@ -4299,6 +4299,18 @@
           "visibility": {
             "type": "string"
           },
+          "allowedRoles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "visibleFrom": {
+            "type": "string"
+          },
+          "visibleUntil": {
+            "type": "string"
+          },
           "confirmationCount": {
             "type": "number"
           },
@@ -5254,6 +5266,18 @@
               "type": "string"
             },
             "visibility": {
+              "type": "string"
+            },
+            "allowedRoles": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "visibleFrom": {
+              "type": "string"
+            },
+            "visibleUntil": {
               "type": "string"
             },
             "confirmationCount": {
