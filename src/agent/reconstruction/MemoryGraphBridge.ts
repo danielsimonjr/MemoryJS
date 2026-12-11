@@ -159,7 +159,15 @@ export class MemoryGraphBridge {
     }
 
     // ---- Commit ----
-    if (entities.length) await this.backing.createEntities(entities as Entity[]);
+    // Two ids can have one slug, and a person can carry a fact name; the first entity of each name is kept,
+    // because `createEntities` refuses a call that repeats a name.
+    const seen = new Set<string>();
+    const firsts = entities.filter(e => {
+      if (seen.has(e.name)) return false;
+      seen.add(e.name);
+      return true;
+    });
+    if (firsts.length) await this.backing.createEntities(firsts as Entity[]);
     if (relations.length) await this.backing.createRelations(relations);
 
     // Index episodic + semantic content for semantic search.
