@@ -197,16 +197,32 @@ async function checkPlan(state: GateState, hooks: GovernanceHooks, plan: Governe
 
 /** Return the context of a write: the system actor of the view, else the caller actor, else none. */
 function currentContext(state: GateState): GovernanceWriteContext {
+  return writeContext(state.systemActor);
+}
+
+function writeContext(systemActor: GovernanceActor | undefined): GovernanceWriteContext {
   const caller = callerActor.getStore();
   // Only a governed write with hooks gets here. A caller id with the system-writer prefix is refused.
-  if (!state.systemActor && caller?.id.startsWith(SYSTEM_WRITER_PREFIX)) {
+  if (!systemActor && caller?.id.startsWith(SYSTEM_WRITER_PREFIX)) {
     throw new ValidationError(
       `Agent id '${caller.id}' is reserved: the '${SYSTEM_WRITER_PREFIX}' prefix names a system writer`,
       ['agentId:reserved-prefix'],
     );
   }
-  const actor = state.systemActor ?? caller;
+  const actor = systemActor ?? caller;
   return actor ? { actor } : {};
+}
+
+/**
+ * Return the hooks bound to the caller of the current `withGovernanceActor` call, for a manager that writes the
+ * storage itself (for example `IOManager.importGraph`). The policy then sees the caller as the actor.
+ *
+ * @param hooks - The governance hooks, or `undefined`.
+ * @returns The bound hooks, or `undefined` when `hooks` is `undefined`.
+ * @throws ValidationError - When the caller id starts with the system-writer prefix.
+ */
+export function bindCallerActor(hooks: GovernanceHooks | undefined): GovernanceHooks | undefined {
+  return hooks && bindHooks(hooks, writeContext(undefined));
 }
 
 /** Bind the write context to the hooks, so the shared preflight helpers pass it to the policy and the audit sink. */

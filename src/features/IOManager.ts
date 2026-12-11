@@ -10,6 +10,7 @@ import {
   EntityManager, fireGovernanceAudits, preflightGovernedGraphMutation, type GovernanceHooks,
 } from '../core/EntityManager.js';
 import { RelationManager } from '../core/RelationManager.js';
+import { bindCallerActor } from '../core/governedStorage.js';
 import { FileOperationError } from '../utils/errors.js';
 import {
   compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress,
@@ -1434,6 +1435,8 @@ export class IOManager {
   ): Promise<ImportResult> {
     checkCancellation(options?.signal, 'importGraph');
     const report = createProgressReporter(options?.onProgress);
+    // The policy decides the import as a write of the caller of `withGovernanceActor`.
+    const hooks = bindCallerActor(this.governanceHooks);
 
     const beforeGraph = await this.storage.loadGraph();
     const existingGraph = await this.storage.getGraphForMutation();
@@ -1493,9 +1496,9 @@ export class IOManager {
     report?.(createProgress(95, 100, 'saving graph'));
 
     if (!dryRun && (mergeStrategy !== 'fail' || result.errors.length === 0)) {
-      const auditEvents = preflightGovernedGraphMutation(this.governanceHooks, beforeGraph, existingGraph);
+      const auditEvents = preflightGovernedGraphMutation(hooks, beforeGraph, existingGraph);
       await this.storage.saveGraph(existingGraph);
-      fireGovernanceAudits(this.governanceHooks, auditEvents, 'IOManager');
+      fireGovernanceAudits(hooks, auditEvents, 'IOManager');
     }
 
     report?.(createProgress(100, 100, 'importGraph'));
