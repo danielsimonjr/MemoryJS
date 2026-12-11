@@ -2,8 +2,13 @@
  * The governed write gate of the agent-side managers.
  *
  * `governStorage` returns a view of a storage whose mutating methods ask the governance hooks before they write and
- * send an audit event after the write. Every other member goes to the storage unchanged. The agent-side managers that
- * `ManagerContext` builds get such a view, so their direct storage writes obey the same policy as `EntityManager`.
+ * send an audit event after the write. The agent-side managers that `ManagerContext` builds get such a view, so their
+ * direct storage writes obey the same policy as `EntityManager`.
+ *
+ * The view has an allow-list of members. {@link GOVERNED_VIEW_INTERCEPTED} members are replaced by a gated, frozen or
+ * view-bound version. {@link GOVERNED_VIEW_FORWARDED} members go to the storage unchanged: they read, change only
+ * derived data, or manage the storage life cycle. Every other member of the storage reads as absent, so the view never
+ * hands out a database handle, a cache or a private writer, and it cannot be assigned to.
  *
  * Rules:
  * - The view reads its hooks from a source function on every write, so a later change of the hooks is seen.
@@ -43,6 +48,40 @@ import {
 export type GovernanceHooksSource = () => GovernanceHooks | undefined;
 
 const GATE = Symbol('memoryjs.governedStorage');
+
+/**
+ * The members that the view replaces: each write asks the policy, each reader returns frozen copies, and
+ * `transaction` builds its batch over the view. A member that the storage lacks (for example `deleteEntities` on
+ * PostgreSQL) is absent from the view too.
+ */
+export const GOVERNED_VIEW_INTERCEPTED = [
+  'loadGraph', 'cachedGraph', 'events', 'transaction',
+  'saveGraph', 'appendEntity', 'appendEntities', 'appendRelation', 'appendRelations',
+  'updateEntity', 'updateEntities', 'deleteEntities', 'deleteRelations', 'renameEntity',
+  'getEntityByName', 'getEntitiesByType', 'getRelationsFrom', 'getRelationsTo', 'getRelationsFor',
+  'getRelationsInGraphOrder', 'getEntitiesByContentHash', 'getSessionEntities',
+] as const;
+
+/**
+ * The members that the view forwards to the storage unchanged. None of them changes entity or relation content:
+ * they answer from a derived index or return a copy (`getGraphForMutation`), write derived data (`storeEmbedding`,
+ * `removeEmbedding`, `clearAllEmbeddings`, `compact`), or manage the life cycle (`ensureLoaded`, `flush`, `close`,
+ * `clearCache`). `graphMutex` is the write lock that the managers share.
+ */
+export const GOVERNED_VIEW_FORWARDED = [
+  'graphMutex', 'ensureLoaded', 'isLoaded', 'getGraphForMutation', 'compact', 'clearCache', 'flush', 'close',
+  'hasEntity', 'getEntityTypes', 'getLowercased', 'hasCachedRelation', 'hasRelations', 'getFilePath', 'getPendingAppends',
+  'getEntitiesByObservationWord', 'getEntitiesByAnyObservationWord', 'getEntitiesByAllObservationWords',
+  'getObservationIndexStats', 'fullTextSearch', 'simpleSearch', 'countSessionEntities',
+  'recordFilter', 'partialIndexAdvisorSnapshot',
+  'storeEmbedding', 'getEmbedding', 'loadAllEmbeddings', 'loadEmbeddingMetadata', 'removeEmbedding',
+  'clearAllEmbeddings', 'hasEmbedding', 'getEmbeddingStats',
+] as const;
+
+const FORWARDED = new Set<PropertyKey>(GOVERNED_VIEW_FORWARDED);
+const INTERCEPTED = new Set<PropertyKey>(GOVERNED_VIEW_INTERCEPTED);
+/** The members of `Object.prototype` that the view keeps, so `String(view)` and `view.hasOwnProperty` still work. */
+const OBJECT_BASICS = new Set<PropertyKey>(['toString', 'valueOf', 'toLocaleString', 'hasOwnProperty', 'isPrototypeOf', 'propertyIsEnumerable']);
 
 interface GateState {
   readonly target: IGraphStorage;
@@ -429,23 +468,37 @@ function makeView(state: GateState): IGraphStorage {
     };
   }
 
-  const view: IGraphStorage = new Proxy(target, {
-    get(obj, prop) {
+  // The proxy target is an empty object with the prototype of the storage, so `instanceof` still works and no trap
+  // falls through to a field of the storage. Only the allow-list reaches the storage.
+  const shell = Object.create(Object.getPrototypeOf(target)) as IGraphStorage;
+  const owns = (prop: PropertyKey): boolean => Object.prototype.hasOwnProperty.call(overrides, prop);
+  const refuse = (): boolean => false;
+  const view: IGraphStorage = new Proxy(shell, {
+    get(_shell, prop) {
       if (prop === GATE) return state;
-      if (Object.prototype.hasOwnProperty.call(overrides, prop)) return overrides[prop as keyof IGraphStorage];
-      if (prop === 'events') return obj.events && frozenEvents(obj.events, guard);
+      if (owns(prop)) return overrides[prop as keyof IGraphStorage];
+      if (prop === 'events') return target.events && frozenEvents(target.events, guard);
       if (prop === 'cachedGraph') {
-        const live = obj.cachedGraph;
+        const live = target.cachedGraph;
         return live && guard.graph(live);
       }
       // A batch of the view writes through the view, so the gate covers it.
       if (prop === 'transaction') {
-        const transaction = Reflect.get(obj, prop, obj);
+        const transaction = Reflect.get(target, prop, target);
         return typeof transaction === 'function' ? () => transaction.call(view) : transaction;
       }
-      const value = Reflect.get(obj, prop, obj);
-      return typeof value === 'function' ? value.bind(obj) : value;
+      if (OBJECT_BASICS.has(prop)) return Reflect.get(Object.prototype, prop);
+      if (!FORWARDED.has(prop)) return undefined;
+      const value = Reflect.get(target, prop, target);
+      return typeof value === 'function' ? value.bind(target) : value;
     },
+    has: (_shell, prop) =>
+      prop === GATE || owns(prop) || ((INTERCEPTED.has(prop) || FORWARDED.has(prop)) && prop in target),
+    // A caller cannot change the view, and so cannot change a member of the storage through it.
+    set: refuse,
+    defineProperty: refuse,
+    deleteProperty: refuse,
+    setPrototypeOf: refuse,
   });
   return view;
 }
