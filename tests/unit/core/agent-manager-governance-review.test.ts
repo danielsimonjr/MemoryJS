@@ -162,4 +162,11 @@ describe('governed write gate: atomicity and actor integrity', () => {
     const visible = await wm.getSessionMemories('s1', { excludeExpired: true } as never);
     expect(visible).toEqual([]);
   });
+
+  it.each(['profile', 'Diary'])('ArtifactManager.createArtifact refuses tool name %s, which makes a reserved entity name', async (toolName) => {
+    const ctx = fresh();
+    await expect(ctx.artifactManager.createArtifact({ content: 'x', toolName, artifactType: 'code' } as never))
+      .rejects.toThrow(/reserved/);
+    expect((await ctx.storage.loadGraph()).entities).toEqual([]);
+  });
 });

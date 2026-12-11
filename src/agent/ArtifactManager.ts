@@ -27,6 +27,7 @@ import type {
 } from '../types/artifact.js';
 import { isArtifactEntity } from '../types/artifact.js';
 import { needsLoad } from '../core/storageCapabilities.js';
+import { assertNameNotReserved } from '../core/entityCreateChecks.js';
 
 // Re-export types for consumers that import from this module
 export type { ArtifactType, CreateArtifactOptions, ArtifactEntity, ArtifactFilter };
@@ -119,6 +120,8 @@ export class ArtifactManager {
     if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     const { content, toolName, artifactType, description, sessionId, taskId } = options;
     const now = new Date();
+    // The tool name is the start of the entity name: refuse a name in a reserved namespace, as EntityManager does.
+    assertNameNotReserved({ name: buildEntityName(toolName, now, ''), entityType: 'artifact' });
 
     // Attempt to find a unique name (extremely rare to need > 1 attempt)
     const MAX_ATTEMPTS = 10;
