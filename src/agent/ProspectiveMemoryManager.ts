@@ -42,6 +42,7 @@ import { isProspectiveMemory, toIsoDateTime, toPositiveInt } from '../types/agen
 import { logger } from '../utils/logger.js';
 import { needsLoad } from '../core/storageCapabilities.js';
 import { withGovernanceActor } from '../core/governedStorage.js';
+import { GovernanceError } from '../features/GovernanceManager.js';
 
 // ==================== Configuration ====================
 
@@ -164,6 +165,23 @@ export class ProspectiveMemoryManager {
     this.predicateEvaluator = config.predicateEvaluator;
   }
 
+  /**
+   * The intentions that the last `tick`, `onObservation` or `expireOverdue` left unchanged because the governance
+   * policy refused the write. A sweep skips such an intention and goes on; the next sweep tries it once again.
+   */
+  lastDeniedByPolicy: readonly string[] = [];
+
+  /** Run one write of a sweep; a governance denial adds the name to `denied` and returns `undefined`. */
+  private async unlessDenied<T>(name: string, denied: string[], write: () => Promise<T>): Promise<T | undefined> {
+    try {
+      return await write();
+    } catch (error) {
+      if (!(error instanceof GovernanceError)) throw error;
+      denied.push(name);
+      return undefined;
+    }
+  }
+
   // ==================== Create ====================
 
   /** Schedule a time-based reminder. @throws if `at` is in the past. */
@@ -264,14 +282,17 @@ export class ProspectiveMemoryManager {
   async tick(now: Date = new Date()): Promise<FiredEvent[]> {
     const pending = await this.getPending();
     const fired: FiredEvent[] = [];
+    const denied: string[] = [];
     for (const entity of pending) {
       const due =
         entity.trigger.kind === 'conditional'
           ? await this.evaluateConditional(entity, now)
           : this.shouldFireOnTick(entity, now);
       if (!due) continue;
-      fired.push(await this.fire(entity, now));
+      const event = await this.unlessDenied(entity.name, denied, () => this.fire(entity, now));
+      if (event) fired.push(event);
     }
+    this.lastDeniedByPolicy = denied;
     return fired;
   }
 
@@ -283,16 +304,19 @@ export class ProspectiveMemoryManager {
   async onObservation(observation: string, context: ObservationContext): Promise<FiredEvent[]> {
     const pending = await this.getPending();
     const fired: FiredEvent[] = [];
+    const denied: string[] = [];
     const now = new Date();
     for (const entity of pending) {
       if (entity.cancelOnEvent && matches(entity.cancelOnEvent, observation, context)) {
-        await this.cancel(entity.name);
+        await this.unlessDenied(entity.name, denied, () => this.cancel(entity.name));
         continue;
       }
       if (entity.trigger.kind === 'event' && matches(entity.trigger.condition, observation, context)) {
-        fired.push(await this.fire(entity, now));
+        const event = await this.unlessDenied(entity.name, denied, () => this.fire(entity, now));
+        if (event) fired.push(event);
       }
     }
+    this.lastDeniedByPolicy = denied;
     return fired;
   }
 
@@ -340,6 +364,7 @@ export class ProspectiveMemoryManager {
   async expireOverdue(now: Date = new Date()): Promise<number> {
     const pending = await this.getPending();
     let count = 0;
+    const denied: string[] = [];
     const nowIso = toIsoDateTime(now);
     for (const entity of pending) {
       if (!entity.expiresAt) continue;
@@ -356,15 +381,16 @@ export class ProspectiveMemoryManager {
           fireCount: entity.lifecycle.fireCount,
           expiredAt: nowIso,
         };
-        const ok = await this.storage.updateEntity(entity.name, {
+        const ok = await this.unlessDenied(entity.name, denied, () => this.storage.updateEntity(entity.name, {
           lifecycle: newLifecycle,
           lastModified: nowIso,
-        } as unknown as Partial<Entity>);
+        } as unknown as Partial<Entity>));
         // Only count intentions that actually persisted — one that raced a
         // delete mid-sweep was not transitioned.
         if (ok) count++;
       }
     }
+    this.lastDeniedByPolicy = denied;
     return count;
   }
 
