@@ -146,4 +146,20 @@ describe('governed write gate: atomicity and actor integrity', () => {
     const summarized = graph.entities.filter(e => e.observations.some(o => o.startsWith('[summary]'))).map(e => e.name);
     expect(summarized.sort()).toEqual(['e2', 'e3']);
   });
+
+  it('WorkingMemoryManager.clearExpired: a denied memory is kept and reported, the others are cleared', async () => {
+    const ctx = fresh();
+    const wm = ctx.agentMemory().workingMemory;
+    const kept = (await wm.createWorkingMemory('s1', 'protected note')).name;
+    const gone = (await wm.createWorkingMemory('s1', 'plain note')).name;
+    const past = new Date(Date.now() - 60_000).toISOString();
+    for (const name of [kept, gone]) await ctx.storage.updateEntity(name, { expiresAt: past } as Partial<Entity>);
+    ctx.governanceManager.setPolicy({ canDelete: (e) => e.name !== kept });
+
+    expect(await wm.clearExpired()).toBe(1);
+    expect(wm.lastDeniedByPolicy).toEqual([kept]);
+    expect((await ctx.storage.loadGraph()).entities.map(e => e.name)).toEqual([kept]);
+    const visible = await wm.getSessionMemories('s1', { excludeExpired: true } as never);
+    expect(visible).toEqual([]);
+  });
 });

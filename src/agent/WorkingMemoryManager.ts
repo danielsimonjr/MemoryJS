@@ -20,7 +20,7 @@ import { hash31 } from '../utils/entityUtils.js';
 import type { ExclusionManager } from './ExclusionManager.js';
 import { requireWorkingMemoryEntity } from './workingMemoryGuard.js';
 import { needsLoad } from '../core/storageCapabilities.js';
-import { withGovernanceActor } from '../core/governedStorage.js';
+import { partitionGovernedDeletes, withGovernanceActor } from '../core/governedStorage.js';
 
 /**
  * Configuration for WorkingMemoryManager.
@@ -163,6 +163,12 @@ export class WorkingMemoryManager {
 
   // Index: sessionId -> Set of entity names
   private sessionIndex: Map<string, Set<string>>;
+
+  /**
+   * The expired memories that the last {@link clearExpired} call kept because the governance policy denied their
+   * delete. Empty when the policy denied nothing.
+   */
+  lastDeniedByPolicy: readonly string[] = [];
 
   constructor(storage: IGraphStorage, config: WorkingMemoryConfig = {}) {
     this.storage = storage;
@@ -462,6 +468,11 @@ export class WorkingMemoryManager {
         expiredNames.push(agentEntity.name);
       }
     }
+
+    // A memory that the policy protects stays; the others are still cleared. lastDeniedByPolicy reports the kept ones.
+    const split = await partitionGovernedDeletes(this.storage, expiredNames);
+    this.lastDeniedByPolicy = split.denied;
+    expiredNames.splice(0, expiredNames.length, ...split.allowed);
 
     if (expiredNames.length === 0) {
       return 0;
