@@ -107,6 +107,25 @@ describe('S1: one canonical path for the scope lookup and the router', () => {
   });
 });
 
+describe('S6: a request target that new URL refuses', () => {
+  it.each(['//[', '/[', '//[::1', 'http://[/x'])('%s gets a 4xx before authentication and logs no error', async (url) => {
+    const store = new APIKeyStore();
+    const router = new RestRouter(ctx, { auth: new ApiKeyAuthMiddleware({ store }) });
+    const res = await serve(router, 'GET', url);
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(res.status).toBeLessThan(500);
+    expect(JSON.stringify(res.body)).not.toMatch(/at |\\|\/src\//);
+    expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it('a target that is not origin-form or absolute-form gets 400', async () => {
+    const router = new RestRouter(ctx).get('/x', () => ({ status: 200, body: null }));
+    expect((await serve(router, 'GET', '*')).status).toBe(400);
+    expect((await serve(router, 'GET', 'x')).status).toBe(400);
+    expect((await serve(router, 'GET', 'http://host.example/x?a=1')).status).toBe(200);
+  });
+});
+
 describe('S9: the limiter survives a clock step back', () => {
   it('a step back neither locks a client out nor grants tokens; a step forward refills from the new anchor', () => {
     let now = 1_000_000;
