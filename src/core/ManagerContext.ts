@@ -615,8 +615,9 @@ const CLOSE_TIMEOUT_DEFAULT_MS = 30_000;
 /**
  * The bound of `closeAsync()`: the option when it is a finite number at or above 0, else the strict decimal
  * `MEMORY_CLOSE_TIMEOUT_MS`, else 30 000; never above the largest timer delay.
+ *
+ * @internal
  */
-/** @internal */
 export function closeTimeoutMs(given: unknown): number {
   const ms =
     typeof given === 'number' && Number.isFinite(given) && given >= 0

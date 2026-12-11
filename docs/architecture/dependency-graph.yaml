@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 440
+  totalFiles: 442
   totalModules: 12
-  totalExports: 3209
+  totalExports: 3214
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -12322,8 +12322,11 @@ modules:
         - file: ../utils/envConfig.js
           imports:
             - readEnvNumber
-            - readEnvPositiveIntOrDefault
+            - readEnvStrictInt
             - EnvNumberBounds
+        - file: ../utils/timerLimits.js
+          imports:
+            - MAX_TIMER_MS
         - file: ./HierarchyManager.js
           imports:
             - HierarchyManager
@@ -12371,11 +12374,14 @@ modules:
         - file: ./sqlite-register.js
           imports: []
       exports:
+        - closeTimeoutMs
         - ManagerContext
       classes:
         - ManagerContext
       interfaces:
         - ManagerContextOptions
+      functions:
+        - closeTimeoutMs
     src/core/ObservationManager.ts:
       description: Observation Manager
       externalDependencies: []
@@ -12466,6 +12472,10 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: ../utils/inFlightWrites.js
+          imports:
+            - InFlightWrites
+            - trackWriteMethods
         - file: ./storageCache.js
           imports:
             - relationKeyOf
@@ -12593,6 +12603,10 @@ modules:
         - file: ../utils/RunExclusiveMutex.js
           imports:
             - RunExclusiveMutex
+        - file: ../utils/inFlightWrites.js
+          imports:
+            - InFlightWrites
+            - trackWriteMethods
         - file: ../types/index.js
           imports:
             - KnowledgeGraph
@@ -12774,8 +12788,11 @@ modules:
       nodeDependencies:
         - module: fs
           imports:
+            - appendFileSync
+            - mkdirSync
             - promises
             - readFileSync
+            - writeFileSync
         - module: crypto
           imports:
             - randomBytes
@@ -15067,6 +15084,9 @@ modules:
           imports:
             - isAbsolute
       internalDependencies:
+        - file: ../../utils/timerLimits.js
+          imports:
+            - MAX_TIMER_MS
         - file: ../../utils/confinedPath.js
           imports:
             - samePath
@@ -20780,6 +20800,21 @@ modules:
         - uniqueTimeSuffix
       functions:
         - uniqueTimeSuffix
+    src/utils/inFlightWrites.ts:
+      description: In-flight writes
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - TRACKED_WRITE_METHODS
+        - trackWriteMethods
+        - InFlightWrites
+      classes:
+        - InFlightWrites
+      functions:
+        - trackWriteMethods
+      constants:
+        - TRACKED_WRITE_METHODS
     src/utils/index.ts:
       description: Utilities Module Barrel Export
       externalDependencies: []
@@ -22422,6 +22457,15 @@ modules:
         - cpus
         - worker
         - pool
+    src/utils/timerLimits.ts:
+      description: Timer limits
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - MAX_TIMER_MS
+      constants:
+        - MAX_TIMER_MS
     src/utils/timing.ts:
       description: Timing Helpers
       externalDependencies: []
@@ -23053,6 +23097,7 @@ dependencyGraph:
         - src/utils/graphCopy.ts
         - src/utils/halfLife.ts
         - src/utils/ids.ts
+        - src/utils/inFlightWrites.ts
         - src/utils/index.ts
         - src/utils/indexes.ts
         - src/utils/jsonlMapFile.ts
@@ -23076,6 +23121,7 @@ dependencyGraph:
         - src/utils/taskScheduler.ts
         - src/utils/textSimilarity.ts
         - src/utils/threadPool.ts
+        - src/utils/timerLimits.ts
         - src/utils/timing.ts
         - src/utils/tokenEstimate.ts
         - src/utils/unrefInterval.ts
@@ -23091,29 +23137,29 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 440
+  reachableCount: 442
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 440
+  totalTypeScriptFiles: 442
   totalModules: 12
-  totalLinesOfCode: 141014
-  totalExports: 3209
-  totalClasses: 311
+  totalLinesOfCode: 141190
+  totalExports: 3214
+  totalClasses: 312
   totalInterfaces: 889
-  totalFunctions: 788
+  totalFunctions: 790
   totalTypeGuards: 54
   totalEnums: 4
-  totalConstants: 234
+  totalConstants: 236
   totalReExports: 1870
   totalTypeOnlyImports: 827
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 9
   entryRoots: 4
-  reachableFiles: 440
+  reachableFiles: 442
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0
   unusedFilesCount: 0
-  unusedExportsCount: 193
+  unusedExportsCount: 194

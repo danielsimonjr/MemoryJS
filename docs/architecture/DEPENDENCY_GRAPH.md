@@ -46,7 +46,7 @@ The codebase is organized into the following modules:
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 61 files
+- **utils**: 63 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -4660,7 +4660,8 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 | `./context/KnowledgeGovernanceFacade.js` | `KnowledgeGovernanceFacade` | Import |
 | `./context/LearningFacade.js` | `LearningFacade, LearningLoopDeps` | Import |
 | `./context/BootstrapFacade.js` | `BootstrapFacade, BootstrapperOptions` | Import |
-| `../utils/envConfig.js` | `readEnvNumber, readEnvPositiveIntOrDefault, EnvNumberBounds` | Import |
+| `../utils/envConfig.js` | `readEnvNumber, readEnvStrictInt, EnvNumberBounds` | Import |
+| `../utils/timerLimits.js` | `MAX_TIMER_MS` | Import |
 | `./HierarchyManager.js` | `HierarchyManager` | Import |
 | `./GraphTraversal.js` | `GraphTraversal` | Import |
 | `../search/LLMQueryPlanner.js` | `LLMQueryPlannerConfig` | Import (type-only) |
@@ -4679,6 +4680,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 **Exports:**
 - Classes: `ManagerContext`
 - Interfaces: `ManagerContextOptions`
+- Functions: `closeTimeoutMs`
 
 ---
 
@@ -4725,6 +4727,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../utils/inFlightWrites.js` | `InFlightWrites, trackWriteMethods` | Import |
 | `./storageCache.js` | `relationKeyOf` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView, deepCopyPlain` | Import |
 | `../utils/indexes.js` | `computeLowercase` | Import |
@@ -4792,6 +4795,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/graphCopy.js` | `borrowGraphView, deepCopyPlain` | Import |
 | `./nodeSqliteAdapter.js` | `createNodeSqliteDatabaseCtor, isNodeSqliteAvailable, SqliteDatabase, SqliteStatement` | Import |
 | `../utils/RunExclusiveMutex.js` | `RunExclusiveMutex` | Import |
+| `../utils/inFlightWrites.js` | `InFlightWrites, trackWriteMethods` | Import |
 | `../types/index.js` | `KnowledgeGraph, Entity, Relation, ReadonlyKnowledgeGraph, IGraphStorage, LowercaseData` | Import (type-only) |
 | `../utils/searchCache.js` | `clearAllSearchCaches, bumpEntityGeneration, bumpRelationGeneration` | Import |
 | `../utils/indexes.js` | `NameIndex, RelationIndex, TypeIndex, computeLowercase` | Import |
@@ -4856,7 +4860,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
-| `fs` | `promises, readFileSync` |
+| `fs` | `appendFileSync, mkdirSync, promises, readFileSync, writeFileSync` |
 | `crypto` | `randomBytes` |
 | `path` | `* as path` |
 
@@ -5838,6 +5842,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../../utils/timerLimits.js` | `MAX_TIMER_MS` | Import |
 | `../../utils/confinedPath.js` | `samePath` | Import |
 | `../../utils/errors.js` | `ValidationError` | Import |
 
@@ -7672,6 +7677,15 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/inFlightWrites.ts` - In-flight writes
+
+**Exports:**
+- Classes: `InFlightWrites`
+- Functions: `trackWriteMethods`
+- Constants: `TRACKED_WRITE_METHODS`
+
+---
+
 ### `src/utils/index.ts` - Utilities Module Barrel Export
 
 **Internal Dependencies:**
@@ -7976,6 +7990,13 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/timerLimits.ts` - Timer limits
+
+**Exports:**
+- Constants: `MAX_TIMER_MS`
+
+---
+
 ### `src/utils/timing.ts` - Timing Helpers
 
 **Exports:**
@@ -8074,7 +8095,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/GraphStorage` | 18 files | 47 files |
 | `src/utils/index` | 37 files | 27 files |
 | `src/utils/errors` | 0 files | 56 files |
-| `src/core/ManagerContext` | 40 files | 12 files |
+| `src/core/ManagerContext` | 41 files | 12 files |
 | `src/search/index` | 51 files | 1 file |
 | `src/utils/logger` | 0 files | 45 files |
 | `src/agent/AgentMemoryManager` | 34 files | 2 files |
@@ -8263,7 +8284,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...51 more]
+        N94[...53 more]
     end
 
     subgraph Workers
@@ -8354,21 +8375,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 440 |
+| Total TypeScript Files | 442 |
 | Total Modules | 12 |
-| Total Lines of Code | 141014 |
-| Total Exports | 3209 |
+| Total Lines of Code | 141190 |
+| Total Exports | 3214 |
 | Total Re-exports | 1870 |
-| Total Classes | 311 |
+| Total Classes | 312 |
 | Total Interfaces | 889 |
-| Total Functions | 788 |
+| Total Functions | 790 |
 | Total Type Guards | 54 |
 | Total Enums | 4 |
 | Type-only Imports | 827 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 9 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 440 |
+| Reachable Files | 442 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---

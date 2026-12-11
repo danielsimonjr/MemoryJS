@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1211,
+  "totalFiles": 1214,
   "byDisposition": {
-    "reachable": 436,
+    "reachable": 438,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 736,
+    "test": 737,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -14,8 +14,8 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 440,
-    "tests": 736,
+    "src": 442,
+    "tests": 737,
     "tools": 12,
     "config": 3
   },
@@ -1782,7 +1782,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 349
+      "loc": 355
     },
     {
       "file": "src/core/context/BootstrapFacade.ts",
@@ -1894,7 +1894,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 617
+      "loc": 653
     },
     {
       "file": "src/core/mmap/FsReadMmapBackend.ts",
@@ -1943,7 +1943,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 965
+      "loc": 982
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -1985,7 +1985,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2737
+      "loc": 2754
     },
     {
       "file": "src/core/storageCache.ts",
@@ -2020,7 +2020,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 511
+      "loc": 523
     },
     {
       "file": "src/features/amr/AmrCodec.ts",
@@ -2062,7 +2062,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 557
+      "loc": 556
     },
     {
       "file": "src/features/amr/index.ts",
@@ -3010,6 +3010,13 @@
       "loc": 78
     },
     {
+      "file": "src/utils/inFlightWrites.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 79
+    },
+    {
       "file": "src/utils/jsonlMapFile.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
@@ -3176,6 +3183,13 @@
       "area": "src",
       "disposition": "reachable",
       "loc": 1059
+    },
+    {
+      "file": "src/utils/timerLimits.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 10
     },
     {
       "file": "src/utils/timing.ts",
@@ -6027,6 +6041,13 @@
       "loc": 151
     },
     {
+      "file": "tests/unit/core/ManagerContext.closeOrders.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 178
+    },
+    {
       "file": "tests/unit/core/ManagerContext.learningLoop.facade.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6052,7 +6073,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 305
+      "loc": 315
     },
     {
       "file": "tests/unit/core/ManagerContext.recursa-wiring.test.ts",
@@ -6437,7 +6458,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 580
+      "loc": 605
     },
     {
       "file": "tests/unit/core/update-entity-prospective-fields.test.ts",
@@ -6514,7 +6535,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 67
+      "loc": 81
     },
     {
       "file": "tests/unit/features/amr/observationMetaMeta.test.ts",
