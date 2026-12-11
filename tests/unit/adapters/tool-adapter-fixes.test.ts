@@ -111,6 +111,10 @@ describe('S5: unexpected errors carry no internal text', () => {
     const { ValidationError } = await import('../../../src/utils/errors.js');
     expect(codeOf(await throwing(new ValidationError('bad', ['x'])).call('t.x', {}))).toBe('invalid_args');
     expect(await throwing(new Error('unknown trace t1')).call('t.x', {})).toMatchObject({ error: { code: 'not_found' } });
+    const library = new RangeError('LeafLearner: budget.maxRounds must be an integer >= 1');
+    expect(await throwing(library).call('t.x', {})).toEqual({ ok: false, error: { code: 'invalid_args', message: library.message } });
+    const payload = new TypeError('LeafLearner: judge result for a must be an array or null');
+    expect(codeOf(await throwing(payload).call('t.x', {}))).toBe('invalid_args');
     expect(codeOf(await echo.call('t.echo', 'not an object'))).toBe('invalid_args');
   });
 });

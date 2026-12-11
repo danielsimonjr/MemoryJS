@@ -133,8 +133,13 @@ export class ToolFailure extends Error {
 
 /** Learning-library messages that mean the trace (or child trace) does not exist. */
 const NOT_FOUND = /unknown (child )?trace|has no (leaf-learner|recursive) state/;
-/** Learning-library `RangeError` messages that report a caller's argument (a rubric criterion id). */
-const ARGUMENT_RANGE = /^LeafLearner: (unknown|duplicate) criterion ?id /i;
+/**
+ * Library argument errors: a `RangeError` or `TypeError` whose message starts with the name of the
+ * throwing component (`LeafLearner: budget.maxRounds must be ...`). The engine's own errors
+ * (`x is not a function`, `Invalid array length`) do not have this form and become
+ * `internal_error`.
+ */
+const LIBRARY_ARGUMENT = /^[A-Za-z][\w.]*: /;
 /** Learning-library messages that mean the call is valid JSON but out of protocol. */
 const INVALID_STATE =
   /is a recursive run|is not a recursive run|not expected in phase|is not pending|run \S+ is done|no pending tasks|not complete|did not complete|is not a child of|, not done|stale state/;
@@ -178,7 +183,9 @@ export function failureOf(err: unknown, signal: AbortSignal | undefined): Recurs
     return fail('aborted', 'The call was aborted.');
   }
   const message = messageOf(err);
-  if (err instanceof RangeError && ARGUMENT_RANGE.test(message)) return fail('invalid_args', message);
+  if ((err instanceof RangeError || err instanceof TypeError) && LIBRARY_ARGUMENT.test(message)) {
+    return fail('invalid_args', message);
+  }
   if (NOT_FOUND.test(message)) return fail('not_found', message);
   if (INVALID_STATE.test(message)) return fail('invalid_state', message);
   // Any other error (a library TypeError or RangeError included) is not the caller's fault and its
