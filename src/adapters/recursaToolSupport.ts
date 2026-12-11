@@ -100,8 +100,8 @@ export function makeToolSet(tools: readonly ToolEntry[], finish: (tool: ToolEntr
         const tool = byName.get(name);
         if (!tool) return fail('unknown_tool', `Unknown tool: ${String(name).slice(0, 200)}`);
         if (signal?.aborted) return fail('aborted', 'The call was aborted before it started.');
-        const reserved = reservedKeyPath(args);
-        if (reserved !== undefined) return fail('invalid_args', `${reserved.slice(0, 200)}: reserved key`);
+        const problem = scanArgs(args);
+        if (problem !== undefined) return fail('invalid_args', problem);
         const parsed = tool.schema.safeParse(args);
         if (!parsed.success) return fail('invalid_args', issuesOf(parsed.error));
         return { ok: true, result: finish(tool, await tool.run(parsed.data, signal)) };
@@ -202,24 +202,71 @@ export function jsonSchemaOf(schema: z.ZodType): Record<string, unknown> {
   return out;
 }
 
+/** Deepest nesting of objects and arrays that a tool argument may have. */
+const MAX_ARG_DEPTH = 64;
+
+/** One scan step: a value, its dotted path and its nesting depth. */
+interface ScanItem {
+  value: unknown;
+  path: string;
+  depth: number;
+}
+
+/**
+ * Walk a JSON value without recursion, depth first in key order. Stops at the first reserved own
+ * key (`__proto__`, `constructor`, `prototype`) or at the first object deeper than `maxDepth`.
+ *
+ * @param value - Value to scan.
+ * @param path - Path of `value`.
+ * @param depth - Depth of `value`.
+ * @param maxDepth - Deepest object that is scanned.
+ * @returns The finding, or `undefined` when there is none.
+ */
+function walk(value: unknown, path: string, depth: number, maxDepth: number): { kind: 'reserved' | 'deep'; path: string } | undefined {
+  const stack: ScanItem[] = [{ value, path, depth }];
+  while (stack.length > 0) {
+    const item = stack.pop()!;
+    if (item.value === null || typeof item.value !== 'object') continue;
+    if (item.depth > maxDepth) return { kind: 'deep', path: item.path };
+    const keys = Object.keys(item.value);
+    // Push in reverse so that keys are visited in order.
+    for (let i = keys.length - 1; i >= 0; i--) {
+      const key = keys[i]!;
+      const here = item.path ? `${item.path}.${key}` : key;
+      if (UNSAFE_RECORD_KEYS.has(key)) return { kind: 'reserved', path: here };
+      stack.push({ value: (item.value as Record<string, unknown>)[key], path: here, depth: item.depth + 1 });
+    }
+  }
+  return undefined;
+}
+
 /**
  * Path of the first reserved own key (`__proto__`, `constructor`, `prototype`) anywhere in a JSON
- * value. Zod records silently skip `__proto__`, so arguments are scanned before parsing.
+ * value. Zod records silently skip `__proto__`, so arguments are scanned before parsing. The scan
+ * is iterative; objects deeper than 64 levels are not scanned (the tool set refuses them).
  *
  * @param value - Arguments as received.
- * @param path - Path so far (internal).
- * @param depth - Nesting depth so far (internal; scanning stops at 64).
+ * @param path - Path so far.
+ * @param depth - Nesting depth of `value`.
  * @returns The dotted path of the key, or `undefined` when there is none.
  */
 export function reservedKeyPath(value: unknown, path = '', depth = 0): string | undefined {
-  if (value === null || typeof value !== 'object' || depth > 64) return undefined;
-  for (const key of Object.keys(value)) {
-    const here = path ? `${path}.${key}` : key;
-    if (UNSAFE_RECORD_KEYS.has(key)) return here;
-    const found = reservedKeyPath((value as Record<string, unknown>)[key], here, depth + 1);
-    if (found !== undefined) return found;
-  }
-  return undefined;
+  const found = walk(value, path, depth, MAX_ARG_DEPTH);
+  return found?.kind === 'reserved' ? found.path : undefined;
+}
+
+/**
+ * Refusal message for tool arguments that hold a reserved key or that nest deeper than
+ * {@link MAX_ARG_DEPTH}. Deep input fails closed, so no reserved key can hide below the scan.
+ *
+ * @param args - Arguments as received.
+ * @returns The message, or `undefined` when the arguments pass.
+ */
+function scanArgs(args: unknown): string | undefined {
+  const found = walk(args, '', 0, MAX_ARG_DEPTH);
+  if (found === undefined) return undefined;
+  const at = found.path.slice(0, 200) || '(root)';
+  return found.kind === 'reserved' ? `${at}: reserved key` : `${at}: arguments nested deeper than ${MAX_ARG_DEPTH} levels`;
 }
 
 export { definedOnly };
