@@ -8315,7 +8315,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 439 |
 | Total Modules | 12 |
-| Total Lines of Code | 139649 |
+| Total Lines of Code | 139654 |
 | Total Exports | 3184 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |

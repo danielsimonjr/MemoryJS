@@ -466,7 +466,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 538
+      "loc": 541
     },
     {
       "file": "src/agent/evaluation/DeterministicJudge.ts",
@@ -949,7 +949,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 596
+      "loc": 595
     },
     {
       "file": "src/agent/MemoryFormatter.ts",
@@ -1852,7 +1852,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 363
+      "loc": 366
     },
     {
       "file": "src/core/GraphEventEmitter.ts",
@@ -5499,7 +5499,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 205
+      "loc": 221
     },
     {
       "file": "tests/unit/core/agent-manager-governance.test.ts",
@@ -5695,7 +5695,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 67
+      "loc": 82
     },
     {
       "file": "tests/unit/core/entity-id.test.ts",
@@ -5758,7 +5758,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 46
+      "loc": 88
     },
     {
       "file": "tests/unit/core/GraphEventEmitter.observation.test.ts",

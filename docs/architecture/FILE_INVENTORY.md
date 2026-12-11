@@ -104,7 +104,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/DistillationPolicy.ts` | src | reachable | 339 |
 | `src/agent/DreamEngine.ts` | src | reachable | 662 |
 | `src/agent/EntropyFilter.ts` | src | reachable | 179 |
-| `src/agent/EpisodicMemoryManager.ts` | src | reachable | 538 |
+| `src/agent/EpisodicMemoryManager.ts` | src | reachable | 541 |
 | `src/agent/evaluation/DeterministicJudge.ts` | src | reachable | 227 |
 | `src/agent/evaluation/Evaluator.ts` | src | reachable | 277 |
 | `src/agent/evaluation/feedbackScoring.ts` | src | reachable | 175 |
@@ -173,7 +173,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/learning/SplitStrategies.ts` | src | reachable | 346 |
 | `src/agent/learning/types.ts` | src | reachable | 74 |
 | `src/agent/MemoryBackend.ts` | src | reachable | 156 |
-| `src/agent/MemoryEngine.ts` | src | reachable | 596 |
+| `src/agent/MemoryEngine.ts` | src | reachable | 595 |
 | `src/agent/MemoryFormatter.ts` | src | reachable | 518 |
 | `src/agent/MemoryValidator.ts` | src | reachable | 332 |
 | `src/agent/MultiAgentMemoryManager.ts` | src | reachable | 1167 |
@@ -302,7 +302,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/entityCreateChecks.ts` | src | reachable | 171 |
 | `src/core/EntityManager.ts` | src | reachable | 1548 |
 | `src/core/EntityStateMachine.ts` | src | reachable | 104 |
-| `src/core/governedStorage.ts` | src | reachable | 363 |
+| `src/core/governedStorage.ts` | src | reachable | 366 |
 | `src/core/GraphEventEmitter.ts` | src | reachable | 427 |
 | `src/core/GraphStorage.ts` | src | reachable | 1981 |
 | `src/core/GraphTraversal.ts` | src | reachable | 1461 |
@@ -823,7 +823,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/cli/spell.test.ts` | tests | test | 72 |
 | `tests/unit/cli/tag.test.ts` | tests | test | 66 |
 | `tests/unit/cli/toolAffordance.test.ts` | tests | test | 76 |
-| `tests/unit/core/agent-manager-governance-review.test.ts` | tests | test | 205 |
+| `tests/unit/core/agent-manager-governance-review.test.ts` | tests | test | 221 |
 | `tests/unit/core/agent-manager-governance.test.ts` | tests | test | 190 |
 | `tests/unit/core/appendFallback.test.ts` | tests | test | 115 |
 | `tests/unit/core/batch-create-governance.test.ts` | tests | test | 146 |
@@ -851,7 +851,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/context/ManagerContext.newMembers.test.ts` | tests | test | 36 |
 | `tests/unit/core/context/SearchFacade.test.ts` | tests | test | 118 |
 | `tests/unit/core/context/StorageInfraFacade.test.ts` | tests | test | 184 |
-| `tests/unit/core/create-parity.test.ts` | tests | test | 67 |
+| `tests/unit/core/create-parity.test.ts` | tests | test | 82 |
 | `tests/unit/core/entity-id.test.ts` | tests | test | 200 |
 | `tests/unit/core/entity-manager-list-projects.test.ts` | tests | test | 36 |
 | `tests/unit/core/entity-manager-profile-namespace.test.ts` | tests | test | 45 |
@@ -860,7 +860,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/EntityManager.legacyDelete.test.ts` | tests | test | 67 |
 | `tests/unit/core/EntityManager.test.ts` | tests | test | 903 |
 | `tests/unit/core/EntityStateMachine.test.ts` | tests | test | 65 |
-| `tests/unit/core/governance-actor.test.ts` | tests | test | 46 |
+| `tests/unit/core/governance-actor.test.ts` | tests | test | 88 |
 | `tests/unit/core/GraphEventEmitter.observation.test.ts` | tests | test | 78 |
 | `tests/unit/core/GraphEventEmitter.payload.test.ts` | tests | test | 99 |
 | `tests/unit/core/GraphEventEmitter.test.ts` | tests | test | 519 |
