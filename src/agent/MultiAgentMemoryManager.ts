@@ -412,22 +412,16 @@ export class MultiAgentMemoryManager extends EventEmitter {
       return null;
     }
 
-    // Update visibility
-    memory.visibility = visibility;
-    memory.lastModified = new Date().toISOString();
-    // Update in storage via saveGraph for agent-specific fields
-    const graph = await this.storage.getGraphForMutation();
-    const entityIndex = graph.entities.findIndex((e) => e.name === memoryName);
-    if (entityIndex !== -1) {
-      (graph.entities[entityIndex] as AgentEntity).visibility = visibility;
-      (graph.entities[entityIndex] as AgentEntity).lastModified = memory.lastModified;
-      await withGovernanceActor(agentId, () => this.storage.saveGraph(graph));
-    }
+    // The read entity is never changed in place: the storage write is the only change, so the policy sees it.
+    const lastModified = new Date().toISOString();
+    const updated = await withGovernanceActor(agentId, () =>
+      this.storage.updateEntity(memoryName, { visibility, lastModified } as Partial<AgentEntity>));
+    if (!updated) return null;
 
     // Emit visibility change event
     this.emit('memory:visibility_changed', memoryName, visibility);
 
-    return memory;
+    return { ...memory, visibility, lastModified };
   }
 
   /**

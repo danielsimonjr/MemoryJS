@@ -27,6 +27,7 @@ import {
   type GovernanceHooks,
 } from './EntityManager.js';
 import { assertCreateAllowed } from './entityCreateChecks.js';
+import { deepFreeze } from '../utils/graphCopy.js';
 import { ValidationError } from '../utils/errors.js';
 import {
   GovernanceError,
@@ -228,8 +229,11 @@ function makeView(state: GateState): IGraphStorage {
     const hooks = state.source();
     return hooks ? bindHooks(hooks, currentContext(state)) : undefined;
   };
-  const audit = (hooks: GovernanceHooks, events: GovernanceAuditEvent[]): void =>
+  const guard = readGuardOf(target);
+  const audit = (hooks: GovernanceHooks, events: GovernanceAuditEvent[]): void => {
+    guard.written();
     fireGovernanceAudits(hooks, events, 'governedStorage');
+  };
   const updatedEvent = (hooks: GovernanceHooks, name: string, updates: Partial<Entity>): GovernanceAuditEvent | undefined => {
     const before = target.getEntityByName(name);
     if (!before) return undefined;
@@ -242,6 +246,7 @@ function makeView(state: GateState): IGraphStorage {
     });
 
   const overrides: Partial<IGraphStorage> = {
+    ...guardedReaders(target, guard),
     async appendEntity(entity: Entity): Promise<void> {
       const hooks = active();
       if (!hooks) return target.appendEntity(entity);
@@ -330,10 +335,21 @@ function makeView(state: GateState): IGraphStorage {
         const entity = target.getEntityByName(name);
         if (entity && hooks.canDelete && !hooks.canDelete(entity)) throw new GovernanceError('delete', name);
       }
+      // The delete also removes every relation of a deleted entity. A relation whose other endpoint stays is a
+      // change of that endpoint, so the policy decides it as RelationManager decides a relation delete. A denial
+      // refuses the whole delete, so no dangling relation and no partial delete remain.
+      const deleting = new Set(names);
+      const cascade = names.flatMap(name => target.getRelationsFor(name))
+        .filter(({ from, to }) => !deleting.has(from) || !deleting.has(to))
+        .map(({ from, to }) => (deleting.has(from) ? { from: to, to } : { from, to: from }));
+      const endpointEvents = relationEndpointEvents(hooks, target, cascade);
       const result = await deleteEntities(names);
-      audit(hooks, result.deletedEntities.map(entity => ({
-        operation: 'delete' as const, entityName: entity.name, before: structuredClone(entity),
-      })));
+      audit(hooks, [
+        ...result.deletedEntities.map(entity => ({
+          operation: 'delete' as const, entityName: entity.name, before: structuredClone(entity),
+        })),
+        ...withAfter(endpointEvents),
+      ]);
       return result;
     };
   }
@@ -350,14 +366,149 @@ function makeView(state: GateState): IGraphStorage {
     };
   }
 
-  return new Proxy(target, {
+  const view: IGraphStorage = new Proxy(target, {
     get(obj, prop) {
       if (prop === GATE) return state;
       if (Object.prototype.hasOwnProperty.call(overrides, prop)) return overrides[prop as keyof IGraphStorage];
+      if (prop === 'cachedGraph') {
+        const live = obj.cachedGraph;
+        return live && guard.graph(live);
+      }
+      // A batch of the view writes through the view, so the gate covers it.
+      if (prop === 'transaction') {
+        const transaction = Reflect.get(obj, prop, obj);
+        return typeof transaction === 'function' ? () => transaction.call(view) : transaction;
+      }
       const value = Reflect.get(obj, prop, obj);
       return typeof value === 'function' ? value.bind(obj) : value;
     },
   });
+  return view;
+}
+
+/**
+ * The read guard of one storage. A reader of a governed view returns a frozen copy of each entity and relation, so
+ * a caller cannot change the cache in place and then save a graph that the gate compares against that same cache.
+ * The copies are kept until the storage changes the item: a storage event about the item, a new `lastModified`, or
+ * a write through a governed view drops the copy.
+ */
+interface ReadGuard {
+  entity(live: Entity): Entity;
+  relation(live: Relation): Relation;
+  graph(live: ReadonlyKnowledgeGraph): ReadonlyKnowledgeGraph;
+  /** Drop the copies after a write through a governed view, when no storage event reports that write. */
+  written(): void;
+}
+
+const readGuards = new WeakMap<IGraphStorage, ReadGuard>();
+
+function readGuardOf(target: IGraphStorage): ReadGuard {
+  const known = readGuards.get(target);
+  if (known) return known;
+  const guard = createReadGuard(target);
+  readGuards.set(target, guard);
+  return guard;
+}
+
+function createReadGuard(target: IGraphStorage): ReadGuard {
+  type Kept<T> = { stamp: string | undefined; copy: T };
+  let entities = new WeakMap<Entity, Kept<Entity>>();
+  let relations = new WeakMap<Relation, Kept<Relation>>();
+  // The copied lists of the last graph. Each read gets new arrays, because a frozen array is slow to scan.
+  let graphCopy: { live: ReadonlyKnowledgeGraph; entities: Entity[]; relations: Relation[] } | null = null;
+  // Without storage events nothing tells the guard about a write by another path, so it keeps no copy.
+  const keep = target.events !== undefined;
+  // `structuredClone` makes ordinary objects, so a read of a copy is as fast as a read of the cache.
+  const freeze = <T>(value: T): T => deepFreeze(structuredClone(value));
+  const clear = (): void => {
+    entities = new WeakMap();
+    relations = new WeakMap();
+    graphCopy = null;
+  };
+  // A storage with events reports each write itself; one without them keeps no copies.
+  const written = (): void => {
+    if (keep) return;
+    clear();
+  };
+  target.events?.onAny(event => {
+    graphCopy = null;
+    const named = event as { entityName?: unknown; entity?: { name?: unknown } };
+    const name = typeof named.entityName === 'string' ? named.entityName : named.entity?.name;
+    if (event.type.startsWith('relation:')) relations = new WeakMap();
+    else if (typeof name === 'string' && event.type !== 'entity:renamed') {
+      const live = event.type === 'entity:deleted' ? undefined : target.getEntityByName(name);
+      if (live) entities.delete(live);
+    } else clear();
+  });
+  const guard: ReadGuard = {
+    entity(live) {
+      if (!keep) return freeze(live);
+      const kept = entities.get(live);
+      if (kept && kept.stamp === live.lastModified) return kept.copy;
+      const copy = freeze(live);
+      entities.set(live, { stamp: live.lastModified, copy });
+      return copy;
+    },
+    relation(live) {
+      if (!keep) return freeze(live);
+      const kept = relations.get(live);
+      if (kept && kept.stamp === live.lastModified) return kept.copy;
+      const copy = freeze(live);
+      relations.set(live, { stamp: live.lastModified, copy });
+      return copy;
+    },
+    graph(live) {
+      if (Object.isFrozen(live)) return live;
+      if (!keep || graphCopy?.live !== live) {
+        graphCopy = {
+          live,
+          entities: live.entities.map(e => guard.entity(e)),
+          relations: live.relations.map(r => guard.relation(r)),
+        };
+      }
+      return { entities: graphCopy.entities.slice(), relations: graphCopy.relations.slice() };
+    },
+    written,
+  };
+  return guard;
+}
+
+/** The readers of a governed view: each returns frozen copies, never a live object of the storage cache. */
+function guardedReaders(target: IGraphStorage, guard: ReadGuard): Partial<IGraphStorage> {
+  const entityList = (list: readonly Entity[]): Entity[] => list.map(e => guard.entity(e));
+  const relationList = (list: readonly Relation[]): Relation[] => list.map(r => guard.relation(r));
+  const readers: Partial<IGraphStorage> = {
+    async loadGraph() {
+      return guard.graph(await target.loadGraph());
+    },
+    getEntityByName(name: string) {
+      const live = target.getEntityByName(name);
+      return live && guard.entity(live);
+    },
+    getEntitiesByType: (entityType: string) => entityList(target.getEntitiesByType(entityType)),
+    getRelationsFrom: (name: string) => relationList(target.getRelationsFrom(name)),
+    getRelationsTo: (name: string) => relationList(target.getRelationsTo(name)),
+    getRelationsFor: (name: string) => relationList(target.getRelationsFor(name)),
+  };
+  if (target.getRelationsInGraphOrder) {
+    const read = target.getRelationsInGraphOrder.bind(target);
+    readers.getRelationsInGraphOrder = (name: string) => relationList(read(name));
+  }
+  if (target.getEntitiesByContentHash) {
+    const read = target.getEntitiesByContentHash.bind(target);
+    readers.getEntitiesByContentHash = (hash: string) => {
+      const found = read(hash);
+      return Array.isArray(found) ? entityList(found) : found.then(entityList);
+    };
+  }
+  if (target.getSessionEntities) {
+    const read = target.getSessionEntities.bind(target);
+    readers.getSessionEntities = (sessionId, options) => {
+      const found = read(sessionId, options);
+      return Array.isArray(found) ? entityList(found) : found.then(entityList);
+    };
+  }
+  return readers;
 }
 
 async function ensureLoaded(storage: IGraphStorage): Promise<void> {
