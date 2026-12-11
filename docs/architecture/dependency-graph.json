@@ -1511,6 +1511,12 @@
             "imports": [
               "needsLoad"
             ]
+          },
+          {
+            "file": "../core/entityCreateChecks.js",
+            "imports": [
+              "assertNameNotReserved"
+            ]
           }
         ],
         "exports": [
@@ -1839,6 +1845,12 @@
             "file": "../utils/fillDefaults.js",
             "imports": [
               "fillDefaults"
+            ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "preflightGovernedWrites"
             ]
           },
           {
@@ -2576,6 +2588,12 @@
             "imports": [
               "passesEntropyFilter"
             ]
+          },
+          {
+            "file": "../features/GovernanceManager.js",
+            "imports": [
+              "GovernanceError"
+            ]
           }
         ],
         "exports": [
@@ -3196,6 +3214,12 @@
             "file": "../features/GovernanceManager.js",
             "imports": [
               "GovernanceError"
+            ]
+          },
+          {
+            "file": "../core/entityCreateChecks.js",
+            "imports": [
+              "assertNameNotReserved"
             ]
           },
           {
@@ -4411,6 +4435,12 @@
             ]
           },
           {
+            "file": "../core/entityCreateChecks.js",
+            "imports": [
+              "assertNameNotReserved"
+            ]
+          },
+          {
             "file": "../core/governedStorage.js",
             "imports": [
               "preflightGovernedWrites",
@@ -4713,6 +4743,12 @@
               "decodeKeyValueBody",
               "encodeKeyValueBody"
             ]
+          },
+          {
+            "file": "../core/governedStorage.js",
+            "imports": [
+              "preflightGovernedWrites"
+            ]
           }
         ],
         "exports": [
@@ -4816,6 +4852,7 @@
           {
             "file": "../core/governedStorage.js",
             "imports": [
+              "partitionGovernedDeletes",
               "withGovernanceActor"
             ]
           }
@@ -20221,6 +20258,12 @@
             ]
           },
           {
+            "file": "../utils/errors.js",
+            "imports": [
+              "ValidationError"
+            ]
+          },
+          {
             "file": "../features/GovernanceManager.js",
             "imports": [
               "GovernanceError",
@@ -32570,7 +32613,7 @@
   "statistics": {
     "totalTypeScriptFiles": 439,
     "totalModules": 12,
-    "totalLinesOfCode": 139548,
+    "totalLinesOfCode": 139649,
     "totalExports": 3184,
     "totalClasses": 311,
     "totalInterfaces": 887,

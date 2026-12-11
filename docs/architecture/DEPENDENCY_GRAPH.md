@@ -449,6 +449,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/artifact.js` | `ArtifactType, CreateArtifactOptions, ArtifactEntity, ArtifactFilter` | Import (type-only) |
 | `../types/artifact.js` | `isArtifactEntity` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../core/entityCreateChecks.js` | `assertNameNotReserved` | Import |
 
 **Exports:**
 - Classes: `ArtifactManager`
@@ -541,6 +542,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ObservationDedupManager.js` | `ObservationDedupManager, ObservationDedupFilter` | Import (type-only) |
 | `../types/agent-memory.js` | `ReflectionScope` | Import (type-only) |
 | `../utils/fillDefaults.js` | `fillDefaults` | Import |
+| `../core/governedStorage.js` | `preflightGovernedWrites` | Import |
 | `../utils/validation.js` | `assertNonEmptyString` | Import |
 
 **Exports:**
@@ -742,6 +744,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./PatternDetector.js` | `PatternDetector` | Import |
 | `./ConsolidationPipeline.js` | `ConsolidationPipeline` | Import |
 | `./EntropyFilter.js` | `passesEntropyFilter` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
 
 **Exports:**
 - Classes: `DreamEngine`
@@ -935,6 +938,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/errors.js` | `VersionConflictError, EntityNotFoundError` | Import |
 | `../utils/clamp.js` | `clamp01` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError` | Import |
+| `../core/entityCreateChecks.js` | `assertNameNotReserved` | Import |
 | `../core/governedStorage.js` | `withGovernanceActor` | Import |
 
 **Exports:**
@@ -1324,6 +1328,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./EpisodicMemoryManager.js` | `EpisodicMemoryManager` | Import (type-only) |
 | `../utils/fillDefaults.js` | `fillDefaults` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
+| `../core/entityCreateChecks.js` | `assertNameNotReserved` | Import |
 | `../core/governedStorage.js` | `preflightGovernedWrites, withGovernanceActor` | Import |
 
 **Exports:**
@@ -1442,6 +1447,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../types/types.js` | `IGraphStorage, Entity, Relation` | Import (type-only) |
 | `./keyValueLine.js` | `decodeKeyValueBody, encodeKeyValueBody` | Import |
+| `../core/governedStorage.js` | `preflightGovernedWrites` | Import |
 
 **Exports:**
 - Classes: `WorkThreadManager`
@@ -1467,7 +1473,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ExclusionManager.js` | `ExclusionManager` | Import (type-only) |
 | `./workingMemoryGuard.js` | `requireWorkingMemoryEntity` | Import |
 | `../core/storageCapabilities.js` | `needsLoad` | Import |
-| `../core/governedStorage.js` | `withGovernanceActor` | Import |
+| `../core/governedStorage.js` | `partitionGovernedDeletes, withGovernanceActor` | Import |
 
 **Exports:**
 - Classes: `WorkingMemoryManager`
@@ -5190,6 +5196,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/index.js` | `Entity, IGraphStorage, KnowledgeGraph, Relation, ReadonlyKnowledgeGraph` | Import (type-only) |
 | `./EntityManager.js` | `fireGovernanceAudits, preflightGovernanceUpdate, preflightGovernedGraphMutation, GovernanceAuditEvent, GovernanceHooks` | Import |
 | `./entityCreateChecks.js` | `assertCreateAllowed` | Import |
+| `../utils/errors.js` | `ValidationError` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError, SYSTEM_WRITER_PREFIX, GovernanceActor, GovernanceWriteContext` | Import |
 
 **Exports:**
@@ -8023,7 +8030,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/GraphStorage` | 18 files | 47 files |
 | `src/core/EntityManager` | 13 files | 51 files |
 | `src/utils/index` | 37 files | 27 files |
-| `src/utils/errors` | 0 files | 53 files |
+| `src/utils/errors` | 0 files | 54 files |
 | `src/core/ManagerContext` | 40 files | 12 files |
 | `src/search/index` | 51 files | 1 file |
 | `src/utils/logger` | 0 files | 41 files |
@@ -8038,9 +8045,9 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/cli/commands/helpers` | 5 files | 24 files |
 | `src/agent/bootstrap/Bootstrapper` | 26 files | 2 files |
 | `src/cli/parseArgs` | 0 files | 28 files |
+| `src/agent/ConsolidationPipeline` | 20 files | 7 files |
 | `src/cli/commands/index` | 26 files | 1 file |
 | `src/core/RelationManager` | 9 files | 18 files |
-| `src/agent/ConsolidationPipeline` | 19 files | 7 files |
 | `src/core/context/SearchFacade` | 25 files | 1 file |
 | `src/agent/learning/types` | 5 files | 20 files |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
@@ -8308,7 +8315,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 439 |
 | Total Modules | 12 |
-| Total Lines of Code | 139548 |
+| Total Lines of Code | 139649 |
 | Total Exports | 3184 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |

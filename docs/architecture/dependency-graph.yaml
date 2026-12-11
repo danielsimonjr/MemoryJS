@@ -980,6 +980,9 @@ modules:
         - file: ../core/storageCapabilities.js
           imports:
             - needsLoad
+        - file: ../core/entityCreateChecks.js
+          imports:
+            - assertNameNotReserved
       exports:
         - ArtifactManager
       classes:
@@ -1180,6 +1183,9 @@ modules:
         - file: ../utils/fillDefaults.js
           imports:
             - fillDefaults
+        - file: ../core/governedStorage.js
+          imports:
+            - preflightGovernedWrites
         - file: ../utils/validation.js
           imports:
             - assertNonEmptyString
@@ -1637,6 +1643,9 @@ modules:
         - file: ./EntropyFilter.js
           imports:
             - passesEntropyFilter
+        - file: ../features/GovernanceManager.js
+          imports:
+            - GovernanceError
       exports:
         - DreamEngine
       classes:
@@ -2021,6 +2030,9 @@ modules:
         - file: ../features/GovernanceManager.js
           imports:
             - GovernanceError
+        - file: ../core/entityCreateChecks.js
+          imports:
+            - assertNameNotReserved
         - file: ../core/governedStorage.js
           imports:
             - withGovernanceActor
@@ -2788,6 +2800,9 @@ modules:
         - file: ../core/storageCapabilities.js
           imports:
             - needsLoad
+        - file: ../core/entityCreateChecks.js
+          imports:
+            - assertNameNotReserved
         - file: ../core/governedStorage.js
           imports:
             - preflightGovernedWrites
@@ -2982,6 +2997,9 @@ modules:
           imports:
             - decodeKeyValueBody
             - encodeKeyValueBody
+        - file: ../core/governedStorage.js
+          imports:
+            - preflightGovernedWrites
       exports:
         - CHILD_OF_RELATION
         - BLOCKED_BY_RELATION
@@ -3046,6 +3064,7 @@ modules:
             - needsLoad
         - file: ../core/governedStorage.js
           imports:
+            - partitionGovernedDeletes
             - withGovernanceActor
       exports:
         - WorkingMemoryManager
@@ -13532,6 +13551,9 @@ modules:
         - file: ./entityCreateChecks.js
           imports:
             - assertCreateAllowed
+        - file: ../utils/errors.js
+          imports:
+            - ValidationError
         - file: ../features/GovernanceManager.js
           imports:
             - GovernanceError
@@ -22989,7 +23011,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 439
   totalModules: 12
-  totalLinesOfCode: 139548
+  totalLinesOfCode: 139649
   totalExports: 3184
   totalClasses: 311
   totalInterfaces: 887
