@@ -209,6 +209,16 @@ describe('S7 and S8: header names in any letter case, malformed header values', 
     }
   });
 
+  it('reads each request field once and answers 400 for a request that throws on read', async () => {
+    const router = new RestRouter(ctx, { allowUnauthenticated: true, rateLimiter: new RateLimiter({ capacity: 5, refillPerSecond: 0 }) })
+      .get('/b', () => ({ status: 200, body: null }));
+    let reads = 0;
+    const flip = { ...request({ path: '/b' }), get clientAddress() { return reads++ === 0 ? '192.0.2.1' : ({} as string); } };
+    expect((await router.dispatch(flip as RestRequest)).status).toBe(200);
+    const trap = new Proxy(request({ path: '/b' }), { get() { throw new Error('trap'); }, ownKeys() { throw new Error('trap'); } });
+    expect((await router.dispatch(trap)).status).toBe(400);
+  });
+
   it('checks the size of the same body that the handler gets', async () => {
     let reads = 0;
     const big = 'x'.repeat(64);

@@ -284,7 +284,9 @@ export class RestRouter {
    * request limiter. Returns the request with `auth` attached, or the
    * rejection response, as a tagged result that no request field can forge.
    */
-  private authorize(req: RestRequest): Authorization {
+  private authorize(original: RestRequest): Authorization {
+    const req = snapshot(original);
+    if (req === undefined) return reject(errorResponse(new HttpInputError(400, 'Invalid request')));
     const path = canonicalPath(req.path);
     if (path instanceof HttpInputError) return reject(errorResponse(path));
     const headers = normalizeHeaders(req.headers);
@@ -294,23 +296,23 @@ export class RestRouter {
     }
     // The router is the only writer of `auth`: a caller-supplied value must not choose the
     // tenancy scope or the limiter bucket.
-    req = { ...req, path, headers };
-    delete req.auth;
-    const client = req.clientAddress ? `addr:${clientBucket(req.clientAddress)}` : undefined;
+    let checked: RestRequest = { ...req, path, headers };
+    delete checked.auth;
+    const client = checked.clientAddress ? `addr:${clientBucket(checked.clientAddress)}` : undefined;
     if (this.auth) {
-      const outcome = this.auth.authenticate(req);
+      const outcome = this.auth.authenticate(checked);
       if (!outcome.ok) {
         if (outcome.response.status !== 401 || !this.preAuthLimiter || !client) return reject(outcome.response);
         const verdict = this.preAuthLimiter.check(client);
         return reject(verdict.allowed ? outcome.response : tooManyRequests(verdict.resetAt));
       }
-      req = { ...req, auth: outcome.auth };
+      checked = { ...checked, auth: outcome.auth };
     }
     if (this.rateLimiter) {
-      const verdict = this.rateLimiter.check(req.auth ? `key:${req.auth.keyId}` : client ?? 'addr:unknown');
+      const verdict = this.rateLimiter.check(checked.auth ? `key:${checked.auth.keyId}` : client ?? 'addr:unknown');
       if (!verdict.allowed) return reject(tooManyRequests(verdict.resetAt));
     }
-    return { ok: true, req };
+    return { ok: true, req: checked };
   }
 
   private async dispatchRoutes(req: RestRequest): Promise<RestResponse> {
@@ -732,6 +734,26 @@ function distinctHeaders(req: IncomingMessage): Record<string, string | string[]
     out[name] = prev === undefined ? value : Array.isArray(prev) ? [...prev, value] : [prev, value];
   }
   return out;
+}
+
+/** Fields of a request that the router reads; each is read once, also from a prototype. */
+const REQUEST_FIELDS = ['method', 'path', 'params', 'query', 'body', 'headers', 'clientAddress'] as const;
+
+/**
+ * Copy a request to a plain object, reading each field once, so that a getter cannot give the
+ * checks one value and the handler another. Other own fields are kept.
+ *
+ * @param req - Request as received.
+ * @returns The copy, or `undefined` when reading the request throws.
+ */
+function snapshot(req: RestRequest): RestRequest | undefined {
+  try {
+    const copy: Record<string, unknown> = { ...req };
+    for (const field of REQUEST_FIELDS) copy[field] = Object.prototype.hasOwnProperty.call(copy, field) ? copy[field] : req[field];
+    return copy as unknown as RestRequest;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Outcome of the router's authorization step. */
