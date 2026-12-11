@@ -359,6 +359,28 @@ describe('2. the router binds the input', () => {
     expect(res.status).toBe(200);
   });
 
+  it('the handler gets the JSON copy that was size-checked and scanned, so a deep getter cannot change it', async () => {
+    let reads = 0;
+    const inner = Object.defineProperty({}, 'b', {
+      enumerable: true,
+      get: () => (reads++ === 0 ? { ok: 1 } : JSON.parse('{"__proto__":{"x":1}}')),
+    });
+    const hostile = { a: inner };
+    let readsAtHandler = -1;
+    let received: { a: object } | undefined;
+    const router = new RestRouter(ctx, { allowUnauthenticated: true }).post('/probe', (req) => {
+      readsAtHandler = reads;
+      received = req.body as { a: object };
+      return { status: 200, body: null };
+    });
+    const res = await router.dispatch(base({ method: 'POST', path: '/probe', body: hostile }));
+    expect(res.status).toBe(200);
+    expect(readsAtHandler).toBe(1);
+    expect(received === (hostile as unknown)).toBe(false);
+    expect(Object.getOwnPropertyDescriptor(received!.a, 'b')?.get).toBeUndefined();
+    expect(received).toEqual({ a: { b: { ok: 1 } } });
+  });
+
   it('a handler cannot change the request of the caller through query or params', async () => {
     const router = new RestRouter(ctx, { allowUnauthenticated: true })
       .get('/things/:id', (req) => {

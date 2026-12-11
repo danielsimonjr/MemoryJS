@@ -57,7 +57,9 @@ export interface RestRequest {
   query: Record<string, string>;
   /**
    * Parsed JSON body, or null when the request had none. A reserved key at any depth, or a nesting
-   * deeper than 64 levels, gets 400. The body is never merged into `params` or `query`.
+   * deeper than 64 levels, gets 400. The body is never merged into `params` or `query`. `dispatch`
+   * gives the handler a JSON copy of the body that it size-checked and scanned, so a getter, a
+   * `Date` or an `undefined` field of the caller's object reaches the handler as plain JSON.
    */
   body: unknown;
   /**
@@ -279,18 +281,24 @@ export class RestRouter {
   async dispatch(req: RestRequest): Promise<RestResponse> {
     const authorized = this.authorize(req);
     if (!authorized.ok) return authorized.response;
-    // Check the copy that the handler gets: a getter on the caller's object can change.
-    const { body } = authorized.req;
+    // Serialize the body once. The size check, the reserved-key scan and the handler all see this
+    // one JSON copy, so a getter on the caller's object cannot return another value later.
+    let bound = authorized.req;
+    const { body } = bound;
     if (body !== null && body !== undefined) {
       let bytes: number;
+      let copy: unknown;
       try {
-        bytes = Buffer.byteLength(JSON.stringify(body));
+        const text = JSON.stringify(body);
+        bytes = Buffer.byteLength(text);
+        copy = JSON.parse(text);
       } catch {
         return errorResponse(new HttpInputError(400, 'Invalid request body'));
       }
       if (bytes > this.maxBodyBytes) return errorResponse(new HttpInputError(413, 'Request body too large'));
+      bound = { ...bound, body: copy };
     }
-    return this.dispatchRoutes(authorized.req);
+    return this.dispatchRoutes(bound);
   }
 
   /**
