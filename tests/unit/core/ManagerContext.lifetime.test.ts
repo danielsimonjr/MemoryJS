@@ -1,17 +1,16 @@
 /**
- * The lifetime contract of `ManagerContext.close()` and `closeAsync()`, on both backends.
- *
- * I1: after `await ctx.closeAsync()` no write of the context touches a file or a folder.
- * I2: a write requested before the close completes or reports its failure.
- * I3: a write call after the close touches no disk and rejects with `ContextClosedError`.
- * I4: the close is idempotent and never rejects; `close()` without await stops the folder creation at once.
+ * The lifetime rule of `ManagerContext.closeAsync()`, on both backends: after the promise resolves, nothing that
+ * the context itself started in the background is still pending. A call that the caller makes after the close
+ * is the caller's call; the differential test against the published package covers it.
  */
 
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { existsSync, readdirSync, rmSync } from 'fs';
 import { dirname, join } from 'path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
-import { ContextClosedError } from '../../../src/utils/errors.js';
+import { AccessTracker } from '../../../src/agent/AccessTracker.js';
+import { AuditLog } from '../../../src/features/AuditLog.js';
+import { JsonlColumnStore } from '../../../src/core/columns/JsonlColumnStore.js';
 import { logger } from '../../../src/utils/logger.js';
 import { makeTempDir, cleanupTempDirs } from '../../helpers/tempStorage.js';
 
@@ -20,56 +19,71 @@ const BACKENDS = [
   { name: 'sqlite', file: 'memory.db', type: 'sqlite' as const },
 ];
 
-const savedLedger = process.env.MEMORY_TRANSITION_LEDGER;
-beforeEach(() => {
-  process.env.MEMORY_TRANSITION_LEDGER = 'true';
-});
 afterEach(() => {
-  if (savedLedger === undefined) delete process.env.MEMORY_TRANSITION_LEDGER;
-  else process.env.MEMORY_TRANSITION_LEDGER = savedLedger;
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
   cleanupTempDirs();
 });
 
-/** Let every queued microtask and I/O callback run. */
+/** Let queued callbacks and file I/O run, in real time. */
 async function settle(rounds = 5): Promise<void> {
   for (let i = 0; i < rounds; i++) await new Promise<void>((resolve) => setTimeout(resolve, 10));
 }
 
+const never = (): Promise<never> => new Promise<never>(() => undefined);
+
 describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
   function open(): { ctx: ManagerContext; dir: string } {
     const dir = makeTempDir(`memoryjs-life-${type}-`);
-    const ctx = new ManagerContext({ storagePath: join(dir, file), storageType: type });
-    void ctx.transitionLedger;
-    return { ctx, dir };
+    return { ctx: new ManagerContext({ storagePath: join(dir, file), storageType: type }), dir };
   }
 
-  // The ledger line is written after the removal on purpose, so the late-write probe would report it.
-  it.skipIf(process.env.MEMORYJS_LATE_WRITE_PROBE)(
-    'close() without await, then removal of the folder: the in-flight ledger append makes no folder (A, I1, F)',
-    async () => {
+  it('after closeAsync() no background writer of the context writes: the removed folder stays removed', async () => {
+    for (const [k, v] of Object.entries({
+      MEMORY_TRANSITION_LEDGER: 'true',
+      MEMORY_GOVERNANCE_ENABLED: 'true',
+      MEMORY_OBSERVATIONS_COLUMNAR: 'true',
+      MEMORY_AUTO_LINK: 'true',
+      MEMORY_AUTO_DECAY: 'true',
+      MEMORY_DECAY_INTERVAL_MS: '5',
+      MEMORY_CONSOLIDATION_INTERVAL_MS: '5',
+      MEMORY_CONSOLIDATION_SCHEDULER_ENABLED: 'true',
+    })) vi.stubEnv(k, v);
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown): void => void unhandled.push(reason);
+    process.on('unhandledRejection', onUnhandled);
+    try {
       const { ctx, dir } = open();
-      const ledger = ctx.transitionLedger! as unknown as { writeLine(line: string): Promise<void> };
-      const write = ledger.writeLine.bind(ledger);
-      let release!: () => void;
-      const held = new Promise<void>((resolve) => (release = resolve));
-      ledger.writeLine = async (line) => {
-        await held;
-        return write(line);
-      };
-      await ctx.entityManager.createEntities([{ name: 'a', entityType: 't', observations: ['x'] }]);
-      ctx.close();
-      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
-      release();
-      await ctx.closeAsync();
-      await settle();
-      expect(existsSync(dir)).toBe(false);
-      // F: the line that failed is not in memory either.
-      expect(ctx.transitionLedger!.size).toBe(0);
-    },
-  );
+      void ctx.transitionLedger;
+      void ctx.autoLinker;
+      void ctx.observerPipeline;
+      await ctx.entityManager.createEntities([
+        { name: 'Alice', entityType: 'person', observations: ['knows Bob'] },
+        { name: 'Bob', entityType: 'person', observations: [] },
+      ]);
+      await ctx.observationManager.addObservations([{ entityName: 'Alice', contents: ['met Bob'] }]);
+      ctx.agentMemory().registerAgent('agent_a', { name: 'A', type: 'llm' } as never);
+      ctx.agentMemory().recordAccess('Alice', {} as never);
+      // Short intervals, so cycles are in flight when the close starts.
+      ctx.decayScheduler!.start();
+      ctx.consolidationScheduler!.start();
+      ctx.dreamEngine({ intervalMs: 5 }).start();
+      ctx.agentMemory().startDreaming?.();
+      await settle(2);
 
-  it('closeAsync(): a fire-and-forget agent write requested before the close is on disk (I2, C)', async () => {
+      await ctx.closeAsync();
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+      await settle(10);
+
+      expect(existsSync(dir)).toBe(false);
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+    }
+    expect(unhandled).toEqual([]);
+  });
+
+  it('closeAsync(): a fire-and-forget agent write requested before the close is on disk', async () => {
     const { ctx, dir } = open();
     ctx.agentMemory().registerAgent('agent_b', { name: 'B', type: 'llm' } as never);
     await ctx.closeAsync();
@@ -78,7 +92,7 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
     await again.closeAsync();
   });
 
-  it('a write call that reached the storage before closeAsync() is on disk (I2)', async () => {
+  it('a write call that reached the storage before closeAsync() is on disk', async () => {
     const { ctx, dir } = open();
     await ctx.storage.ensureLoaded();
     const appended = ctx.storage.appendEntity({ name: 'b', entityType: 't', observations: ['y'] });
@@ -89,70 +103,7 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
     await again.closeAsync();
   });
 
-  it('close() without await releases the SQLite handles at once; a later write rejects and opens nothing (C, I3)', async () => {
-    const { ctx, dir } = open();
-    await ctx.entityManager.createEntities([{ name: 'c', entityType: 't', observations: [] }]);
-    await ctx.flushAudits();
-    ctx.close();
-    if (type === 'sqlite') expect((ctx.storage as unknown as { db: unknown }).db).toBeNull();
-    // The handles are free: the folder goes on Windows too.
-    await ctx.closeAsync();
-    rmSync(dir, { recursive: true, force: true });
-    await expect(
-      ctx.entityManager.createEntities([{ name: 'late', entityType: 't', observations: [] }]),
-    ).rejects.toBeInstanceOf(ContextClosedError);
-    await settle();
-    expect(existsSync(dir)).toBe(false);
-  });
-
-  it('a JSONL write call after the close rejects and touches no disk; the ledger refuses an append (I3)', async () => {
-    const { ctx, dir } = open();
-    await ctx.closeAsync();
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
-    await expect(
-      ctx.transitionLedger!.append({ entityId: 'z', entityType: 'entity', field: 'name', oldValue: null, newValue: 'z' } as never),
-    ).rejects.toBeInstanceOf(ContextClosedError);
-    if (type === 'jsonl') {
-      await expect(
-        ctx.entityManager.createEntities([{ name: 'late', entityType: 't', observations: [] }]),
-      ).rejects.toBeInstanceOf(ContextClosedError);
-    }
-    await settle();
-    expect(existsSync(dir)).toBe(false);
-  });
-
-  it.runIf(type === 'sqlite')(
-    'close() without await during an agent write: the handles are free at once, the write fails and is logged (C, I2)',
-    async () => {
-      const { ctx, dir } = open();
-      await ctx.storage.ensureLoaded();
-      const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
-      ctx.agentMemory().registerAgent('agent_c', { name: 'C', type: 'llm' } as never);
-      ctx.close();
-      expect((ctx.storage as unknown as { db: unknown }).db).toBeNull();
-      // Windows refuses to remove a folder that holds an open database file.
-      rmSync(dir, { recursive: true, force: true });
-      await ctx.closeAsync();
-      await settle();
-      expect(existsSync(dir)).toBe(false);
-      // The write met a closed database: it reports the failure, whatever its error class.
-      expect(error).toHaveBeenCalledWith('[AgentMemoryManager.registerAgent] failed:', expect.any(Error));
-    },
-  );
-
-  it('the ref index and the tag aliases refuse a write after the close and make no folder (B, I3)', async () => {
-    const { ctx, dir } = open();
-    const refIndex = ctx.refIndex;
-    const tags = ctx.tagManager;
-    await ctx.closeAsync();
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
-    await expect(refIndex.register('r', 'a')).rejects.toBeInstanceOf(ContextClosedError);
-    await expect(tags.addTagAlias('x', 'y')).rejects.toBeInstanceOf(ContextClosedError);
-    await settle();
-    expect(existsSync(dir)).toBe(false);
-  });
-
-  it('closeAsync() returns one promise for every call, never rejects, and close() after it is a no-op (I4)', async () => {
+  it('closeAsync() returns one promise for every call, never rejects, and close() after it does not throw', async () => {
     const { ctx } = open();
     const first = ctx.closeAsync();
     expect(ctx.closeAsync()).toBe(first);
@@ -160,7 +111,7 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
     await expect(first).resolves.toBeUndefined();
   });
 
-  it('a double close of a context that never wrote creates no file (I1, I4)', async () => {
+  it('a double close of a context that never wrote creates no file', async () => {
     const { ctx, dir } = open();
     ctx.close();
     await ctx.closeAsync();
@@ -168,21 +119,86 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
     expect(readdirSync(dir)).toEqual([]);
     expect(existsSync(dirname(join(dir, file)))).toBe(true);
   });
-});
 
-describe('ManagerContext lifetime: background writers (D)', () => {
-  const keys = ['MEMORY_AUTO_DECAY', 'MEMORY_CONSOLIDATION_SCHEDULER_ENABLED'] as const;
-  const saved = keys.map((k) => process.env[k]);
-  afterEach(() => {
-    keys.forEach((k, i) => {
-      if (saved[i] === undefined) delete process.env[k];
-      else process.env[k] = saved[i];
+  describe('time bound', () => {
+    /** Start a close with a 1 000 ms bound on fake timers; return the names that the warning lists. */
+    async function closeAtBound(ctx: ManagerContext): Promise<string[]> {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      let resolved = false;
+      const closing = ctx.closeAsync({ timeoutMs: 1000 }).then(() => (resolved = true));
+      await vi.advanceTimersByTimeAsync(999);
+      expect(resolved).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await closing;
+      const call = warn.mock.calls.find(([msg]) => String(msg).includes('time bound'));
+      expect(call).toBeDefined();
+      return (call![1] as { pending: string[] }).pending;
+    }
+
+    it('a never-settling ledger line', async () => {
+      vi.stubEnv('MEMORY_TRANSITION_LEDGER', 'true');
+      const { ctx } = open();
+      const ledger = ctx.transitionLedger! as unknown as { writeLine(line: string): Promise<void> };
+      ledger.writeLine = never;
+      await ctx.entityManager.createEntities([{ name: 'a', entityType: 't', observations: [] }]);
+      expect(await closeAtBound(ctx)).toEqual(['transition ledger appends']);
+    });
+
+    it('a never-settling agent memory write', async () => {
+      const { ctx } = open();
+      vi.spyOn(AccessTracker.prototype, 'recordAccess').mockImplementation(never);
+      ctx.agentMemory().recordAccess('a', {} as never);
+      expect(await closeAtBound(ctx)).toContain('agent memory writes');
+    });
+
+    it('a never-settling governance audit append', async () => {
+      vi.stubEnv('MEMORY_GOVERNANCE_ENABLED', 'true');
+      const { ctx } = open();
+      vi.spyOn(AuditLog.prototype, 'append').mockImplementation(never);
+      await ctx.entityManager.createEntities([{ name: 'a', entityType: 't', observations: [] }]);
+      expect(await closeAtBound(ctx)).toEqual(['governance audit appends']);
+    });
+
+    it('a never-settling column-store mirror write', async () => {
+      vi.stubEnv('MEMORY_OBSERVATIONS_COLUMNAR', 'true');
+      const { ctx } = open();
+      vi.spyOn(JsonlColumnStore.prototype, 'put').mockImplementation(never);
+      await ctx.entityManager.createEntities([{ name: 'a', entityType: 't', observations: ['x'] }]);
+      expect(await closeAtBound(ctx)).toEqual(['observation column-store mirror writes']);
+    });
+
+    it.runIf(type === 'jsonl')('a held JSONL write lock', async () => {
+      const { ctx } = open();
+      await ctx.storage.ensureLoaded();
+      const mutex = (ctx.storage as unknown as { mutex: { runExclusive(fn: () => Promise<unknown>): Promise<unknown> } }).mutex;
+      void mutex.runExclusive(never);
+      const pending = await closeAtBound(ctx);
+      expect(pending).toContain('storage writes');
+    });
+
+    it('MEMORY_CLOSE_TIMEOUT_MS sets the default bound', async () => {
+      vi.stubEnv('MEMORY_CLOSE_TIMEOUT_MS', '200');
+      const { ctx } = open();
+      vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+      vi.spyOn(AccessTracker.prototype, 'recordAccess').mockImplementation(never);
+      ctx.agentMemory().recordAccess('a', {} as never);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      let resolved = false;
+      const closing = ctx.closeAsync().then(() => (resolved = true));
+      await vi.advanceTimersByTimeAsync(199);
+      expect(resolved).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await closing;
+      expect(resolved).toBe(true);
     });
   });
+});
 
-  it('close() stops the decay and consolidation schedulers and the dream engines', async () => {
-    process.env.MEMORY_AUTO_DECAY = 'true';
-    process.env.MEMORY_CONSOLIDATION_SCHEDULER_ENABLED = 'true';
+describe('ManagerContext lifetime: background timers', () => {
+  it('close() stops the decay and consolidation schedulers and the dream engines that run', async () => {
+    vi.stubEnv('MEMORY_AUTO_DECAY', 'true');
+    vi.stubEnv('MEMORY_CONSOLIDATION_SCHEDULER_ENABLED', 'true');
     const dir = makeTempDir('memoryjs-life-bg-');
     const ctx = new ManagerContext(join(dir, 'memory.jsonl'));
     const decay = ctx.decayScheduler!;
@@ -191,10 +207,15 @@ describe('ManagerContext lifetime: background writers (D)', () => {
     decay.start();
     consolidation.start();
     dream.start();
+    const oldDream = ctx.agentMemory().decayScheduler;
+    oldDream.start();
+    // A replacement keeps the running timers of the replaced manager and engines reachable for close().
+    ctx.agentMemory({} as never);
     ctx.close();
     expect(decay.isRunning()).toBe(false);
     expect(consolidation.isRunning()).toBe(false);
     expect(dream.isRunning()).toBe(false);
+    expect(oldDream.isRunning()).toBe(false);
     await ctx.closeAsync();
   });
 

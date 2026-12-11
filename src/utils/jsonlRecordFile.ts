@@ -1,4 +1,4 @@
-import { durableWriteFile, type DurableWriteOptions } from './durableWriteFile.js';
+import { durableWriteFile } from './durableWriteFile.js';
 
 /**
  * Writes JSONL records to a file and updates the in-memory cache on success.
@@ -8,11 +8,10 @@ export async function writeJsonlRecordsUpdatingCache<T>(
   records: readonly T[],
   onWriteFailure: () => void,
   onWriteSuccess: (records: T[]) => void,
-  opts: DurableWriteOptions = {},
 ): Promise<void> {
   const text = records.map(record => JSON.stringify(record)).join('\n');
   try {
-    await durableWriteFile(filePath, text, opts);
+    await durableWriteFile(filePath, text);
   } catch (err) {
     onWriteFailure();
     throw err;

@@ -633,6 +633,30 @@ describe('writeAmrFile', () => {
     expect(unstage).not.toHaveBeenCalled();
   });
 
+  it('writeAmrFiles: a git that outlives every kill: git-alive, the files stay and nothing is unstaged', async () => {
+    const { root, env } = makeRepo();
+    const runner = new GitRunner(root, { env });
+    vi.spyOn(runner, 'commitFiles').mockRejectedValue(new AmrGitError('timeout-alive', 'alive'));
+    const unstage = vi.spyOn(runner, 'unstage');
+    const res = await writeAmrFiles(root, [{ path: 'a.md', text: '- a\n' }, { path: 'b/c.md', text: '- c\n' }], { runner, message: 'x' });
+    expect(res).toMatchObject({ ok: false, reason: 'git-alive', left: ['a.md', 'b/c.md'] });
+    expect(readFileSync(join(root, 'a.md'), 'utf8')).toBe('- a\n');
+    expect(readFileSync(join(root, 'b', 'c.md'), 'utf8')).toBe('- c\n');
+    expect(unstage).not.toHaveBeenCalled();
+  });
+
+  it('commitAmrEdits: a git that outlives every kill: git-alive, the edit stays and nothing is unstaged', async () => {
+    const { root, env } = makeRepo();
+    writeFileSync(join(root, 'MEMORY.md'), '# Memory\n\n- edited\n');
+    const runner = new GitRunner(root, { env });
+    vi.spyOn(runner, 'commitFiles').mockRejectedValue(new AmrGitError('timeout-alive', 'alive'));
+    const unstage = vi.spyOn(runner, 'unstage');
+    const res = await commitAmrEdits(root, { runner, message: 'x' });
+    expect(res).toEqual({ ok: false, reason: 'git-alive' });
+    expect(readFileSync(join(root, 'MEMORY.md'), 'utf8')).toBe('# Memory\n\n- edited\n');
+    expect(unstage).not.toHaveBeenCalled();
+  });
+
   it('serializes concurrent writes to one root', async () => {
     const { root, env } = makeRepo();
     const runner = new GitRunner(root, { env });

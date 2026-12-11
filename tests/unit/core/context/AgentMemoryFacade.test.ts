@@ -126,3 +126,38 @@ describe('AgentMemoryFacade', () => {
     expect(facade.dreamEngine({ intervalMs: 1000 })).not.toBe(first);
   });
 });
+
+describe('AgentMemoryFacade: replaced managers', () => {
+  const retired = (facade: AgentMemoryFacade): Set<unknown> =>
+    (facade as unknown as { retiredManagers: Set<unknown> }).retiredManagers;
+
+  it('keeps no idle replaced manager', () => {
+    const { facade } = makeFacade();
+    for (let i = 0; i < 100; i++) facade.agentMemory({} as AgentMemoryConfig);
+    expect(retired(facade).size).toBe(0);
+  });
+
+  it('keeps a busy replaced manager until its write settles, then releases it', async () => {
+    const { facade } = makeFacade();
+    const old = facade.agentMemory();
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    (old as unknown as { track(p: Promise<unknown>): void }).track(held);
+    facade.agentMemory({} as AgentMemoryConfig);
+    expect(retired(facade).size).toBe(1);
+    release();
+    await facade.whenIdle();
+    await Promise.resolve();
+    expect(retired(facade).size).toBe(0);
+  });
+
+  it('keeps a replaced manager whose timer runs, so stopBackground() stops it', async () => {
+    const { facade } = makeFacade();
+    const old = facade.agentMemory();
+    old.startDreaming({ intervalMs: 60_000 });
+    facade.agentMemory({} as AgentMemoryConfig);
+    expect(retired(facade).size).toBe(1);
+    facade.stopBackground();
+    expect(old.hasBackgroundWork()).toBe(false);
+  });
+});

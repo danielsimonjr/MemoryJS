@@ -727,12 +727,25 @@ export class AgentMemoryManager extends EventEmitter {
     while (this.pendingWrites.size > 0) {
       await Promise.allSettled([...this.pendingWrites]);
     }
+    await Promise.all([this._decayScheduler?.whenIdle(), this._dreamEngine?.whenIdle()]);
   }
 
   /** Remember a fire-and-forget write until it settles, for `whenIdle()`. */
   private track(write: Promise<unknown>): void {
     this.pendingWrites.add(write);
     void write.finally(() => this.pendingWrites.delete(write));
+  }
+
+  /**
+   * True while a fire-and-forget write of this manager is pending, or its decay scheduler or dream engine runs.
+   * @internal
+   */
+  hasBackgroundWork(): boolean {
+    return (
+      this.pendingWrites.size > 0 ||
+      (this._decayScheduler?.isRunning() ?? false) ||
+      (this._dreamEngine?.isRunning() ?? false)
+    );
   }
 
   stop(): void {

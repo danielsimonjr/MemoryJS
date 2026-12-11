@@ -13,7 +13,6 @@ import {
   durableWriteFile as durableWriteFileShared,
   restrictModeFromStat,
 } from '../utils/durableWriteFile.js';
-import { WriteGate } from '../utils/writeGate.js';
 import { RunExclusiveMutex } from '../utils/RunExclusiveMutex.js';
 import type { KnowledgeGraph, Entity, Relation, ReadonlyKnowledgeGraph, IGraphStorage, LowercaseData } from '../types/index.js';
 import {
@@ -228,35 +227,18 @@ export class GraphStorage implements IGraphStorage {
   /** True when segment mode found no segment files. `clearCache` resets it. */
   private segmentDirKnownEmpty = false;
 
-  /** Lifetime of the writes of this storage: closing makes no folder; closed refuses a write call. */
-  readonly #gate = new WriteGate('GraphStorage');
-
   /** Write calls that have started and have not queued for the write lock yet (they wait for the first load). */
   #entering = 0;
 
   /** Resolvers of the `close()` calls that wait for `#entering` to reach 0. */
   #enteringWaiters: Array<() => void> = [];
 
-  /** Throws when the storage is closed. A write that queues for the write lock in the tick of its call calls only this. */
-  #assertOpen(): void {
-    this.#gate.assertOpen();
-  }
-
   /**
-   * Stop making folders: a write still runs, but it fails when the folder of the file is gone. A write call is
-   * still accepted. `ManagerContext.close()` calls this first. Idempotent.
-   */
-  stopCreatingFolders(): void {
-    this.#gate.beginClosing();
-  }
-
-  /**
-   * Start a write call: throw when the storage is closed, else count the call as entering. The caller runs the
-   * returned function once the call has queued for the write lock, or has failed before it. Until then
-   * `close()` waits, so a write that was called before `close()` is never refused and never missed.
+   * Count a write call as entering. The caller runs the returned function once the call has queued for the
+   * write lock, or has failed before it. Until then `close()` waits, so `close()` never misses a write that
+   * was called before it.
    */
   #beginWrite(): () => void {
-    this.#assertOpen();
     this.#entering++;
     return () => {
       if (--this.#entering === 0) for (const wake of this.#enteringWaiters.splice(0)) wake();
@@ -264,13 +246,12 @@ export class GraphStorage implements IGraphStorage {
   }
 
   /**
-   * Refuse every later write call, then wait for the writes that were called before this call. The storage
-   * keeps no file handle, so nothing else is released. A read still works. Idempotent.
+   * Wait for the writes that were called before this call. The storage keeps no file handle, so nothing is
+   * released, and a later read or write still works. Idempotent.
    *
    * @returns A promise that settles when no write that was called before `close()` is still running.
    */
   async close(): Promise<void> {
-    this.#gate.close();
     if (this.#entering > 0) await new Promise<void>((resolve) => this.#enteringWaiters.push(resolve));
     await this.mutex.runExclusive(async () => undefined);
   }
@@ -457,7 +438,7 @@ export class GraphStorage implements IGraphStorage {
    * @param content - Content to write
    */
   private async durableWriteFile(content: string): Promise<void> {
-    await durableWriteFileShared(this.memoryFilePath, content, { gate: this.#gate });
+    await durableWriteFileShared(this.memoryFilePath, content);
   }
 
   /**
@@ -984,7 +965,6 @@ export class GraphStorage implements IGraphStorage {
    * @throws Error if file cannot be written
    */
   async saveGraph(graph: KnowledgeGraph): Promise<void> {
-    this.#assertOpen();
     const owned = deepCopyPlain(graph);
     return this.mutex.runExclusive(async () => {
       await this.saveGraphInternal(owned);
@@ -1174,7 +1154,6 @@ export class GraphStorage implements IGraphStorage {
    * @returns Promise resolving when compaction is complete
    */
   async compact(): Promise<void> {
-    this.#assertOpen();
     return this.mutex.runExclusive(async () => {
       await this.compactInternal();
     });

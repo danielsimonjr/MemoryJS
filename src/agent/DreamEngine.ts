@@ -23,6 +23,7 @@ import { ConsolidationPipeline } from './ConsolidationPipeline.js';
 import { passesEntropyFilter } from './EntropyFilter.js';
 import { GovernanceError } from '../features/GovernanceManager.js';
 import { logger } from '../utils/logger.js';
+import { trackIntervalRun, whenIntervalIdle, type IntervalRunState } from '../utils/unrefInterval.js';
 
 // ==================== Configuration ====================
 
@@ -216,6 +217,8 @@ export class DreamEngine extends EventEmitter {
 
   private running = false;
   private intervalId?: ReturnType<typeof setInterval>;
+  /** Scheduled cycles that started and have not settled. */
+  private readonly scheduledRuns: IntervalRunState = { running: false };
 
   // ==================== Construction ====================
 
@@ -264,9 +267,12 @@ export class DreamEngine extends EventEmitter {
     this.running = true;
     this.intervalId = setInterval(() => {
       // A throwing listener or onError callback must not become an unhandled rejection.
-      this.runDreamCycle().catch((error: unknown) => {
-        logger.error('[DreamEngine] Scheduled dream cycle failed:', error);
-      });
+      trackIntervalRun(
+        this.scheduledRuns,
+        this.runDreamCycle().catch((error: unknown) => {
+          logger.error('[DreamEngine] Scheduled dream cycle failed:', error);
+        }),
+      );
     }, this.config.intervalMs);
 
     // Prevent the timer from keeping the process alive (mirrors ConsolidationScheduler pattern).
@@ -305,6 +311,15 @@ export class DreamEngine extends EventEmitter {
       this.intervalId = undefined;
     }
     this.running = false;
+  }
+
+  /**
+   * Wait until every scheduled cycle that started has settled. Call it after `stop()`.
+   *
+   * @returns A promise that never rejects.
+   */
+  whenIdle(): Promise<void> {
+    return whenIntervalIdle(this.scheduledRuns);
   }
 
   /**

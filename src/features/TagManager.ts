@@ -8,7 +8,6 @@
 
 import * as fs from 'fs/promises';
 import type { TagAlias } from '../types/index.js';
-import type { WriteGate } from '../utils/writeGate.js';
 import { parseJsonlRecords } from '../utils/jsonlMapFile.js';
 import {
   deleteRecordsByKey,
@@ -19,15 +18,7 @@ import {
  * Manages tag alias system for synonym mapping.
  */
 export class TagManager {
-  /**
-   * @param tagAliasesFilePath - Path of the tag alias file.
-   * @param gate - Write gate of the owner. A closed gate refuses a write with `ContextClosedError`; a closing
-   *   gate makes no folder.
-   */
-  constructor(
-    private tagAliasesFilePath: string,
-    private readonly gate?: WriteGate,
-  ) {}
+  constructor(private tagAliasesFilePath: string) {}
 
   /**
    * In-memory cache of parsed tag aliases. Populated lazily on first
@@ -67,7 +58,6 @@ export class TagManager {
    * @param aliases - Array of tag aliases
    */
   private async saveTagAliases(aliases: TagAlias[]): Promise<void> {
-    this.gate?.assertOpen('TagManager');
     await writeJsonlRecordsUpdatingCache(
       this.tagAliasesFilePath,
       aliases,
@@ -80,7 +70,6 @@ export class TagManager {
       records => {
         this.aliasCache = records;
       },
-      { gate: this.gate },
     );
   }
 

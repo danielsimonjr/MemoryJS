@@ -18,7 +18,6 @@ export enum ErrorCode {
   REF_CONFLICT = 'REF_CONFLICT',
   REF_NOT_FOUND = 'REF_NOT_FOUND',
   STORAGE_NOT_LOADED = 'STORAGE_NOT_LOADED',
-  CONTEXT_CLOSED = 'CONTEXT_CLOSED',
 
   // Search errors
   SEARCH_FAILED = 'SEARCH_FAILED',
@@ -318,20 +317,6 @@ export class StorageNotLoadedError extends KnowledgeGraphError {
       suggestions: ['Call await storage.ensureLoaded() before a sync index read'],
     });
     this.name = 'StorageNotLoadedError';
-  }
-}
-
-/**
- * Error thrown when a write starts after its owner closed. The owner is a
- * `ManagerContext`, a storage or a `TransitionLedger`. The write touches no file.
- */
-export class ContextClosedError extends KnowledgeGraphError {
-  constructor(owner: string, operation?: string) {
-    super(`${owner} is closed: it accepts no write${operation ? ` (${operation})` : ''}`, ErrorCode.CONTEXT_CLOSED, {
-      context: { owner, ...(operation ? { operation } : {}) },
-      suggestions: ['Do the write before close(), or open a new context'],
-    });
-    this.name = 'ContextClosedError';
   }
 }
 

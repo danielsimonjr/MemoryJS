@@ -54,19 +54,19 @@ export class KnowledgeGovernanceFacade {
     this.deps = deps;
   }
 
-  /** Stop the ledger from making a folder; it still records. Nothing to stop when it was never built. */
-  stopCreatingFolders(): void {
-    this._transitionLedger?.stopCreatingFolders();
-  }
-
-  /** Stop the ledger from listening and from starting a write; nothing to stop when it was never built. */
-  close(): void {
-    this._transitionLedger?.close();
-  }
-
   /** Wait for the pending governance audit appends and ledger appends; nothing to wait for in a member that was never built. */
   async flushAudits(): Promise<void> {
-    await Promise.all([this._governanceManager?.flushAudits(), this._transitionLedger?.flush()]);
+    await Promise.all([this.flushGovernanceAudits(), this.flushLedger()]);
+  }
+
+  /** Wait for the pending governance audit appends; nothing to wait for when the manager was never built. */
+  async flushGovernanceAudits(): Promise<void> {
+    await this._governanceManager?.flushAudits();
+  }
+
+  /** Wait for the pending transition ledger appends; nothing to wait for when the ledger was never built. */
+  async flushLedger(): Promise<void> {
+    await this._transitionLedger?.flush();
   }
 
   get governanceManager(): GovernanceManager {

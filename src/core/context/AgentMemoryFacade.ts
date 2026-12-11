@@ -57,6 +57,13 @@ export interface AgentMemoryFacadeDeps {
   getRefIndex: () => RefIndex;
 }
 
+/** A scheduler or dream engine: a timer that starts cycles. */
+interface BackgroundTimer {
+  stop(): void;
+  isRunning(): boolean;
+  whenIdle(): Promise<void>;
+}
+
 /** Owns the agent-memory managers; each member resolves once, on first read, and env flags are read at that moment.
  * @internal
  */
@@ -87,35 +94,71 @@ export class AgentMemoryFacade {
   }
 
   /**
-   * Wait until the fire-and-forget writes of every agent memory manager that this facade built have settled,
-   * including those of a manager that `agentMemory(config)` replaced. Builds nothing.
+   * Wait until the fire-and-forget writes of the current agent memory manager, and of each replaced manager
+   * that was still busy, have settled. Builds nothing.
    *
    * @returns A promise that never rejects.
    */
   async whenIdle(): Promise<void> {
-    await Promise.all(this._builtManagers.map((manager) => manager.whenIdle()));
+    const managers = [...this.retiredManagers, ...(this._agentMemory ? [this._agentMemory] : [])];
+    await Promise.all(managers.map((manager) => manager.whenIdle()));
   }
 
   /**
-   * Stop every timer that this facade started or built: the decay and consolidation schedulers and the dream
-   * engines, also those of a manager that `agentMemory(config)` replaced. A cycle that runs finishes. Builds nothing.
+   * Wait until the scheduled cycles that started have settled: those of the schedulers and dream engines of this
+   * facade, and those of a replaced scheduler or engine that still ran when it was replaced. Builds nothing.
+   *
+   * @returns A promise that never rejects.
    */
-  stopBackground(): void {
-    for (const manager of this._builtManagers) manager.stop();
-    for (const stoppable of this._timers) stoppable.stop();
+  async whenTimersIdle(): Promise<void> {
+    const timers = [this._decayScheduler, this._consolidationScheduler, this._dreamEngine, ...this.#retiredTimers];
+    await Promise.all(timers.map((timer) => (timer ? timer.whenIdle() : Promise.resolve())));
   }
 
-  /** Every agent memory manager that this facade built, the current one last. */
-  private readonly _builtManagers: AgentMemoryManager[] = [];
+  /**
+   * Stop every timer that runs now: the decay and consolidation schedulers and the dream engines of this facade
+   * and of the current manager, and those of a replaced manager or engine that was still running when it was
+   * replaced. A cycle that runs finishes. Builds nothing.
+   */
+  stopBackground(): void {
+    this._agentMemory?.stop();
+    for (const manager of this.retiredManagers) manager.stop();
+    this._decayScheduler?.stop();
+    this._consolidationScheduler?.stop();
+    this._dreamEngine?.stop();
+    for (const timer of this.#retiredTimers) timer.stop();
+  }
 
-  /** Every scheduler and dream engine that this facade built; `stopBackground()` stops each one. */
-  private readonly _timers: Array<{ stop(): void }> = [];
+  /**
+   * Replaced managers that still had a pending write or a running timer. A manager leaves the set when its
+   * writes settle and no timer of it runs, so an idle replaced manager is free for garbage collection.
+   */
+  private readonly retiredManagers = new Set<AgentMemoryManager>();
+
+  /** Replaced schedulers and dream engines that were running when they were replaced. */
+  readonly #retiredTimers = new Set<BackgroundTimer>();
+
+  /** Keep a replaced manager only while it is busy. */
+  #retireManager(manager: AgentMemoryManager): void {
+    if (!manager.hasBackgroundWork()) return;
+    this.retiredManagers.add(manager);
+    void manager.whenIdle().then(() => {
+      if (!manager.hasBackgroundWork()) this.retiredManagers.delete(manager);
+    });
+  }
+
+  /** Keep a replaced scheduler or dream engine only while it runs. */
+  #retireTimer(timer: BackgroundTimer | undefined): void {
+    if (timer?.isRunning()) this.#retiredTimers.add(timer);
+  }
 
   /** Builds the manager when none exists or `config` is truthy; a rebuild drops every cache that captured the old one. */
   agentMemory(config?: AgentMemoryConfig): AgentMemoryManager {
     if (!this._agentMemory || config) {
+      if (this._agentMemory) this.#retireManager(this._agentMemory);
+      this.#retireTimer(this._consolidationScheduler);
+      this.#retireTimer(this._dreamEngine);
       this._agentMemory = new AgentMemoryManager(this.deps.storage, config);
-      this._builtManagers.push(this._agentMemory);
       this._memoryEngine = undefined;
       this._memoryBackend = undefined;
       this._consolidationScheduler = undefined;
@@ -215,7 +258,6 @@ export class AgentMemoryFacade {
           effectiveImportanceThreshold: readEnvNumber('MEMORY_FORGET_THRESHOLD', 0.05, { min: 0 }),
         },
       });
-      this._timers.push(this._decayScheduler);
     }
     return this._decayScheduler;
   }
@@ -231,7 +273,6 @@ export class AgentMemoryFacade {
           duplicateThreshold: readEnvNumber('MEMORY_CONSOLIDATION_DUPLICATE_THRESHOLD', 0.9),
         },
       );
-      this._timers.push(this._consolidationScheduler);
     }
     return this._consolidationScheduler;
   }
@@ -239,11 +280,11 @@ export class AgentMemoryFacade {
   /** Rebuilds when none exists or `config` has keys; the timer is not started. */
   dreamEngine(config: DreamEngineConfig = {}): DreamEngine {
     if (!this._dreamEngine || Object.keys(config).length > 0) {
+      this.#retireTimer(this._dreamEngine);
       this._dreamEngine = new DreamEngine(asSystemWriter(this.deps.storage, 'DreamEngine'), this.agentMemory().consolidationPipeline, {
         intervalMs: positiveInt('MEMORY_DREAM_INTERVAL_MS', 4 * 60 * 60 * 1000),
         ...config,
       });
-      this._timers.push(this._dreamEngine);
     }
     return this._dreamEngine;
   }

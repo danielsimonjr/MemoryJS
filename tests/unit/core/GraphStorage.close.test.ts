@@ -1,6 +1,6 @@
 /**
- * `GraphStorage.close()` refuses every write that has not taken the write lock, waits for the writes that
- * have, and never makes a file or a folder after that.
+ * `GraphStorage.close()` waits for the writes that were called before it. It refuses nothing: a write after
+ * it runs as it did before the storage had a `close()`.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { existsSync, rmSync } from 'node:fs';
@@ -35,27 +35,25 @@ describe('GraphStorage.close', () => {
     ['renameEntity', (s) => s.renameEntity('Alice', 'Alicia')],
   ];
 
-  it.each(writes)('%s rejects after close and makes no folder', async (_name, write) => {
-    const { storage, dir } = await openWithAlice();
+  it.each(writes)('%s still runs after close', async (_name, write) => {
+    const { storage } = await openWithAlice();
     await storage.close();
-    rmSync(dir, { recursive: true, force: true });
 
-    await expect(write(storage)).rejects.toThrow(/closed/);
-
-    expect(existsSync(dir)).toBe(false);
+    await expect(write(storage)).resolves.not.toThrow();
   });
 
   it('waits for a write called before it, so the folder can go away after it', async () => {
-    const { storage, dir } = await openWithAlice();
-    const started = storage.appendEntity(bob);
-    await Promise.resolve();
+    const dir = makeTempDir('memoryjs-gsclose-');
+    const storage = new GraphStorage(join(dir, 'memory.jsonl'));
+    // The first write still waits for the first load when close() is called.
+    let done = false;
+    const started = storage.appendEntity(bob).then(() => (done = true));
 
     await storage.close();
+    expect(done).toBe(true);
     await started;
     rmSync(dir, { recursive: true, force: true });
 
-    expect(existsSync(dir)).toBe(false);
-    await expect(storage.appendEntity({ ...bob, name: 'Late' })).rejects.toThrow(/closed/);
     expect(existsSync(dir)).toBe(false);
   });
 

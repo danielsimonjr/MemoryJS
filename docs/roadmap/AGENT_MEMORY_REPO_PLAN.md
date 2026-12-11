@@ -117,6 +117,8 @@ The write guards come before the first write, so the scanner runs on every write
   - The runner requires a timeout and a cwd. The binary, the timeouts, the kill grace and the commit prefix come from config. A timer value above 2^31-1 gives the default.
   - A timeout kills the whole process tree (`taskkill /T /F` on Windows, the process group on POSIX), then waits for the exit. A git launcher starts the real git as a child. A kill of the launcher alone is not sufficient.
   - A commit that times out is judged after the tree is dead. When HEAD moved and the index is empty, the commit landed. Otherwise the write fails and the restore runs.
+  - The runner rejects a timed-out call only after the child exits. It repeats the kill `killAttempts` times, each followed by `killGraceMs`. A child that exits gives the error code `timeout`. A child that is still alive after the last kill gives the error code `timeout-alive`.
+  - On `timeout-alive` the live git can still commit. `writeAmrFile`, `writeAmrFiles` and `commitAmrEdits` then do not restore and do not unstage. They return the reason `git-alive`, and the files stay as written.
 - Clean check: read the exit code of `status --porcelain` and compare the realpath of `rev-parse --show-toplevel` with the root (case-insensitive on Windows).
 - After `add`, the staged set must equal the intended set. "Nothing to commit" is a no-op.
 - Secret scanner: block and report. It scans the file text, the commit message and the path. A hit on the message or the path uses line 0. The scanner ships a default pattern file that an environment variable can override. Tests build their secret fixtures at runtime, so no key-shaped literal is committed.

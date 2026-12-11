@@ -7,7 +7,6 @@
 import { governStorage } from './governedStorage.js';
 import { StreamingExporter } from '../features/StreamingExporter.js';
 import { logger } from '../utils/logger.js';
-import { WriteGate } from '../utils/writeGate.js';
 import { IndexHealthMonitor } from '../utils/IndexHealthMonitor.js';
 import { buildDiagnosticsReport, type DiagnosticsOptions } from '../utils/Diagnostics.js';
 import { BatchTransaction } from './TransactionManager.js';
@@ -32,7 +31,7 @@ import { AgentBookkeepingFacade } from './context/AgentBookkeepingFacade.js';
 import { KnowledgeGovernanceFacade } from './context/KnowledgeGovernanceFacade.js';
 import { LearningFacade, type LearningLoopDeps } from './context/LearningFacade.js';
 import { BootstrapFacade, type BootstrapperOptions } from './context/BootstrapFacade.js';
-import { readEnvNumber, type EnvNumberBounds } from '../utils/envConfig.js';
+import { readEnvNumber, readEnvPositiveIntOrDefault, type EnvNumberBounds } from '../utils/envConfig.js';
 import { HierarchyManager } from './HierarchyManager.js';
 import { GraphTraversal } from './GraphTraversal.js';
 import type { LLMQueryPlannerConfig } from '../search/LLMQueryPlanner.js';
@@ -260,7 +259,7 @@ export class ManagerContext {
   }
 
   get tagManager(): TagManager {
-    return (this._tagManager ??= new TagManager(this.tagAliasesFilePath, this.writeGate));
+    return (this._tagManager ??= new TagManager(this.tagAliasesFilePath));
   }
 
   get analyticsManager(): AnalyticsManager {
@@ -276,7 +275,7 @@ export class ManagerContext {
   }
 
   get refIndex(): RefIndex {
-    return (this._refIndex ??= new RefIndex(this.refIndexFilePath, this.writeGate));
+    return (this._refIndex ??= new RefIndex(this.refIndexFilePath));
   }
 
   get observationStore(): ObservationStore {
@@ -463,93 +462,93 @@ export class ManagerContext {
   }
 
   /**
-   * Closes the context and returns at once. It starts the work of {@link closeAsync}, and it also closes the
-   * SQLite storage in this call, so the file handles are free when `close()` returns. A SQLite write that is
-   * still in flight then fails on its own channel (an agent memory write goes to the logger). Use
-   * `await ctx.closeAsync()` to let those writes finish first and to know when the last write has ended.
-   * Idempotent.
+   * Closes the context and returns at once. It starts the work of {@link closeAsync}, and it also closes a
+   * storage that keeps file handles (SQLite) in this call, as before. Use `await ctx.closeAsync()` to know when
+   * the background work of the context has ended.
    */
   close(): void {
     void this.closeAsync();
-    if (this.holdsFileHandles()) void this.closeStorage();
+    if (this.#holdsFileHandles()) void this.#closeStorageNow();
   }
 
   /**
-   * Closes the context and waits for the writes that it started. Idempotent: every call returns the same promise.
+   * Closes the context and waits for the background work that the context itself started. Idempotent: every
+   * call returns the same promise, and the options of the first call apply.
    *
-   * At once, before the first `await`:
-   * - every write of the context stops making folders, so a caller that removes the folder does not get it back;
-   * - the decay and consolidation schedulers and the dream engines stop.
+   * At once, the decay and consolidation schedulers and the dream engines that run now stop. A scheduler or
+   * engine that is started after the call is not stopped. Then the promise waits for: the fire-and-forget
+   * writes of the agent memory managers, the storage writes that were called before the close, the disposal
+   * of owned procedural graphs, the observation column-store mirror writes, the governance audit appends and
+   * the transition ledger appends. Then the storage closes.
    *
-   * The promise settles after: the fire-and-forget writes of the agent memory managers, the storage writes that
-   * reached the storage before the call, the disposal of owned procedural graphs, governance audit appends,
-   * observation column-store mirror writes and transition ledger appends. Then the storage closes for good and
-   * the ledger stops listening. A later write call to the storage or the ledger throws a `ContextClosedError`
-   * and touches no file. A write that the caller started and did not await is the caller's to await first.
+   * A call that the caller makes after the close behaves as it does after `close()`.
    *
+   * @param options - `timeoutMs`: the longest wait. At the bound, each writer that is still pending is logged by
+   *   name, the storage closes and the promise resolves. Default: `MEMORY_CLOSE_TIMEOUT_MS`, else 30 000.
    * @returns A promise that never rejects. A write that fails goes to its own channel (the logger, or `onError`).
    */
-  closeAsync(): Promise<void> {
-    return (this.closing ??= this.startClose());
+  closeAsync(options: { timeoutMs?: number } = {}): Promise<void> {
+    const given = options.timeoutMs;
+    const timeoutMs =
+      typeof given === 'number' && Number.isFinite(given) && given >= 0
+        ? given
+        : readEnvPositiveIntOrDefault('MEMORY_CLOSE_TIMEOUT_MS', CLOSE_TIMEOUT_DEFAULT_MS);
+    return (this.#closing ??= this.#startClose(timeoutMs));
   }
 
-  /** The one promise of {@link closeAsync}. */
-  private closing?: Promise<void>;
+  /** The one promise of {@link closeAsync}. ES-private, so no subclass field can collide with it. */
+  #closing?: Promise<void>;
 
-  /** Write gate of the sidecar writers that this context builds (ref index, tag aliases). */
-  private readonly writeGate = new WriteGate('ManagerContext');
-
-  /** Does the synchronous part of the close, then returns the drain. */
-  private startClose(): Promise<void> {
-    this.writeGate.beginClosing();
-    (this.storage as { stopCreatingFolders?: () => void }).stopCreatingFolders?.();
-    this.knowledgeFacade.stopCreatingFolders();
+  /** Does the synchronous part of the close, then returns the bounded drain. */
+  #startClose(timeoutMs: number): Promise<void> {
     this.memoryFacade.stopBackground();
     const disposed = this.cognitionFacade.close();
     const hadBloomScreener = this.infra.peekBloomPreScreener() !== null;
     this.infra.close();
     if (hadBloomScreener) this.searchFacade.close();
-    return this.settleWrites(disposed).catch((error: unknown) => {
-      logger.warn('ManagerContext.closeAsync() could not wait for every write', {
-        error: error instanceof Error ? error.message : String(error),
-      });
+    const agentWrites = this.memoryFacade.whenIdle();
+    const cycles = this.memoryFacade.whenTimersIdle();
+    // The JSONL storage waits for its writes that were called before; the writes of a cycle or an agent memory
+    // manager come first. A SQLite write ends in its call, so the SQLite storage closes last, below.
+    const storageWrites = Promise.all([agentWrites, cycles]).then(() =>
+      this.#holdsFileHandles() ? undefined : this.#closeStorageNow(),
+    );
+    // A storage write emits its events when it ends, and a listener starts a sidecar write then: drain the
+    // sidecars again after the storage writes.
+    const sidecar = (drain: () => Promise<unknown>): Promise<unknown> =>
+      Promise.all([drain(), storageWrites.then(drain)]);
+    const writers: Record<string, Promise<unknown>> = {
+      'agent memory writes': agentWrites,
+      'scheduler and dream cycles': cycles,
+      'storage writes': storageWrites,
+      'procedural graph disposal': disposed,
+      'observation column-store mirror writes': sidecar(() => this.observationManager.drainShadowWrites()),
+      'governance audit appends': sidecar(() => this.knowledgeFacade.flushGovernanceAudits()),
+      'transition ledger appends': sidecar(() => this.knowledgeFacade.flushLedger()),
+    };
+    return settleWithin(writers, timeoutMs).then(async (pending) => {
+      if (pending.length > 0) {
+        logger.warn('ManagerContext.closeAsync() reached its time bound; the storage closes now', { pending, timeoutMs });
+      }
+      // A mirror resync reads the storage, so a storage that keeps handles closes after the sidecars.
+      if (this.#holdsFileHandles()) await this.#closeStorageNow();
     });
   }
 
   /** True for a storage that keeps file handles open (SQLite); the JSONL storage opens a file per write. */
-  private holdsFileHandles(): boolean {
+  #holdsFileHandles(): boolean {
     return !(this.storage instanceof GraphStorage);
   }
 
-  /** The one call of the storage `close`; see {@link closeStorage}. */
-  private storageClosed?: Promise<void>;
-
-  /**
-   * Close the storage for good, once. The SQLite storage releases its handles in this call. The promise never
-   * rejects: a failed close goes to the logger.
-   */
-  private closeStorage(): Promise<void> {
-    return (this.storageClosed ??= (() => {
-      const storage = this.storage as unknown as { close?: (opts?: { final?: boolean }) => Promise<void> | void };
-      try {
-        return Promise.resolve(typeof storage?.close === 'function' ? storage.close({ final: true }) : undefined);
-      } catch (error) {
-        return Promise.reject(error);
-      }
-    })().catch((error: unknown) => {
-      logger.warn('ManagerContext: the storage close failed', {
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }));
-  }
-
-  /** Wait for each step; a failed step does not skip the steps after it. */
-  private async settleWrites(disposed: Promise<void>): Promise<void> {
-    await this.memoryFacade.whenIdle();
-    await this.closeStorage();
-    await Promise.allSettled([disposed, this.observationManager.drainShadowWrites(), this.flushAudits()]);
-    this.knowledgeFacade.close();
-    this.writeGate.close();
+  /** Call the storage `close`, as `close()` did before; a throw goes to the logger. */
+  #closeStorageNow(): Promise<void> {
+    const storage = this.storage as unknown as { close?: () => Promise<void> | void };
+    try {
+      return Promise.resolve(typeof storage?.close === 'function' ? storage.close() : undefined).catch(logCloseFailure);
+    } catch (error) {
+      logCloseFailure(error);
+      return Promise.resolve();
+    }
   }
 
   // ==================== Test probes: peek without building ====================
@@ -581,4 +580,32 @@ export class ManagerContext {
   protected getEnvNumber(key: string, defaultValue: number, bounds?: EnvNumberBounds): number {
     return readEnvNumber(key, defaultValue, bounds);
   }
+}
+
+/** Default bound of `closeAsync()`, in milliseconds. */
+const CLOSE_TIMEOUT_DEFAULT_MS = 30_000;
+
+/** Log a storage close that failed. */
+function logCloseFailure(error: unknown): void {
+  logger.warn('ManagerContext: the storage close failed', { error: error instanceof Error ? error.message : String(error) });
+}
+
+/**
+ * Wait until every writer settles or `timeoutMs` passes.
+ *
+ * @returns The names of the writers that were still pending at the bound; empty when all settled.
+ */
+async function settleWithin(writers: Record<string, Promise<unknown>>, timeoutMs: number): Promise<string[]> {
+  const pending = new Set(Object.keys(writers));
+  const all = Promise.allSettled(
+    Object.entries(writers).map(([name, p]) => p.then(() => pending.delete(name), () => pending.delete(name))),
+  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const bound = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, timeoutMs);
+    timer.unref?.();
+  });
+  await Promise.race([all, bound]);
+  clearTimeout(timer);
+  return [...pending];
 }

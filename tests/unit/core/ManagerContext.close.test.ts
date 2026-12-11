@@ -1,6 +1,6 @@
 /**
- * `ManagerContext.close()` releases the storage handle at once and then waits for the background
- * writes that sidecar files still have pending. After it resolves, no write of the context starts.
+ * `ManagerContext.closeAsync()` waits for the background writes that the context started, then closes the
+ * storage. After it resolves, no background write of the context is pending.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
@@ -45,21 +45,6 @@ describe('ManagerContext.close', () => {
     await ctx.closeAsync();
 
     expect(readFileSync(join(dir, 'memory.ledger.jsonl'), 'utf-8').trim().split('\n')).toHaveLength(1);
-  });
-
-  it('starts no ledger write after it resolves: a removed folder stays removed', async () => {
-    vi.stubEnv('MEMORY_TRANSITION_LEDGER', 'true');
-    const { ctx, dir } = openContext();
-    const ledger = ctx.transitionLedger!;
-
-    await ctx.closeAsync();
-    rmSync(dir, { recursive: true, force: true });
-    ctx.storage.events!.emitEntityCreated({ name: 'Late', entityType: 'person', observations: [] });
-    await ledger.flush();
-    await new Promise((resolve) => setTimeout(resolve, 50));
-
-    expect(existsSync(dir)).toBe(false);
-    await expect(ledger.append({ entityId: 'Late', field: 'entity', from: null, to: null })).rejects.toThrow(/closed/);
   });
 
   it('is idempotent', async () => {
@@ -132,32 +117,6 @@ describe('ManagerContext.close', () => {
     rmSync(dir, { recursive: true, force: true });
     await started.catch(() => undefined);
     await new Promise((resolve) => setTimeout(resolve, 50));
-
-    expect(existsSync(dir)).toBe(false);
-  });
-
-  it('refuses a write after it resolves and makes no folder, on the JSONL storage', async () => {
-    const { ctx, dir } = openContext();
-    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
-    await ctx.closeAsync();
-    rmSync(dir, { recursive: true, force: true });
-
-    await expect(ctx.entityManager.createEntities([{ name: 'Late', entityType: 'person', observations: [] }])).rejects.toThrow(/closed/);
-    await expect(ctx.relationManager.createRelations([{ from: 'Alice', to: 'Late', relationType: 'knows' }])).rejects.toThrow();
-    await expect(ctx.observationManager.addObservations([{ entityName: 'Alice', contents: ['late'] }])).rejects.toThrow();
-
-    expect(existsSync(dir)).toBe(false);
-  });
-
-  it('makes no audit file after it resolves, with governance on', async () => {
-    vi.stubEnv('MEMORY_GOVERNANCE_ENABLED', 'true');
-    const { ctx, dir } = openContext();
-    await ctx.entityManager.createEntities([{ name: 'Alice', entityType: 'person', observations: [] }]);
-    await ctx.closeAsync();
-    rmSync(dir, { recursive: true, force: true });
-
-    await ctx.entityManager.createEntities([{ name: 'Late', entityType: 'person', observations: [] }]).catch(() => undefined);
-    await ctx.flushAudits();
 
     expect(existsSync(dir)).toBe(false);
   });

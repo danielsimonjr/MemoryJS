@@ -12,7 +12,7 @@ import { promises as fs, readFileSync } from 'fs';
 import { randomBytes } from 'crypto';
 import * as path from 'path';
 import type { GraphEventEmitter } from './GraphEventEmitter.js';
-import { ContextClosedError, StorageNotLoadedError } from '../utils/errors.js';
+import { StorageNotLoadedError } from '../utils/errors.js';
 import type {
   Entity,
   EntityCreatedEvent,
@@ -98,10 +98,6 @@ export class TransitionLedger {
   private readonly filePath: string;
   /** Appends that `attachToEmitter` listeners started and that have not settled. */
   private readonly pendingAppends = new Set<Promise<TransitionEvent>>();
-  /** Detach functions of the live `attachToEmitter` listeners; `close()` calls them. */
-  private readonly detachers = new Set<() => void>();
-  /** `open` writes and makes a missing folder; `closing` writes but makes no folder; `closed` refuses an append. */
-  private state: 'open' | 'closing' | 'closed' = 'open';
   /** Tail of the chain of file writes, so lines reach the file in the order of the `append` calls. */
   private writeChain: Promise<void> = Promise.resolve();
   /** True after the events were read from the file. */
@@ -132,7 +128,6 @@ export class TransitionLedger {
    * @returns The complete transition event with generated id and timestamp
    */
   async append(event: Omit<TransitionEvent, 'id' | 'timestamp'>): Promise<TransitionEvent> {
-    if (this.state === 'closed') throw new ContextClosedError('TransitionLedger', 'append');
     const fullEvent: TransitionEvent = {
       ...event,
       id: `txn_${Date.now()}_${randomBytes(4).toString('hex')}`,
@@ -165,14 +160,13 @@ export class TransitionLedger {
     return run;
   }
 
-  /** Append one line to the file. A missing folder is made once, but only while the ledger is open. */
+  /** Append one line to the file. A missing folder is made once. */
   private async writeLine(line: string): Promise<void> {
     try {
       await fs.appendFile(this.filePath, line, 'utf-8');
     } catch (error: unknown) {
-      // If the directory does not exist, create it and retry. A closing or closed ledger never makes a folder:
-      // its owner may have removed the folder on purpose.
-      if (this.state === 'open' && error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+      // If the directory does not exist, create it and retry.
+      if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
         await fs.mkdir(path.dirname(this.filePath), { recursive: true });
         await fs.appendFile(this.filePath, line, 'utf-8');
       } else {
@@ -459,33 +453,11 @@ export class TransitionLedger {
     // the `entity:updated` handler above already records the `observations`
     // field diff, so subscribing to `observation:*` would double-record.
 
-    const detach = (): void => {
+    return () => {
       for (const unsub of unsubscribers) {
         unsub();
       }
-      this.detachers.delete(detach);
     };
-    this.detachers.add(detach);
-    return detach;
-  }
-
-  /**
-   * Stop making folders. An append still runs and a listener still records, but a missing folder is an error.
-   * `ManagerContext.close()` calls this first, so a caller that removes the folder before the drain ends does
-   * not get the folder back. Idempotent.
-   */
-  stopCreatingFolders(): void {
-    if (this.state === 'open') this.state = 'closing';
-  }
-
-  /**
-   * Stop the ledger: detach every `attachToEmitter` listener and refuse further appends.
-   * An append that already started finishes, but it no longer recreates a missing folder.
-   * Call `flush()` to wait for those appends.
-   */
-  close(): void {
-    this.state = 'closed';
-    for (const detach of [...this.detachers]) detach();
   }
 
   // ==================== Private Helpers ====================
