@@ -175,4 +175,18 @@ describe('S4: argument nesting fails closed', () => {
     cyclic.self = cyclic;
     expect(codeOf(await echo.call('t.echo', { v: cyclic }))).toBe('invalid_args');
   });
+
+  it('ends fast on a cycle with two edges', async () => {
+    const twice: Record<string, unknown> = {};
+    twice.a = twice;
+    twice.b = twice;
+    const start = Date.now();
+    expect(codeOf(await echo.call('t.echo', { v: twice }))).toBe('invalid_args');
+    expect(Date.now() - start).toBeLessThan(2_000);
+  });
+
+  it('returns an error result, not a throw, for a getter that throws', async () => {
+    const getter = { get bad(): unknown { throw new Error('getter'); } };
+    expect(codeOf(await echo.call('t.echo', { v: getter }))).not.toBe('ok');
+  });
 });
