@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1175,
+  "totalFiles": 1178,
   "byDisposition": {
     "reachable": 434,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 704,
+    "test": 707,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 438,
-    "tests": 704,
+    "tests": 707,
     "tools": 10,
     "config": 3
   },
@@ -676,7 +676,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 455
+      "loc": 459
     },
     {
       "file": "src/agent/knowledge/knowledgeRevision.ts",
@@ -1803,7 +1803,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 164
+      "loc": 165
     },
     {
       "file": "src/core/context/LearningFacade.ts",
@@ -2006,7 +2006,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 795
+      "loc": 857
     },
     {
       "file": "src/core/TransitionLedger.ts",
@@ -3119,7 +3119,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 927
+      "loc": 962
     },
     {
       "file": "src/utils/SchemaValidator.ts",
@@ -4305,6 +4305,13 @@
       "loc": 102
     },
     {
+      "file": "tests/unit/agent/knowledge/KnowledgeRepository.governance.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 63
+    },
+    {
       "file": "tests/unit/agent/knowledge/KnowledgeRepository.rollback.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -5481,6 +5488,13 @@
       "loc": 146
     },
     {
+      "file": "tests/unit/core/batch-create-persisted-fields.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 74
+    },
+    {
       "file": "tests/unit/core/batch-create-validation.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -5493,6 +5507,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 48
+    },
+    {
+      "file": "tests/unit/core/batch-write-governance.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 190
     },
     {
       "file": "tests/unit/core/BatchTransaction.test.ts",

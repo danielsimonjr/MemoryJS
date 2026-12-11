@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1175
+**Total files**: 1178
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 704 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 707 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 10 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1175** | |
+| **Total** | **1178** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 3 |
 | `examples` | 15 |
 | `src` | 438 |
-| `tests` | 704 |
+| `tests` | 707 |
 | `tools` | 10 |
 
 ## All files
@@ -134,7 +134,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/knowledge/InstructionSetManager.ts` | src | reachable | 308 |
 | `src/agent/knowledge/knowledgeDigest.ts` | src | reachable | 255 |
 | `src/agent/knowledge/knowledgeLoad.ts` | src | reachable | 300 |
-| `src/agent/knowledge/KnowledgeRepository.ts` | src | reachable | 455 |
+| `src/agent/knowledge/KnowledgeRepository.ts` | src | reachable | 459 |
 | `src/agent/knowledge/knowledgeRevision.ts` | src | reachable | 328 |
 | `src/agent/knowledge/privateRecordEntity.ts` | src | reachable | 65 |
 | `src/agent/knowledge/ScratchKnowledge.ts` | src | reachable | 150 |
@@ -295,7 +295,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/context/AgentMemoryFacade.ts` | src | reachable | 278 |
 | `src/core/context/BootstrapFacade.ts` | src | reachable | 69 |
 | `src/core/context/envBounds.ts` | src | reachable | 12 |
-| `src/core/context/KnowledgeGovernanceFacade.ts` | src | reachable | 164 |
+| `src/core/context/KnowledgeGovernanceFacade.ts` | src | reachable | 165 |
 | `src/core/context/LearningFacade.ts` | src | reachable | 179 |
 | `src/core/context/SearchFacade.ts` | src | reachable | 200 |
 | `src/core/context/StorageInfraFacade.ts` | src | reachable | 169 |
@@ -324,7 +324,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/storageCache.ts` | src | reachable | 323 |
 | `src/core/storageCapabilities.ts` | src | reachable | 112 |
 | `src/core/StorageFactory.ts` | src | reachable | 158 |
-| `src/core/TransactionManager.ts` | src | reachable | 795 |
+| `src/core/TransactionManager.ts` | src | reachable | 857 |
 | `src/core/TransitionLedger.ts` | src | reachable | 467 |
 | `src/features/amr/AmrCodec.ts` | src | reachable | 556 |
 | `src/features/amr/AmrFrontMatter.ts` | src | reachable | 156 |
@@ -483,7 +483,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/relationValidation.ts` | src | reachable | 257 |
 | `src/utils/RunExclusiveMutex.ts` | src | reachable | 44 |
 | `src/utils/schema.ts` | src | reachable | 1663 |
-| `src/utils/schemas.ts` | src | reachable | 927 |
+| `src/utils/schemas.ts` | src | reachable | 962 |
 | `src/utils/SchemaValidator.ts` | src | reachable | 373 |
 | `src/utils/searchAlgorithms.ts` | src | reachable | 252 |
 | `src/utils/searchCache.ts` | src | reachable | 523 |
@@ -653,6 +653,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/knowledge/knowledgeFixtures.ts` | tests | test | 152 |
 | `tests/unit/agent/knowledge/KnowledgeHardening.test.ts` | tests | test | 139 |
 | `tests/unit/agent/knowledge/knowledgeLoad.pack.test.ts` | tests | test | 102 |
+| `tests/unit/agent/knowledge/KnowledgeRepository.governance.test.ts` | tests | test | 63 |
 | `tests/unit/agent/knowledge/KnowledgeRepository.rollback.test.ts` | tests | test | 135 |
 | `tests/unit/agent/knowledge/KnowledgeRepository.test.ts` | tests | test | 220 |
 | `tests/unit/agent/knowledgeContext.sections.test.ts` | tests | test | 63 |
@@ -821,8 +822,10 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/cli/toolAffordance.test.ts` | tests | test | 76 |
 | `tests/unit/core/appendFallback.test.ts` | tests | test | 115 |
 | `tests/unit/core/batch-create-governance.test.ts` | tests | test | 146 |
+| `tests/unit/core/batch-create-persisted-fields.test.ts` | tests | test | 74 |
 | `tests/unit/core/batch-create-validation.test.ts` | tests | test | 123 |
 | `tests/unit/core/batch-prospective-fields.test.ts` | tests | test | 48 |
+| `tests/unit/core/batch-write-governance.test.ts` | tests | test | 190 |
 | `tests/unit/core/BatchTransaction.test.ts` | tests | test | 695 |
 | `tests/unit/core/bloom-prescreener-wiring.test.ts` | tests | test | 203 |
 | `tests/unit/core/columns/columns-review-fixes.test.ts` | tests | test | 355 |

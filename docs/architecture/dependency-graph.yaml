@@ -5853,6 +5853,7 @@ modules:
         - file: ../../core/EntityManager.js
           imports:
             - EntityManager
+            - GovernanceHooks
         - file: ../../core/GraphStorage.js
           imports:
             - GraphStorage
@@ -12620,8 +12621,13 @@ modules:
             - assertCreateAllowed
         - file: ./EntityManager.js
           imports:
+            - preflightGovernanceUpdate
+            - fireGovernanceAudits
+            - GovernanceAuditEvent
             - GovernanceHooks
-          typeOnly: true
+        - file: ../features/GovernanceManager.js
+          imports:
+            - GovernanceError
         - file: ../features/IOManager.js
           imports:
             - IOManager
@@ -22784,7 +22790,7 @@ reachability:
 statistics:
   totalTypeScriptFiles: 438
   totalModules: 12
-  totalLinesOfCode: 138626
+  totalLinesOfCode: 138728
   totalExports: 3167
   totalClasses: 311
   totalInterfaces: 883
@@ -22793,7 +22799,7 @@ statistics:
   totalEnums: 4
   totalConstants: 223
   totalReExports: 1867
-  totalTypeOnlyImports: 825
+  totalTypeOnlyImports: 824
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 16
   entryRoots: 4

@@ -2084,7 +2084,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../../types/agent-memory.js` | `isKnowledgeSnapshotEntity, toIsoDateTime` | Import |
 | `../../types/agent-memory.js` | `FailureRecord` | Import (type-only) |
 | `../../core/TransactionManager.js` | `BatchTransaction` | Import |
-| `../../core/EntityManager.js` | `EntityManager` | Import |
+| `../../core/EntityManager.js` | `EntityManager, GovernanceHooks` | Import |
 | `../../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./InstructionSetManager.js` | `InstructionSetManager` | Import (type-only) |
 | `./knowledgeDigest.js` | `clone, diffSnapshots, digestOf, KnowledgeDiff` | Import |
@@ -4807,7 +4807,8 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
 | `./persistedEntityFields.js` | `PROSPECTIVE_STATE_FIELDS` | Import |
 | `./entityCreateChecks.js` | `validateEntityForCreate, assertNameNotReserved, assertCreateAllowed` | Import |
-| `./EntityManager.js` | `GovernanceHooks` | Import (type-only) |
+| `./EntityManager.js` | `preflightGovernanceUpdate, fireGovernanceAudits, GovernanceAuditEvent, GovernanceHooks` | Import |
+| `../features/GovernanceManager.js` | `GovernanceError` | Import |
 | `../features/IOManager.js` | `IOManager` | Import |
 | `../utils/errors.js` | `KnowledgeGraphError` | Import |
 | `../utils/index.js` | `checkCancellation, createProgressReporter, createProgress, sanitizeObject` | Import |
@@ -8261,7 +8262,7 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 438 |
 | Total Modules | 12 |
-| Total Lines of Code | 138626 |
+| Total Lines of Code | 138728 |
 | Total Exports | 3167 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
@@ -8269,7 +8270,7 @@ graph TD
 | Total Functions | 760 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
-| Type-only Imports | 825 |
+| Type-only Imports | 824 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 16 |
 | Entry/Build Roots | 4 |
