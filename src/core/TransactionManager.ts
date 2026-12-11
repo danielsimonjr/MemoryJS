@@ -1,5 +1,6 @@
 /** Atomic transaction support for knowledge graph operations. */
 
+import { assertVisibilityWindow } from '../utils/visibilityWindow.js';
 import type {
   Entity,
   Relation,
@@ -202,6 +203,7 @@ function applyGraphOperation(
       // prospective intention). Sanitize the result too, to prevent prototype pollution.
       const safe = sanitizeObject(validateEntityUpdate(updates) as Record<string, unknown>) as Record<string, unknown>;
       if (safe) for (const key of PROSPECTIVE_STATE_FIELDS) delete safe[key];
+      assertVisibilityWindow({ ...entity, ...safe }, name);
       governUpdate(governance, entity, { ...safe, lastModified: timestamp } as Entity, (safe ?? {}) as Partial<Entity>);
       Object.assign(entity, safe);
       entity.lastModified = timestamp;

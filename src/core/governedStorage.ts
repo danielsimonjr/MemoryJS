@@ -31,6 +31,7 @@ import {
 import { assertCreateAllowed } from './entityCreateChecks.js';
 import { deepCopyPlain, frozenCopy } from '../utils/graphCopy.js';
 import { ValidationError } from '../utils/errors.js';
+import { assertVisibilityWindow } from '../utils/visibilityWindow.js';
 import {
   GovernanceError,
   SYSTEM_WRITER_PREFIX,
@@ -296,6 +297,7 @@ function makeView(state: GateState): IGraphStorage {
   const overrides: Partial<IGraphStorage> = {
     ...guardedReaders(target, guard),
     async appendEntity(entity: Entity): Promise<void> {
+      assertVisibilityWindow(entity, entity.name);
       const hooks = active();
       if (!hooks) return target.appendEntity(entity);
       const events = createEvents(hooks, [entity]);
@@ -314,6 +316,8 @@ function makeView(state: GateState): IGraphStorage {
       // The storage keeps the lists of `updates`, so the view passes a copy: a later change of the caller's list
       // cannot reach the cache.
       updates = deepCopyPlain(updates);
+      const current = target.getEntityByName(entityName);
+      if (current) assertVisibilityWindow({ ...current, ...updates }, entityName);
       const hooks = active();
       if (!hooks) return target.updateEntity(entityName, updates);
       await ensureLoaded(target);
@@ -368,6 +372,10 @@ function makeView(state: GateState): IGraphStorage {
     const updateEntities = target.updateEntities.bind(target);
     overrides.updateEntities = async (batch, options) => {
       batch = batch.map(({ name, updates }) => ({ name, updates: deepCopyPlain(updates) }));
+      for (const { name, updates } of batch) {
+        const current = target.getEntityByName(name);
+        if (current) assertVisibilityWindow({ ...current, ...updates }, name);
+      }
       const hooks = active();
       if (!hooks) {
         const result = await updateEntities(batch, options);

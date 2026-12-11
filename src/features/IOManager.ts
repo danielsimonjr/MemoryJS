@@ -11,6 +11,7 @@ import {
 } from '../core/EntityManager.js';
 import { RelationManager } from '../core/RelationManager.js';
 import { bindCallerActor } from '../core/governedStorage.js';
+import { visibilityWindowError } from '../utils/visibilityWindow.js';
 import { FileOperationError } from '../utils/errors.js';
 import {
   compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress,
@@ -425,6 +426,8 @@ function addAccessControl(
     }
     setOwnValue(entity as unknown as Record<string, unknown>, field, checked ? checked.data : value);
   }
+  const window = visibilityWindowError(entity as unknown as Record<string, unknown>);
+  if (window) throw new Error(`Invalid ${format} entity ${position}: ${window}`);
   return entity;
 }
 
@@ -461,6 +464,11 @@ function readJsonEntity(raw: unknown, index: number, errors: string[], warnings:
       return undefined;
     }
     setOwnValue(entity as unknown as Record<string, unknown>, key, checked ? checked.data : source[key]);
+  }
+  const window = visibilityWindowError(entity as unknown as Record<string, unknown>);
+  if (window) {
+    errors.push(`${label}: ${window}`);
+    return undefined;
   }
   // Each stored field passed its own schema above; the count and the cap of one intention are checked together here.
   const { lifecycle, maxFireCount } = entity as unknown as { lifecycle?: { status: string; fireCount: number }; maxFireCount?: number };

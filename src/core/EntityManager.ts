@@ -7,6 +7,7 @@
  * @module core/EntityManager
  */
 
+import { assertVisibilityWindow } from '../utils/visibilityWindow.js';
 import { relationKeyOf } from './storageCache.js';
 import { isDeepStrictEqual } from 'node:util';
 import type {
@@ -894,6 +895,7 @@ export class EntityManager {
       if (!entity) {
         throw new EntityNotFoundError(name);
       }
+      assertVisibilityWindow({ ...entity, ...sanitizedUpdates }, name);
 
       // Governance (Sec1): consult canUpdate with (existing, updates) so
       // policies can veto on the proposed patch, not just current state.
@@ -1136,6 +1138,11 @@ export class EntityManager {
       // (matching the delta write's all-or-nothing semantics). Missing
       // entities are left for the storage primitive to reject with
       // EntityNotFoundError, preserving pre-hook error behavior.
+      await this.storage.ensureLoaded();
+      for (const { name, updates: entityUpdates } of sanitizedBatch) {
+        const existing = this.storage.getEntityByName(name);
+        if (existing) assertVisibilityWindow({ ...existing, ...entityUpdates }, name);
+      }
       let befores: Map<string, Entity> | undefined;
       if (this.governanceHooks) {
         await this.storage.ensureLoaded();
