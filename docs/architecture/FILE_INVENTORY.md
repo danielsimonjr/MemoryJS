@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1202
+**Total files**: 1203
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 727 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 728 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 12 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1202** | |
+| **Total** | **1203** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 3 |
 | `examples` | 15 |
 | `src` | 440 |
-| `tests` | 727 |
+| `tests` | 728 |
 | `tools` | 12 |
 
 ## All files
@@ -71,8 +71,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/adapters/RecursaToolAdapter.ts` | src | reachable | 302 |
 | `src/adapters/recursaToolBounds.ts` | src | reachable | 160 |
 | `src/adapters/recursaToolSchemas.ts` | src | reachable | 146 |
-| `src/adapters/recursaToolSupport.ts` | src | reachable | 320 |
-| `src/adapters/RestRouter.ts` | src | reachable | 937 |
+| `src/adapters/recursaToolSupport.ts` | src | reachable | 285 |
+| `src/adapters/RestRouter.ts` | src | reachable | 1016 |
 | `src/agent/AccessTracker.ts` | src | reachable | 483 |
 | `src/agent/AgentEnvDefaults.ts` | src | reachable | 112 |
 | `src/agent/AgentMemoryConfig.ts` | src | reachable | 256 |
@@ -475,7 +475,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/mutateMapWithFlushRollback.ts` | src | reachable | 76 |
 | `src/utils/nextMonotonicIsoTimestamp.ts` | src | reachable | 15 |
 | `src/utils/operationUtils.ts` | src | reachable | 224 |
-| `src/utils/ownValue.ts` | src | reachable | 43 |
+| `src/utils/ownValue.ts` | src | reachable | 86 |
 | `src/utils/parallelUtils.ts` | src | reachable | 148 |
 | `src/utils/postingIndex.ts` | src | reachable | 24 |
 | `src/utils/promptData.ts` | src | reachable | 23 |
@@ -575,6 +575,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/adapters/RecursaToolAdapter.test.ts` | tests | test | 277 |
 | `tests/unit/adapters/RecursaToolAdapterSafety.test.ts` | tests | test | 242 |
 | `tests/unit/adapters/recursaToolBounds.test.ts` | tests | test | 39 |
+| `tests/unit/adapters/rest-input-binding.test.ts` | tests | test | 501 |
 | `tests/unit/adapters/rest-input-security.test.ts` | tests | test | 89 |
 | `tests/unit/adapters/rest-security-fixes.test.ts` | tests | test | 321 |
 | `tests/unit/adapters/rest-tenancy.test.ts` | tests | test | 347 |

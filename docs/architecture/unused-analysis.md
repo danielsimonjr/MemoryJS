@@ -10,9 +10,9 @@
 - **Dormant files** (runtime code on disk, unreachable from any entry/build root): 0
   - **Orphaned (reachable from nothing — delete/wire candidates)**: 0
   - **Test-only (exercised by a test, ships nothing)**: 0
-- **Potentially unused exports**: 192
+- **Potentially unused exports**: 193
   - **Unreferenced anywhere (deletion candidates)**: 5
-  - **Referenced in-module (type contracts / helpers backing live exports)**: 187
+  - **Referenced in-module (type contracts / helpers backing live exports)**: 188
 
 Seeded reachability roots (4):
 
@@ -447,6 +447,10 @@ support exports that ARE used, so they cannot be deleted in isolation.
 ### `src/utils/jsonlMapFile.ts`
 
 - `JsonlMapParseOptions` (interface) — 1 in-file ref
+
+### `src/utils/ownValue.ts`
+
+- `UnsafeKeyFinding` (interface) — 1 in-file ref
 
 ### `src/utils/schema.ts`
 

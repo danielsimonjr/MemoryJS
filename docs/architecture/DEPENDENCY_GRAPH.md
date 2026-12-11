@@ -201,6 +201,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ApiKeyAuthMiddleware.js` | `ApiKeyAuthMiddleware, AuthContext` | Import (type-only) |
 | `./RateLimiter.js` | `RateLimiter` | Import |
 | `../utils/errors.js` | `ValidationError` | Import |
+| `../utils/ownValue.js` | `UNSAFE_RECORD_KEYS, scanUnsafeKeys` | Import |
 | `../types/types.js` | `Entity` | Import (type-only) |
 
 **Exports:**
@@ -274,7 +275,7 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/errors.js` | `ValidationError, KnowledgeGraphError` | Import |
 | `../agent/skills/skillTreeFs.js` | `resolveConfinedTreeDir` | Import |
 | `../utils/definedOnly.js` | `definedOnly` | Import |
-| `../utils/ownValue.js` | `UNSAFE_RECORD_KEYS` | Import |
+| `../utils/ownValue.js` | `scanUnsafeKeys` | Import |
 | `../utils/logger.js` | `logger` | Import |
 
 **Exports:**
@@ -7790,10 +7791,11 @@ Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
-### `src/utils/ownValue.ts` - Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup and the
+### `src/utils/ownValue.ts` - Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup, the set
 
 **Exports:**
-- Functions: `setOwnValue`, `ownValue`
+- Interfaces: `UnsafeKeyFinding`
+- Functions: `scanUnsafeKeys`, `setOwnValue`, `ownValue`
 - Constants: `UNSAFE_RECORD_KEYS`
 
 ---
@@ -8346,12 +8348,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 440 |
 | Total Modules | 12 |
-| Total Lines of Code | 140478 |
-| Total Exports | 3206 |
+| Total Lines of Code | 140565 |
+| Total Exports | 3207 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |
-| Total Interfaces | 888 |
-| Total Functions | 785 |
+| Total Interfaces | 889 |
+| Total Functions | 786 |
 | Total Type Guards | 54 |
 | Total Enums | 4 |
 | Type-only Imports | 827 |

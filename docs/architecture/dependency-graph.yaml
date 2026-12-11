@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 440
   totalModules: 12
-  totalExports: 3206
+  totalExports: 3207
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -293,6 +293,10 @@ modules:
         - file: ../utils/errors.js
           imports:
             - ValidationError
+        - file: ../utils/ownValue.js
+          imports:
+            - UNSAFE_RECORD_KEYS
+            - scanUnsafeKeys
         - file: ../types/types.js
           imports:
             - Entity
@@ -533,7 +537,7 @@ modules:
             - definedOnly
         - file: ../utils/ownValue.js
           imports:
-            - UNSAFE_RECORD_KEYS
+            - scanUnsafeKeys
         - file: ../utils/logger.js
           imports:
             - logger
@@ -21937,15 +21941,19 @@ modules:
         - executeWithPhases
         - processBatchesWithProgress
     src/utils/ownValue.ts:
-      description: "Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup and the"
+      description: "Helpers for plain objects that are keyed by caller-supplied ids: an own-property lookup, the set"
       externalDependencies: []
       nodeDependencies: []
       internalDependencies: []
       exports:
         - UNSAFE_RECORD_KEYS
+        - scanUnsafeKeys
         - setOwnValue
         - ownValue
+      interfaces:
+        - UnsafeKeyFinding
       functions:
+        - scanUnsafeKeys
         - setOwnValue
         - ownValue
       constants:
@@ -23067,11 +23075,11 @@ reachability:
 statistics:
   totalTypeScriptFiles: 440
   totalModules: 12
-  totalLinesOfCode: 140478
-  totalExports: 3206
+  totalLinesOfCode: 140565
+  totalExports: 3207
   totalClasses: 311
-  totalInterfaces: 888
-  totalFunctions: 785
+  totalInterfaces: 889
+  totalFunctions: 786
   totalTypeGuards: 54
   totalEnums: 4
   totalConstants: 234
@@ -23085,4 +23093,4 @@ statistics:
   orphanedFiles: 0
   testOnlyFiles: 0
   unusedFilesCount: 0
-  unusedExportsCount: 192
+  unusedExportsCount: 193

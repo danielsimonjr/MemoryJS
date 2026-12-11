@@ -26,6 +26,7 @@ import { paginate, parsePaginationParams } from './pagination.js';
 import type { ApiKeyAuthMiddleware, AuthContext } from './ApiKeyAuthMiddleware.js';
 import { RateLimiter } from './RateLimiter.js';
 import { ValidationError } from '../utils/errors.js';
+import { UNSAFE_RECORD_KEYS, scanUnsafeKeys } from '../utils/ownValue.js';
 import type { Entity } from '../types/types.js';
 
 /** HTTP methods this router handles. */
@@ -40,11 +41,26 @@ export interface RestRequest {
    * matcher and the handler all see the same value.
    */
   path: string;
-  /** Path parameters extracted by the router (e.g. `{ name: 'alice' }`). */
+  /**
+   * Path parameters extracted by the router (e.g. `{ name: 'alice' }`). The router is the only
+   * writer: a handler gets exactly the parameters of its route, in an object without a prototype.
+   * A value that the caller sets for a route parameter name must equal the path value, else the
+   * request gets 400. Any other caller key is dropped.
+   */
   params: Record<string, string>;
-  /** Parsed query string. Multi-valued params come through as comma-joined strings. */
+  /**
+   * Parsed query string. Multi-valued params come through as comma-joined strings: `serve` joins a
+   * repeated key, and `dispatch` joins a string array. A value of another type gets 400, and so does
+   * a reserved key (`__proto__`, `constructor`, `prototype`). The handler gets a copy that holds
+   * own string values and has no prototype.
+   */
   query: Record<string, string>;
-  /** Parsed JSON body, or null when the request had none. */
+  /**
+   * Parsed JSON body, or null when the request had none. A reserved key at any depth, or a nesting
+   * deeper than 64 levels, gets 400. The body is never merged into `params` or `query`. `dispatch`
+   * gives the handler a JSON copy of the body that it size-checked and scanned, so a getter, a
+   * `Date` or an `undefined` field of the caller's object reaches the handler as plain JSON.
+   */
   body: unknown;
   /**
    * Incoming headers. `dispatch` accepts any letter case and gives handlers lowercase keys.
@@ -265,18 +281,24 @@ export class RestRouter {
   async dispatch(req: RestRequest): Promise<RestResponse> {
     const authorized = this.authorize(req);
     if (!authorized.ok) return authorized.response;
-    // Check the copy that the handler gets: a getter on the caller's object can change.
-    const { body } = authorized.req;
+    // Serialize the body once. The size check, the reserved-key scan and the handler all see this
+    // one JSON copy, so a getter on the caller's object cannot return another value later.
+    let bound = authorized.req;
+    const { body } = bound;
     if (body !== null && body !== undefined) {
       let bytes: number;
+      let copy: unknown;
       try {
-        bytes = Buffer.byteLength(JSON.stringify(body));
+        const text = JSON.stringify(body);
+        bytes = Buffer.byteLength(text);
+        copy = JSON.parse(text);
       } catch {
         return errorResponse(new HttpInputError(400, 'Invalid request body'));
       }
       if (bytes > this.maxBodyBytes) return errorResponse(new HttpInputError(413, 'Request body too large'));
+      bound = { ...bound, body: copy };
     }
-    return this.dispatchRoutes(authorized.req);
+    return this.dispatchRoutes(bound);
   }
 
   /**
@@ -319,10 +341,11 @@ export class RestRouter {
     for (const route of this.routes) {
       if (route.method !== req.method) continue;
       try {
-        const params = matchPath(route.pattern, req.path);
-        if (!params) continue;
-        const enriched: RestRequest = { ...req, params: { ...req.params, ...params } };
-        return await route.handler(enriched, this.ctx);
+        const matched = matchPath(route.pattern, req.path);
+        if (!matched) continue;
+        const bound = bindInput(req, matched);
+        if (bound instanceof HttpInputError) return errorResponse(bound);
+        return await route.handler(bound, this.ctx);
       } catch (err) {
         const response = errorResponse(err);
         logFailure(response, `[RestRouter] ${route.method} ${route.pattern} threw:`, err);
@@ -681,6 +704,62 @@ function matchPath(pattern: string, path: string): Record<string, string> | null
     }
   }
   return params;
+}
+
+/** Deepest nesting of objects and arrays that a request body may have. A deeper body gets 400. */
+const MAX_BODY_DEPTH = 64;
+
+/**
+ * Build the request that a handler receives. This is the only place where the three input sources
+ * meet, and they stay apart: `params`, `query` and `body` are separate fields and never merge.
+ *
+ * - `params` holds exactly the parameters of the matched route, in an object without a prototype.
+ *   A value that the caller put in `params` for the same name must equal the path value, else 400;
+ *   any other caller key is dropped.
+ * - `query` is a copy without a prototype that holds own string values. A string array is joined
+ *   with `,`, as `serve` joins a repeated key; `undefined` counts as absent; any other value gets 400.
+ * - A reserved key (`__proto__`, `constructor`, `prototype`) in `query`, or at any depth in `body`,
+ *   gets 400, and so does a body nested deeper than {@link MAX_BODY_DEPTH}.
+ *
+ * @param req - Request after authorization.
+ * @param matched - Parameters that the route pattern extracted from the path.
+ * @returns The request for the handler, or the 400 error to answer.
+ */
+function bindInput(req: RestRequest, matched: Record<string, string>): RestRequest | HttpInputError {
+  try {
+    const caller: unknown = req.params ?? {};
+    if (typeof caller !== 'object' || caller === null || Array.isArray(caller)) {
+      return new HttpInputError(400, 'Invalid request params');
+    }
+    const params: Record<string, string> = Object.create(null);
+    for (const [name, value] of Object.entries(matched)) {
+      if (Object.hasOwn(caller, name) && (caller as Record<string, unknown>)[name] !== value) {
+        return new HttpInputError(400, `Request params differ from the route parameter "${name}"`);
+      }
+      params[name] = value;
+    }
+
+    const source: unknown = req.query ?? {};
+    if (typeof source !== 'object' || source === null || Array.isArray(source)) return new HttpInputError(400, 'Invalid query');
+    const query: Record<string, string> = Object.create(null);
+    for (const key of Object.keys(source)) {
+      if (UNSAFE_RECORD_KEYS.has(key)) return new HttpInputError(400, 'Reserved key in the query');
+      const value = (source as Record<string, unknown>)[key];
+      if (value === undefined) continue;
+      if (typeof value === 'string') query[key] = value;
+      else if (Array.isArray(value) && value.every((v) => typeof v === 'string')) query[key] = value.join(',');
+      else return new HttpInputError(400, 'Invalid query value');
+    }
+
+    const found = scanUnsafeKeys(req.body, '', 0, MAX_BODY_DEPTH);
+    if (found) {
+      return new HttpInputError(400, found.kind === 'reserved' ? 'Reserved key in the body' : 'Request body nested too deeply');
+    }
+    return { ...req, params, query };
+  } catch {
+    // A getter or proxy of the caller threw while the router read the input.
+    return new HttpInputError(400, 'Invalid request');
+  }
 }
 
 /** Headers that carry a credential: a repeated value is refused, never merged or picked. */

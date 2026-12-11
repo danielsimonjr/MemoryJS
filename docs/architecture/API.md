@@ -2473,7 +2473,7 @@ authenticate(req: RestRequest): { ok: true; auth: AuthContext } | { ok: false; r
 interface AuthContext { keyId: string; scopes: readonly string[]; ownerId?: string; projectIds?: readonly string[] }
 ```
 
-`APIKeyStore.issue({ projectIds })` scopes a key to projects; the default `RestRouter` routes then filter list and search before pagination, return 404 for direct reads and deletes outside those projects, and require an allowed `projectId` on create. A key without `projectIds` keeps full access. `RestRouterOptions` also accepts `preAuthLimiter`, `rateLimiter`, `bodyTimeoutMs` and `limits`. See the security guide section "REST tenancy and request budgets".
+`APIKeyStore.issue({ projectIds })` scopes a key to projects; the default `RestRouter` routes then filter list and search before pagination, return 404 for direct reads and deletes outside those projects, and require an allowed `projectId` on create. A key without `projectIds` keeps full access. `RestRouterOptions` also accepts `preAuthLimiter`, `rateLimiter`, `bodyTimeoutMs` and `limits`. See the security guide section "REST tenancy and request budgets". The router gives a handler `params`, `query` and `body` as separate fields; a reserved key or a non-string query value gets 400 (rules in the same section).
 
 `401 { error: 'unauthorized' }` for a missing/unknown/revoked/expired key — the specific rejection reason is intentionally not serialized to the client (available server-side via `onReject` for logging). `403 { error: 'forbidden', requiredScopes }` for a valid key lacking a required scope.
 
@@ -2650,8 +2650,8 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 4571 | repo-tools map |
-| totalSourceFiles | 1219 | repo-tools map |
+| totalExports | 4573 | repo-tools map |
+| totalSourceFiles | 1220 | repo-tools map |
 
 The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 
