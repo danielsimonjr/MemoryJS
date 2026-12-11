@@ -6,9 +6,12 @@
  * wait for loses the race it wins on a quiet machine. `0` only observes. Without the variable this file
  * is not loaded.
  *
- * The probe records each top-level entry of the run folder that a test removes. A create, open, write or
- * append inside a removed entry afterwards is a late write: the test file fails with the operation, the
- * path, the test name and a stack, and the stack names the code that started the write.
+ * The probe records each top-level entry of the run folder that a test removes. A create, open for write,
+ * write or append inside a removed entry afterwards is a late write, whether the call came after the removal
+ * or the delay moved its start behind it: the test file fails with the operation, the path, the test name and
+ * a stack, and the stack names the code that started the write. A test that makes the removed entry itself
+ * again is not late. The probe covers the `fs` sync calls and the `fs.promises` calls. It does not cover the
+ * callback calls, the streams, or a write through a file handle that was opened before.
  */
 import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
@@ -33,21 +36,42 @@ function topEntry(p: unknown): string | null {
 
 type Fn = (...args: unknown[]) => unknown;
 
+/** True when `open` flags can create or change a file. The default and `r` only read. */
+function opensForWrite(flags: unknown): boolean {
+  return typeof flags === 'number' || (typeof flags === 'string' && /[wa+]/.test(flags));
+}
+
 function wrap(target: Record<string, unknown>, name: string, kind: 'remove' | 'create'): void {
   const original = target[name] as Fn;
   const isAsync = target === (fs.promises as unknown);
+  const isOpen = name === 'open' || name === 'openSync';
   target[name] = function (this: unknown, ...args: unknown[]): unknown {
     const top = topEntry(args[0]);
-    if (top !== null) {
-      if (kind === 'remove' && String(args[0]).toLowerCase() === `${root}${sep}${top}`.toLowerCase()) removed.add(top);
-      if (kind === 'create' && removed.has(top)) {
-        const st = expect.getState();
-        const stack = new Error().stack?.split('\n').slice(2, 9).join('\n');
-        late.push(`${name} ${String(args[0])}\n  test: ${st.currentTestName ?? '(between tests)'}\n${stack}`);
+    if (top === null) return original.apply(this, args);
+    const isTop = String(args[0]).toLowerCase() === `${root}${sep}${top}`.toLowerCase();
+    if (kind === 'remove' && isTop) removed.add(top);
+    const writes = kind === 'create' && (!isOpen || opensForWrite(args[1]));
+    const stack = writes ? new Error().stack?.split('\n').slice(2, 9).join('\n') : undefined;
+    const testName = writes ? (expect.getState().currentTestName ?? '(between tests)') : '';
+    let reported = false;
+    // A write is late when its folder is gone. The check runs when the call is made and again when a delayed
+    // call is about to start, so a write that was called before the removal and lands after it is caught too.
+    // Making the removed folder itself again is on purpose and clears the record.
+    const check = (): void => {
+      if (!writes || reported || !removed.has(top)) return;
+      if (isTop) {
+        removed.delete(top);
+        return;
       }
-      if (isAsync && delayMs > 0) {
-        return new Promise((resolve) => realSetTimeout(resolve, delayMs)).then(() => original.apply(this, args));
-      }
+      reported = true;
+      late.push(`${name} ${String(args[0])}\n  test: ${testName}\n${stack}`);
+    };
+    check();
+    if (isAsync && delayMs > 0) {
+      return new Promise((resolve) => realSetTimeout(resolve, delayMs)).then(() => {
+        check();
+        return original.apply(this, args);
+      });
     }
     return original.apply(this, args);
   };

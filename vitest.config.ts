@@ -15,7 +15,7 @@ export default defineConfig({
     globalSetup: ['tests/setup/tempLeakGate.ts'],
     // Opt-in: MEMORYJS_LATE_WRITE_PROBE=<ms> delays temp-folder writes and fails a test file whose
     // write starts after it removed the folder. See tests/setup/lateWriteProbe.ts.
-    setupFiles: process.env.MEMORYJS_LATE_WRITE_PROBE === undefined ? [] : ['tests/setup/lateWriteProbe.ts'],
+    setupFiles: (process.env.MEMORYJS_LATE_WRITE_PROBE ?? '') === '' ? [] : ['tests/setup/lateWriteProbe.ts'],
     // `tests/performance/**` is excluded from the default PARALLEL run; it has its
     // own single-threaded script, `npm run test:perf`.
     //
@@ -58,8 +58,8 @@ export default defineConfig({
       ],
     },
     // The probe delays every temp-folder write, so a test with many writes needs more time.
-    testTimeout: process.env.MEMORYJS_LATE_WRITE_PROBE === undefined ? 30000 : 600000,
-    hookTimeout: process.env.MEMORYJS_LATE_WRITE_PROBE === undefined ? 30000 : 600000,
+    testTimeout: (process.env.MEMORYJS_LATE_WRITE_PROBE ?? '') === '' ? 30000 : 600000,
+    hookTimeout: (process.env.MEMORYJS_LATE_WRITE_PROBE ?? '') === '' ? 30000 : 600000,
     // TODO(memoryjs): pre-existing Windows-specific cleanup race in
     // agent-memory tests — afterEach deletes temp dirs while in-flight
     // GraphStorage.durableWriteFile() promises are still resolving,
