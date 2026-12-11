@@ -10,6 +10,7 @@
 import { promises as fs } from 'fs';
 import { RunExclusiveMutex } from '../utils/RunExclusiveMutex.js';
 import { durableWriteFile } from '../utils/durableWriteFile.js';
+import type { WriteGate } from '../utils/writeGate.js';
 import { RefConflictError } from '../utils/errors.js';
 import { addToSetBucket, removeFromSetBucket } from '../utils/indexes.js';
 
@@ -68,7 +69,15 @@ export class RefIndex {
   /** Timestamp of last load/rebuild */
   private lastRebuiltAt: string = new Date().toISOString();
 
-  constructor(private indexFilePath: string) {}
+  /**
+   * @param indexFilePath - Path of the JSONL sidecar.
+   * @param gate - Write gate of the owner. A closed gate refuses a write with `ContextClosedError`; a closing
+   *   gate makes no folder.
+   */
+  constructor(
+    private indexFilePath: string,
+    private readonly gate?: WriteGate,
+  ) {}
 
   // ============================================================
   // PUBLIC API
@@ -334,6 +343,7 @@ export class RefIndex {
    * MUST be called inside mutex.runExclusive().
    */
   private async appendEntry(entry: RefEntry): Promise<void> {
+    this.gate?.assertOpen('RefIndex');
     const line = JSON.stringify(entry) + '\n';
     await fs.appendFile(this.indexFilePath, line, 'utf-8');
   }
@@ -353,8 +363,9 @@ export class RefIndex {
       .map(entry => JSON.stringify(entry))
       .join('\n');
 
+    this.gate?.assertOpen('RefIndex');
     try {
-      await durableWriteFile(this.indexFilePath, lines.length > 0 ? lines + '\n' : '');
+      await durableWriteFile(this.indexFilePath, lines.length > 0 ? lines + '\n' : '', { gate: this.gate });
     } catch (error) {
       this.entries.clear();
       this.reverseIndex.clear();

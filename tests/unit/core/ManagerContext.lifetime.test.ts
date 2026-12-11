@@ -119,6 +119,18 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
     expect(existsSync(dir)).toBe(false);
   });
 
+  it('the ref index and the tag aliases refuse a write after the close and make no folder (B, I3)', async () => {
+    const { ctx, dir } = open();
+    const refIndex = ctx.refIndex;
+    const tags = ctx.tagManager;
+    await ctx.closeAsync();
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    await expect(refIndex.register('r', 'a')).rejects.toBeInstanceOf(ContextClosedError);
+    await expect(tags.addTagAlias('x', 'y')).rejects.toBeInstanceOf(ContextClosedError);
+    await settle();
+    expect(existsSync(dir)).toBe(false);
+  });
+
   it('closeAsync() returns one promise for every call, never rejects, and close() after it is a no-op (I4)', async () => {
     const { ctx } = open();
     const first = ctx.closeAsync();

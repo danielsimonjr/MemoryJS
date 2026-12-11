@@ -123,7 +123,9 @@ Call `await ctx.closeAsync()` when you are done. `ctx.close()` starts the same c
    completes or reports its failure: the call rejects, or the logger records it. Await your own write calls
    before you close. The close does not wait for these background writes: tiered-index demotions,
    interaction-log records, observer-pipeline tags and the profile extraction at session end.
-3. A write call after the close touches no disk. It rejects with `ContextClosedError`.
+3. A write call after the close to the storage, the transition ledger, the ref index or the tag aliases
+   touches no disk. It rejects with `ContextClosedError`. The other sidecar writers (saved searches, backups,
+   archives, exports, the skill publisher and the tiered index) do not check the close.
 4. From the first call of `close()` or `closeAsync()`, no write of the context makes a folder. The decay and
    consolidation schedulers and the dream engines stop.
 5. `close()` releases the SQLite file handles before it returns. A SQLite write that is still in flight then

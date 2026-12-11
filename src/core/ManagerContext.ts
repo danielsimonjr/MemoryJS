@@ -7,6 +7,7 @@
 import { governStorage } from './governedStorage.js';
 import { StreamingExporter } from '../features/StreamingExporter.js';
 import { logger } from '../utils/logger.js';
+import { WriteGate } from '../utils/writeGate.js';
 import { IndexHealthMonitor } from '../utils/IndexHealthMonitor.js';
 import { buildDiagnosticsReport, type DiagnosticsOptions } from '../utils/Diagnostics.js';
 import { BatchTransaction } from './TransactionManager.js';
@@ -259,7 +260,7 @@ export class ManagerContext {
   }
 
   get tagManager(): TagManager {
-    return (this._tagManager ??= new TagManager(this.tagAliasesFilePath));
+    return (this._tagManager ??= new TagManager(this.tagAliasesFilePath, this.writeGate));
   }
 
   get analyticsManager(): AnalyticsManager {
@@ -275,7 +276,7 @@ export class ManagerContext {
   }
 
   get refIndex(): RefIndex {
-    return (this._refIndex ??= new RefIndex(this.refIndexFilePath));
+    return (this._refIndex ??= new RefIndex(this.refIndexFilePath, this.writeGate));
   }
 
   get observationStore(): ObservationStore {
@@ -495,8 +496,12 @@ export class ManagerContext {
   /** The one promise of {@link closeAsync}. */
   private closing?: Promise<void>;
 
+  /** Write gate of the sidecar writers that this context builds (ref index, tag aliases). */
+  private readonly writeGate = new WriteGate('ManagerContext');
+
   /** Does the synchronous part of the close, then returns the drain. */
   private startClose(): Promise<void> {
+    this.writeGate.beginClosing();
     (this.storage as { stopCreatingFolders?: () => void }).stopCreatingFolders?.();
     this.knowledgeFacade.stopCreatingFolders();
     this.memoryFacade.stopBackground();
@@ -527,6 +532,7 @@ export class ManagerContext {
     await this.closeStorage();
     await Promise.all([disposed, this.observationManager.drainShadowWrites(), this.flushAudits()]);
     this.knowledgeFacade.close();
+    this.writeGate.close();
   }
 
   // ==================== Test probes: peek without building ====================
