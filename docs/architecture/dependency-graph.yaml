@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 439
+  totalFiles: 440
   totalModules: 12
-  totalExports: 3199
+  totalExports: 3204
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -2977,6 +2977,12 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - windowInstant
+        - file: ../utils/logger.js
+          imports:
+            - logger
         - file: ../types/agent-memory.js
           imports:
             - AgentEntity
@@ -8579,6 +8585,9 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: ../../core/entityCreateChecks.js
+          imports:
+            - assertNoRepeatedNames
         - file: ../../types/index.js
           imports:
             - Entity
@@ -11892,6 +11901,9 @@ modules:
           imports:
             - isDeepStrictEqual
       internalDependencies:
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - assertVisibilityWindow
         - file: ./storageCache.js
           imports:
             - relationKeyOf
@@ -12671,6 +12683,9 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - assertVisibilityWindow
         - file: ../types/index.js
           imports:
             - Entity
@@ -13503,6 +13518,9 @@ modules:
           imports:
             - InvalidImportanceError
             - ValidationError
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - assertVisibilityWindow
         - file: ../utils/constants.js
           imports:
             - GRAPH_LIMITS
@@ -13580,6 +13598,9 @@ modules:
         - file: ../utils/errors.js
           imports:
             - ValidationError
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - assertVisibilityWindow
         - file: ../features/GovernanceManager.js
           imports:
             - GovernanceError
@@ -14447,6 +14468,9 @@ modules:
         - file: ../core/governedStorage.js
           imports:
             - bindCallerActor
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - visibilityWindowError
         - file: ../utils/errors.js
           imports:
             - FileOperationError
@@ -15288,6 +15312,10 @@ modules:
         - file: ../utils/errors.js
           imports:
             - ValidationError
+        - file: ../utils/visibilityWindow.js
+          imports:
+            - isUtcDateTime
+            - VISIBILITY_WINDOW_DATE_MESSAGE
       exports:
         - FORMAT_VERSION
         - LIST_ESCAPE_VERSION
@@ -22085,6 +22113,10 @@ modules:
             - contradictsFireCap
             - FIRE_COUNT_CAP_MESSAGE
             - FIRE_COUNT_CAP_PATH
+        - file: ./visibilityWindow.js
+          imports:
+            - isUtcDateTime
+            - VISIBILITY_WINDOW_DATE_MESSAGE
       exports:
         - EntitySchema
         - CreateEntitySchema
@@ -22465,6 +22497,27 @@ modules:
         - asWarning
         - all
         - when
+    src/utils/visibilityWindow.ts:
+      description: "The visibility window of an entity (`visibleFrom`, `visibleUntil`): one parser for `VisibilityResolver` and one"
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: ./errors.js
+          imports:
+            - ValidationError
+      exports:
+        - VISIBILITY_WINDOW_DATE_MESSAGE
+        - isUtcDateTime
+        - windowInstant
+        - visibilityWindowError
+        - assertVisibilityWindow
+      functions:
+        - isUtcDateTime
+        - windowInstant
+        - visibilityWindowError
+        - assertVisibilityWindow
+      constants:
+        - VISIBILITY_WINDOW_DATE_MESSAGE
   workers:
     src/workers/levenshteinWorker.ts:
       description: Levenshtein Worker
@@ -22992,6 +23045,7 @@ dependencyGraph:
         - src/utils/unrefInterval.ts
         - src/utils/validation.ts
         - src/utils/validators.ts
+        - src/utils/visibilityWindow.ts
     - name: Workers
       files:
         - src/workers/levenshteinWorker.ts
@@ -23001,27 +23055,27 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 439
+  reachableCount: 440
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 439
+  totalTypeScriptFiles: 440
   totalModules: 12
-  totalLinesOfCode: 140217
-  totalExports: 3199
+  totalLinesOfCode: 140424
+  totalExports: 3204
   totalClasses: 311
   totalInterfaces: 888
-  totalFunctions: 781
-  totalTypeGuards: 53
+  totalFunctions: 785
+  totalTypeGuards: 54
   totalEnums: 4
-  totalConstants: 231
+  totalConstants: 232
   totalReExports: 1870
   totalTypeOnlyImports: 827
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 9
   entryRoots: 4
-  reachableFiles: 439
+  reachableFiles: 440
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0

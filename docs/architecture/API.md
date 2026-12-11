@@ -2075,6 +2075,7 @@ The agent-side managers that `ManagerContext` builds write through a governed vi
 - `importGraph` asks the policy with the caller of `withGovernanceActor` as the actor.
 - Every export format except `json` refuses a restricted entity unless the caller passes `includeRestricted: true`. AMR export skips a restricted entity. See the format-version table in `docs/guides/RECIPES.md`.
 - The readers of the view (`loadGraph`, `cachedGraph`, `getEntityByName`, `getEntitiesByType`, `getRelationsFrom`, `getRelationsTo`, `getRelationsFor`, `getRelationsInGraphOrder`, `getEntitiesByContentHash`, `getSessionEntities`) return frozen copies, never a live object of the storage cache. A caller cannot change the cache in place and then save a graph that the gate compares against the same cache.
+- The view copies an entity on its first read and keeps the copy until the entity changes. On 50,000 entities the first `loadGraph` of the view takes about 40 ms (2.5 ms on the raw storage) and the first `getEntitiesByType` over ten types about 78 ms (5 ms raw); a repeated read takes 0.06 to 4 ms.
 - A rollback of `ConsolidationPipeline.mergeMemories` after an I/O failure writes through `asRollbackWriter`. The policy is not asked again, because the rollback puts back what the same merge removed. The audit actor is `system:ConsolidationPipeline:rollback`. The rollback restores only a survivor field that still holds the value that the merge wrote.
 - The view reads the hooks of the context on every write. A later `setPolicy()` applies to managers that exist already.
 - A denial throws `GovernanceError` before the write. A batch write checks every item first.
@@ -2649,8 +2650,8 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 4561 | repo-tools map |
-| totalSourceFiles | 1213 | repo-tools map |
+| totalExports | 4567 | repo-tools map |
+| totalSourceFiles | 1216 | repo-tools map |
 
 The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 

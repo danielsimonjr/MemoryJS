@@ -46,7 +46,7 @@ The codebase is organized into the following modules:
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 60 files
+- **utils**: 61 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **440** of 440 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -1430,6 +1430,8 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../utils/visibilityWindow.js` | `windowInstant` | Import |
+| `../utils/logger.js` | `logger` | Import |
 | `../types/agent-memory.js` | `AgentEntity, AgentMetadata` | Import (type-only) |
 
 **Exports:**
@@ -2985,6 +2987,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../../core/entityCreateChecks.js` | `assertNoRepeatedNames` | Import |
 | `../../types/index.js` | `Entity, Relation` | Import (type-only) |
 | `../../core/EntityManager.js` | `EntityManager` | Import (type-only) |
 | `../../core/RelationManager.js` | `RelationManager` | Import (type-only) |
@@ -4503,6 +4506,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../utils/visibilityWindow.js` | `assertVisibilityWindow` | Import |
 | `./storageCache.js` | `relationKeyOf` | Import |
 | `../types/index.js` | `Entity, LongRunningOperationOptions, AccessContext, ReadonlyKnowledgeGraph` | Import (type-only) |
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
@@ -4824,6 +4828,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../utils/visibilityWindow.js` | `assertVisibilityWindow` | Import |
 | `../types/index.js` | `Entity, Relation, IGraphStorage, KnowledgeGraph, LongRunningOperationOptions, BatchOperation, BatchResult, BatchOptions, OperationResult` | Import (type-only) |
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
@@ -5175,6 +5180,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../utils/schemas.js` | `CreateEntitySchema, BatchCreateEntitiesSchema, UpdateEntitySchema, CreateRelationSchema` | Import |
 | `../utils/errors.js` | `InvalidImportanceError, ValidationError` | Import |
+| `../utils/visibilityWindow.js` | `assertVisibilityWindow` | Import |
 | `../utils/constants.js` | `GRAPH_LIMITS, IMPORTANCE_RANGE` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError, GovernancePolicy` | Import |
 | `../types/index.js` | `Entity` | Import (type-only) |
@@ -5202,6 +5208,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./entityCreateChecks.js` | `assertCreateAllowed` | Import |
 | `../utils/graphCopy.js` | `deepCopyPlain, frozenCopy` | Import |
 | `../utils/errors.js` | `ValidationError` | Import |
+| `../utils/visibilityWindow.js` | `assertVisibilityWindow` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError, SYSTEM_WRITER_PREFIX, GovernanceActor, GovernanceWriteContext` | Import |
 
 **Exports:**
@@ -5574,6 +5581,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../core/EntityManager.js` | `EntityManager, fireGovernanceAudits, preflightGovernedGraphMutation, GovernanceHooks` | Import |
 | `../core/RelationManager.js` | `RelationManager` | Import |
 | `../core/governedStorage.js` | `bindCallerActor` | Import |
+| `../utils/visibilityWindow.js` | `visibilityWindowError` | Import |
 | `../utils/errors.js` | `FileOperationError` | Import |
 | `../utils/index.js` | `compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress, validateFilePath, sanitizeObject, formatZodErrors` | Import |
 | `../utils/entityUtils.js` | `escapeRegExp, unescapeCsvFormula` | Import |
@@ -5881,6 +5889,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/index.js` | `Entity, Relation` | Import (type-only) |
 | `../utils/entityUtils.js` | `escapeCsvCell` | Import |
 | `../utils/errors.js` | `ValidationError` | Import |
+| `../utils/visibilityWindow.js` | `isUtcDateTime, VISIBILITY_WINDOW_DATE_MESSAGE` | Import |
 
 **Exports:**
 - Types: `AccessControlField`
@@ -7867,6 +7876,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./constants.js` | `IMPORTANCE_RANGE` | Import |
 | `./errors.js` | `ValidationError` | Import |
 | `./prospectiveFireCap.js` | `contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH` | Import |
+| `./visibilityWindow.js` | `isUtcDateTime, VISIBILITY_WINDOW_DATE_MESSAGE` | Import |
 
 **Exports:**
 - Interfaces: `ValidationResult`, `SafeParseFailure`, `SafeParseSchema`
@@ -8004,6 +8014,19 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/visibilityWindow.ts` - The visibility window of an entity (`visibleFrom`, `visibleUntil`): one parser for `VisibilityResolver` and one
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./errors.js` | `ValidationError` | Import |
+
+**Exports:**
+- Functions: `isUtcDateTime`, `windowInstant`, `visibilityWindowError`, `assertVisibilityWindow`
+- Constants: `VISIBILITY_WINDOW_DATE_MESSAGE`
+
+---
+
 <a id="workers-dependencies"></a>
 
 ## Workers Dependencies
@@ -8036,13 +8059,13 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/types/index` | 13 files | 73 files |
 | `src/types/agent-memory` | 3 files | 73 files |
 | `src/agent/index` | 70 files | 1 file |
+| `src/core/EntityManager` | 14 files | 51 files |
 | `src/core/GraphStorage` | 18 files | 47 files |
-| `src/core/EntityManager` | 13 files | 51 files |
 | `src/utils/index` | 37 files | 27 files |
-| `src/utils/errors` | 0 files | 55 files |
+| `src/utils/errors` | 0 files | 56 files |
 | `src/core/ManagerContext` | 40 files | 12 files |
 | `src/search/index` | 51 files | 1 file |
-| `src/utils/logger` | 0 files | 41 files |
+| `src/utils/logger` | 0 files | 42 files |
 | `src/agent/AgentMemoryManager` | 34 files | 2 files |
 | `src/types/learning` | 2 files | 34 files |
 | `src/core/context/AgentMemoryFacade` | 34 files | 1 file |
@@ -8057,8 +8080,8 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/agent/ConsolidationPipeline` | 20 files | 7 files |
 | `src/cli/commands/index` | 26 files | 1 file |
 | `src/core/RelationManager` | 9 files | 18 files |
+| `src/features/IOManager` | 23 files | 4 files |
 | `src/core/context/SearchFacade` | 25 files | 1 file |
-| `src/features/IOManager` | 22 files | 4 files |
 | `src/agent/learning/types` | 5 files | 20 files |
 | `src/core/context/LearningFacade` | 22 files | 3 files |
 | `src/agent/ContextWindowManager` | 19 files | 5 files |
@@ -8069,9 +8092,9 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
 | `src/utils/entityUtils` | 3 files | 19 files |
 | `src/core/ObservationManager` | 13 files | 8 files |
+| `src/core/governedStorage` | 7 files | 14 files |
 | `src/features/GovernanceManager` | 7 files | 14 files |
 | `src/search/SearchManager` | 17 files | 4 files |
-| `src/agent/AgentMemoryConfig` | 16 files | 4 files |
 
 ---
 
@@ -8229,7 +8252,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...50 more]
+        N94[...51 more]
     end
 
     subgraph Workers
@@ -8320,21 +8343,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 439 |
+| Total TypeScript Files | 440 |
 | Total Modules | 12 |
-| Total Lines of Code | 140217 |
-| Total Exports | 3199 |
+| Total Lines of Code | 140424 |
+| Total Exports | 3204 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |
 | Total Interfaces | 888 |
-| Total Functions | 781 |
-| Total Type Guards | 53 |
+| Total Functions | 785 |
+| Total Type Guards | 54 |
 | Total Enums | 4 |
 | Type-only Imports | 827 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 9 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 439 |
+| Reachable Files | 440 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---
