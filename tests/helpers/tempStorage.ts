@@ -1,17 +1,21 @@
 /** Temp-path and backend-matrix helpers. `withBothBackends` runs a suite on JSONL and SQLite. */
-import { afterEach, describe } from 'vitest';
+import { afterEach, describe, expect } from 'vitest';
 import { mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { GraphStorage } from '../../src/core/GraphStorage.js';
 import { SQLiteStorage } from '../../src/core/SQLiteStorage.js';
 import type { IGraphStorage } from '../../src/types/types.js';
+import { testSlug } from './tempLeaks.js';
 
 const createdDirs = new Set<string>();
 
-/** Create a fresh temp directory under the OS temp dir. Removed by `removeTempDir`. */
+/**
+ * Create a fresh temp directory under the OS temp dir. Removed by `removeTempDir`.
+ * The name is `<prefix><test file name>-<random>`, so a folder that a run leaves behind names its test file.
+ */
 export function makeTempDir(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
+  const dir = mkdtempSync(join(tmpdir(), `${prefix}${testSlug(expect.getState().testPath)}-`));
   createdDirs.add(dir);
   return dir;
 }
