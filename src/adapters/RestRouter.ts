@@ -530,7 +530,8 @@ export class RestRouter {
       const method = (req.method ?? 'GET').toUpperCase() as RestMethod;
       const target = splitTarget(req.url ?? '/');
       const query: Record<string, string> = Object.create(null);
-      for (const [k, v] of new URLSearchParams(target.query)) query[k] = v;
+      // A repeated key is comma-joined, as the RestRequest.query contract says.
+      for (const [k, v] of new URLSearchParams(target.query)) query[k] = k in query ? `${query[k]},${v}` : v;
       const headers: Record<string, string> = {};
       for (const [k, v] of Object.entries(req.headers)) {
         if (typeof v === 'string') headers[k.toLowerCase()] = v;
