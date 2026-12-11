@@ -358,4 +358,4 @@ skipped or weakened. Largest first: `tests/unit/agent/ConsolidationPipeline.test
   subpath. See CLAUDE.md "API Stability Tiers".
 - `PostgreSQLStorage` is mock-tested only; add an opt-in integration test
   behind a `PG_TEST_URL` env var.
-- [ ] Close the governance-gate follow-up gaps: export and import keep access-control fields, governed cascade, governed transaction, in-place mutation bypass, DreamEngine skip, rollback identity, parity, cycle report.
+- [x] Close the governance-gate follow-up gaps: export and import keep access-control fields, governed cascade, governed transaction, in-place mutation bypass, DreamEngine skip, rollback identity, parity, cycle report. Done on branch fix/governance-follow-up.
