@@ -33,6 +33,31 @@ afterEach(() => {
   warnSpy.mockRestore();
 });
 
+describe('S5: unexpected errors carry no internal text', () => {
+  const throwing = (err: unknown) =>
+    makeToolSet(
+      [defineTool({ name: 't.x', description: 'Throw.', schema: z.object({}), run: async () => { throw err; } })],
+      (_t, r) => r,
+    );
+
+  it.each([
+    new TypeError('this.storage.ensureLoaded is not a function'),
+    new RangeError('Invalid array length at /srv/app/lib.js'),
+    new Error('ENOENT: /srv/data/secret.jsonl'),
+  ])('maps %s to internal_error with a generic message and logs the detail', async (err) => {
+    const out = await throwing(err).call('t.x', {});
+    expect(out).toEqual({ ok: false, error: { code: 'internal_error', message: 'Internal error' } });
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('internal error'), err);
+  });
+
+  it('keeps argument and protocol errors', async () => {
+    const { ValidationError } = await import('../../../src/utils/errors.js');
+    expect(codeOf(await throwing(new ValidationError('bad', ['x'])).call('t.x', {}))).toBe('invalid_args');
+    expect(await throwing(new Error('unknown trace t1')).call('t.x', {})).toMatchObject({ error: { code: 'not_found' } });
+    expect(codeOf(await echo.call('t.echo', 'not an object'))).toBe('invalid_args');
+  });
+});
+
 describe('S4: argument nesting fails closed', () => {
   const reserved = () => JSON.parse('{"__proto__":1}') as unknown;
 

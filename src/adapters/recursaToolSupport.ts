@@ -13,6 +13,7 @@ import { ValidationError, KnowledgeGraphError } from '../utils/errors.js';
 import { resolveConfinedTreeDir } from '../agent/skills/skillTreeFs.js';
 import { definedOnly } from '../utils/definedOnly.js';
 import { UNSAFE_RECORD_KEYS } from '../utils/ownValue.js';
+import { logger } from '../utils/logger.js';
 
 /** Longest error message returned to the caller, in characters. */
 const MAX_MESSAGE_CHARS = 500;
@@ -131,6 +132,8 @@ export class ToolFailure extends Error {
 
 /** Learning-library messages that mean the trace (or child trace) does not exist. */
 const NOT_FOUND = /unknown (child )?trace|has no (leaf-learner|recursive) state/;
+/** Learning-library `RangeError` messages that report a caller's argument (a rubric criterion id). */
+const ARGUMENT_RANGE = /^LeafLearner: (unknown|duplicate) criterion ?id /i;
 /** Learning-library messages that mean the call is valid JSON but out of protocol. */
 const INVALID_STATE =
   /is a recursive run|is not a recursive run|not expected in phase|is not pending|run \S+ is done|no pending tasks|not complete|did not complete|is not a child of|, not done|stale state/;
@@ -159,7 +162,8 @@ export function fail(code: string, message: string): RecursaToolResult {
 
 /**
  * Map a thrown value to a failure result: `invalid_args` for validation, `not_found` for an
- * unknown trace, `invalid_state` for protocol misuse, `aborted`, else `internal_error`.
+ * unknown trace, `invalid_state` for protocol misuse, `aborted`, else `internal_error` with the
+ * fixed message `Internal error` (the detail goes to the log only).
  *
  * @param err - Thrown value.
  * @param signal - The call's signal, when one was given.
@@ -172,11 +176,14 @@ export function failureOf(err: unknown, signal: AbortSignal | undefined): Recurs
   if ((err instanceof Error && err.name === 'AbortError') || signal?.aborted === true) {
     return fail('aborted', 'The call was aborted.');
   }
-  if (err instanceof RangeError || err instanceof TypeError) return fail('invalid_args', messageOf(err));
   const message = messageOf(err);
+  if (err instanceof RangeError && ARGUMENT_RANGE.test(message)) return fail('invalid_args', message);
   if (NOT_FOUND.test(message)) return fail('not_found', message);
   if (INVALID_STATE.test(message)) return fail('invalid_state', message);
-  return fail('internal_error', message);
+  // Any other error (a library TypeError or RangeError included) is not the caller's fault and its
+  // text can name internals: log it, return a fixed message.
+  logger.error('[tools] internal error in a tool call:', err);
+  return fail('internal_error', 'Internal error');
 }
 
 /**
