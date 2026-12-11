@@ -59,7 +59,7 @@ import type {
 import { createHash } from 'crypto';
 import type { ReflectionScope } from '../types/agent-memory.js';
 import { fillDefaults } from '../utils/fillDefaults.js';
-import { preflightGovernedWrites } from '../core/governedStorage.js';
+import { asRollbackWriter, preflightGovernedWrites } from '../core/governedStorage.js';
 import { assertNonEmptyString } from '../utils/validation.js';
 
 /**
@@ -1050,7 +1050,8 @@ export class ConsolidationPipeline {
       for (const key of Object.keys(updates)) {
         restore[key] = (before as unknown as Record<string, unknown>)[key];
       }
-      if (!(await this.storage.updateEntity(before.name, restore as Partial<Entity>))) {
+      const writer = asRollbackWriter(this.storage, 'ConsolidationPipeline');
+      if (!(await writer.updateEntity(before.name, restore as Partial<Entity>))) {
         throw new Error(`survivor '${before.name}' no longer exists`);
       }
     } catch (restoreError) {
@@ -1151,6 +1152,8 @@ export class ConsolidationPipeline {
     retargeted: Relation[],
     cause: unknown
   ): Promise<void> {
+    // The rollback puts back what this merge removed a moment before, so a policy does not refuse it.
+    storage = asRollbackWriter(storage, 'ConsolidationPipeline') as DeltaCapableStorage;
     try {
       if (retargeted.length > 0) {
         // Retargeted keys never collide with a pre-existing relation (they were

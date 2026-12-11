@@ -45,6 +45,8 @@ interface GateState {
   readonly target: IGraphStorage;
   readonly source: GovernanceHooksSource;
   readonly systemActor?: GovernanceActor;
+  /** A rollback view: its writes are audited, and the policy is not asked. */
+  readonly rollback?: boolean;
 }
 
 type Governed = IGraphStorage & { readonly [GATE]?: GateState };
@@ -96,6 +98,24 @@ export function asSystemWriter(storage: IGraphStorage, component: string): IGrap
   const state = (storage as Governed)[GATE];
   if (!state) return storage;
   return makeView({ target: state.target, source: state.source, systemActor: systemWriter(component) });
+}
+
+/**
+ * Return a view of a governed storage for the rollback of `component`. A rollback restores a state that the caller
+ * held before its own failed write, and the policy allowed that state, so the view does not ask the policy again.
+ * Each write is audited with the actor `system:<component>:rollback`. A storage that is not a governed view is
+ * returned unchanged.
+ *
+ * Use it only to put back what the same operation removed or changed a moment before.
+ *
+ * @param storage - A storage, governed or not.
+ * @param component - The name of the component that rolls back, for example `ConsolidationPipeline`.
+ * @returns The rollback view, or `storage` itself.
+ */
+export function asRollbackWriter(storage: IGraphStorage, component: string): IGraphStorage {
+  const state = (storage as Governed)[GATE];
+  if (!state) return storage;
+  return makeView({ target: state.target, source: state.source, systemActor: systemWriter(`${component}:rollback`), rollback: true });
 }
 
 /**
@@ -227,7 +247,9 @@ function makeView(state: GateState): IGraphStorage {
   const { target } = state;
   const active = (): GovernanceHooks | undefined => {
     const hooks = state.source();
-    return hooks ? bindHooks(hooks, currentContext(state)) : undefined;
+    if (!hooks) return undefined;
+    const bound = bindHooks(hooks, currentContext(state));
+    return state.rollback ? { audit: bound.audit } : bound;
   };
   const guard = readGuardOf(target);
   const audit = (hooks: GovernanceHooks, events: GovernanceAuditEvent[]): void => {
