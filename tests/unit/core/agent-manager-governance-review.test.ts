@@ -1,10 +1,11 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { ManagerContext } from '../../../src/core/ManagerContext.js';
 import { GovernanceError } from '../../../src/features/GovernanceManager.js';
 import type { Entity } from '../../../src/types/index.js';
+import { RefConflictError } from '../../../src/utils/errors.js';
 
 // Attacks on the governed write gate: atomic multi-write methods, and caller identities that imitate a system writer.
 describe('governed write gate: atomicity and actor integrity', () => {
@@ -61,5 +62,28 @@ describe('governed write gate: atomicity and actor integrity', () => {
     const graph = await ctx.storage.loadGraph();
     expect(graph.entities.find(e => e.name === 'a')?.observations).toEqual(['fact one']);
     expect(graph.entities.map(e => e.name).sort()).toEqual(['a', 'b']);
+  });
+
+  it('ArtifactManager.createArtifact: a ref collision under a deny-delete policy retries and leaves no orphan entity', async () => {
+    const ctx = fresh();
+    ctx.governanceManager.setPolicy({ canDelete: () => false });
+    const manager = ctx.artifactManager;
+    const register = ctx.entityManager.registerRef.bind(ctx.entityManager);
+    let calls = 0;
+    vi.spyOn(ctx.entityManager, 'registerRef').mockImplementation(async (ref, name, description) => {
+      if (calls++ === 0) throw new RefConflictError(ref);
+      return register(ref, name, description);
+    });
+    const artifact = await manager.createArtifact({ content: 'x = 1', toolName: 'tool', artifactType: 'code' } as never);
+    const graph = await ctx.storage.loadGraph();
+    expect(graph.entities.map(e => e.name)).toEqual([artifact.name]);
+  });
+
+  it('ArtifactManager.createArtifact: a deny-create policy leaves no ref behind', async () => {
+    const ctx = fresh();
+    ctx.governanceManager.setPolicy({ canCreate: () => false });
+    await expect(ctx.artifactManager.createArtifact({ content: 'x', toolName: 'tool', artifactType: 'code' } as never))
+      .rejects.toBeInstanceOf(GovernanceError);
+    expect(await ctx.refIndex.listRefs()).toEqual([]);
   });
 });

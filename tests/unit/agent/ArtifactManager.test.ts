@@ -615,15 +615,13 @@ describe('ArtifactManager', () => {
   });
 
   describe('createArtifact — ref-collision retry', () => {
-    it('removes the colliding entity via deleteEntities (no full-graph saveGraph) and retries', async () => {
-      const deleteEntities = vi.fn(async (names: string[]) => ({
-        deletedEntities: names.map((n) => ({ name: n } as Entity)),
-        deletedRelations: [],
-      }));
+    it('registers the ref before the entity, so a collision retries without a write to undo', async () => {
+      const deleteEntities = vi.fn();
       const saveGraph = vi.fn(async () => {});
       const backing = storage as unknown as Record<string, unknown>;
       backing.deleteEntities = deleteEntities;
       backing.saveGraph = saveGraph;
+      const append = vi.spyOn(storage, 'appendEntity');
 
       const registerSpy = vi.spyOn(entityManager, 'registerRef');
       registerSpy.mockRejectedValueOnce(new RefConflictError('collide'));
@@ -634,25 +632,24 @@ describe('ArtifactManager', () => {
         artifactType: 'tool_output',
       });
 
-      expect(deleteEntities).toHaveBeenCalledTimes(1);
-      expect(deleteEntities.mock.calls[0][0]).toHaveLength(1);
+      expect(deleteEntities).not.toHaveBeenCalled();
       expect(saveGraph).not.toHaveBeenCalled();
+      expect(append).toHaveBeenCalledTimes(1);
       expect(registerSpy).toHaveBeenCalledTimes(2);
       expect(isArtifactEntity(artifact)).toBe(true);
     });
 
-    it('falls back to a full saveGraph rewrite when deleteEntities is absent', async () => {
-      const saveGraph = vi.fn(async () => {});
-      (storage as unknown as Record<string, unknown>).saveGraph = saveGraph;
-      vi.spyOn(entityManager, 'registerRef').mockRejectedValueOnce(new RefConflictError('collide'));
+    it('removes the ref again when the entity write fails', async () => {
+      vi.spyOn(storage, 'appendEntity').mockRejectedValueOnce(new Error('disk full'));
+      const deregister = vi.spyOn(entityManager, 'deregisterRef');
 
-      await manager.createArtifact({
-        content: 'retry me too',
+      await expect(manager.createArtifact({
+        content: 'fails',
         toolName: 'bash',
         artifactType: 'tool_output',
-      });
+      })).rejects.toThrow('disk full');
 
-      expect(saveGraph).toHaveBeenCalledTimes(1);
+      expect(deregister).toHaveBeenCalledTimes(1);
     });
   });
 });
