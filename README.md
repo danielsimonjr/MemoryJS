@@ -116,21 +116,9 @@ Full example: [`examples/01-quick-start.ts`](examples/01-quick-start.ts)
 
 ### Lifetime of a context
 
-Call `await ctx.closeAsync()` when you are done. `ctx.close()` starts the same close and returns at once.
+Call `await ctx.closeAsync()` when you are done. When the promise resolves, nothing that the context itself started in the background is still pending: no late write comes from a listener, a timer, a column-store mirror or a fire-and-forget call. The close stops the schedulers and dream engines that run when it is called; one that is started after the call is not stopped. The promise never rejects, and every call returns the same promise. `ctx.close()` starts the same close and returns at once.
 
-1. After `await ctx.closeAsync()`, no write that the context started touches a file or a folder. The one exception is a tiered-index demotion (`MEMORY_TIERED_INDEX`, see item 2).
-2. A write that reached the storage, or that the context started in the background, before the close either
-   completes or reports its failure: the call rejects, or the logger records it. Await your own write calls
-   before you close. The close does not wait for these background writes: tiered-index demotions,
-   interaction-log records, observer-pipeline tags and the profile extraction at session end.
-3. A write call after the close to the storage, the transition ledger, the ref index or the tag aliases
-   touches no disk. It rejects with `ContextClosedError`. The other sidecar writers (saved searches, backups,
-   archives, exports, the skill publisher and the tiered index) do not check the close.
-4. From the first call of `close()` or `closeAsync()`, no write of the context makes a folder. The decay and
-   consolidation schedulers and the dream engines stop.
-5. `close()` releases the SQLite file handles before it returns. A SQLite write that is still in flight then
-   fails on its own channel. `closeAsync()` lets those writes finish first, then releases the handles.
-6. Both calls are idempotent. `closeAsync()` returns the same promise each time, and the promise never rejects.
+A call that you make after the close is your call. It behaves as it did after `close()` in 6.0.0, per backend. `closeAsync({ timeoutMs })` bounds the wait (default `MEMORY_CLOSE_TIMEOUT_MS`, else 30 000 ms): at the bound it logs each writer that is still pending by name, closes the storage and resolves.
 
 ## Core Concepts
 
