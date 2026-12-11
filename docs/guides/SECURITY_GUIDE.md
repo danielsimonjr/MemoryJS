@@ -589,7 +589,7 @@ ctx.governanceManager.setPolicy({
 Rules:
 
 - A policy that denies a system writer stops that maintenance write. A decay forget sweep keeps the denied entities and reports them in `ForgetResult.deniedByPolicy`.
-- A caller agent id that starts with `system:` is refused with a `ValidationError`. A caller cannot take the identity of a system writer.
+- With governance on, a governed write for a caller agent id that starts with `system:` is refused with a `ValidationError`. A caller cannot take the identity of a system writer.
 - There is no option that skips the policy. Access statistics (`AccessTracker`) are the only writes outside the gate.
 - A manager that you construct yourself over a plain storage is not governed.
 

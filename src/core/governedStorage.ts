@@ -57,17 +57,12 @@ const callerActor = new AsyncLocalStorage<GovernanceActor>();
  * @param agentId - The caller identity. Without one, `fn` runs with no caller actor.
  * @param fn - The work to run.
  * @returns The result of `fn`.
- * @throws ValidationError - When `agentId` starts with the system-writer prefix (the promise rejects). A caller
- *   cannot take the identity of a system writer.
+ * A governed write with hooks refuses a caller actor whose id starts with the system-writer prefix (see
+ * {@link currentContext}), so a caller cannot take the identity of a system writer. Without hooks such an id is
+ * accepted as before.
  */
 export function withGovernanceActor<T>(agentId: string | undefined, fn: () => Promise<T>): Promise<T> {
   if (!agentId) return fn();
-  if (agentId.startsWith(SYSTEM_WRITER_PREFIX)) {
-    return Promise.reject(new ValidationError(
-      `Agent id '${agentId}' is reserved: the '${SYSTEM_WRITER_PREFIX}' prefix names a system writer`,
-      [`agentId:reserved-prefix`],
-    ));
-  }
   return callerActor.run({ kind: 'caller', id: agentId }, fn);
 }
 
@@ -179,7 +174,15 @@ async function checkPlan(state: GateState, hooks: GovernanceHooks, plan: Governe
 
 /** Return the context of a write: the system actor of the view, else the caller actor, else none. */
 function currentContext(state: GateState): GovernanceWriteContext {
-  const actor = state.systemActor ?? callerActor.getStore();
+  const caller = callerActor.getStore();
+  // Only a governed write with hooks gets here. A caller id with the system-writer prefix is refused.
+  if (!state.systemActor && caller?.id.startsWith(SYSTEM_WRITER_PREFIX)) {
+    throw new ValidationError(
+      `Agent id '${caller.id}' is reserved: the '${SYSTEM_WRITER_PREFIX}' prefix names a system writer`,
+      ['agentId:reserved-prefix'],
+    );
+  }
+  const actor = state.systemActor ?? caller;
   return actor ? { actor } : {};
 }
 

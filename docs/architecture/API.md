@@ -2075,7 +2075,7 @@ The agent-side managers that `ManagerContext` builds write through a governed vi
   - A write for a caller identity carries `{ kind: 'caller', id }`, for example the `agentId` of `createWorkingMemory`, `startSession`, `createEpisode`, `heuristicManager.add`, `prospectiveMemory.schedule*` and every `MultiAgentMemoryManager` write.
   - A maintenance write carries the system writer `{ kind: 'system', id: 'system:<Component>' }`. The system writers are `system:DecayEngine`, `system:ConsolidationPipeline`, `system:DreamEngine` and `system:FreshnessManager`.
   - A write without a known identity carries no actor.
-  - A caller agent id that starts with `system:` is refused with a `ValidationError`. A policy that trusts system writers checks `actor.kind === 'system'`.
+  - With governance on, a governed write for a caller agent id that starts with `system:` is refused with a `ValidationError`. A policy that trusts system writers checks `actor.kind === 'system'`.
 - The audit entry stores the actor id in `agentId`.
 - `DecayEngine.forgetWeakMemories` deletes the entities that the policy allows. It returns the denied names in `ForgetResult.deniedByPolicy`.
 - `WorkingMemoryManager.clearExpired` clears the expired memories that the policy allows. It lists the denied names in `lastDeniedByPolicy`.
