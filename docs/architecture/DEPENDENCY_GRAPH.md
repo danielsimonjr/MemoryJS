@@ -542,7 +542,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ObservationDedupManager.js` | `ObservationDedupManager, ObservationDedupFilter` | Import (type-only) |
 | `../types/agent-memory.js` | `ReflectionScope` | Import (type-only) |
 | `../utils/fillDefaults.js` | `fillDefaults` | Import |
-| `../core/governedStorage.js` | `preflightGovernedWrites` | Import |
+| `../core/governedStorage.js` | `asRollbackWriter, preflightGovernedWrites` | Import |
 | `../utils/validation.js` | `assertNonEmptyString` | Import |
 
 **Exports:**
@@ -5196,13 +5196,14 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/index.js` | `Entity, IGraphStorage, KnowledgeGraph, Relation, ReadonlyKnowledgeGraph` | Import (type-only) |
 | `./EntityManager.js` | `fireGovernanceAudits, preflightGovernanceUpdate, preflightGovernedGraphMutation, GovernanceAuditEvent, GovernanceHooks` | Import |
 | `./entityCreateChecks.js` | `assertCreateAllowed` | Import |
+| `../utils/graphCopy.js` | `deepFreeze` | Import |
 | `../utils/errors.js` | `ValidationError` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError, SYSTEM_WRITER_PREFIX, GovernanceActor, GovernanceWriteContext` | Import |
 
 **Exports:**
 - Interfaces: `GovernedWritePlan`
 - Types: `GovernanceHooksSource`
-- Functions: `withGovernanceActor`, `systemWriter`, `governStorage`, `asSystemWriter`, `accessStatisticsStorage`, `preflightGovernedWrites`, `partitionGovernedDeletes`
+- Functions: `withGovernanceActor`, `systemWriter`, `governStorage`, `asSystemWriter`, `asRollbackWriter`, `accessStatisticsStorage`, `preflightGovernedWrites`, `partitionGovernedDeletes`
 
 ---
 
@@ -5577,7 +5578,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../core/persistedEntityFields.js` | `OPTIONAL_PERSISTED_ENTITY_FIELDS` | Import |
 | `../utils/ownValue.js` | `setOwnValue` | Import |
 | `../utils/prospectiveFireCap.js` | `contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH` | Import |
-| `./csvFormat.js` | `CSV_ENTITY_HEADER, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, newerFormatWarning, csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy` | Import |
+| `./csvFormat.js` | `ACCESS_CONTROL_FIELDS, ACCESS_CONTROL_LIST_FIELDS, ACCESS_CONTROL_VERSION, CSV_ENTITY_HEADER, CSV_ENTITY_HEADER_V2, CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY, GRAPHML_FORMAT_NAME, LIST_ESCAPE_VERSION, accessControlText, newerFormatWarning, AccessControlField, csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy` | Import |
 | `./markdownText.js` | `mdCode, mdText` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../utils/durableWriteFile.js` | `durableWriteFile` | Import |
@@ -5875,8 +5876,9 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/entityUtils.js` | `escapeCsvCell` | Import |
 
 **Exports:**
-- Functions: `csvEntityRow`, `csvRelationRow`, `joinList`, `splitList`
-- Constants: `FORMAT_VERSION`, `CSV_FORMAT_MARKER`, `CSV_FORMAT_MARKER_PATTERN`, `GRAPHML_FORMAT_KEY`, `GRAPHML_FORMAT_NAME`, `newerFormatWarning`, `CSV_ENTITY_HEADER`, `CSV_RELATION_HEADER`, `splitListLegacy`
+- Types: `AccessControlField`
+- Functions: `csvEntityRow`, `accessControlText`, `csvRelationRow`, `joinList`, `splitList`
+- Constants: `FORMAT_VERSION`, `LIST_ESCAPE_VERSION`, `ACCESS_CONTROL_VERSION`, `ACCESS_CONTROL_FIELDS`, `ACCESS_CONTROL_LIST_FIELDS`, `CSV_FORMAT_MARKER`, `CSV_FORMAT_MARKER_PATTERN`, `GRAPHML_FORMAT_KEY`, `GRAPHML_FORMAT_NAME`, `newerFormatWarning`, `CSV_ENTITY_HEADER_V2`, `CSV_ENTITY_HEADER`, `CSV_RELATION_HEADER`, `splitListLegacy`
 
 ---
 
@@ -8315,12 +8317,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 439 |
 | Total Modules | 12 |
-| Total Lines of Code | 139654 |
-| Total Exports | 3184 |
+| Total Lines of Code | 139909 |
+| Total Exports | 3191 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |
 | Total Interfaces | 887 |
-| Total Functions | 772 |
+| Total Functions | 774 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 825 |

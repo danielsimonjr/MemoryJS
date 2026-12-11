@@ -345,7 +345,7 @@ support exports that ARE used, so they cannot be deleted in isolation.
 
 ### `src/core/governedStorage.ts`
 
-- `systemWriter` (function) — 1 in-file ref
+- `systemWriter` (function) — 2 in-file refs
 - `GovernedWritePlan` (interface) — 2 in-file refs
 - `GovernanceHooksSource` (type) — 2 in-file refs
 

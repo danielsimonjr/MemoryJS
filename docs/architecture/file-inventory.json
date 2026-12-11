@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1187,
+  "totalFiles": 1191,
   "byDisposition": {
     "reachable": 435,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 715,
+    "test": 719,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 439,
-    "tests": 715,
+    "tests": 719,
     "tools": 10,
     "config": 3
   },
@@ -389,7 +389,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 2180
+      "loc": 2183
     },
     {
       "file": "src/agent/ConsolidationScheduler.ts",
@@ -452,7 +452,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 662
+      "loc": 676
     },
     {
       "file": "src/agent/EntropyFilter.ts",
@@ -970,7 +970,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1167
+      "loc": 1161
     },
     {
       "file": "src/agent/ObservationDedupManager.ts",
@@ -1852,7 +1852,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 366
+      "loc": 536
     },
     {
       "file": "src/core/GraphEventEmitter.ts",
@@ -2132,7 +2132,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 104
+      "loc": 134
     },
     {
       "file": "src/features/FactExtractor.ts",
@@ -2167,7 +2167,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1735
+      "loc": 1779
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -4088,6 +4088,13 @@
       "loc": 850
     },
     {
+      "file": "tests/unit/agent/dream-phase-denials.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 84
+    },
+    {
       "file": "tests/unit/agent/DreamEngine.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -5019,6 +5026,13 @@
       "loc": 255
     },
     {
+      "file": "tests/unit/agent/rollback-identity.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 70
+    },
+    {
       "file": "tests/unit/agent/RuleEvaluator.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -5759,6 +5773,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 88
+    },
+    {
+      "file": "tests/unit/core/governed-storage-doors.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 133
     },
     {
       "file": "tests/unit/core/GraphEventEmitter.observation.test.ts",
@@ -6531,6 +6552,13 @@
       "loc": 83
     },
     {
+      "file": "tests/unit/features/IOManager.accessControlRoundTrip.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 88
+    },
+    {
       "file": "tests/unit/features/IOManager.backendRoundTrip.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6710,7 +6738,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 242
+      "loc": 257
     },
     {
       "file": "tests/unit/features/IOManager.xmlIllegalChars.test.ts",

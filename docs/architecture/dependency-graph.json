@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 439,
     "totalModules": 12,
-    "totalExports": 3184
+    "totalExports": 3191
   },
   "entryPoints": [
     {
@@ -1850,6 +1850,7 @@
           {
             "file": "../core/governedStorage.js",
             "imports": [
+              "asRollbackWriter",
               "preflightGovernedWrites"
             ]
           },
@@ -20258,6 +20259,12 @@
             ]
           },
           {
+            "file": "../utils/graphCopy.js",
+            "imports": [
+              "deepFreeze"
+            ]
+          },
+          {
             "file": "../utils/errors.js",
             "imports": [
               "ValidationError"
@@ -20278,6 +20285,7 @@
           "systemWriter",
           "governStorage",
           "asSystemWriter",
+          "asRollbackWriter",
           "accessStatisticsStorage",
           "preflightGovernedWrites",
           "partitionGovernedDeletes"
@@ -20290,6 +20298,7 @@
           "systemWriter",
           "governStorage",
           "asSystemWriter",
+          "asRollbackWriter",
           "accessStatisticsStorage",
           "preflightGovernedWrites",
           "partitionGovernedDeletes"
@@ -21600,14 +21609,21 @@
           {
             "file": "./csvFormat.js",
             "imports": [
+              "ACCESS_CONTROL_FIELDS",
+              "ACCESS_CONTROL_LIST_FIELDS",
+              "ACCESS_CONTROL_VERSION",
               "CSV_ENTITY_HEADER",
+              "CSV_ENTITY_HEADER_V2",
               "CSV_FORMAT_MARKER",
               "CSV_FORMAT_MARKER_PATTERN",
               "CSV_RELATION_HEADER",
               "FORMAT_VERSION",
               "GRAPHML_FORMAT_KEY",
               "GRAPHML_FORMAT_NAME",
+              "LIST_ESCAPE_VERSION",
+              "accessControlText",
               "newerFormatWarning",
+              "AccessControlField",
               "csvEntityRow",
               "csvRelationRow",
               "joinList",
@@ -22697,32 +22713,44 @@
         ],
         "exports": [
           "FORMAT_VERSION",
+          "LIST_ESCAPE_VERSION",
+          "ACCESS_CONTROL_VERSION",
+          "ACCESS_CONTROL_FIELDS",
+          "ACCESS_CONTROL_LIST_FIELDS",
           "CSV_FORMAT_MARKER",
           "CSV_FORMAT_MARKER_PATTERN",
           "GRAPHML_FORMAT_KEY",
           "GRAPHML_FORMAT_NAME",
           "newerFormatWarning",
+          "CSV_ENTITY_HEADER_V2",
           "CSV_ENTITY_HEADER",
           "CSV_RELATION_HEADER",
           "splitListLegacy",
           "csvEntityRow",
+          "accessControlText",
           "csvRelationRow",
           "joinList",
           "splitList"
         ],
         "functions": [
           "csvEntityRow",
+          "accessControlText",
           "csvRelationRow",
           "joinList",
           "splitList"
         ],
         "constants": [
           "FORMAT_VERSION",
+          "LIST_ESCAPE_VERSION",
+          "ACCESS_CONTROL_VERSION",
+          "ACCESS_CONTROL_FIELDS",
+          "ACCESS_CONTROL_LIST_FIELDS",
           "CSV_FORMAT_MARKER",
           "CSV_FORMAT_MARKER_PATTERN",
           "GRAPHML_FORMAT_KEY",
           "GRAPHML_FORMAT_NAME",
           "newerFormatWarning",
+          "CSV_ENTITY_HEADER_V2",
           "CSV_ENTITY_HEADER",
           "CSV_RELATION_HEADER",
           "splitListLegacy"
@@ -32613,14 +32641,14 @@
   "statistics": {
     "totalTypeScriptFiles": 439,
     "totalModules": 12,
-    "totalLinesOfCode": 139654,
-    "totalExports": 3184,
+    "totalLinesOfCode": 139909,
+    "totalExports": 3191,
     "totalClasses": 311,
     "totalInterfaces": 887,
-    "totalFunctions": 772,
+    "totalFunctions": 774,
     "totalTypeGuards": 52,
     "totalEnums": 4,
-    "totalConstants": 225,
+    "totalConstants": 230,
     "totalReExports": 1870,
     "totalTypeOnlyImports": 825,
     "runtimeCircularDeps": 0,
