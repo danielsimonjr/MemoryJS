@@ -89,13 +89,14 @@ export function defineTool<S extends z.ZodType>(spec: ToolSpec<S>): ToolEntry {
  */
 export function makeToolSet(tools: readonly ToolEntry[], finish: (tool: ToolEntry, result: unknown) => unknown): ToolSet {
   const byName = new Map(tools.map((t) => [t.name, t] as const));
-  const descriptors: ToolDescriptor[] = tools.map((t) => ({
+  const descriptorsJson = JSON.stringify(tools.map((t) => ({
     name: t.name,
     description: t.description,
     inputSchema: jsonSchemaOf(t.schema),
-  }));
+  })));
   return {
-    list: () => descriptors.map((d) => ({ ...d, inputSchema: { ...d.inputSchema } })),
+    // A fresh parse per call: a caller that edits a descriptor changes no later result.
+    list: () => JSON.parse(descriptorsJson) as ToolDescriptor[],
     async call(name: string, args: unknown, signal?: AbortSignal): Promise<RecursaToolResult> {
       try {
         const tool = byName.get(name);

@@ -33,6 +33,63 @@ afterEach(() => {
   warnSpy.mockRestore();
 });
 
+describe('C4: the byte budget is validated', () => {
+  it.each([NaN, 0, -1, 63, 1.5, Infinity])('boundResult and createRecursaTools refuse maxBytes %s', async (maxBytes) => {
+    const { boundResult } = await import('../../../src/adapters/recursaToolBounds.js');
+    const { createRecursaTools } = await import('../../../src/adapters/RecursaToolAdapter.js');
+    expect(() => boundResult({ a: 1 }, maxBytes)).toThrow(RangeError);
+    expect(() => createRecursaTools({} as never, { maxBytes })).toThrow(RangeError);
+  });
+
+  it('accepts the smallest budget and keeps a value that fits', async () => {
+    const { boundResult } = await import('../../../src/adapters/recursaToolBounds.js');
+    expect(boundResult({ a: 1 }, 64)).toEqual({ a: 1 });
+  });
+});
+
+describe('C5: list() returns fresh descriptors', () => {
+  it('a caller edit of a nested schema does not change later results', async () => {
+    const { createRecursaTools } = await import('../../../src/adapters/RecursaToolAdapter.js');
+    const tools = createRecursaTools({} as never);
+    const before = JSON.stringify(tools.list());
+    const first = tools.list();
+    const props = first.find((d) => d.name === 'recursa.knowledge.load')!.inputSchema.properties as Record<string, { enum?: string[] }>;
+    props.role!.enum!.push('x');
+    first[0]!.name = 'changed';
+    expect(JSON.stringify(tools.list())).toBe(before);
+    const start = performance.now();
+    for (let i = 0; i < 100; i++) tools.list();
+    expect((performance.now() - start) / 100).toBeLessThan(5);
+  });
+});
+
+describe('C6: an observer failure does not change the tool result', () => {
+  it('observeComplete failing keeps the result, logs, and never calls observeError', async () => {
+    const { MCPToolObserverAdapter } = await import('../../../src/adapters/MCPToolObserverAdapter.js');
+    const observer = {
+      observeStart: vi.fn(() => 'c1'),
+      observeComplete: vi.fn(async () => { throw new Error('sink down'); }),
+      observeError: vi.fn(async () => undefined),
+    };
+    const adapter = new MCPToolObserverAdapter(observer as never);
+    await expect(adapter.wrapToolCall({ name: 't' }, async () => 42)).resolves.toBe(42);
+    expect(observer.observeError).not.toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalled();
+  });
+
+  it('observeError failing keeps the original error', async () => {
+    const { MCPToolObserverAdapter } = await import('../../../src/adapters/MCPToolObserverAdapter.js');
+    const original = new Error('tool failed');
+    const observer = {
+      observeStart: vi.fn(() => 'c1'),
+      observeComplete: vi.fn(async () => undefined),
+      observeError: vi.fn(async () => { throw new Error('sink down'); }),
+    };
+    const adapter = new MCPToolObserverAdapter(observer as never);
+    await expect(adapter.wrapToolCall({ name: 't' }, async () => { throw original; })).rejects.toBe(original);
+  });
+});
+
 describe('S5: unexpected errors carry no internal text', () => {
   const throwing = (err: unknown) =>
     makeToolSet(
