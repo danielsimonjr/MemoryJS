@@ -1169,11 +1169,15 @@ export class ConsolidationPipeline {
           retargeted.map((r) => ({ from: r.from, to: r.to, relationType: r.relationType }))
         );
       }
-      if (deleted.deletedEntities.length > 0) {
-        await storage.appendEntities(structuredClone(deleted.deletedEntities));
-      }
-      if (deleted.deletedRelations.length > 0) {
-        await storage.appendRelations(structuredClone(deleted.deletedRelations));
+      // A name that another writer took meanwhile is not restored: the rollback writer skips the policy, so it
+      // must never overwrite an entity that it did not delete. The relations of such a name stay removed too.
+      const taken = new Set(deleted.deletedEntities.filter(e => storage.getEntityByName(e.name)).map(e => e.name));
+      const entities = deleted.deletedEntities.filter(e => !taken.has(e.name));
+      const relations = deleted.deletedRelations.filter(r => !taken.has(r.from) && !taken.has(r.to));
+      if (entities.length > 0) await storage.appendEntities(structuredClone(entities));
+      if (relations.length > 0) await storage.appendRelations(structuredClone(relations));
+      if (taken.size > 0) {
+        throw new Error(`another writer created ${[...taken].map(n => JSON.stringify(n)).join(', ')} during the merge; not restored`);
       }
     } catch (rollbackError) {
       const detail = rollbackError instanceof Error ? rollbackError.message : String(rollbackError);

@@ -76,6 +76,21 @@ describe.each(['jsonl', 'sqlite'] as const)('rollback after an I/O failure on th
     expect(ctx.storage.getEntityByName('b')?.observations).toEqual(['fact two']);
   });
 
+  it('ConsolidationPipeline.mergeMemories: the rollback never overwrites an entity that another writer created meanwhile', async () => {
+    const ctx = fresh();
+    await ctx.entityManager.createEntities([memory('a', ['fact one']), memory('b', ['fact two']), { name: 'third', entityType: 'note', observations: [] } as Entity]);
+    await ctx.relationManager.createRelations([{ from: 'b', to: 'third', relationType: 'mentions' }]);
+    const raw = ctx.storage as { appendRelations: (r: unknown[]) => Promise<void> };
+    vi.spyOn(raw, 'appendRelations').mockImplementationOnce(async () => {
+      // The merge deleted 'b'; another writer creates a new 'b' before the merge fails.
+      await ctx.storage.appendEntity({ name: 'b', entityType: 'note', observations: ['new b'] } as Entity);
+      throw new Error('disk full');
+    });
+
+    await expect(ctx.agentMemory().consolidationPipeline.mergeMemories(['a', 'b'], 'merge_observations')).rejects.toThrow(/rollback.*"b"|"b".*rollback/s);
+    expect(ctx.storage.getEntityByName('b')?.observations).toEqual(['new b']);
+  });
+
   it('WorkThreadManager: a failed write restores a nested field that the change mutated in place', async () => {
     const ctx = fresh();
     const threads = ctx.agentMemory().workThreadManager;
