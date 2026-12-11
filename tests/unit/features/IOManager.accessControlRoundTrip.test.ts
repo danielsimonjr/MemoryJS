@@ -40,12 +40,80 @@ describe.each(['jsonl', 'sqlite'] as const)('access-control fields through expor
   it.each(['json', 'csv', 'graphml'] as const)('%s: export then import keeps every access-control field', async format => {
     const source = fresh();
     await source.storage.saveGraph({ entities: [restrictedEntity()], relations: [] });
-    const text = source.ioManager.exportGraph(await source.storage.loadGraph(), format);
+    const text = source.ioManager.exportGraph(await source.storage.loadGraph(), format, { includeRestricted: true });
 
     const target = fresh();
     const result = await target.ioManager.importGraph(format, text);
     expect(result.errors).toEqual([]);
     expect(accessOf(target.storage.getEntityByName('Secret'))).toEqual(RESTRICTED);
+  });
+
+  // A reader of a format without access control, and the 5.3 reader of CSV and GraphML, drop each restriction.
+  const DROPPING = ['csv', 'graphml', 'gexf', 'dot', 'markdown', 'mermaid', 'turtle', 'rdf-xml', 'json-ld'] as const;
+  it.each(DROPPING)('%s: an export refuses a restricted entity unless the caller includes it', async format => {
+    const ctx = fresh();
+    const open = { name: 'Open', entityType: 'memory', observations: ['x'], visibility: 'public', agentId: 'a' } as unknown as Entity;
+    await ctx.storage.saveGraph({ entities: [open, restrictedEntity()], relations: [] });
+    const graph = await ctx.storage.loadGraph();
+    expect(() => ctx.ioManager.exportGraph(graph, format)).toThrow(/Secret.*includeRestricted/s);
+    expect(ctx.ioManager.exportGraph(graph, format, { includeRestricted: true })).toContain('Secret');
+    expect(() => ctx.ioManager.exportGraph({ entities: [open], relations: [] }, format)).not.toThrow();
+    await expect(ctx.ioManager.exportGraphWithCompression(graph, format)).rejects.toThrow(/includeRestricted/);
+    await expect(ctx.ioManager.exportGraphWithCompression(graph, format, {
+      streaming: true, outputPath: path.join(tmpDir, `out-${counter++}.${format}`),
+    })).rejects.toThrow(/includeRestricted/);
+  });
+
+  it('json: an export keeps a restricted entity, because each JSON reader keeps or refuses it', async () => {
+    const ctx = fresh();
+    await ctx.storage.saveGraph({ entities: [restrictedEntity()], relations: [] });
+    expect(ctx.ioManager.exportGraph(await ctx.storage.loadGraph(), 'json')).toContain('Secret');
+  });
+
+  it('streamCSV refuses a restricted entity in both CSV forms unless the caller includes it', async () => {
+    const ctx = fresh();
+    const graph = { entities: [restrictedEntity()], relations: [] };
+    for (const importable of [false, true]) {
+      const out = path.join(tmpDir, `stream-${counter++}.csv`);
+      await expect(ctx.streamingExporter(out).streamCSV(graph, { importable })).rejects.toThrow(/includeRestricted/);
+      await ctx.streamingExporter(out).streamCSV(graph, { importable, includeRestricted: true });
+      expect(fs.readFileSync(out, 'utf8')).toContain('Secret');
+    }
+  });
+
+  // Hostile text in every access-control field goes through CSV and GraphML unchanged.
+  it.each(['csv', 'graphml'] as const)('%s: hostile access-control values round-trip unchanged', async format => {
+    const hostile = {
+      agentId: '=cmd|"/c calc"!A1', visibility: 'team',
+      allowedRoles: ['a,b', 'say "hi"', 'line\nbreak', '=SUM(A1)', '+1', '-1', '@x', 'semi;colon', 'back\\slash'],
+      visibleFrom: ISO, visibleUntil: '2027-01-02T03:04:05.000Z',
+    };
+    const source = fresh();
+    await source.storage.saveGraph({
+      entities: [{ name: 'Hostile', entityType: 'memory', observations: ['x'], ...hostile } as unknown as Entity], relations: [],
+    });
+    const text = source.ioManager.exportGraph(await source.storage.loadGraph(), format, { includeRestricted: true });
+    if (format === 'csv') {
+      // The writer guards a formula cell as it guards every other cell.
+      expect(text).not.toMatch(/(^|,)=cmd/m);
+    }
+    const target = fresh();
+    const result = await target.ioManager.importGraph(format, text);
+    expect(result.errors).toEqual([]);
+    expect(accessOf(target.storage.getEntityByName('Hostile'))).toEqual(hostile);
+  });
+
+  it.each([
+    ['visibility', 'everyone'], ['visibleFrom', 'not a date'], ['visibleUntil', '2026-13-45'],
+  ])('csv: an invalid %s fails the import', async (field, value) => {
+    const columns = ['agentId', 'visibility', 'allowedRoles', 'visibleFrom', 'visibleUntil'];
+    const cells = columns.map(c => (c === field ? value : ''));
+    const csv = `# memoryjs-csv v3\n# ENTITIES\nname,entityType,observations,createdAt,lastModified,tags,importance,${columns.join(',')}\n` +
+      `Bad,memory,x,,,,,${cells.join(',')}\n\n# RELATIONS\nfrom,to,relationType,createdAt,lastModified\n`;
+    const ctx = fresh();
+    const outcome = await ctx.ioManager.importGraph('csv', csv).then(r => r.errors.join(' '), (e: Error) => e.message);
+    expect(outcome).toMatch(new RegExp(field));
+    expect(ctx.storage.getEntityByName('Bad')).toBeUndefined();
   });
 
   // A file that an earlier release wrote has no access-control fields.

@@ -8,6 +8,7 @@
 
 import type { Entity, Relation } from '../types/index.js';
 import { escapeCsvCell } from '../utils/entityUtils.js';
+import { ValidationError } from '../utils/errors.js';
 
 /**
  * Version of the CSV and GraphML format that this module writes.
@@ -64,6 +65,71 @@ export function csvEntityRow(entity: Entity): string {
     cell(entity.lastModified), cell(tagsStr), cell(importanceStr),
     ...ACCESS_CONTROL_FIELDS.map(field => cell(accessControlText(entity, field))),
   ].join(',');
+}
+
+/** The visibility levels that `VisibilityResolver` knows. */
+export const VISIBILITY_LEVELS: ReadonlySet<string> = new Set(['private', 'team', 'org', 'shared', 'public']);
+/** A UTC date-time in the one form that `VisibilityResolver` compares as text. */
+const UTC_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$/;
+
+/**
+ * The error text for an access-control value that `VisibilityResolver` cannot read, or `undefined` for a good value.
+ * An unknown visibility or a window date in another form would change who can read the entity.
+ */
+export function accessControlValueError(field: AccessControlField, value: unknown): string | undefined {
+  if (field === 'visibility' && !VISIBILITY_LEVELS.has(String(value))) {
+    return `visibility: '${String(value)}' is not one of ${[...VISIBILITY_LEVELS].join(', ')}`;
+  }
+  if ((field === 'visibleFrom' || field === 'visibleUntil')
+    && (typeof value !== 'string' || !UTC_DATE_TIME.test(value) || Number.isNaN(Date.parse(value)))) {
+    return `${field}: '${String(value)}' is not a UTC date-time such as 2026-01-02T03:04:05.000Z`;
+  }
+  return undefined;
+}
+
+/**
+ * True when an entity is not open to every reader: it has a visibility other than `public`, a role list, a
+ * visibility window, or an owner and no visibility (which `VisibilityResolver` reads as `private`).
+ */
+export function isRestricted(entity: Entity): boolean {
+  const e = entity as unknown as Record<string, unknown>;
+  const roles = e.allowedRoles;
+  if (Array.isArray(roles) && roles.length > 0) return true;
+  if (e.visibleFrom != null || e.visibleUntil != null) return true;
+  if (e.visibility != null) return e.visibility !== 'public';
+  return e.agentId != null;
+}
+
+/** The most entity names that the refusal of a restricted export lists. */
+const MAX_LISTED_NAMES = 10;
+
+/**
+ * Refuse an export of restricted entities (`isRestricted`) into a format whose readers can drop each restriction:
+ * a format with no access-control fields, and CSV or GraphML, which the 5.3 reader imports without the fields.
+ *
+ * @param entities - The entities to export.
+ * @param format - The name of the format, for the error text.
+ * @param includeRestricted - `true` to export the restricted entities all the same.
+ * @throws ValidationError - When an entity is restricted and `includeRestricted` is not `true`; the text names the
+ *   first entities and the option.
+ */
+export function assertExportable(entities: Iterable<Entity>, format: string, includeRestricted: boolean | undefined): void {
+  if (includeRestricted === true) return;
+  const names: string[] = [];
+  let count = 0;
+  for (const entity of entities) {
+    if (!isRestricted(entity)) continue;
+    if (names.length < MAX_LISTED_NAMES) names.push(entity.name);
+    count++;
+  }
+  if (count === 0) return;
+  const more = count > names.length ? ` and ${count - names.length} more` : '';
+  throw new ValidationError(
+    `${count} restricted entit${count === 1 ? 'y' : 'ies'} (${names.map(n => JSON.stringify(n)).join(', ')}${more}) ` +
+      `cannot be exported as ${format}: a reader of the file can drop the restriction. ` +
+      'Pass includeRestricted: true to export them all the same.',
+    names.map(n => `entity: ${n}`),
+  );
 }
 
 /** Text of one access-control field for a CSV cell or a GraphML data element; `undefined` when the field is absent. */

@@ -76,8 +76,8 @@
  *   Front matter of an existing file is not changed. `changedLines` counts the lines that differ.
  * - Skip rules, checked in this order, each entity counted once: `type` (`opts.types` set and not listed),
  *   `notLatest` (`isLatest === false`), `archived` (`lifecycleStatus === 'archived'`), `private`
- *   (`visibility === 'private'`; an absent visibility is NOT skipped, because a plain graph entity is not an
- *   agent memory). Per observation: `invalidObservations` (`validUntil` before `opts.now`, or `validFrom`
+ *   (`isRestricted`: a visibility other than `public`, a role list, a visibility window, or an owner with no
+ *   visibility; a plain graph entity with no access-control field is NOT skipped). Per observation: `invalidObservations` (`validUntil` before `opts.now`, or `validFrom`
  *   after it; `now` defaults to `new Date()`), `secret` (`scanForSecrets` hits the text; the observation is
  *   dropped with a warning and the rest of the entity is exported). An observation that is empty after
  *   normalising or longer than 5000 characters is not written either.
@@ -430,6 +430,23 @@ describe('exportAmr', () => {
     const rep = await exportAmr(list, [], root, { types: ['person'], now: NOW });
     expect(rep.skipped).toEqual({ type: 1, notLatest: 1, archived: 1, private: 1, invalidObservations: 2, secret: 1 });
     expect(rep.files.map((f) => f.path)).toEqual(expect.arrayContaining(['keep.md', 'no-visibility.md']));
+  });
+
+  it('skips every entity that is not open to every reader, as a private one', async () => {
+    const { root } = memRepo();
+    const restricted = [
+      { visibility: 'team' }, { visibility: 'org' }, { visibility: 'shared' }, { agentId: 'owner' },
+      { visibility: 'public', allowedRoles: ['admin'] }, { visibility: 'public', visibleFrom: '2026-01-01T00:00:00Z' },
+      { visibility: 'public', visibleUntil: '2030-01-01T00:00:00Z' },
+    ];
+    const list = [
+      ...restricted.map((fields, i) => ent({ name: `r${i}`, entityType: 'person', ...fields } as Partial<Entity> & { name: string })),
+      ent({ name: 'open', entityType: 'person', visibility: 'public', agentId: 'owner' } as Partial<Entity> & { name: string }),
+    ];
+    const rep = await exportAmr(list, [], root, { now: NOW });
+    expect(rep.skipped.private).toBe(restricted.length);
+    expect(rep.files.map((f) => f.path)).toContain('open.md');
+    expect(rep.files.map((f) => f.path).filter(p => /^r\d\.md$/.test(p))).toEqual([]);
   });
 
   it('drops a meta value that cannot be encoded, with a warning, and never throws', async () => {

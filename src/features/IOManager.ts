@@ -25,7 +25,7 @@ import { contradictsFireCap, FIRE_COUNT_CAP_MESSAGE, FIRE_COUNT_CAP_PATH } from 
 import {
   ACCESS_CONTROL_FIELDS, ACCESS_CONTROL_LIST_FIELDS, ACCESS_CONTROL_VERSION, CSV_ENTITY_HEADER, CSV_ENTITY_HEADER_V2,
   CSV_FORMAT_MARKER, CSV_FORMAT_MARKER_PATTERN, CSV_RELATION_HEADER, FORMAT_VERSION, GRAPHML_FORMAT_KEY,
-  GRAPHML_FORMAT_NAME, LIST_ESCAPE_VERSION, accessControlText, newerFormatWarning, type AccessControlField,
+  GRAPHML_FORMAT_NAME, LIST_ESCAPE_VERSION, accessControlText, accessControlValueError, assertExportable, newerFormatWarning, type AccessControlField,
   csvEntityRow, csvRelationRow, joinList, splitList, splitListLegacy,
 } from './csvFormat.js';
 import { mdCode, mdText } from './markdownText.js';
@@ -37,6 +37,11 @@ export type { ImportConflict, ImportReport, PublishResult } from '../agent/skill
 
 /** Opt-in PII redaction for export and backup surfaces; the live graph is never mutated. */
 export interface PiiRedactionOption { redactPii?: boolean }
+/**
+ * `includeRestricted: true` lets an export write restricted entities (`isRestricted`) into a format whose readers can
+ * drop the restriction: every format except `json`.
+ */
+export interface RestrictedExportOption { includeRestricted?: boolean }
 
 /** Output formats that the export operations support. */
 export type ExportFormat =
@@ -411,6 +416,8 @@ function addAccessControl(
     const raw = text(field);
     if (raw === undefined || raw === '') continue;
     const value = ACCESS_CONTROL_LIST_FIELDS.has(field) ? list(raw) : raw;
+    const invalid = accessControlValueError(field, value);
+    if (invalid) throw new Error(`Invalid ${format} entity ${position}: ${invalid}`);
     const checked = STORED_FIELD_SCHEMAS[field]?.safeParse(value);
     if (checked && !checked.success) {
       throw new Error(`Invalid ${format} entity ${position}: ${field}: ${formatZodErrors(checked.error).join('; ')}`);
@@ -771,7 +778,8 @@ export class IOManager {
    * (`gexf`, `dot`, `markdown`, `mermaid`, `turtle`, `rdf-xml`, `json-ld`) do not carry access control: an export
    * in one of them shows every exported entity to each reader of the file.
    */
-  exportGraph(graph: ReadonlyKnowledgeGraph, format: ExportFormat, options?: PiiRedactionOption): string {
+  exportGraph(graph: ReadonlyKnowledgeGraph, format: ExportFormat, options?: PiiRedactionOption & RestrictedExportOption): string {
+    if (format !== 'json') assertExportable(graph.entities, format, options?.includeRestricted);
     if (options?.redactPii) graph = DEFAULT_EXPORT_REDACTOR.redactGraph(graph);
     switch (format) {
       case 'json': return this.exportAsJson(graph);
@@ -924,15 +932,15 @@ export class IOManager {
   async exportGraphWithCompression(
     graph: ReadonlyKnowledgeGraph,
     format: ExportFormat,
-    options?: ExportOptions & PiiRedactionOption
+    options?: ExportOptions & PiiRedactionOption & RestrictedExportOption
   ): Promise<ExportResult> {
     const wantsStream = options?.streaming ||
       (options?.outputPath && graph.entities.length >= STREAMING_CONFIG.STREAMING_THRESHOLD);
     if (wantsStream && options?.outputPath) {
-      return this.streamExport(format, graph, options as ExportOptions & PiiRedactionOption & { outputPath: string });
+      return this.streamExport(format, graph, options as ExportOptions & PiiRedactionOption & RestrictedExportOption & { outputPath: string });
     }
 
-    const text = this.exportGraph(graph, format, { redactPii: options?.redactPii });
+    const text = this.exportGraph(graph, format, { redactPii: options?.redactPii, includeRestricted: options?.includeRestricted });
     const rawSize = Buffer.byteLength(text, 'utf-8');
     const wantsBrotli = options?.compress === true ||
       (options?.compress !== false && rawSize > COMPRESSION_CONFIG.AUTO_COMPRESS_EXPORT_SIZE);
@@ -960,15 +968,15 @@ export class IOManager {
   private async streamExport(
     format: ExportFormat,
     graph: ReadonlyKnowledgeGraph,
-    options: ExportOptions & PiiRedactionOption & { outputPath: string }
+    options: ExportOptions & PiiRedactionOption & RestrictedExportOption & { outputPath: string }
   ): Promise<ExportResult> {
     const path = validateFilePath(options.outputPath, undefined, false);
     const exporter = new StreamingExporter(path);
-    const { redactPii } = options;
+    const { redactPii, includeRestricted } = options;
 
     const stats = format === 'json' ? await exporter.streamJSONL(graph, { redactPii })
-      : format === 'csv' ? await exporter.streamCSV(graph, { redactPii, importable: true })
-      : await writeWhole(path, this.exportGraph(graph, format, { redactPii }), graph);
+      : format === 'csv' ? await exporter.streamCSV(graph, { redactPii, importable: true, includeRestricted })
+      : await writeWhole(path, this.exportGraph(graph, format, { redactPii, includeRestricted }), graph);
 
     return {
       format,

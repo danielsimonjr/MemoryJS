@@ -54,13 +54,15 @@ export function registerIOCommands(program: Command): void {
         .choices([...EXPORT_FORMATS])
         .default('json')
     )
+    .option('--include-restricted', 'Also export restricted entities into a format whose readers can drop the restriction')
     .action(runAction(program, async (ctx, _options, logger, file: string, opts: Record<string, unknown>) => {
       // CLI path is user-explicit; ".." defense-in-depth still runs.
       const resolvedPath = validateFilePath(resolve(file), undefined, false);
       const graph = await ctx.storage.loadGraph();
       const data = ctx.ioManager.exportGraph(
         graph,
-        opts.format as typeof EXPORT_FORMATS[number]
+        opts.format as typeof EXPORT_FORMATS[number],
+        { includeRestricted: opts.includeRestricted === true },
       );
 
       writeFileSync(resolvedPath, data, 'utf-8');
