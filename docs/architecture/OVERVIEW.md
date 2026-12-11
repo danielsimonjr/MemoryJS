@@ -281,9 +281,9 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1208 | repo-tools map |
-| totalLinesOfCode | 341499 | repo-tools map |
-| totalExports | 4549 | repo-tools map |
+| totalSourceFiles | 1210 | repo-tools map |
+| totalLinesOfCode | 341711 | repo-tools map |
+| totalExports | 4554 | repo-tools map |
 | totalTypeOnlyImports | 1400 | repo-tools map |
 | totalModules | 7 | repo-tools map |
 | entryRoots | 13 | repo-tools map |
@@ -299,7 +299,7 @@ The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. 
 - Exports in `src/`: 2,030 (1,336 re-exports).
 - Classes 233, interfaces 620, functions 322, type guards 30, enums 4, constants 123.
 - Type-only imports in `src/`: 476.
-- Circular dependencies in `src/`: 0 runtime, 8 type-only.
+- Circular dependencies in `src/`: 0 runtime, 9 type-only (one per strongly connected component).
 - Files per module: adapters 7, agent 105, cli 31, core 25, features 18, entry 1, search 51, security 5, root 1, types 12, utils 35, workers 1.
 - Seeded entry roots in `src/`: `src/cli/index.ts`, `src/index.ts`, `src/sqlite.ts`, `src/workers/levenshteinWorker.ts`.
 - Test files: 374. Source files with a direct-import test: 281 of 292 (96.2%).

@@ -47,6 +47,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
 import yaml from 'js-yaml';
 import { basename, dirname, join, relative } from 'path';
+import { findCycleComponents, type CycleComponent } from './cycles.ts';
 
 /**
  * Banner prepended to every generated Markdown report in docs/architecture/.
@@ -1483,10 +1484,16 @@ function resolveWorkspaceSource(
   return undefined;
 }
 
+/**
+ * The circular dependencies of the source tree, one entry for each strongly connected component. Each list holds
+ * one shortest representative cycle per component; the `*Components` lists hold the sorted members.
+ */
 interface CircularDependencyResult {
   all: string[][];
-  runtime: string[][]; // Non-type-only cycles (real runtime issues)
-  typeOnly: string[][]; // Type-only cycles (safe, no runtime impact)
+  runtime: string[][]; // Components of the runtime import graph (real runtime issues)
+  typeOnly: string[][]; // Components that need a type-only import (safe, no runtime impact)
+  runtimeComponents: CycleComponent[];
+  typeOnlyComponents: CycleComponent[];
 }
 
 /**
@@ -1516,60 +1523,25 @@ function detectCircularDependencies(files: ParsedFile[]): CircularDependencyResu
     allGraph.set(file.path, allDeps);
   }
 
-  function findCycles(graph: Map<string, string[]>): string[][] {
-    const cycles: string[][] = [];
-    const visited = new Set<string>();
-    const inStack = new Set<string>();
-
-    function dfs(node: string, path: string[]): void {
-      if (inStack.has(node)) {
-        const cycleStart = path.indexOf(node);
-        if (cycleStart !== -1) {
-          const cycle = path.slice(cycleStart);
-          cycle.push(node);
-          const cycleKey = [...cycle].sort().join('->');
-          if (!cycles.some((c) => [...c].sort().join('->') === cycleKey)) {
-            cycles.push(cycle);
-          }
-        }
-        return;
-      }
-
-      if (visited.has(node)) return;
-
-      visited.add(node);
-      inStack.add(node);
-      path.push(node);
-
-      const neighbors = graph.get(node) || [];
-      for (const neighbor of neighbors) {
-        dfs(neighbor, path);
-      }
-
-      path.pop();
-      inStack.delete(node);
-    }
-
-    for (const node of graph.keys()) {
-      if (!visited.has(node)) {
-        dfs(node, []);
-      }
-    }
-
-    return cycles;
-  }
-
-  const allCycles = findCycles(allGraph);
-  const runtimeCycles = findCycles(runtimeGraph);
-
-  const runtimeCycleKeys = new Set(runtimeCycles.map((c) => [...c].sort().join('->')));
-  const typeOnlyCycles = allCycles.filter((c) => !runtimeCycleKeys.has([...c].sort().join('->')));
+  const allComponents = findCycleComponents(allGraph);
+  const runtimeComponents = findCycleComponents(runtimeGraph);
+  // A component of the full graph that is also a component of the runtime graph is a runtime cycle; every other
+  // component needs a type-only import to close.
+  const runtimeKeys = new Set(runtimeComponents.map((c) => c.members.join('\n')));
+  const typeOnlyComponents = allComponents.filter((c) => !runtimeKeys.has(c.members.join('\n')));
 
   return {
-    all: allCycles,
-    runtime: runtimeCycles,
-    typeOnly: typeOnlyCycles,
+    all: allComponents.map((c) => c.cycle),
+    runtime: runtimeComponents.map((c) => c.cycle),
+    typeOnly: typeOnlyComponents.map((c) => c.cycle),
+    runtimeComponents,
+    typeOnlyComponents,
   };
+}
+
+/** One Markdown list item for a cycle component: its size, its sorted members and its shortest cycle. */
+function formatComponent(component: CycleComponent): string {
+  return `- ${component.members.length} files: ${component.members.join(', ')}. Shortest cycle: ${component.cycle.join(' -> ')}`;
 }
 
 interface PublicSurface {
@@ -2219,7 +2191,7 @@ function generateMarkdown(
   if (circularDeps.all.length === 0) {
     lines.push('**No circular dependencies detected.**');
   } else {
-    lines.push(`**${circularDeps.all.length} circular dependencies detected:**`);
+    lines.push(`**${circularDeps.all.length} circular dependencies detected** (one per strongly connected component):`);
     lines.push('');
     lines.push(`- **Runtime cycles**: ${circularDeps.runtime.length} (require attention)`);
     lines.push(`- **Type-only cycles**: ${circularDeps.typeOnly.length} (safe, no runtime impact)`);
@@ -2228,28 +2200,18 @@ function generateMarkdown(
     if (circularDeps.runtime.length > 0) {
       lines.push('### Runtime Circular Dependencies');
       lines.push('');
-      lines.push('These cycles involve runtime imports and may cause issues:');
+      lines.push('These components involve runtime imports and may cause issues:');
       lines.push('');
-      for (const cycle of circularDeps.runtime.slice(0, 10)) {
-        lines.push(`- ${cycle.join(' -> ')}`);
-      }
-      if (circularDeps.runtime.length > 10) {
-        lines.push(`- ... and ${circularDeps.runtime.length - 10} more`);
-      }
+      for (const component of circularDeps.runtimeComponents) lines.push(formatComponent(component));
       lines.push('');
     }
 
     if (circularDeps.typeOnly.length > 0) {
       lines.push('### Type-Only Circular Dependencies');
       lines.push('');
-      lines.push('These cycles only involve type imports and are safe (erased at runtime):');
+      lines.push('These components close only through type imports and are safe (erased at runtime):');
       lines.push('');
-      for (const cycle of circularDeps.typeOnly.slice(0, 10)) {
-        lines.push(`- ${cycle.join(' -> ')}`);
-      }
-      if (circularDeps.typeOnly.length > 10) {
-        lines.push(`- ... and ${circularDeps.typeOnly.length - 10} more`);
-      }
+      for (const component of circularDeps.typeOnlyComponents) lines.push(formatComponent(component));
       lines.push('');
     }
   }

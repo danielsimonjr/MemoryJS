@@ -4512,7 +4512,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/logger.js` | `logger` | Import |
 | `./storageCache.js` | `deleteNamesFromSnapshot` | Import |
 | `./storageCapabilities.js` | `appendEntitiesWithFallback, needsLoad` | Import |
-| `./entityCreateChecks.js` | `validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, prepareEntityForCreate` | Import |
+| `./entityCreateChecks.js` | `validateEntitiesForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, assertNoRepeatedNames, prepareEntityForCreate` | Import |
 | `../utils/index.js` | `UpdateEntitySchema, EntityNamesSchema, checkCancellation, createProgressReporter, createProgress` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
 
@@ -4826,7 +4826,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
 | `./persistedEntityFields.js` | `PROSPECTIVE_STATE_FIELDS` | Import |
-| `./entityCreateChecks.js` | `validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, prepareEntityForCreate` | Import |
+| `./entityCreateChecks.js` | `validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, assertNoRepeatedNames, prepareEntityForCreate, repeatedNameMessage` | Import |
 | `./EntityManager.js` | `preflightGovernanceUpdate, fireGovernanceAudits, GovernanceAuditEvent, GovernanceHooks` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError` | Import |
 | `../features/IOManager.js` | `IOManager` | Import |
@@ -5179,7 +5179,7 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Interfaces: `PrepareEntityOptions`
-- Functions: `validateEntitiesForCreate`, `assertNameNotReserved`, `prepareEntityForCreate`, `assertGraphSizeAllows`, `assertCreateAllowed`, `validateEntityForCreate`, `validateEntityUpdate`, `validateRelationForCreate`
+- Functions: `validateEntitiesForCreate`, `assertNameNotReserved`, `prepareEntityForCreate`, `repeatedNameMessage`, `assertNoRepeatedNames`, `assertGraphSizeAllows`, `assertCreateAllowed`, `validateEntityForCreate`, `validateEntityUpdate`, `validateRelationForCreate`
 
 ---
 
@@ -8071,26 +8071,24 @@ Reachable from a root: **439** of 439 files. Dormant: **0** (0 orphaned, 0 test-
 <a id="circular-dependency-analysis"></a>
 ## Circular Dependency Analysis
 
-**26 circular dependencies detected:**
+**9 circular dependencies detected** (one per strongly connected component):
 
 - **Runtime cycles**: 0 (require attention)
-- **Type-only cycles**: 26 (safe, no runtime impact)
+- **Type-only cycles**: 9 (safe, no runtime impact)
 
 ### Type-Only Circular Dependencies
 
-These cycles only involve type imports and are safe (erased at runtime):
+These components close only through type imports and are safe (erased at runtime):
 
-- src/types/agent-memory.ts -> src/types/skills.ts -> src/types/agent-memory.ts
-- src/types/agent-memory.ts -> src/types/learning.ts -> src/types/agent-memory.ts
-- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/core/GraphStorage.ts
-- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/core/entityCreateChecks.ts -> src/features/GovernanceManager.ts -> src/core/GraphStorage.ts
-- src/core/EntityManager.ts -> src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/core/EntityManager.ts
-- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/core/GraphStorage.ts
-- src/core/EntityManager.ts -> src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/core/EntityManager.ts
-- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/core/RelationManager.ts -> src/core/GraphStorage.ts
-- src/core/EntityManager.ts -> src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/core/RelationManager.ts -> src/core/EntityManager.ts
-- src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/features/IOManager.ts -> src/features/BackupManager.ts -> src/core/GraphStorage.ts
-- ... and 16 more
+- 2 files: src/adapters/ApiKeyAuthMiddleware.ts, src/adapters/RestRouter.ts. Shortest cycle: src/adapters/ApiKeyAuthMiddleware.ts -> src/adapters/RestRouter.ts -> src/adapters/ApiKeyAuthMiddleware.ts
+- 7 files: src/agent/ConsolidationPipeline.ts, src/agent/ContextWindowManager.ts, src/agent/EntropyFilter.ts, src/agent/ProfileManager.ts, src/agent/SessionManager.ts, src/agent/TrajectoryCompressor.ts, src/agent/WorkingMemoryManager.ts. Shortest cycle: src/agent/ConsolidationPipeline.ts -> src/agent/WorkingMemoryManager.ts -> src/agent/EntropyFilter.ts -> src/agent/ConsolidationPipeline.ts
+- 3 files: src/agent/knowledge/KnowledgeRepository.ts, src/agent/knowledge/ScratchKnowledge.ts, src/agent/knowledge/knowledgeLoad.ts. Shortest cycle: src/agent/knowledge/KnowledgeRepository.ts -> src/agent/knowledge/ScratchKnowledge.ts -> src/agent/knowledge/KnowledgeRepository.ts
+- 3 files: src/agent/learning/LeafLearner.ts, src/agent/learning/LeafRound.ts, src/agent/learning/LeafValidation.ts. Shortest cycle: src/agent/learning/LeafLearner.ts -> src/agent/learning/LeafRound.ts -> src/agent/learning/LeafLearner.ts
+- 4 files: src/agent/learning/RecursiveChildren.ts, src/agent/learning/RecursiveDrive.ts, src/agent/learning/RecursiveLearner.ts, src/agent/learning/RecursiveMerge.ts. Shortest cycle: src/agent/learning/RecursiveChildren.ts -> src/agent/learning/RecursiveLearner.ts -> src/agent/learning/RecursiveChildren.ts
+- 2 files: src/agent/procedural/graph/ProceduralGraphSession.ts, src/agent/procedural/graph/ProceduralGuidance.ts. Shortest cycle: src/agent/procedural/graph/ProceduralGraphSession.ts -> src/agent/procedural/graph/ProceduralGuidance.ts -> src/agent/procedural/graph/ProceduralGraphSession.ts
+- 6 files: src/agent/procedural/graph/backing/IProceduralGraphBacking.ts, src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts, src/agent/procedural/graph/backing/JsonlProceduralGraphBacking.ts, src/agent/procedural/graph/backing/LockedProceduralGraphBacking.ts, src/agent/procedural/graph/backing/ProceduralGraphState.ts, src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts. Shortest cycle: src/agent/procedural/graph/backing/IProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts -> src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
+- 10 files: src/agent/skills/SkillManager.ts, src/agent/skills/SkillPublisher.ts, src/core/EntityManager.ts, src/core/GraphStorage.ts, src/core/RelationManager.ts, src/core/TransactionManager.ts, src/core/entityCreateChecks.ts, src/features/BackupManager.ts, src/features/GovernanceManager.ts, src/features/IOManager.ts. Shortest cycle: src/core/GraphStorage.ts -> src/core/TransactionManager.ts -> src/core/GraphStorage.ts
+- 3 files: src/types/agent-memory.ts, src/types/learning.ts, src/types/skills.ts. Shortest cycle: src/types/agent-memory.ts -> src/types/learning.ts -> src/types/agent-memory.ts
 
 ---
 
@@ -8317,17 +8315,17 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 439 |
 | Total Modules | 12 |
-| Total Lines of Code | 139909 |
-| Total Exports | 3191 |
+| Total Lines of Code | 139931 |
+| Total Exports | 3193 |
 | Total Re-exports | 1870 |
 | Total Classes | 311 |
 | Total Interfaces | 887 |
-| Total Functions | 774 |
+| Total Functions | 776 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 825 |
 | Runtime Circular Deps | 0 |
-| Type-only Circular Deps | 26 |
+| Type-only Circular Deps | 9 |
 | Entry/Build Roots | 4 |
 | Reachable Files | 439 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |

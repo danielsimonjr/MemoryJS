@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1191
+**Total files**: 1193
 
 ## Disposition counts
 
@@ -20,11 +20,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
 | `test` | 719 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
-| `tool` | 10 | A file under `tools/` — repo meta-tooling. |
+| `tool` | 12 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1191** | |
+| **Total** | **1193** | |
 
 ## Per-area counts
 
@@ -35,7 +35,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `examples` | 15 |
 | `src` | 439 |
 | `tests` | 719 |
-| `tools` | 10 |
+| `tools` | 12 |
 
 ## All files
 
@@ -299,8 +299,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/context/LearningFacade.ts` | src | reachable | 179 |
 | `src/core/context/SearchFacade.ts` | src | reachable | 200 |
 | `src/core/context/StorageInfraFacade.ts` | src | reachable | 169 |
-| `src/core/entityCreateChecks.ts` | src | reachable | 171 |
-| `src/core/EntityManager.ts` | src | reachable | 1548 |
+| `src/core/entityCreateChecks.ts` | src | reachable | 191 |
+| `src/core/EntityManager.ts` | src | reachable | 1549 |
 | `src/core/EntityStateMachine.ts` | src | reachable | 104 |
 | `src/core/governedStorage.ts` | src | reachable | 536 |
 | `src/core/GraphEventEmitter.ts` | src | reachable | 427 |
@@ -325,7 +325,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/storageCache.ts` | src | reachable | 323 |
 | `src/core/storageCapabilities.ts` | src | reachable | 112 |
 | `src/core/StorageFactory.ts` | src | reachable | 158 |
-| `src/core/TransactionManager.ts` | src | reachable | 885 |
+| `src/core/TransactionManager.ts` | src | reachable | 886 |
 | `src/core/TransitionLedger.ts` | src | reachable | 467 |
 | `src/features/amr/AmrCodec.ts` | src | reachable | 556 |
 | `src/features/amr/AmrFrontMatter.ts` | src | reachable | 156 |
@@ -853,7 +853,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/context/ManagerContext.newMembers.test.ts` | tests | test | 36 |
 | `tests/unit/core/context/SearchFacade.test.ts` | tests | test | 118 |
 | `tests/unit/core/context/StorageInfraFacade.test.ts` | tests | test | 184 |
-| `tests/unit/core/create-parity.test.ts` | tests | test | 82 |
+| `tests/unit/core/create-parity.test.ts` | tests | test | 131 |
 | `tests/unit/core/entity-id.test.ts` | tests | test | 200 |
 | `tests/unit/core/entity-manager-list-projects.test.ts` | tests | test | 36 |
 | `tests/unit/core/entity-manager-profile-namespace.test.ts` | tests | test | 45 |
@@ -1121,6 +1121,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/security/PiiRedactor.test.ts` | tests | test | 139 |
 | `tests/unit/security/RowLevelFilter.test.ts` | tests | test | 157 |
 | `tests/unit/tools-migrate-rebuild-native.test.ts` | tests | test | 52 |
+| `tests/unit/tools/dependency-cycles.test.ts` | tools | tool | 52 |
 | `tests/unit/tools/observations-to-columns.test.ts` | tools | tool | 780 |
 | `tests/unit/tools/plan-doc-audit.test.ts` | tools | tool | 373 |
 | `tests/unit/tools/segment-jsonl.test.ts` | tools | tool | 411 |
@@ -1224,7 +1225,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/workers/WorkerPool.test.ts` | tests | test | 168 |
 | `tools/chunking-for-files/chunking-for-files.ts` | tools | tool | 1255 |
 | `tools/compress-for-context/compress-for-context.ts` | tools | tool | 1461 |
-| `tools/create-dependency-graph/create-dependency-graph.ts` | tools | tool | 3833 |
+| `tools/create-dependency-graph/create-dependency-graph.ts` | tools | tool | 3795 |
+| `tools/create-dependency-graph/cycles.ts` | tools | tool | 129 |
 | `tools/migrate-from-jsonl-to-sqlite/migrate-from-jsonl-to-sqlite.ts` | tools | tool | 725 |
 | `tools/observations-to-columns/observations-to-columns.ts` | tools | tool | 560 |
 | `tools/plan-doc-audit/audit.ts` | tools | tool | 419 |

@@ -1,12 +1,12 @@
 {
-  "totalFiles": 1191,
+  "totalFiles": 1193,
   "byDisposition": {
     "reachable": 435,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
     "test": 719,
-    "tool": 10,
+    "tool": 12,
     "config": 3,
     "bench": 5,
     "example": 15
@@ -16,7 +16,7 @@
     "examples": 15,
     "src": 439,
     "tests": 719,
-    "tools": 10,
+    "tools": 12,
     "config": 3
   },
   "files": [
@@ -1831,14 +1831,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 171
+      "loc": 191
     },
     {
       "file": "src/core/EntityManager.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1548
+      "loc": 1549
     },
     {
       "file": "src/core/EntityStateMachine.ts",
@@ -2013,7 +2013,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 885
+      "loc": 886
     },
     {
       "file": "src/core/TransitionLedger.ts",
@@ -5709,7 +5709,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 82
+      "loc": 131
     },
     {
       "file": "tests/unit/core/entity-id.test.ts",
@@ -7581,6 +7581,13 @@
       "loc": 52
     },
     {
+      "file": "tests/unit/tools/dependency-cycles.test.ts",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 52
+    },
+    {
       "file": "tests/unit/tools/observations-to-columns.test.ts",
       "package": "(root)",
       "area": "tools",
@@ -8306,7 +8313,14 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 3833
+      "loc": 3795
+    },
+    {
+      "file": "tools/create-dependency-graph/cycles.ts",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 129
     },
     {
       "file": "tools/migrate-from-jsonl-to-sqlite/migrate-from-jsonl-to-sqlite.ts",

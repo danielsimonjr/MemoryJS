@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 439
   totalModules: 12
-  totalExports: 3191
+  totalExports: 3193
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -11938,6 +11938,7 @@ modules:
             - assertNameNotReserved
             - assertCreateAllowed
             - assertGraphSizeAllows
+            - assertNoRepeatedNames
             - prepareEntityForCreate
         - file: ../utils/index.js
           imports:
@@ -12694,7 +12695,9 @@ modules:
             - assertNameNotReserved
             - assertCreateAllowed
             - assertGraphSizeAllows
+            - assertNoRepeatedNames
             - prepareEntityForCreate
+            - repeatedNameMessage
         - file: ./EntityManager.js
           imports:
             - preflightGovernanceUpdate
@@ -13510,6 +13513,8 @@ modules:
         - validateEntitiesForCreate
         - assertNameNotReserved
         - prepareEntityForCreate
+        - repeatedNameMessage
+        - assertNoRepeatedNames
         - assertGraphSizeAllows
         - assertCreateAllowed
         - validateEntityForCreate
@@ -13521,6 +13526,8 @@ modules:
         - validateEntitiesForCreate
         - assertNameNotReserved
         - prepareEntityForCreate
+        - repeatedNameMessage
+        - assertNoRepeatedNames
         - assertGraphSizeAllows
         - assertCreateAllowed
         - validateEntityForCreate
@@ -22451,114 +22458,37 @@ dependencyGraph:
   circularDependencies:
     runtime: []
     typeOnly:
-      - - src/types/agent-memory.ts
-        - src/types/skills.ts
-        - src/types/agent-memory.ts
-      - - src/types/agent-memory.ts
-        - src/types/learning.ts
-        - src/types/agent-memory.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/core/entityCreateChecks.ts
-        - src/features/GovernanceManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/core/EntityManager.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/core/EntityManager.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/core/RelationManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/core/RelationManager.ts
-        - src/core/EntityManager.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/features/BackupManager.ts
-        - src/core/GraphStorage.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/features/BackupManager.ts
-        - src/core/EntityManager.ts
-      - - src/features/IOManager.ts
-        - src/features/BackupManager.ts
-        - src/features/IOManager.ts
-      - - src/core/EntityManager.ts
-        - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/agent/skills/SkillManager.ts
-        - src/core/EntityManager.ts
-      - - src/core/GraphStorage.ts
-        - src/core/TransactionManager.ts
-        - src/features/IOManager.ts
-        - src/agent/skills/SkillManager.ts
-        - src/core/GraphStorage.ts
-      - - src/agent/EntropyFilter.ts
-        - src/agent/ConsolidationPipeline.ts
-        - src/agent/WorkingMemoryManager.ts
-        - src/agent/EntropyFilter.ts
-      - - src/agent/knowledge/KnowledgeRepository.ts
-        - src/agent/knowledge/ScratchKnowledge.ts
-        - src/agent/knowledge/knowledgeLoad.ts
-        - src/agent/knowledge/KnowledgeRepository.ts
-      - - src/agent/knowledge/KnowledgeRepository.ts
-        - src/agent/knowledge/ScratchKnowledge.ts
-        - src/agent/knowledge/KnowledgeRepository.ts
-      - - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/LockedProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-      - - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/LockedProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/ProceduralGraphState.ts
-        - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-      - - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts
-        - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
-      - - src/agent/procedural/graph/ProceduralGraphSession.ts
-        - src/agent/procedural/graph/ProceduralGuidance.ts
-        - src/agent/procedural/graph/ProceduralGraphSession.ts
-      - - src/agent/learning/LeafLearner.ts
-        - src/agent/learning/LeafValidation.ts
-        - src/agent/learning/LeafRound.ts
-        - src/agent/learning/LeafLearner.ts
-      - - src/agent/learning/RecursiveLearner.ts
-        - src/agent/learning/RecursiveDrive.ts
-        - src/agent/learning/RecursiveLearner.ts
-      - - src/agent/learning/RecursiveLearner.ts
-        - src/agent/learning/RecursiveMerge.ts
-        - src/agent/learning/RecursiveLearner.ts
-      - - src/agent/learning/RecursiveLearner.ts
-        - src/agent/learning/RecursiveChildren.ts
-        - src/agent/learning/RecursiveLearner.ts
       - - src/adapters/ApiKeyAuthMiddleware.ts
         - src/adapters/RestRouter.ts
         - src/adapters/ApiKeyAuthMiddleware.ts
-    total: 26
+      - - src/agent/ConsolidationPipeline.ts
+        - src/agent/WorkingMemoryManager.ts
+        - src/agent/EntropyFilter.ts
+        - src/agent/ConsolidationPipeline.ts
+      - - src/agent/knowledge/KnowledgeRepository.ts
+        - src/agent/knowledge/ScratchKnowledge.ts
+        - src/agent/knowledge/KnowledgeRepository.ts
+      - - src/agent/learning/LeafLearner.ts
+        - src/agent/learning/LeafRound.ts
+        - src/agent/learning/LeafLearner.ts
+      - - src/agent/learning/RecursiveChildren.ts
+        - src/agent/learning/RecursiveLearner.ts
+        - src/agent/learning/RecursiveChildren.ts
+      - - src/agent/procedural/graph/ProceduralGraphSession.ts
+        - src/agent/procedural/graph/ProceduralGuidance.ts
+        - src/agent/procedural/graph/ProceduralGraphSession.ts
+      - - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
+        - src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts
+        - src/agent/procedural/graph/backing/IProceduralGraphBacking.ts
+      - - src/core/GraphStorage.ts
+        - src/core/TransactionManager.ts
+        - src/core/GraphStorage.ts
+      - - src/types/agent-memory.ts
+        - src/types/learning.ts
+        - src/types/agent-memory.ts
+    total: 9
     runtimeCount: 0
-    typeOnlyCount: 26
+    typeOnlyCount: 9
   layers:
     - name: Adapters
       files:
@@ -23036,18 +22966,18 @@ reachability:
 statistics:
   totalTypeScriptFiles: 439
   totalModules: 12
-  totalLinesOfCode: 139909
-  totalExports: 3191
+  totalLinesOfCode: 139931
+  totalExports: 3193
   totalClasses: 311
   totalInterfaces: 887
-  totalFunctions: 774
+  totalFunctions: 776
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 230
   totalReExports: 1870
   totalTypeOnlyImports: 825
   runtimeCircularDeps: 0
-  typeOnlyCircularDeps: 26
+  typeOnlyCircularDeps: 9
   entryRoots: 4
   reachableFiles: 439
   dormantFiles: 0
