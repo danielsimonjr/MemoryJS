@@ -448,6 +448,24 @@ describe('ProspectiveMemoryManager', () => {
       expect((stored as ProspectiveEntity).lifecycle.status).toBe('cancelled');
     });
 
+    it('keeps the fire count of a recurring intention that fired before it was cancelled', async () => {
+      const e = await pmm.scheduleOnEvent('recurring', { text: 'go' }, { maxFireCount: 5 });
+      await pmm.onObservation('go once', {});
+      await pmm.onObservation('go twice', {});
+      expect(((await storage.getEntityByName(e.name)) as ProspectiveEntity).lifecycle).toMatchObject({ status: 'pending', fireCount: 2 });
+      expect(await pmm.cancel(e.name)).toBe('cancelled');
+      expect(((await storage.getEntityByName(e.name)) as ProspectiveEntity).lifecycle).toMatchObject({ status: 'cancelled', fireCount: 2 });
+    });
+
+    it('keeps the fire count when cancelOnEvent cancels a recurring intention, and records 0 for one that never fired', async () => {
+      const fired = await pmm.scheduleOnEvent('stops', { text: 'go' }, { cancelOnEvent: { text: 'stop' }, maxFireCount: 5 });
+      const never = await pmm.scheduleOnEvent('never', { text: 'zzz' }, { cancelOnEvent: { text: 'stop' } });
+      await pmm.onObservation('go', {});
+      await pmm.onObservation('stop', {});
+      expect(((await storage.getEntityByName(fired.name)) as ProspectiveEntity).lifecycle).toMatchObject({ status: 'cancelled', fireCount: 1 });
+      expect(((await storage.getEntityByName(never.name)) as ProspectiveEntity).lifecycle).toMatchObject({ status: 'cancelled', fireCount: 0 });
+    });
+
     it('returns "not-found" for a typo / unknown name', async () => {
       const result = await pmm.cancel('does-not-exist');
       expect(result).toBe('not-found');

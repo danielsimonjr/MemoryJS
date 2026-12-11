@@ -209,7 +209,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/procedural/StepSequencer.ts` | src | reachable | 86 |
 | `src/agent/ProfileManager.ts` | src | reachable | 243 |
 | `src/agent/ProjectContextManager.ts` | src | reachable | 332 |
-| `src/agent/ProspectiveMemoryManager.ts` | src | reachable | 687 |
+| `src/agent/ProspectiveMemoryManager.ts` | src | reachable | 688 |
 | `src/agent/rbac/index.ts` | src | reachable | 32 |
 | `src/agent/rbac/PermissionMatrix.ts` | src | reachable | 58 |
 | `src/agent/rbac/RbacMiddleware.ts` | src | reachable | 117 |
@@ -737,7 +737,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/ProjectContextManager.dedupByKey.test.ts` | tests | test | 67 |
 | `tests/unit/agent/ProjectContextManager.test.ts` | tests | test | 255 |
 | `tests/unit/agent/ProspectiveMemoryManager.conditional.test.ts` | tests | test | 314 |
-| `tests/unit/agent/ProspectiveMemoryManager.test.ts` | tests | test | 724 |
+| `tests/unit/agent/ProspectiveMemoryManager.test.ts` | tests | test | 742 |
 | `tests/unit/agent/rbac.test.ts` | tests | test | 315 |
 | `tests/unit/agent/readsOnFreshContext.test.ts` | tests | test | 211 |
 | `tests/unit/agent/reconstruction/CueTagContentGraph.test.ts` | tests | test | 88 |
