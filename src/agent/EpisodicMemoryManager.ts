@@ -58,6 +58,8 @@ export interface CreateEpisodeOptions {
   confidence?: number;
   /** Agent ID */
   agentId?: string;
+  /** SHA-256 content hash, stored with the episode in the same write (`MemoryEngine` dedup). */
+  contentHash?: string;
 }
 
 /**
@@ -156,6 +158,7 @@ export class EpisodicMemoryManager {
       confirmationCount: 0,
       visibility: 'private',
       agentId: options?.agentId,
+      ...(options?.contentHash !== undefined ? { contentHash: options.contentHash } : {}),
     };
 
     // Persist entity

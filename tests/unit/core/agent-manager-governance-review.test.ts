@@ -201,4 +201,20 @@ describe('governed write gate: atomicity and actor integrity', () => {
     expect(entity.visibleUntil).toBe('2030-01-01T00:00:00.000Z');
     (reopened.storage as unknown as { close(): void }).close();
   });
+
+  it.each(['jsonl', 'sqlite'] as const)('MemoryEngine.addTurn stores the turn and its hash in one write (%s)', async (storageType) => {
+    const ctx = new ManagerContext({ storagePath: path.join(tmpDir, `me-${counter++}.${storageType === 'sqlite' ? 'db' : 'jsonl'}`), storageType });
+    ctx.governanceManager.setPolicy({ canUpdate: () => false });
+    const result = await ctx.memoryEngine.addTurn('the user prefers tea', { sessionId: 's1', role: 'user' } as never);
+    const stored = (await ctx.storage.loadGraph()).entities.find(e => e.name === result.entity?.name) as Record<string, unknown>;
+    expect(stored.contentHash).toMatch(/^[0-9a-f]{64}$/);
+    const again = await ctx.memoryEngine.addTurn('the user prefers tea', { sessionId: 's1', role: 'user' } as never);
+    expect(again.duplicateDetected).toBe(true);
+    expect(again.duplicateTier).toBe('exact');
+
+    ctx.governanceManager.setPolicy({ canCreate: () => false });
+    await expect(ctx.memoryEngine.addTurn('another turn', { sessionId: 's1', role: 'user' } as never)).rejects.toBeInstanceOf(GovernanceError);
+    expect((await ctx.storage.loadGraph()).entities).toHaveLength(1);
+    if (storageType === 'sqlite') (ctx.storage as unknown as { close(): void }).close();
+  });
 });
