@@ -101,6 +101,8 @@ export class TransitionLedger {
   /** Detach functions of the live `attachToEmitter` listeners; `close()` calls them. */
   private readonly detachers = new Set<() => void>();
   private closed = false;
+  /** Tail of the chain of file writes, so lines reach the file in the order of the `append` calls. */
+  private writeChain: Promise<void> = Promise.resolve();
   /** True after the events were read from the file. */
   private loaded = false;
 
@@ -139,20 +141,36 @@ export class TransitionLedger {
     this.loadSyncIfCold();
     this.events.push(fullEvent);
 
+    await this.serialized(() => this.writeLine(JSON.stringify(fullEvent) + '\n'));
+
+    return fullEvent;
+  }
+
+  /**
+   * Run one file write after the writes that were queued before it. Two concurrent `fs.appendFile` calls can
+   * land in either order, and a compaction that rewrites the file must not overtake an append.
+   * A failed write does not stop the writes after it.
+   */
+  private serialized(job: () => Promise<void>): Promise<void> {
+    const run = this.writeChain.then(job);
+    this.writeChain = run.catch(() => undefined);
+    return run;
+  }
+
+  /** Append one line to the file. A missing folder is made once, unless the ledger is closed. */
+  private async writeLine(line: string): Promise<void> {
     try {
-      await fs.appendFile(this.filePath, JSON.stringify(fullEvent) + '\n', 'utf-8');
+      await fs.appendFile(this.filePath, line, 'utf-8');
     } catch (error: unknown) {
       // If the directory does not exist, create it and retry. A closed ledger never makes a folder:
       // its owner may have removed the folder on purpose.
       if (!this.closed && error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
         await fs.mkdir(path.dirname(this.filePath), { recursive: true });
-        await fs.appendFile(this.filePath, JSON.stringify(fullEvent) + '\n', 'utf-8');
+        await fs.appendFile(this.filePath, line, 'utf-8');
       } else {
         throw error;
       }
     }
-
-    return fullEvent;
   }
 
   /**
@@ -267,7 +285,7 @@ export class TransitionLedger {
 
     if (removed > 0) {
       const content = this.events.map(e => JSON.stringify(e)).join('\n');
-      await fs.writeFile(this.filePath, content ? content + '\n' : '', 'utf-8');
+      await this.serialized(() => fs.writeFile(this.filePath, content ? content + '\n' : '', 'utf-8'));
     }
 
     return removed;

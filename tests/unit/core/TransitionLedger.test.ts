@@ -338,6 +338,33 @@ describe('TransitionLedger', () => {
       await ledger2.load();
       expect(ledger2.size).toBe(20);
     });
+
+    it('writes the lines in the order of the appends', async () => {
+      const count = 400;
+      const appends = Array.from({ length: count }, (_, i) =>
+        ledger.append({ entityId: `E${String(i).padStart(4, '0')}`, field: 'importance', from: i, to: i + 1 }),
+      );
+      await Promise.all(appends);
+
+      const lines = (await fs.readFile(path.join(tempDir, 'memory.ledger.jsonl'), 'utf-8')).trim().split('\n');
+      const ids = lines.map((line) => (JSON.parse(line) as TransitionEvent).entityId);
+      expect(ids).toEqual(Array.from({ length: count }, (_, i) => `E${String(i).padStart(4, '0')}`));
+    });
+
+    it('one failed append does not stop the appends after it', async () => {
+      const blocked = path.join(tempDir, 'blocked');
+      await fs.writeFile(blocked, 'a file where a folder should be');
+      const broken = new TransitionLedger(path.join(blocked, 'memory.jsonl'));
+
+      const results = await Promise.allSettled([
+        broken.append({ entityId: 'A', field: 'f', from: 1, to: 2 }),
+        broken.append({ entityId: 'B', field: 'f', from: 1, to: 2 }),
+      ]);
+      expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+
+      const after = await ledger.append({ entityId: 'C', field: 'f', from: 1, to: 2 });
+      expect(after.entityId).toBe('C');
+    });
   });
 
   // ==================== attachToEmitter ====================
