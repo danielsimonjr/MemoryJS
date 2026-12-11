@@ -372,6 +372,13 @@ function graphMlField(content: string, id: string, name: string, fallback = ''):
   return decodeXmlEntities(readGraphMlDataValue(content, id) || readGraphMlDataValue(content, name) || fallback);
 }
 
+/** True when the policy allows the write that an import of `imported` makes (nothing for `skip` or `fail`). */
+function dryRunAllowed(hooks: GovernanceHooks, existing: Entity | undefined, imported: Entity, strategy: MergeStrategy): boolean {
+  if (!existing) return !hooks.canCreate || hooks.canCreate(imported);
+  if (strategy !== 'merge' && strategy !== 'replace') return true;
+  return !hooks.canUpdate || hooks.canUpdate(existing, imported);
+}
+
 /**
  * Apply the merge strategy to an entity that already exists in the graph. `merge` unions the observations and
  * the tags and takes the importance; every other field of the existing entity stays, the lifecycle of a prospective
@@ -1462,6 +1469,11 @@ export class IOManager {
     for (const [i, importedEntity] of importedGraph.entities.entries()) {
       checkCancellation(options?.signal, 'importGraph');
       const existing = entitiesByName.get(importedEntity.name);
+      // A dry run asks the policy too, so its counts match a real run; a denial is listed as an error.
+      if (dryRun && hooks && !dryRunAllowed(hooks, existing, importedEntity, mergeStrategy)) {
+        result.errors.push(`Entity "${importedEntity.name}": the governance policy denies the ${existing ? 'update' : 'create'}`);
+        continue;
+      }
       if (existing) {
         mergeEntity(existing, importedEntity, mergeStrategy, dryRun, result);
       } else {

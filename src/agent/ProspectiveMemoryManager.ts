@@ -46,6 +46,9 @@ import { GovernanceError } from '../features/GovernanceManager.js';
 
 // ==================== Configuration ====================
 
+/** The most denied intention names that `lastDeniedByPolicy` keeps. */
+const MAX_LISTED_DENIALS = 100;
+
 /**
  * Callback fired when a prospective intention with `action.kind === 'invoke'`
  * activates. Dependency-injected per D1 so the manager doesn't import
@@ -171,6 +174,15 @@ export class ProspectiveMemoryManager {
    */
   lastDeniedByPolicy: readonly string[] = [];
 
+  /** How many intentions the last sweep left unchanged; `lastDeniedByPolicy` lists at most the first 100 of them. */
+  lastDeniedCount = 0;
+
+  /** Record the denials of one sweep: the count, and the first names up to the list cap. */
+  private recordDenied(denied: readonly string[]): void {
+    this.lastDeniedCount = denied.length;
+    this.lastDeniedByPolicy = denied.slice(0, MAX_LISTED_DENIALS);
+  }
+
   /** Run one write of a sweep; a governance denial adds the name to `denied` and returns `undefined`. */
   private async unlessDenied<T>(name: string, denied: string[], write: () => Promise<T>): Promise<T | undefined> {
     try {
@@ -292,7 +304,7 @@ export class ProspectiveMemoryManager {
       const event = await this.unlessDenied(entity.name, denied, () => this.fire(entity, now));
       if (event) fired.push(event);
     }
-    this.lastDeniedByPolicy = denied;
+    this.recordDenied(denied);
     return fired;
   }
 
@@ -316,7 +328,7 @@ export class ProspectiveMemoryManager {
         if (event) fired.push(event);
       }
     }
-    this.lastDeniedByPolicy = denied;
+    this.recordDenied(denied);
     return fired;
   }
 
@@ -390,7 +402,7 @@ export class ProspectiveMemoryManager {
         if (ok) count++;
       }
     }
-    this.lastDeniedByPolicy = denied;
+    this.recordDenied(denied);
     return count;
   }
 

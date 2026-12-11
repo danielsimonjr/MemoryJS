@@ -92,8 +92,11 @@ describe('importGraph asks the policy with the importer as the actor', () => {
 
   it('a dry run writes nothing', async () => {
     const { ctx } = await setup();
-    await withGovernanceActor('intruder', () =>
-      ctx.ioManager.importGraph('json', file({ name: 'theirs', visibility: 'public' }), 'replace', true)).catch(() => undefined);
+    const result = await withGovernanceActor('intruder', () =>
+      ctx.ioManager.importGraph('json', file({ name: 'theirs', visibility: 'public' }), 'replace', true));
     expect(theirs(ctx).visibility).toBe('private');
+    // The dry run counts as the real run would: the policy denies the update, so nothing counts as updated.
+    expect(result.entitiesUpdated).toBe(0);
+    expect(result.errors.join(' ')).toMatch(/theirs.*denies the update/);
   });
 });

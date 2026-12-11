@@ -50,6 +50,20 @@ describe.each(['jsonl', 'sqlite'] as const)('ProspectiveMemoryManager sweeps und
     expect(pm.lastDeniedByPolicy).toEqual([protectedOne.name]);
   });
 
+  it('a sweep with many protected intentions keeps a bounded list and the full count', async () => {
+    const ctx = fresh();
+    const pm = ctx.prospectiveMemory;
+    const one = await pm.scheduleAt('protected', new Date(Date.now() + 60_000));
+    await ctx.storage.saveGraph({
+      entities: Array.from({ length: 150 }, (_, i) => ({ ...structuredClone(one), name: `${one.name}-${i}` })) as never,
+      relations: [],
+    });
+    ctx.governanceManager.setPolicy({ canUpdate: () => false });
+    await pm.tick(new Date(Date.now() + 120_000));
+    expect(pm.lastDeniedCount).toBe(150);
+    expect(pm.lastDeniedByPolicy).toHaveLength(100);
+  });
+
   it('expireOverdue expires the allowed intentions, skips the protected one and reports it', async () => {
     const ctx = fresh();
     const pm = ctx.prospectiveMemory;
