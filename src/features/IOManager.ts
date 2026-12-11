@@ -218,8 +218,11 @@ const XML_ATTR_WHITESPACE: Record<string, string> = { '\t': '&#9;', '\n': '&#10;
  */
 const escapeXmlAttr = (str: string): string => escapeXml(str).replace(/[\t\n\r]/g, c => XML_ATTR_WHITESPACE[c]);
 
-/** Escape XML element text: as `escapeXml`, and a carriage return becomes a character reference, because an XML parser reads a raw one as a line feed. */
-const escapeXmlText = (str: string | number | undefined | null): string => escapeXml(str).replace(/\r/g, '&#13;');
+/** Write each carriage return of escaped element text as a character reference, because an XML parser reads a raw one as a line feed. */
+const crAsReference = (escaped: string): string => escaped.replace(/\r/g, '&#13;');
+
+/** Escape XML element text: as `escapeXml`, and a carriage return becomes a character reference. */
+const escapeXmlText = (str: string | number | undefined | null): string => crAsReference(escapeXml(str));
 
 /** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`, a number keeps its digits. */
 function escapeXml(str: string | number | undefined | null): string {
@@ -808,7 +811,7 @@ export class IOManager {
    */
   private exportAsRdfXml(graph: ReadonlyKnowledgeGraph): string {
     const xmlEscape = (s: string): string =>
-      xmlLegal(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      crAsReference(xmlLegal(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
     const out = [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<rdf:RDF',

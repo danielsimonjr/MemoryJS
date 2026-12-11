@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1174,
+  "totalFiles": 1175,
   "byDisposition": {
     "reachable": 434,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 703,
+    "test": 704,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 438,
-    "tests": 703,
+    "tests": 704,
     "tools": 10,
     "config": 3
   },
@@ -2160,7 +2160,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1732
+      "loc": 1735
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -6592,6 +6592,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 290
+    },
+    {
+      "file": "tests/unit/features/IOManager.rdfCarriageReturn.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 35
     },
     {
       "file": "tests/unit/features/IOManager.relationProperties.test.ts",
