@@ -84,6 +84,54 @@ describe.each(BACKENDS)('ManagerContext lifetime [$name]', ({ file, type }) => {
     expect(unhandled).toEqual([]);
   });
 
+  it.runIf(type === 'sqlite')('a column-store resync that a full save queued ends before the storage closes', async () => {
+    vi.stubEnv('MEMORY_OBSERVATIONS_COLUMNAR', 'true');
+    const { ctx, dir } = open();
+    void ctx.observationManager;
+    await ctx.entityManager.createEntities([{ name: 'a', entityType: 't', observations: ['x'] }]);
+    await ctx.storage.saveGraph(await ctx.storage.loadGraph());
+    await ctx.closeAsync();
+    // The resync reads the storage: a read after the close would open the database again.
+    expect((ctx.storage as unknown as { db: unknown }).db).toBeNull();
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    expect(existsSync(dir)).toBe(false);
+  });
+
+  it('waits for a dream cycle that is in flight when the close starts', async () => {
+    const { ctx } = open();
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const { DreamEngine } = await import('../../../src/agent/DreamEngine.js');
+    vi.spyOn(DreamEngine.prototype, 'runDreamCycle').mockImplementation(() => held as never);
+    ctx.dreamEngine({ intervalMs: 5 }).start();
+    await settle(2);
+    let resolved = false;
+    const closing = ctx.closeAsync().then(() => (resolved = true));
+    await settle(2);
+    expect(resolved).toBe(false);
+    release();
+    await closing;
+    expect(resolved).toBe(true);
+  });
+
+  it.runIf(type === 'jsonl')('waits for the ledger append that a storage write starts when it ends during the close', async () => {
+    vi.stubEnv('MEMORY_TRANSITION_LEDGER', 'true');
+    const { ctx, dir } = open();
+    const ledger = ctx.transitionLedger!;
+    const append = TransitionLedger.prototype.append;
+    vi.spyOn(TransitionLedger.prototype, 'append').mockImplementation(async function (this: TransitionLedger, ...args) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      return append.apply(this, args);
+    });
+    await ctx.storage.ensureLoaded();
+    const write = ctx.entityManager.createEntities([{ name: 'late', entityType: 't', observations: [] }]);
+    await ctx.closeAsync();
+    // The append started when the write ended, after the first drain of the ledger.
+    expect(ledger.size).toBe(1);
+    expect(existsSync(join(dir, 'memory.ledger.jsonl'))).toBe(true);
+    await write;
+  });
+
   it('closeAsync(): a fire-and-forget agent write requested before the close is on disk', async () => {
     const { ctx, dir } = open();
     ctx.agentMemory().registerAgent('agent_b', { name: 'B', type: 'llm' } as never);
