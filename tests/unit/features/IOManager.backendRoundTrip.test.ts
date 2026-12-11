@@ -13,7 +13,7 @@ const TYPED: Record<string, unknown> = {
   ttl: 60000, confidence: 0.5, validFrom: ISO, validUntil: ISO,
   observationMeta: [{ content: 'o', recordedAt: ISO, sourceRef: 'c-1', meta: { k: ['v'] } }],
   lifecycleStatus: 'published', memoryType: 'episodic', agentId: 'ag', visibility: 'shared', confirmationCount: 3,
-  accessCount: 2, source: { agent: 'x' },
+  accessCount: 2, source: { agent: 'x' }, allowedRoles: ['admin'], visibleFrom: ISO, visibleUntil: ISO,
   trigger: { kind: 'time', at: ISO }, action: { kind: 'inject-context' }, lifecycle: { status: 'pending', fireCount: 0 },
   maxFireCount: 2, cancelOnEvent: { text: 'cancel' }, isWorkingMemory: true, markedForPromotion: false,
   relatedSessionIds: ['s1'], failureCauses: ['c1'], memoryCount: 5, consolidatedCount: 1, decayRate: 0.1,
