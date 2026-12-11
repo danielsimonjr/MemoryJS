@@ -94,11 +94,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/ConflictResolver.ts` | src | reachable | 464 |
 | `src/agent/connectivity.ts` | src | reachable | 66 |
 | `src/agent/ConsolidationPipeline.ts` | src | reachable | 2194 |
-| `src/agent/ConsolidationScheduler.ts` | src | reachable | 244 |
+| `src/agent/ConsolidationScheduler.ts` | src | reachable | 245 |
 | `src/agent/ContextProfileManager.ts` | src | reachable | 301 |
 | `src/agent/ContextWindowManager.ts` | src | reachable | 2005 |
 | `src/agent/DecayEngine.ts` | src | reachable | 830 |
-| `src/agent/DecayScheduler.ts` | src | reachable | 246 |
+| `src/agent/DecayScheduler.ts` | src | reachable | 247 |
 | `src/agent/DecisionManager.ts` | src | reachable | 453 |
 | `src/agent/DistillationPipeline.ts` | src | reachable | 204 |
 | `src/agent/DistillationPolicy.ts` | src | reachable | 339 |
@@ -902,7 +902,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/ManagerContext.learningLoop.facade.test.ts` | tests | test | 73 |
 | `tests/unit/core/ManagerContext.learningLoop.recursive.test.ts` | tests | test | 193 |
 | `tests/unit/core/ManagerContext.learningLoop.test.ts` | tests | test | 209 |
-| `tests/unit/core/ManagerContext.lifetime.test.ts` | tests | test | 287 |
+| `tests/unit/core/ManagerContext.lifetime.test.ts` | tests | test | 305 |
 | `tests/unit/core/ManagerContext.recursa-wiring.test.ts` | tests | test | 199 |
 | `tests/unit/core/ManagerContext.subclass.test.ts` | tests | test | 25 |
 | `tests/unit/core/ManagerContext.test.ts` | tests | test | 1359 |

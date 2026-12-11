@@ -268,6 +268,24 @@ describe('ManagerContext lifetime: background timers', () => {
     await ctx.closeAsync();
   });
 
+  it('the first cycle of start() with a throwing onError is logged, not lost', async () => {
+    const { DecayScheduler } = await import('../../../src/agent/DecayScheduler.js');
+    const { ConsolidationScheduler } = await import('../../../src/agent/ConsolidationScheduler.js');
+    const error = vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const onError = (): never => {
+      throw new Error('onError failed');
+    };
+    const decay = new DecayScheduler({} as never, { decayIntervalMs: 60_000, onError });
+    const consolidation = new ConsolidationScheduler({} as never, {} as never, { consolidationIntervalMs: 60_000, onError } as never);
+    decay.start();
+    consolidation.start();
+    decay.stop();
+    consolidation.stop();
+    await Promise.all([decay.whenIdle(), consolidation.whenIdle(), consolidation['initialCyclePromise']?.catch(() => undefined)]);
+    const failures = error.mock.calls.filter(([msg, e]) => String(msg).includes('tick failed') && (e as Error).message === 'onError failed');
+    expect(failures).toHaveLength(2);
+  });
+
   it('a scheduled tick that rejects is caught: no unhandled rejection', async () => {
     const { beginUnrefInterval, stopUnrefInterval } = await import('../../../src/utils/unrefInterval.js');
     const unhandled: unknown[] = [];

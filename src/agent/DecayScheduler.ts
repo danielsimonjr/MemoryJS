@@ -127,7 +127,8 @@ export class DecayScheduler {
     if (!beginUnrefInterval(this.intervalState, this.config.decayIntervalMs, () => this.runDecayCycle())) {
       return;
     }
-    trackIntervalRun(this.intervalState, this.runDecayCycle());
+    // A throwing onError callback must not become a silent or unhandled failure.
+    trackIntervalRun(this.intervalState, this.runDecayCycle().catch((error: unknown) => logger.error('Scheduled interval tick failed:', error)));
   }
 
   /**

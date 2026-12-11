@@ -396,7 +396,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 244
+      "loc": 245
     },
     {
       "file": "src/agent/ContextProfileManager.ts",
@@ -424,7 +424,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 246
+      "loc": 247
     },
     {
       "file": "src/agent/DecisionManager.ts",
@@ -6052,7 +6052,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 287
+      "loc": 305
     },
     {
       "file": "tests/unit/core/ManagerContext.recursa-wiring.test.ts",

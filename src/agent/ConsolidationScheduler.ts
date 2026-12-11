@@ -133,7 +133,8 @@ export class ConsolidationScheduler extends EventEmitter {
       return;
     }
     this.initialCyclePromise = this.runConsolidationCycle();
-    trackIntervalRun(this.intervalState, this.initialCyclePromise);
+    // A throwing onError callback must not become a silent or unhandled failure.
+    trackIntervalRun(this.intervalState, this.initialCyclePromise.catch((error: unknown) => logger.error('Scheduled interval tick failed:', error)));
   }
 
   /**

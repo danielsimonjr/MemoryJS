@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ManagerContext.closeAsync({ timeoutMs? })` closes the context and returns one promise. The promise settles after the background work that the context started: the fire-and-forget writes of the agent memory managers (also those of a replaced manager that was still busy), the scheduled cycles that started before the call, the storage writes that were called before the call, the disposal of owned procedural graphs, the observation column-store mirror writes, the governance audit appends and the transition ledger appends. Then the storage closes. The promise never rejects, and every call returns the same promise. The wait has a bound: `timeoutMs`, else `MEMORY_CLOSE_TIMEOUT_MS`, else 30 000 ms. At the bound the close logs each pending writer by name, closes the storage and resolves. A call after the close behaves as after `close()`. The README section "Lifetime of a context" states the rule.
 - `GraphStorage.close()` waits for the writes that were called before it. It refuses nothing.
 - `TransitionLedger.flush()` waits for the appends that `attachToEmitter` listeners started. `ManagerContext.flushAudits()` waits for the ledger appends as well as the audit appends.
-- `whenIdle()` on `DecayScheduler`, `ConsolidationScheduler` and `DreamEngine` waits for the scheduled cycles that started. `AgentMemoryManager.whenIdle()` also waits for the cycles of its decay scheduler and dream engine.
+- `whenIdle()` on `DecayScheduler`, `ConsolidationScheduler` and `DreamEngine` waits for the scheduled cycles that started.
 - `GitRunnerConfig.spawn` and `GitRunnerConfig.killAttempts` (experimental AMR): the function that starts a git child (tests pass a fake), and the number of kills after a timeout (default 3).
 - `MEMORYJS_LATE_WRITE_PROBE=<ms>` is an opt-in test mode (`tests/setup/lateWriteProbe.ts`). It delays every async write into the temp folder of the run by that many milliseconds and fails a test file whose write starts after the test removed its folder. The error holds the operation, the path, the test name and a stack.
 
@@ -20,14 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `close()` and `closeAsync()` stop the decay and consolidation schedulers and the dream engines that run when the call starts, also those of a replaced agent memory manager or dream engine. A scheduler or engine that starts after the call keeps running.
 - A replaced agent memory manager is released as soon as it has no pending write and no running timer.
-- **Experimental AMR:** `GitRunner.run` settles after a timeout only once the child has exited. It kills the child up to `killAttempts` times, each followed by `killGraceMs`. A child that is still alive gives the error code `timeout-alive`. `writeAmrFile`, `writeAmrFiles` and `commitAmrEdits` then return the reason `git-alive` without a restore or an unstage, because that git can still commit.
+- `AgentMemoryManager.whenIdle()` also waits for the cycles of its decay scheduler and dream engine that started.
+- **Experimental AMR:** `GitRunner.run` settles after a timeout only once the child has exited. It kills the child up to `killAttempts` times, each followed by `killGraceMs`. A child that is still alive gives the error code `timeout-alive`. `writeAmrFile`, `writeAmrFiles` and `commitAmrEdits` then return the reason `git-alive` without a restore or an unstage, because that git can still commit. Before, the runner rejected after one grace period while the child could still commit, and the restore raced it.
 - A ledger append that fails in a `ManagerContext` is logged with `logger.warn`, and the event leaves the memory of the ledger, so memory and disk agree.
 
 ### Fixed
 
 - `TransitionLedger` writes its lines in the order of the `append` calls. Concurrent `fs.appendFile` calls reached the file in any order, and `compact()` could overtake an append. All file writes now go through one chain, and a failed write does not stop the writes after it.
-- A scheduled tick of `DecayScheduler`, `ConsolidationScheduler` or `DreamEngine` that throws is logged. It was an unhandled rejection.
-- `GitRunner` rejected a timed-out call after one grace period while the child could still commit, and the restore raced it.
+- A scheduled tick of `DecayScheduler`, `ConsolidationScheduler` or `DreamEngine` that throws, also the first cycle of `start()`, is logged. It was an unhandled rejection.
 - Test gate: each run writes into its own temp folder (`TMPDIR`, `TEMP` and `TMP` point at it), so a second run on the same machine cannot add an entry to the first run. The gate lists every entry that remains and names the test file that most likely made each one. `makeTempDir` puts the test file name into the folder name. Setup removes only the run folders of dead processes. `MEMORYJS_TEMP_LEAK_PREFIXES` is gone; `MEMORYJS_TEMP_LEAK_IGNORE` lists name prefixes to skip.
 - Tests await `ctx.closeAsync()` before they remove a folder, and wait with `flushAudits()` or `flush()` in place of a fixed sleep. The examples and the baseline benchmark await `ctx.closeAsync()`.
 
