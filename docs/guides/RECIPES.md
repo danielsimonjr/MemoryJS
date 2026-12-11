@@ -753,8 +753,24 @@ The result is an `ImportResult` with `entitiesAdded`, `entitiesSkipped`,
 `entitiesUpdated`, `relationsAdded`, `relationsSkipped`, `errors` and `warnings`.
 A warning (an ignored field, a repeated header row) does not block the import. Import
 formats are `json`, `csv` and `graphml`. The CSV and GraphML exports start with a
-format marker (`# memoryjs-csv v2`, the GraphML key `memoryjs_format`); the importer
+format marker (`# memoryjs-csv v3`, the GraphML key `memoryjs_format`); the importer
 undoes the list escapes only in a file with the marker.
+
+| Format version | CSV and GraphML content | Reader |
+|---|---|---|
+| 1 (no marker) | The seven core columns or keys `d0` to `d5` | Every release |
+| 2 | Escaped lists and guarded formula cells | This release reads it as before |
+| 3 | Version 2, then `agentId`, `visibility`, `allowedRoles`, `visibleFrom`, `visibleUntil` (CSV columns 8 to 12, GraphML keys `d6` to `d10`) | Release 5.3.1 reads the file and drops the five fields without an error |
+
+Downgrade rule. A reader that does not know version 3 drops each restriction. So every
+export format except `json` refuses an entity that is not open to every reader
+(`isRestricted`: a visibility other than `public`, a role list, a visibility window, or an
+owner with no visibility) with a `ValidationError`. Pass `{ includeRestricted: true }` to
+`exportGraph`, `exportGraphWithCompression` or `streamCSV` (CLI: `--include-restricted`)
+only when each reader of the file is a version 3 reader or may read every entity. A JSON
+export keeps the fields; the 5.3.1 JSON reader refuses such an entity with an error. The
+CSV and GraphML readers refuse a `visibility` outside the five levels and a window date
+that is not a UTC date-time.
 
 ### Backup and restore
 

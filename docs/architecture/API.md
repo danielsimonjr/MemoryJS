@@ -2071,8 +2071,11 @@ The agent-side managers that `ManagerContext` builds write through a governed vi
 - A relation write asks `canUpdate` for each existing endpoint, as `RelationManager` does. A `saveGraph` asks the policy for each changed entity.
 - `deleteEntities` also removes the relations of each deleted entity. It asks `canUpdate` for each other endpoint that stays. A denial refuses the whole delete, so no dangling relation remains.
 - `transaction()` on the view (JSONL storage) returns a `BatchTransaction` over the view, so the batch save is governed.
+- The entities that `updateEntities` and `renameEntity` return, the entity and relation of an event that a listener of `view.events` gets, and the entity that each policy hook gets are frozen copies.
+- `importGraph` asks the policy with the caller of `withGovernanceActor` as the actor.
+- Every export format except `json` refuses a restricted entity unless the caller passes `includeRestricted: true`. AMR export skips a restricted entity. See the format-version table in `docs/guides/RECIPES.md`.
 - The readers of the view (`loadGraph`, `cachedGraph`, `getEntityByName`, `getEntitiesByType`, `getRelationsFrom`, `getRelationsTo`, `getRelationsFor`, `getRelationsInGraphOrder`, `getEntitiesByContentHash`, `getSessionEntities`) return frozen copies, never a live object of the storage cache. A caller cannot change the cache in place and then save a graph that the gate compares against the same cache.
-- A rollback of `ConsolidationPipeline.mergeMemories` after an I/O failure writes through `asRollbackWriter`. The policy is not asked again, because the rollback puts back what the same merge removed. The audit actor is `system:ConsolidationPipeline:rollback`.
+- A rollback of `ConsolidationPipeline.mergeMemories` after an I/O failure writes through `asRollbackWriter`. The policy is not asked again, because the rollback puts back what the same merge removed. The audit actor is `system:ConsolidationPipeline:rollback`. The rollback restores only a survivor field that still holds the value that the merge wrote.
 - The view reads the hooks of the context on every write. A later `setPolicy()` applies to managers that exist already.
 - A denial throws `GovernanceError` before the write. A batch write checks every item first.
 - The policy gets a `GovernanceWriteContext` as its last argument:
