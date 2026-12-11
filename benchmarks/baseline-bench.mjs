@@ -132,8 +132,8 @@ async function workload() {
       },
     };
   } finally {
-    ctx.close();
-    // close() detaches async disposal; on Windows an open handle can make removal throw.
+    await ctx.close();
+    // On Windows an open handle can make removal throw.
     // A cleanup failure must not replace the measurements.
     try {
       rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

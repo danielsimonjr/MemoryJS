@@ -114,7 +114,8 @@ const observations = await ctx.observationManager.getObservationsFor('Node.js');
 
 Full example: [`examples/01-quick-start.ts`](examples/01-quick-start.ts)
 
-`ctx.close()` releases the storage handles and is idempotent.
+`await ctx.close()` releases the storage handles, waits for the background writes of the context (audit, ledger,
+agent memory and column-store writes), and is idempotent. After it settles, a write to the JSONL storage throws.
 
 ## Core Concepts
 

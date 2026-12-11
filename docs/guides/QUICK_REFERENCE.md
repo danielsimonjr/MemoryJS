@@ -11,7 +11,7 @@ Requirements: Node.js 22.16.0 or later at runtime; Bun 1.4.2 or later for develo
 
 - `new ManagerContext('./memory.jsonl')` (JSONL, default) or `new ManagerContext({ storagePath, storageType: 'sqlite' })`.
 - Subpaths: `/sqlite`, `/core`, `/search`, `/agent`, `/features`, `/utils`, `/types`, `/adapters`, `/security`.
-- `ctx.close()` releases handles and is idempotent.
+- `await ctx.close()` releases handles, waits for the background writes of the context, and is idempotent. After it settles, a write to the JSONL storage throws.
 
 ## Entities, Relations and Observations
 
