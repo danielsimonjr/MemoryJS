@@ -71,7 +71,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       learnStopped: out.learn?.stoppedBecause ?? null,
     };
   } finally {
-    ctx.close();
+    await ctx.close();
   }
 }
 

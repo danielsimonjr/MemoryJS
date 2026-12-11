@@ -47,7 +47,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       headVersion: stats?.headVersion ?? 0,
     };
   } finally {
-    ctx.close();
+    await ctx.close();
   }
 }
 

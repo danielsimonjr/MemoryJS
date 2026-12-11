@@ -88,7 +88,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       graphRedacted: !cleanGraph.entities[0].observations[0].includes('jane@example.com'),
     };
   } finally {
-    ctx.close();
+    await ctx.close();
     if (previous === undefined) delete process.env.MEMORY_GOVERNANCE_ENABLED;
     else process.env.MEMORY_GOVERNANCE_ENABLED = previous;
   }

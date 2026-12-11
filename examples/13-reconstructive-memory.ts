@@ -48,7 +48,7 @@ export async function main(storagePath: string): Promise<Record<string, unknown>
       persisted: memory.lastPersistResult !== undefined,
     };
   } finally {
-    ctx.close();
+    await ctx.close();
   }
 }
 

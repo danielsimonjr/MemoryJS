@@ -16,12 +16,18 @@ describe('agent-side managers obey the governance policy', () => {
   let tmpDir: string;
   let counter = 0;
   let savedFlag: string | undefined;
-  const fresh = (): ManagerContext => new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+  const contexts: ManagerContext[] = [];
+  const fresh = (): ManagerContext => {
+    const ctx = new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+    contexts.push(ctx);
+    return ctx;
+  };
 
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-agent-gov-'));
   });
-  afterAll(() => {
+  afterAll(async () => {
+    for (const ctx of contexts) await ctx.close();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   beforeEach(() => {

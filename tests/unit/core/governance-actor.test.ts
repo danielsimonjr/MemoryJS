@@ -13,14 +13,20 @@ describe('governed write gate: caller actor integrity', () => {
   let tmpDir: string;
   let counter = 0;
   let savedFlag: string | undefined;
-  const fresh = (): ManagerContext => new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+  const contexts: ManagerContext[] = [];
+  const fresh = (): ManagerContext => {
+    const ctx = new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+    contexts.push(ctx);
+    return ctx;
+  };
   const entity = (name: string): Entity => ({ name, entityType: 'note', observations: [] });
   const tick = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-agent-gov-actor-'));
   });
-  afterAll(() => {
+  afterAll(async () => {
+    for (const ctx of contexts) await ctx.close();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   beforeEach(() => {

@@ -98,6 +98,9 @@ export class TransitionLedger {
   private readonly filePath: string;
   /** Appends that `attachToEmitter` listeners started and that have not settled. */
   private readonly pendingAppends = new Set<Promise<TransitionEvent>>();
+  /** Detach functions of the live `attachToEmitter` listeners; `close()` calls them. */
+  private readonly detachers = new Set<() => void>();
+  private closed = false;
   /** True after the events were read from the file. */
   private loaded = false;
 
@@ -126,6 +129,7 @@ export class TransitionLedger {
    * @returns The complete transition event with generated id and timestamp
    */
   async append(event: Omit<TransitionEvent, 'id' | 'timestamp'>): Promise<TransitionEvent> {
+    if (this.closed) throw new Error('TransitionLedger is closed');
     const fullEvent: TransitionEvent = {
       ...event,
       id: `txn_${Date.now()}_${randomBytes(4).toString('hex')}`,
@@ -138,8 +142,9 @@ export class TransitionLedger {
     try {
       await fs.appendFile(this.filePath, JSON.stringify(fullEvent) + '\n', 'utf-8');
     } catch (error: unknown) {
-      // If directory doesn't exist, create it and retry
-      if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+      // If the directory does not exist, create it and retry. A closed ledger never makes a folder:
+      // its owner may have removed the folder on purpose.
+      if (!this.closed && error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
         await fs.mkdir(path.dirname(this.filePath), { recursive: true });
         await fs.appendFile(this.filePath, JSON.stringify(fullEvent) + '\n', 'utf-8');
       } else {
@@ -428,11 +433,24 @@ export class TransitionLedger {
     // the `entity:updated` handler above already records the `observations`
     // field diff, so subscribing to `observation:*` would double-record.
 
-    return () => {
+    const detach = (): void => {
       for (const unsub of unsubscribers) {
         unsub();
       }
+      this.detachers.delete(detach);
     };
+    this.detachers.add(detach);
+    return detach;
+  }
+
+  /**
+   * Stop the ledger: detach every `attachToEmitter` listener and refuse further appends.
+   * An append that already started finishes, but it no longer recreates a missing folder.
+   * Call `flush()` to wait for those appends.
+   */
+  close(): void {
+    this.closed = true;
+    for (const detach of [...this.detachers]) detach();
   }
 
   // ==================== Private Helpers ====================

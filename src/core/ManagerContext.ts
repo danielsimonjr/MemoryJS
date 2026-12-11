@@ -462,16 +462,27 @@ export class ManagerContext {
   }
 
   /**
-   * Disposes owned procedural graphs, detaches the Bloom pre-screener and closes storage
-   * (the JSONL storage has no `close`). Idempotent; stops no timers.
+   * Disposes owned procedural graphs, detaches the Bloom pre-screener and the ledger listeners, and closes
+   * storage (the JSONL storage has no `close`). All of that happens before `close()` returns, so a caller that
+   * does not await the result still has the storage handle released. Then the returned promise waits for the
+   * background writes that go to sidecar files: governance audit appends, ledger appends and observation
+   * column-store mirror writes. After it resolves no ledger write starts, and a ledger append that was
+   * pending does not recreate a folder that the caller removed. Idempotent; stops no timers.
+   *
+   * Writes that go through the storage itself (`AgentMemoryManager.registerAgent` and `recordAccess`) are not
+   * waited for here; await `agentMemory().whenIdle()` before `close()` when the context has agent memory writes.
+   *
+   * @returns A promise that never rejects.
    */
-  close(): void {
+  close(): Promise<void> {
+    this.knowledgeFacade.close();
     this.cognitionFacade.close();
     const hadBloomScreener = this.infra.peekBloomPreScreener() !== null;
     this.infra.close();
     if (hadBloomScreener) this.searchFacade.close();
     const storage = this.storage as unknown as { close?: () => void };
     if (typeof storage?.close === 'function') storage.close();
+    return Promise.all([this.flushAudits(), this.observationManager.drainShadowWrites()]).then(() => undefined);
   }
 
   // ==================== Test probes: peek without building ====================

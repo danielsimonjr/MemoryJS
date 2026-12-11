@@ -61,9 +61,14 @@ export function attributeEntry(name: string, sources: readonly TestSource[]): st
     .sort((a, b) => b.slug.length - a.slug.length);
   if (bySlug.length > 0) return [bySlug[0]!.file];
   const stem = name.replace(/[A-Za-z0-9]{6}$/, '').replace(/[0-9]+(\.[A-Za-z0-9]+)*$/, '');
-  if (stem.length < 4) return [];
-  return sources
-    .filter((s) => !/^tests\/(helpers|setup)\//.test(s.file) && s.text.includes(stem))
-    .map((s) => s.file)
-    .slice(0, 3);
+  // A template literal such as `memoryjs-read-guard-${backend}-` leaves only its head in the source,
+  // so shorten the stem at each '-' until a source holds it.
+  for (let head = stem; head.length >= 8; head = head.slice(0, head.slice(0, -1).lastIndexOf('-') + 1)) {
+    const hits = sources
+      .filter((s) => !/^tests\/(helpers|setup)\//.test(s.file) && s.text.includes(head))
+      .map((s) => s.file)
+      .slice(0, 3);
+    if (hits.length > 0) return hits;
+  }
+  return [];
 }

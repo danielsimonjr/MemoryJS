@@ -27,9 +27,7 @@ describe.each(['jsonl', 'sqlite'] as const)('DreamEngine phases 7 and 8 under a 
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `memoryjs-dream-deny-${backend}-`));
   });
   afterAll(async () => {
-    // The governance audit appends after the write returns; wait for it before the storage closes and the folder goes.
-    for (const ctx of contexts) await ctx.flushAudits();
-    for (const ctx of contexts) await (ctx.storage as { close?: () => Promise<void> | void }).close?.();
+    for (const ctx of contexts) await ctx.close();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
   beforeEach(() => {

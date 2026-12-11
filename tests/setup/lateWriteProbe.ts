@@ -1,0 +1,65 @@
+/**
+ * Opt-in probe for writes that land after the test removed its temp folder.
+ *
+ * Run `MEMORYJS_LATE_WRITE_PROBE=20 bun run test`. The value is a delay in milliseconds. It delays every
+ * async `fs` call that creates or writes inside the temp folder of the run, so a write that a test did not
+ * wait for loses the race it wins on a quiet machine. `0` only observes. Without the variable this file
+ * is not loaded.
+ *
+ * The probe records each top-level entry of the run folder that a test removes. A create, open, write or
+ * append inside a removed entry afterwards is a late write: the test file fails with the operation, the
+ * path, the test name and a stack, and the stack names the code that started the write.
+ */
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { tmpdir } from 'node:os';
+import { sep } from 'node:path';
+import { afterAll, expect } from 'vitest';
+
+// A test that installs fake timers must not stop the probe: keep the real timer functions.
+const realSetTimeout = globalThis.setTimeout.bind(globalThis);
+const root = tmpdir();
+const delayMs = Number(process.env.MEMORYJS_LATE_WRITE_PROBE ?? 0);
+const removed = new Set<string>();
+const late: string[] = [];
+
+/** First path segment below the run folder, or null for a path outside it. */
+function topEntry(p: unknown): string | null {
+  if (typeof p !== 'string' || !p.toLowerCase().startsWith(`${root.toLowerCase()}${sep}`)) return null;
+  const first = p.slice(root.length + 1).split(/[\\/]/)[0]!;
+  return first.startsWith('tsx-') ? null : first;
+}
+
+type Fn = (...args: unknown[]) => unknown;
+
+function wrap(target: Record<string, unknown>, name: string, kind: 'remove' | 'create'): void {
+  const original = target[name] as Fn;
+  const isAsync = target === (fs.promises as unknown);
+  target[name] = function (this: unknown, ...args: unknown[]): unknown {
+    const top = topEntry(args[0]);
+    if (top !== null) {
+      if (kind === 'remove' && String(args[0]).toLowerCase() === `${root}${sep}${top}`.toLowerCase()) removed.add(top);
+      if (kind === 'create' && removed.has(top)) {
+        const st = expect.getState();
+        const stack = new Error().stack?.split('\n').slice(2, 9).join('\n');
+        late.push(`${name} ${String(args[0])}\n  test: ${st.currentTestName ?? '(between tests)'}\n${stack}`);
+      }
+      if (isAsync && delayMs > 0) {
+        return new Promise((resolve) => realSetTimeout(resolve, delayMs)).then(() => original.apply(this, args));
+      }
+    }
+    return original.apply(this, args);
+  };
+}
+
+for (const name of ['rmSync', 'rmdirSync']) wrap(fs as never, name, 'remove');
+for (const name of ['rm', 'rmdir']) wrap(fs.promises as never, name, 'remove');
+for (const name of ['mkdirSync', 'writeFileSync', 'appendFileSync', 'openSync']) wrap(fs as never, name, 'create');
+for (const name of ['mkdir', 'open', 'writeFile', 'appendFile']) wrap(fs.promises as never, name, 'create');
+syncBuiltinESMExports();
+
+afterAll(async () => {
+  // Give a write that is still on its way time to start.
+  await new Promise((resolve) => realSetTimeout(resolve, 100));
+  if (late.length > 0) throw new Error(`${late.length} write(s) started after the temp folder was removed:\n${late.join('\n')}`);
+});

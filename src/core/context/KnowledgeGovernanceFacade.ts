@@ -53,6 +53,11 @@ export class KnowledgeGovernanceFacade {
     this.deps = deps;
   }
 
+  /** Stop the ledger from listening and from starting a write; nothing to stop when it was never built. */
+  close(): void {
+    this._transitionLedger?.close();
+  }
+
   /** Wait for the pending governance audit appends and ledger appends; nothing to wait for in a member that was never built. */
   async flushAudits(): Promise<void> {
     await Promise.all([this._governanceManager?.flushAudits(), this._transitionLedger?.flush()]);

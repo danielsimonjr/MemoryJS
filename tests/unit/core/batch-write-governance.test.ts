@@ -20,7 +20,12 @@ type Op = (w: {
 describe('batch and transaction writes: governance and audit', () => {
   let tmpDir: string;
   let counter = 0;
-  const fresh = (): ManagerContext => new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+  const contexts: ManagerContext[] = [];
+  const fresh = (): ManagerContext => {
+    const ctx = new ManagerContext(path.join(tmpDir, `m-${counter++}.jsonl`));
+    contexts.push(ctx);
+    return ctx;
+  };
   const seed = async (ctx: ManagerContext): Promise<void> => {
     await ctx.entityManager.createEntities([
       { name: 'A', entityType: 'locked', observations: ['a'] } as Entity,
@@ -39,7 +44,8 @@ describe('batch and transaction writes: governance and audit', () => {
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mjs-batch-write-gov-'));
   });
-  afterAll(() => {
+  afterAll(async () => {
+    for (const ctx of contexts) await ctx.close();
     fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 25 });
   });
 
