@@ -403,13 +403,14 @@ export class TransactionManager {
       // to run: before this point nothing on disk or in the cache has changed.
       this.preCommitGraph = await this.storage.getGraphForMutation();
       await this.storage.saveGraph(graph);
-      fireGovernanceAudits(governance.hooks, governance.events, 'TransactionManager');
       reportProgress?.(createProgress(95, 100, 'graph saved'));
 
       // Clean up transaction state
       this.inTransaction = false;
       this.operations = [];
       this.preCommitGraph = undefined;
+      // From here a failure cannot roll the save back (no pre-commit graph is kept), so the audit events go out now.
+      fireGovernanceAudits(governance.hooks, governance.events, 'TransactionManager');
 
       // Delete the transaction backup (no longer needed)
       if (this.transactionBackup) {

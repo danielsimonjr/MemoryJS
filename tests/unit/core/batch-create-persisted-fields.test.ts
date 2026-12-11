@@ -66,6 +66,21 @@ describe('the create schema and the persisted entity fields', () => {
     expect((await ctx.storage.loadGraph()).entities[0]).toMatchObject(stored);
   });
 
+  it('a graph that the real agent managers write exports to JSON and imports back without an error', async () => {
+    const source = fresh();
+    const agent = source.agentMemory();
+    const session = await agent.startSession({ goalDescription: 'g' });
+    const memory = await agent.addWorkingMemory({ sessionId: session.name, content: 'a fact to keep', importance: 8, taskId: 't-1' });
+    await agent.promoteMemory(memory.name, 'semantic');
+    await source.artifactManager.createArtifact({ content: 'out', toolName: 'tool', artifactType: 'code', sessionId: session.name });
+    await agent.endSession(session.name);
+    const graph = await source.storage.loadGraph();
+    const target = fresh();
+    const result = await target.ioManager.importGraph('json', source.ioManager.exportGraph(graph, 'json'));
+    expect(result.errors).toEqual([]);
+    expect(result.entitiesAdded).toBe(graph.entities.length);
+  });
+
   it('the create schema refuses a stored field of the wrong type', () => {
     expect(CreateEntitySchema.safeParse({ name: 'n', entityType: 't', observations: [], sessionId: 5 }).success).toBe(false);
     expect(CreateEntitySchema.safeParse({ name: 'n', entityType: 't', observations: [], relatedSessionIds: 's' }).success).toBe(false);

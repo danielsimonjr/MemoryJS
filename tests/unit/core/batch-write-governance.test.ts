@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -163,6 +163,31 @@ describe('batch and transaction writes: governance and audit', () => {
       expect(events[1].after).toMatchObject({ name: 'B', importance: 4 });
       expect(events[2].before).toMatchObject({ name: 'C' });
     }
+  });
+
+  it('a transaction that rolls back after its save sends no audit event', async () => {
+    const ctx = fresh();
+    await seed(ctx);
+    const before = await ctx.storage.loadGraph();
+    const events: GovernanceAuditEvent[] = [];
+    const tm = new TransactionManager(ctx.storage);
+    tm.setGovernanceHooks({ audit: event => { events.push(event); } });
+    tm.begin();
+    tm.updateEntity('B', { importance: 4 });
+    // Each progress report sees a clock 1 s later, so the throttle lets the 'graph saved' report through.
+    let clock = Date.now();
+    const now = vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1000));
+    try {
+      const result = await tm.commit({
+        onProgress: p => { if (p.percentage === 95) throw new Error('progress sink failed'); },
+      });
+      expect(result.success).toBe(false);
+    } finally {
+      now.mockRestore();
+    }
+    expect(await ctx.storage.loadGraph()).toEqual(before);
+    await new Promise(r => setTimeout(r, 20));
+    expect(events).toEqual([]);
   });
 
   describe('ctx.batch with governance enabled', () => {

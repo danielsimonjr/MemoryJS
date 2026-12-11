@@ -2006,7 +2006,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 867
+      "loc": 868
     },
     {
       "file": "src/core/TransitionLedger.ts",
@@ -5492,7 +5492,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 74
+      "loc": 89
     },
     {
       "file": "tests/unit/core/batch-create-validation.test.ts",
@@ -5520,7 +5520,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 190
+      "loc": 215
     },
     {
       "file": "tests/unit/core/BatchTransaction.test.ts",
@@ -6444,7 +6444,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 61
+      "loc": 63
     },
     {
       "file": "tests/unit/features/ingest-provenance-modes.test.ts",
@@ -6612,7 +6612,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 163
+      "loc": 190
     },
     {
       "file": "tests/unit/features/IOManager.rdf-export.test.ts",

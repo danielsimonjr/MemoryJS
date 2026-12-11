@@ -324,7 +324,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/storageCache.ts` | src | reachable | 323 |
 | `src/core/storageCapabilities.ts` | src | reachable | 112 |
 | `src/core/StorageFactory.ts` | src | reachable | 158 |
-| `src/core/TransactionManager.ts` | src | reachable | 867 |
+| `src/core/TransactionManager.ts` | src | reachable | 868 |
 | `src/core/TransitionLedger.ts` | src | reachable | 467 |
 | `src/features/amr/AmrCodec.ts` | src | reachable | 556 |
 | `src/features/amr/AmrFrontMatter.ts` | src | reachable | 156 |
@@ -822,11 +822,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/cli/toolAffordance.test.ts` | tests | test | 76 |
 | `tests/unit/core/appendFallback.test.ts` | tests | test | 115 |
 | `tests/unit/core/batch-create-governance.test.ts` | tests | test | 146 |
-| `tests/unit/core/batch-create-persisted-fields.test.ts` | tests | test | 74 |
+| `tests/unit/core/batch-create-persisted-fields.test.ts` | tests | test | 89 |
 | `tests/unit/core/batch-create-validation.test.ts` | tests | test | 123 |
 | `tests/unit/core/batch-prospective-fields.test.ts` | tests | test | 48 |
 | `tests/unit/core/batch-update-relation-validation.test.ts` | tests | test | 71 |
-| `tests/unit/core/batch-write-governance.test.ts` | tests | test | 190 |
+| `tests/unit/core/batch-write-governance.test.ts` | tests | test | 215 |
 | `tests/unit/core/BatchTransaction.test.ts` | tests | test | 695 |
 | `tests/unit/core/bloom-prescreener-wiring.test.ts` | tests | test | 203 |
 | `tests/unit/core/columns/columns-review-fixes.test.ts` | tests | test | 355 |
@@ -958,7 +958,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/GovernanceManager-delta.test.ts` | tests | test | 293 |
 | `tests/unit/features/GovernanceManager-fresh-storage.test.ts` | tests | test | 65 |
 | `tests/unit/features/GovernanceManager.test.ts` | tests | test | 747 |
-| `tests/unit/features/helpers/strictXml.ts` | tests | test | 61 |
+| `tests/unit/features/helpers/strictXml.ts` | tests | test | 63 |
 | `tests/unit/features/ingest-provenance-modes.test.ts` | tests | test | 277 |
 | `tests/unit/features/io-manager-ingest.test.ts` | tests | test | 148 |
 | `tests/unit/features/io-manager-split.test.ts` | tests | test | 52 |
@@ -982,7 +982,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/features/IOManager.mermaidSafety.test.ts` | tests | test | 89 |
 | `tests/unit/features/IOManager.nodeIds.test.ts` | tests | test | 150 |
 | `tests/unit/features/IOManager.propertyRoundTrip.test.ts` | tests | test | 197 |
-| `tests/unit/features/IOManager.prospectiveRoundTrip.test.ts` | tests | test | 163 |
+| `tests/unit/features/IOManager.prospectiveRoundTrip.test.ts` | tests | test | 190 |
 | `tests/unit/features/IOManager.rdf-export.test.ts` | tests | test | 290 |
 | `tests/unit/features/IOManager.rdfCarriageReturn.test.ts` | tests | test | 35 |
 | `tests/unit/features/IOManager.relationProperties.test.ts` | tests | test | 70 |
