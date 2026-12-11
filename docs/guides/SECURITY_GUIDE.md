@@ -1060,6 +1060,49 @@ Entities without a `projectId` are hidden from scoped keys. Scoped keys need
 `projectIds` array grants no project data. A key without `projectIds` keeps
 full access, and `allowUnauthenticated: true` keeps full access.
 
+> **Security note: the 409 answers show existence.** A scoped `POST` of a
+> name that another project holds returns 409. A scoped `DELETE` of an entity
+> with a relation to a hidden entity returns 409. Both tell the caller that a
+> hidden entity exists. Names are unique across projects, so every answer
+> other than 201 for a taken name shows the name. Do not put secret data in
+> entity names.
+
+**Request paths.** The router makes one canonical path before
+authentication. The scope mapping (`requiredScopes`), `onReject`, the route
+matcher and the handler all get this same value. The rules:
+
+- The path starts with `/`. A `dispatch` path with `?` or `#` gets 400.
+- Repeated slashes and a trailing slash collapse (`//a//b/` is `/a/b`).
+- Each segment is percent-decoded and encoded again in one form (`%61` is
+  `a`). An encoded slash (`%2F`) stays inside its segment.
+- A segment that is `.` or `..`, also when encoded (`%2e%2e`), gets 400.
+  Bad percent-encoding gets 400.
+- Letter case does not change. Route matching is case-sensitive, so compare
+  paths case-sensitively in a custom `requiredScopes` mapping.
+- A path parameter is decoded once: `/entities/a%2Fb` names `a/b` and
+  `/entities/a%252Fb` names `a%2Fb`.
+- An entity with the name `.` or `..` cannot be read or deleted through
+  `/entities/:name`, because that segment gets 400. `POST /entities` still
+  creates such a name. `GET /entities` lists it. Use the library API
+  (`ctx.entityManager`) to read or delete it.
+- Unicode is not normalized: a composed and a decomposed spelling of a name
+  are different names, as in storage.
+- A malformed path gets 400 before authentication and before the
+  pre-authentication budget. The 400 depends on the path text only, so it
+  shows nothing about routes or entities.
+
+**Request headers.** `serve` reads the raw header list, so it sees each copy
+of a repeated header. `dispatch` accepts header names in any letter case and
+gives handlers lowercase names. A repeated value is joined with `, `. A
+repeated or non-string `authorization` or `x-api-key` header gets 400: the
+router does not pick one copy, because it cannot tell which copy a proxy
+wrote. A non-string `clientAddress` gets 400. Missing `headers` count as no
+headers. The router reads no forwarded-address header.
+
+**`req.auth`.** Only the router writes `req.auth`. `dispatch` and `serve`
+drop a value that the caller sets, also on an unauthenticated router. A
+caller cannot choose its project scope or its rate-limit bucket.
+
 **Request budgets.**
 
 - With `auth` set, failed authentications consume a per-address budget
@@ -1076,11 +1119,13 @@ full access, and `allowUnauthenticated: true` keeps full access.
   observation length.
 
 `RateLimiter` state is per process. Buckets expire when idle, and at most
-`maxBuckets` (default 10 000) exist. N processes allow N times the rate. Use a
+`maxBuckets` (default 10 000) exist. When the clock steps back, the elapsed
+time counts as zero, so a client is not locked out. N processes allow N times the rate. Use a
 shared store (for example Redis) for multi-process deployments.
 
 **Error bodies.** A 4xx response carries a fixed message for its status. The
-router does not return thrown error text or echo the request path.
+router does not return thrown error text or echo the request path. The
+router logs a 4xx at warn level and a 5xx at error level.
 
 ### Decompression-bomb caps (3.0.0, Sec8)
 
@@ -1238,12 +1283,16 @@ const ctx = new ManagerContext({
 
 - **Strict schemas.** Unknown keys are rejected with `invalid_args`. Keys named
   `__proto__`, `constructor`, or `prototype` are refused.
-- **Byte bounds.** Each result is capped at `maxBytes` (default 64 KiB).
+- **Byte bounds.** Each result is capped at `maxBytes` (default 64 KiB). The
+  budget must be an integer of at least 64.
+- **Argument depth.** Arguments nested deeper than 64 levels get
+  `invalid_args`, so no reserved key can hide below the scan.
 - **`publishDir` is required** for the `recursa.skills.publish` and
   `recursa.skills.import` tools. It must be a relative `dir` below that folder.
 - **Never throws.** Failures return an error code: `invalid_args`, `not_found`,
   `invalid_state`, `not_configured`, `solver_required`, `aborted`, `unknown_tool`,
-  `internal_error`.
+  `internal_error`. An `internal_error` carries the fixed message `Internal error`;
+  the detail goes to the log only.
 
 ### Interaction log
 

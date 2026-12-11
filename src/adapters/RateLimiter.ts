@@ -15,6 +15,11 @@
  * each host) keeps its own buckets, so N processes allow N times the rate.
  * Multi-process deployments need a shared backend (Redis, etc.).
  *
+ * **Clock steps.** Time comes from `Date.now`. When the clock steps back,
+ * the elapsed time counts as zero and the bucket refills from the new time
+ * on, so a client is not locked out. A step back and then forward can add
+ * at most `capacity` tokens.
+ *
  * @module adapters/RateLimiter
  */
 
@@ -133,7 +138,7 @@ export class RateLimiter {
     }
     // Compute the refilled state on a copy: peek changes neither the bucket
     // nor its recency, so sweep() can rely on Map order.
-    const elapsedSec = (now - stored.lastRefillMs) / 1000;
+    const elapsedSec = elapsedSeconds(stored, now);
     const projected = {
       tokens: Math.min(this.capacity, stored.tokens + elapsedSec * this.refillPerSecond),
       lastRefillMs: now,
@@ -175,7 +180,8 @@ export class RateLimiter {
       this.buckets.delete(key);
       return undefined;
     }
-    const elapsedSec = (now - bucket.lastRefillMs) / 1000;
+    // After a clock step back the bucket refills from the new time on.
+    const elapsedSec = elapsedSeconds(bucket, now);
     bucket.tokens = Math.min(this.capacity, bucket.tokens + elapsedSec * this.refillPerSecond);
     bucket.lastRefillMs = now;
     return bucket;
@@ -202,4 +208,9 @@ export class RateLimiter {
     const msUntilToken = (tokensNeeded / this.refillPerSecond) * 1000;
     return new Date(nowMs + Math.ceil(msUntilToken)).toISOString();
   }
+}
+
+/** Seconds since the last refill of a bucket, never negative. */
+function elapsedSeconds(bucket: Bucket, now: number): number {
+  return Math.max(0, now - bucket.lastRefillMs) / 1000;
 }

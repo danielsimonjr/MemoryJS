@@ -9,6 +9,23 @@
 /** Default byte budget of a bounded tool result. */
 export const DEFAULT_MAX_BYTES = 64 * 1024;
 
+/** Smallest byte budget: below it a bounded result could not hold the truncation marker. */
+export const MIN_MAX_BYTES = 64;
+
+/**
+ * Check a byte budget.
+ *
+ * @param maxBytes - Budget to check.
+ * @returns The budget.
+ * @throws RangeError when the budget is not a safe integer of at least {@link MIN_MAX_BYTES}.
+ */
+export function checkMaxBytes(maxBytes: number): number {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < MIN_MAX_BYTES) {
+    throw new RangeError(`maxBytes must be an integer of at least ${MIN_MAX_BYTES}; received ${maxBytes}`);
+  }
+  return maxBytes;
+}
+
 /**
  * Byte length of the JSON form of a value.
  *
@@ -116,13 +133,15 @@ function shrinkObject(obj: Record<string, unknown>, cap: number): Record<string,
 /**
  * Bound a successful result to `maxBytes`. A result that already fits is returned unchanged.
  * Otherwise it is shrunk and marked `truncated: true`; a result that still does not fit becomes a
- * `preview` string. The returned JSON never exceeds `maxBytes` when `maxBytes` is at least 64.
+ * `preview` string. The returned JSON never exceeds `maxBytes`.
  *
  * @param value - Result to bound.
- * @param maxBytes - Byte budget.
+ * @param maxBytes - Byte budget, a safe integer of at least 64.
  * @returns The original value or a truncated copy with a `truncated` marker.
+ * @throws RangeError for an invalid `maxBytes`.
  */
 export function boundResult(value: unknown, maxBytes: number): unknown {
+  checkMaxBytes(maxBytes);
   if (byteSize(value) <= maxBytes) return value;
   let cap = Math.max(0, maxBytes - 64);
   // A shrunk value can still exceed its cap (keys of a wide object); retry with a smaller cap.

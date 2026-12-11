@@ -86,7 +86,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../features/amr/AmrSync.js` | `exportAmr, importAmr, AmrSyncMode, AmrSyncOptions` | Import |
 | `../features/amr/GitRunner.js` | `GitRunner` | Import |
 | `../features/amr/AmrWriter.js` | `commitAmrEdits, AMR_COMMIT_MESSAGE_MAX_CHARS` | Import |
-| `./recursaToolBounds.js` | `boundResult, DEFAULT_MAX_BYTES` | Import |
+| `./recursaToolBounds.js` | `boundResult, checkMaxBytes, DEFAULT_MAX_BYTES` | Import |
 | `./recursaToolSupport.js` | `ToolFailure, defineTool, definedOnly, makeToolSet, RecursaToolResult, ToolDescriptor, ToolEntry, ToolSet` | Import |
 
 **Exports:**
@@ -134,6 +134,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports | Type |
 |------|---------|------|
 | `../agent/ToolCallObserver.js` | `ToolCallObserver` | Import (type-only) |
+| `../utils/logger.js` | `logger` | Import |
 
 **Exports:**
 - Classes: `MCPToolObserverAdapter`
@@ -172,7 +173,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/skills.js` | `SkillId` | Import (type-only) |
 | `../types/learning.js` | `CriterionResult, SolveResult, TaskRecord` | Import (type-only) |
 | `../agent/skills/SkillPublisher.js` | `SkillPublisher` | Import |
-| `./recursaToolBounds.js` | `boundResult, DEFAULT_MAX_BYTES` | Import |
+| `./recursaToolBounds.js` | `boundResult, checkMaxBytes, DEFAULT_MAX_BYTES` | Import |
 | `./recursaToolSupport.js` | `ToolFailure, defineTool, definedOnly, makeToolSet, publishTargetOf, RecursaToolResult, ToolDescriptor, ToolEntry, ToolSet` | Import |
 | `./recursaToolSchemas.js` | `evalRunSchema, knowledgeLoadSchema, learnStartSchema, learnSubmitSchema, logAppendSchema, logSelectSchema, skillsImportSchema, skillsPublishSchema, submitChildSchema, traceIdSchema` | Import |
 
@@ -239,8 +240,8 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 ### `src/adapters/recursaToolBounds.ts` - Byte-budget helpers of the Recursa tool adapter: every successful result passes through
 
 **Exports:**
-- Functions: `byteSize`, `boundResult`
-- Constants: `DEFAULT_MAX_BYTES`
+- Functions: `checkMaxBytes`, `byteSize`, `boundResult`
+- Constants: `DEFAULT_MAX_BYTES`, `MIN_MAX_BYTES`
 
 ---
 
@@ -274,6 +275,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `../agent/skills/skillTreeFs.js` | `resolveConfinedTreeDir` | Import |
 | `../utils/definedOnly.js` | `definedOnly` | Import |
 | `../utils/ownValue.js` | `UNSAFE_RECORD_KEYS` | Import |
+| `../utils/logger.js` | `logger` | Import |
 
 **Exports:**
 - Classes: `ToolFailure`
@@ -7980,7 +7982,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/utils/errors` | 0 files | 53 files |
 | `src/search/index` | 51 files | 1 file |
 | `src/core/ManagerContext` | 39 files | 12 files |
-| `src/utils/logger` | 0 files | 39 files |
+| `src/utils/logger` | 0 files | 41 files |
 | `src/types/learning` | 2 files | 34 files |
 | `src/agent/AgentMemoryManager` | 33 files | 2 files |
 | `src/types/skills` | 1 file | 34 files |
@@ -8262,12 +8264,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 438 |
 | Total Modules | 12 |
-| Total Lines of Code | 138769 |
-| Total Exports | 3169 |
+| Total Lines of Code | 139084 |
+| Total Exports | 3171 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 883 |
-| Total Functions | 762 |
+| Total Functions | 763 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 824 |

@@ -104,15 +104,15 @@ export class ApiKeyAuthMiddleware {
   /**
    * Extract the API key from the request headers.
    * Prefers `Authorization: Bearer <key>`; falls back to `X-Api-Key`.
-   * Header keys are expected lowercase (the `RestRequest` contract).
+   * Header names match in any letter case; a non-string value counts as absent.
    */
   extractKey(req: RestRequest): string | null {
-    const authz = req.headers['authorization'];
+    const authz = headerOf(req.headers, 'authorization');
     if (authz) {
       const match = /^Bearer\s+(.+)$/i.exec(authz.trim());
       if (match) return match[1].trim();
     }
-    const xApiKey = req.headers['x-api-key'];
+    const xApiKey = headerOf(req.headers, 'x-api-key');
     if (xApiKey && xApiKey.trim().length > 0) return xApiKey.trim();
     return null;
   }
@@ -180,6 +180,23 @@ function defaultScopes(auth: AuthContext, method: RestMethod): readonly string[]
   if (method !== 'GET') return [DEFAULT_WRITE_SCOPE];
   if (auth.projectIds) return [DEFAULT_READ_SCOPE];
   return [];
+}
+
+/**
+ * String value of a header, matched in any letter case.
+ *
+ * @param headers - Request headers (may be absent).
+ * @param name - Lowercase header name.
+ * @returns The value, or `undefined` when absent or not a string.
+ */
+function headerOf(headers: Readonly<Record<string, unknown>> | undefined, name: string): string | undefined {
+  if (!headers) return undefined;
+  const direct = headers[name];
+  if (typeof direct === 'string') return direct;
+  for (const [key, value] of Object.entries(headers)) {
+    if (typeof value === 'string' && key.toLowerCase() === name) return value;
+  }
+  return undefined;
 }
 
 /** Uniform 401 envelope — no key-state detail leaks to the caller. */

@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1179,
+  "totalFiles": 1181,
   "byDisposition": {
     "reachable": 434,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 708,
+    "test": 710,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 438,
-    "tests": 708,
+    "tests": 710,
     "tools": 10,
     "config": 3
   },
@@ -172,7 +172,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 193
+      "loc": 210
     },
     {
       "file": "src/adapters/index.ts",
@@ -193,7 +193,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 78
+      "loc": 88
     },
     {
       "file": "src/adapters/pagination.ts",
@@ -207,7 +207,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 206
+      "loc": 217
     },
     {
       "file": "src/adapters/RecursaToolAdapter.ts",
@@ -221,7 +221,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 141
+      "loc": 160
     },
     {
       "file": "src/adapters/recursaToolSchemas.ts",
@@ -235,14 +235,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 248
+      "loc": 320
     },
     {
       "file": "src/adapters/RestRouter.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 751
+      "loc": 937
     },
     {
       "file": "src/agent/AccessTracker.ts",
@@ -3738,6 +3738,13 @@
       "loc": 89
     },
     {
+      "file": "tests/unit/adapters/rest-security-fixes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 321
+    },
+    {
       "file": "tests/unit/adapters/rest-tenancy.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -3757,6 +3764,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 203
+    },
+    {
+      "file": "tests/unit/adapters/tool-adapter-fixes.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 193
     },
     {
       "file": "tests/unit/agent/AccessTracker.recordBatch.test.ts",
