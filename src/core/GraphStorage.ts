@@ -228,14 +228,30 @@ export class GraphStorage implements IGraphStorage {
   private segmentDirKnownEmpty = false;
 
   /** True after `close()`: a write call is refused. */
-  private closed = false;
+  #closed = false;
+
+  /** Write calls that have started and have not queued for the write lock yet (they wait for the first load). */
+  #entering = 0;
+
+  /** Resolvers of the `close()` calls that wait for `#entering` to reach 0. */
+  #enteringWaiters: Array<() => void> = [];
+
+  /** Throws when the storage is closed. A write that queues for the write lock in the tick of its call calls only this. */
+  #assertOpen(): void {
+    if (this.#closed) throw new Error('GraphStorage is closed: it accepts no write');
+  }
 
   /**
-   * Throws when the storage is closed. Every write calls it first, in the same tick as the call and before
-   * it queues for the write lock, so a write call made before `close()` is already queued when `close()` runs.
+   * Start a write call: throw when the storage is closed, else count the call as entering. The caller runs the
+   * returned function once the call has queued for the write lock, or has failed before it. Until then
+   * `close()` waits, so a write that was called before `close()` is never refused and never missed.
    */
-  private assertOpen(): void {
-    if (this.closed) throw new Error('GraphStorage is closed: it accepts no write');
+  #beginWrite(): () => void {
+    this.#assertOpen();
+    this.#entering++;
+    return () => {
+      if (--this.#entering === 0) for (const wake of this.#enteringWaiters.splice(0)) wake();
+    };
   }
 
   /**
@@ -245,7 +261,8 @@ export class GraphStorage implements IGraphStorage {
    * @returns A promise that settles when no write that was called before `close()` is still running.
    */
   async close(): Promise<void> {
-    this.closed = true;
+    this.#closed = true;
+    if (this.#entering > 0) await new Promise<void>((resolve) => this.#enteringWaiters.push(resolve));
     await this.mutex.runExclusive(async () => undefined);
   }
 
@@ -958,7 +975,7 @@ export class GraphStorage implements IGraphStorage {
    * @throws Error if file cannot be written
    */
   async saveGraph(graph: KnowledgeGraph): Promise<void> {
-    this.assertOpen();
+    this.#assertOpen();
     const owned = deepCopyPlain(graph);
     return this.mutex.runExclusive(async () => {
       await this.saveGraphInternal(owned);
@@ -977,13 +994,15 @@ export class GraphStorage implements IGraphStorage {
    * @returns Promise resolving when append is complete
    */
   async appendEntity(entity: Entity): Promise<void> {
-    this.assertOpen();
-    const owned = deepCopyPlain(entity);
-
-    return this.mutex.runExclusive(async () => {
+    const queued = this.#beginWrite();
+    try {
+      const owned = deepCopyPlain(entity);
       await this.ensureLoaded();
-      await this.appendLocked([owned], GraphStorage.ENTITY_APPEND);
-    });
+
+      return this.mutex.runExclusive(() => this.appendLocked([owned], GraphStorage.ENTITY_APPEND));
+    } finally {
+      queued();
+    }
   }
 
   /**
@@ -1005,14 +1024,16 @@ export class GraphStorage implements IGraphStorage {
    * @param entities - Entities to append (no-op when empty)
    */
   async appendEntities(entities: Entity[]): Promise<void> {
-    this.assertOpen();
     if (entities.length === 0) return;
-    const owned = deepCopyPlain(entities);
-
-    return this.mutex.runExclusive(async () => {
+    const queued = this.#beginWrite();
+    try {
+      const owned = deepCopyPlain(entities);
       await this.ensureLoaded();
-      await this.appendLocked(owned, GraphStorage.ENTITY_APPEND);
-    });
+
+      return this.mutex.runExclusive(() => this.appendLocked(owned, GraphStorage.ENTITY_APPEND));
+    } finally {
+      queued();
+    }
   }
 
   /**
@@ -1027,13 +1048,15 @@ export class GraphStorage implements IGraphStorage {
    * @returns Promise resolving when append is complete
    */
   async appendRelation(relation: Relation): Promise<void> {
-    this.assertOpen();
-    const owned = deepCopyPlain(relation);
-
-    return this.mutex.runExclusive(async () => {
+    const queued = this.#beginWrite();
+    try {
+      const owned = deepCopyPlain(relation);
       await this.ensureLoaded();
-      await this.appendLocked([owned], GraphStorage.RELATION_APPEND);
-    });
+
+      return this.mutex.runExclusive(() => this.appendLocked([owned], GraphStorage.RELATION_APPEND));
+    } finally {
+      queued();
+    }
   }
 
   /**
@@ -1048,14 +1071,16 @@ export class GraphStorage implements IGraphStorage {
    * @param relations - Relations to append (no-op when empty)
    */
   async appendRelations(relations: Relation[]): Promise<void> {
-    this.assertOpen();
     if (relations.length === 0) return;
-    const owned = deepCopyPlain(relations);
-
-    return this.mutex.runExclusive(async () => {
+    const queued = this.#beginWrite();
+    try {
+      const owned = deepCopyPlain(relations);
       await this.ensureLoaded();
-      await this.appendLocked(owned, GraphStorage.RELATION_APPEND);
-    });
+
+      return this.mutex.runExclusive(() => this.appendLocked(owned, GraphStorage.RELATION_APPEND));
+    } finally {
+      queued();
+    }
   }
 
   /**
@@ -1140,7 +1165,7 @@ export class GraphStorage implements IGraphStorage {
    * @returns Promise resolving when compaction is complete
    */
   async compact(): Promise<void> {
-    this.assertOpen();
+    this.#assertOpen();
     return this.mutex.runExclusive(async () => {
       await this.compactInternal();
     });
@@ -1243,10 +1268,16 @@ export class GraphStorage implements IGraphStorage {
    * @returns Promise resolving to true if entity was found and updated, false otherwise
    */
   async updateEntity(entityName: string, updates: Partial<Entity>): Promise<boolean> {
-    this.assertOpen();
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error) {
+      queued();
+      throw error;
+    }
 
     return this.mutex.runExclusive(async () => {
-      await this.ensureLoaded();
+      queued();
       // O(1) NameIndex lookup — the index maps to the same live object
       // held in `cache.entities`, so in-place mutation stays consistent.
       const entity = this.nameIndex.get(entityName);
@@ -1373,11 +1404,17 @@ export class GraphStorage implements IGraphStorage {
     batch: Array<{ name: string; updates: Partial<Entity> }>,
     options?: { timestamp?: string },
   ): Promise<Entity[]> {
-    this.assertOpen();
     if (batch.length === 0) return [];
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error) {
+      queued();
+      throw error;
+    }
 
     return this.mutex.runExclusive(async () => {
-      await this.ensureLoaded();
+      queued();
       // Validate all names first — all-or-nothing.
       for (const { name } of batch) {
         if (!this.nameIndex.has(name)) {
@@ -1519,10 +1556,16 @@ export class GraphStorage implements IGraphStorage {
   async deleteEntities(
     names: string[],
   ): Promise<{ deletedEntities: Entity[]; deletedRelations: Relation[] }> {
-    this.assertOpen();
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error) {
+      queued();
+      throw error;
+    }
 
     return this.mutex.runExclusive(async () => {
-      await this.ensureLoaded();
+      queued();
       const nameSet = new Set(names);
       const deletedEntities = this.cache!.entities.filter(e => nameSet.has(e.name));
       const deletedRelations = this.cache!.relations.filter(
@@ -1608,10 +1651,16 @@ export class GraphStorage implements IGraphStorage {
     keys: Array<Pick<Relation, 'from' | 'to' | 'relationType'>>,
     options?: { touchEntities?: string[]; timestamp?: string },
   ): Promise<Relation[]> {
-    this.assertOpen();
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error) {
+      queued();
+      throw error;
+    }
 
     return this.mutex.runExclusive(async () => {
-      await this.ensureLoaded();
+      queued();
       const keySet = new Set(keys.map(relationKeyOf));
       const deletedRelations = this.cache!.relations.filter(r =>
         keySet.has(relationKeyOf(r)),
@@ -1750,10 +1799,16 @@ export class GraphStorage implements IGraphStorage {
    * @throws DuplicateEntityError If `newName` already exists
    */
   async renameEntity(oldName: string, newName: string): Promise<Entity> {
-    this.assertOpen();
+    const queued = this.#beginWrite();
+    try {
+      await this.ensureLoaded();
+    } catch (error) {
+      queued();
+      throw error;
+    }
 
     return this.mutex.runExclusive(async () => {
-      await this.ensureLoaded();
+      queued();
       if (!this.nameIndex.has(oldName)) {
         throw new EntityNotFoundError(oldName);
       }
