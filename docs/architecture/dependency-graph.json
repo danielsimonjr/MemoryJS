@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 440,
     "totalModules": 12,
-    "totalExports": 3206
+    "totalExports": 3207
   },
   "entryPoints": [
     {
@@ -465,6 +465,13 @@
             ]
           },
           {
+            "file": "../utils/ownValue.js",
+            "imports": [
+              "UNSAFE_RECORD_KEYS",
+              "scanUnsafeKeys"
+            ]
+          },
+          {
             "file": "../types/types.js",
             "imports": [
               "Entity"
@@ -781,7 +788,7 @@
           {
             "file": "../utils/ownValue.js",
             "imports": [
-              "UNSAFE_RECORD_KEYS"
+              "scanUnsafeKeys"
             ]
           },
           {
@@ -31328,10 +31335,15 @@
         "internalDependencies": [],
         "exports": [
           "UNSAFE_RECORD_KEYS",
+          "scanUnsafeKeys",
           "setOwnValue",
           "ownValue"
         ],
+        "interfaces": [
+          "UnsafeKeyFinding"
+        ],
         "functions": [
+          "scanUnsafeKeys",
           "setOwnValue",
           "ownValue"
         ],
@@ -32696,11 +32708,11 @@
   "statistics": {
     "totalTypeScriptFiles": 440,
     "totalModules": 12,
-    "totalLinesOfCode": 140478,
-    "totalExports": 3206,
+    "totalLinesOfCode": 140556,
+    "totalExports": 3207,
     "totalClasses": 311,
-    "totalInterfaces": 888,
-    "totalFunctions": 785,
+    "totalInterfaces": 889,
+    "totalFunctions": 786,
     "totalTypeGuards": 54,
     "totalEnums": 4,
     "totalConstants": 234,
@@ -32714,6 +32726,6 @@
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "unusedFilesCount": 0,
-    "unusedExportsCount": 192
+    "unusedExportsCount": 193
   }
 }
