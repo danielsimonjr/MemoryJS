@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1178,
+  "totalFiles": 1179,
   "byDisposition": {
     "reachable": 434,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 707,
+    "test": 708,
     "tool": 10,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 438,
-    "tests": 707,
+    "tests": 708,
     "tools": 10,
     "config": 3
   },
@@ -1831,7 +1831,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 87
+      "loc": 117
     },
     {
       "file": "src/core/EntityManager.ts",
@@ -2006,7 +2006,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 857
+      "loc": 867
     },
     {
       "file": "src/core/TransitionLedger.ts",
@@ -5507,6 +5507,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 48
+    },
+    {
+      "file": "tests/unit/core/batch-update-relation-validation.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 71
     },
     {
       "file": "tests/unit/core/batch-write-governance.test.ts",

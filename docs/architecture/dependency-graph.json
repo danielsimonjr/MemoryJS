@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 438,
     "totalModules": 12,
-    "totalExports": 3167
+    "totalExports": 3169
   },
   "entryPoints": [
     {
@@ -18632,6 +18632,8 @@
             "file": "./entityCreateChecks.js",
             "imports": [
               "validateEntityForCreate",
+              "validateEntityUpdate",
+              "validateRelationForCreate",
               "assertNameNotReserved",
               "assertCreateAllowed"
             ]
@@ -20005,7 +20007,9 @@
             "file": "../utils/schemas.js",
             "imports": [
               "CreateEntitySchema",
-              "BatchCreateEntitiesSchema"
+              "BatchCreateEntitiesSchema",
+              "UpdateEntitySchema",
+              "CreateRelationSchema"
             ]
           },
           {
@@ -20033,13 +20037,17 @@
           "validateEntitiesForCreate",
           "assertNameNotReserved",
           "assertCreateAllowed",
-          "validateEntityForCreate"
+          "validateEntityForCreate",
+          "validateEntityUpdate",
+          "validateRelationForCreate"
         ],
         "functions": [
           "validateEntitiesForCreate",
           "assertNameNotReserved",
           "assertCreateAllowed",
-          "validateEntityForCreate"
+          "validateEntityForCreate",
+          "validateEntityUpdate",
+          "validateRelationForCreate"
         ]
       },
       "src/core/index.ts": {
@@ -32273,11 +32281,11 @@
   "statistics": {
     "totalTypeScriptFiles": 438,
     "totalModules": 12,
-    "totalLinesOfCode": 138728,
-    "totalExports": 3167,
+    "totalLinesOfCode": 138768,
+    "totalExports": 3169,
     "totalClasses": 311,
     "totalInterfaces": 883,
-    "totalFunctions": 760,
+    "totalFunctions": 762,
     "totalTypeGuards": 52,
     "totalEnums": 4,
     "totalConstants": 223,

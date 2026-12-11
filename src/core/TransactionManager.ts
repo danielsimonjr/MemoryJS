@@ -14,7 +14,7 @@ import type {
 import type { GraphStorage } from './GraphStorage.js';
 import { hasWriteLock } from './storageCapabilities.js';
 import { PROSPECTIVE_STATE_FIELDS } from './persistedEntityFields.js';
-import { validateEntityForCreate, assertNameNotReserved, assertCreateAllowed } from './entityCreateChecks.js';
+import { validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed } from './entityCreateChecks.js';
 import { preflightGovernanceUpdate, fireGovernanceAudits, type GovernanceAuditEvent, type GovernanceHooks } from './EntityManager.js';
 import { GovernanceError } from '../features/GovernanceManager.js';
 import { IOManager } from '../features/IOManager.js';
@@ -194,8 +194,9 @@ function applyGraphOperation(
       if (!entity) {
         throw new KnowledgeGraphError(`Entity "${name}" not found`, 'ENTITY_NOT_FOUND');
       }
-      // Sanitize updates to prevent prototype pollution. The state machine of a prospective intention stays as it is.
-      const safe = sanitizeObject(updates as Record<string, unknown>) as Record<string, unknown>;
+      // The update schema of `EntityManager.updateEntity` drops an unlisted key (`name`, `id`, the state machine of a
+      // prospective intention). Sanitize the result too, to prevent prototype pollution.
+      const safe = sanitizeObject(validateEntityUpdate(updates) as Record<string, unknown>) as Record<string, unknown>;
       if (safe) for (const key of PROSPECTIVE_STATE_FIELDS) delete safe[key];
       governUpdate(governance, entity, { ...safe, lastModified: timestamp } as Entity, (safe ?? {}) as Partial<Entity>);
       Object.assign(entity, safe);
@@ -217,6 +218,15 @@ function applyGraphOperation(
     }
 
     case 'createRelation': {
+      // The checks of `RelationManager.createRelations`: the create schema (the two timestamps are replaced below, so a
+      // stale value is not checked), and both endpoints exist.
+      const { createdAt: _createdAt, lastModified: _lastModified, ...checked } = operation.data as Relation;
+      validateRelationForCreate(checked);
+      for (const endpoint of [operation.data.from, operation.data.to]) {
+        if (!graph.entities.some(e => e.name === endpoint)) {
+          throw new KnowledgeGraphError(`Relation endpoint "${endpoint}" not found`, 'ENTITY_NOT_FOUND');
+        }
+      }
       const relation: Relation = {
         ...operation.data,
         createdAt: timestamp,

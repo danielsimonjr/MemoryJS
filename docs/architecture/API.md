@@ -1618,7 +1618,7 @@ async execute(options?: BatchOptions): Promise<BatchResult>
 - `stopOnError: false`: failing operations are skipped and reported per operation in `operationResults`. The successful ones are saved in one write, so the result can be a partial success.
 - The save is one `saveGraph` call. A save failure returns `success: false` with `Failed to save graph: ...`.
 - `signal` cancels only while the call waits for the lock. After the lock is acquired, the batch runs to completion.
-- Each operation applies the checks of the manager that owns it. A create checks the create schema, the reserved `profile-` and `diary-` names and `canCreate`. An update and an observation change ask `canUpdate` with the patch. A delete asks `canDelete`. A relation create or delete asks `canUpdate` for each endpoint. A refused operation fails as any other failing operation does.
+- Each operation applies the checks of the manager that owns it. A create checks the create schema, the reserved `profile-` and `diary-` names and `canCreate`. An update and an observation change ask `canUpdate` with the patch. A delete asks `canDelete`. A relation create or delete asks `canUpdate` for each endpoint. An update goes through the update schema of `updateEntity`, which drops an unlisted key such as `name`, so a batch cannot rename an entity. A relation create goes through the relation create schema and needs both endpoints in the graph, also with `validateBeforeExecute: false` and in a `TransactionManager`. A refused operation fails as any other failing operation does.
 - After a successful save, the `audit` hook gets one event for each operation that changed an entity. A batch or transaction that saves nothing sends no event.
 - `ctx.batch()` uses the governance hooks of the context (`MEMORY_GOVERNANCE_ENABLED=true`). A `BatchTransaction` or a `TransactionManager` that you construct yourself, and `storage.transaction()`, check no policy until you call `setGovernanceHooks(hooks)`, as an `EntityManager` without hooks does.
 
@@ -2614,8 +2614,8 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 4519 | repo-tools map |
-| totalSourceFiles | 1195 | repo-tools map |
+| totalExports | 4521 | repo-tools map |
+| totalSourceFiles | 1196 | repo-tools map |
 
 The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 

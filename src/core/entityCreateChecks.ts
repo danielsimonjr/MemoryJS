@@ -6,7 +6,7 @@
  * @internal Not re-exported from a barrel.
  */
 
-import { CreateEntitySchema, BatchCreateEntitiesSchema } from '../utils/schemas.js';
+import { CreateEntitySchema, BatchCreateEntitiesSchema, UpdateEntitySchema, CreateRelationSchema } from '../utils/schemas.js';
 import { ValidationError } from '../utils/errors.js';
 import { GovernanceError, type GovernancePolicy } from '../features/GovernanceManager.js';
 import type { Entity } from '../types/index.js';
@@ -76,11 +76,41 @@ export function assertCreateAllowed(hooks: Pick<GovernancePolicy, 'canCreate'> |
  */
 export function validateEntityForCreate(entity: unknown): void {
   const result = CreateEntitySchema.safeParse(entity);
-  if (result.success) return;
-  try {
-    throwInvalid(result.error.issues);
-  } catch (error) {
-    const invalid = error as ValidationError;
-    throw new ValidationError(`${invalid.message}: ${invalid.errors.join('; ')}`, invalid.errors);
-  }
+  if (!result.success) throwInvalidWithIssues('Invalid entity data', result.error.issues);
+}
+
+/**
+ * Check an entity patch against the update schema of `EntityManager.updateEntity` and return the parsed patch. The
+ * schema drops a key that it does not list, `name` and `id` included, so a patch cannot rename an entity. The message
+ * of the thrown error holds every issue.
+ *
+ * @param updates - The patch, as the caller gave it.
+ * @returns The parsed patch, which the caller stores in place of the input.
+ * @throws ValidationError - When the patch fails the update schema.
+ */
+export function validateEntityUpdate(updates: unknown): Partial<Entity> {
+  const result = UpdateEntitySchema.safeParse(updates);
+  if (result.success) return result.data as Partial<Entity>;
+  return throwInvalidWithIssues('Invalid update data', result.error.issues);
+}
+
+/**
+ * Check one relation against the create schema of `RelationManager.createRelations`. The message of the thrown
+ * error holds every issue.
+ *
+ * @param relation - The relation to create, as the caller gave it.
+ * @throws ValidationError - When the relation fails the create schema.
+ */
+export function validateRelationForCreate(relation: unknown): void {
+  const result = CreateRelationSchema.safeParse(relation);
+  if (!result.success) throwInvalidWithIssues('Invalid relation data', result.error.issues);
+}
+
+/** Throw a `ValidationError` whose message names every issue, because a batch result keeps only the message. */
+function throwInvalidWithIssues(
+  message: string,
+  issues: ReadonlyArray<{ path: ReadonlyArray<PropertyKey>; message: string }>,
+): never {
+  const lines = issues.map(issue => `${issue.path.map(String).join('.')}: ${issue.message}`);
+  throw new ValidationError(`${message}: ${lines.join('; ')}`, lines);
 }

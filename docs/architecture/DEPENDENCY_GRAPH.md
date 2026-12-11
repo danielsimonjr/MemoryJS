@@ -4806,7 +4806,7 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
 | `./persistedEntityFields.js` | `PROSPECTIVE_STATE_FIELDS` | Import |
-| `./entityCreateChecks.js` | `validateEntityForCreate, assertNameNotReserved, assertCreateAllowed` | Import |
+| `./entityCreateChecks.js` | `validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed` | Import |
 | `./EntityManager.js` | `preflightGovernanceUpdate, fireGovernanceAudits, GovernanceAuditEvent, GovernanceHooks` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError` | Import |
 | `../features/IOManager.js` | `IOManager` | Import |
@@ -5144,13 +5144,13 @@ Reachable from a root: **438** of 438 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../utils/schemas.js` | `CreateEntitySchema, BatchCreateEntitiesSchema` | Import |
+| `../utils/schemas.js` | `CreateEntitySchema, BatchCreateEntitiesSchema, UpdateEntitySchema, CreateRelationSchema` | Import |
 | `../utils/errors.js` | `ValidationError` | Import |
 | `../features/GovernanceManager.js` | `GovernanceError, GovernancePolicy` | Import |
 | `../types/index.js` | `Entity` | Import (type-only) |
 
 **Exports:**
-- Functions: `validateEntitiesForCreate`, `assertNameNotReserved`, `assertCreateAllowed`, `validateEntityForCreate`
+- Functions: `validateEntitiesForCreate`, `assertNameNotReserved`, `assertCreateAllowed`, `validateEntityForCreate`, `validateEntityUpdate`, `validateRelationForCreate`
 
 ---
 
@@ -8262,12 +8262,12 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 438 |
 | Total Modules | 12 |
-| Total Lines of Code | 138728 |
-| Total Exports | 3167 |
+| Total Lines of Code | 138768 |
+| Total Exports | 3169 |
 | Total Re-exports | 1867 |
 | Total Classes | 311 |
 | Total Interfaces | 883 |
-| Total Functions | 760 |
+| Total Functions | 762 |
 | Total Type Guards | 52 |
 | Total Enums | 4 |
 | Type-only Imports | 824 |

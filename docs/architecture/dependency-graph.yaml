@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 438
   totalModules: 12
-  totalExports: 3167
+  totalExports: 3169
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -12617,6 +12617,8 @@ modules:
         - file: ./entityCreateChecks.js
           imports:
             - validateEntityForCreate
+            - validateEntityUpdate
+            - validateRelationForCreate
             - assertNameNotReserved
             - assertCreateAllowed
         - file: ./EntityManager.js
@@ -13402,6 +13404,8 @@ modules:
           imports:
             - CreateEntitySchema
             - BatchCreateEntitiesSchema
+            - UpdateEntitySchema
+            - CreateRelationSchema
         - file: ../utils/errors.js
           imports:
             - ValidationError
@@ -13418,11 +13422,15 @@ modules:
         - assertNameNotReserved
         - assertCreateAllowed
         - validateEntityForCreate
+        - validateEntityUpdate
+        - validateRelationForCreate
       functions:
         - validateEntitiesForCreate
         - assertNameNotReserved
         - assertCreateAllowed
         - validateEntityForCreate
+        - validateEntityUpdate
+        - validateRelationForCreate
     src/core/index.ts:
       description: Core Module Barrel Export
       externalDependencies: []
@@ -22790,11 +22798,11 @@ reachability:
 statistics:
   totalTypeScriptFiles: 438
   totalModules: 12
-  totalLinesOfCode: 138728
-  totalExports: 3167
+  totalLinesOfCode: 138768
+  totalExports: 3169
   totalClasses: 311
   totalInterfaces: 883
-  totalFunctions: 760
+  totalFunctions: 762
   totalTypeGuards: 52
   totalEnums: 4
   totalConstants: 223
