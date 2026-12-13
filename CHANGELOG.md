@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **CI runs repo-tools 2.15.0.** The pin was 2.10.0. Both documentation gates pass with the current version, and no report or count changes.
+
 ## [6.1.0] - 2026-12-11
 
 ### Added
