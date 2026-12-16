@@ -104,6 +104,12 @@ export class TransitionLedger {
   #flushScheduled = false;
   /** True after the events were read from the file. */
   private loaded = false;
+  /**
+   * True when the file can end in the middle of a line: a stored file whose last byte is not a newline, or an
+   * append that failed after it wrote a part of its text. The next append then starts with a newline, so its
+   * line never joins the torn text. A blank line is harmless: the reader skips it.
+   */
+  #tailNeedsNewline = false;
 
   /**
    * Create a new TransitionLedger.
@@ -161,6 +167,8 @@ export class TransitionLedger {
     try {
       this.#appendText(batch.map((item) => item.line).join(''));
     } catch (error) {
+      // The failed write can have left a part of its text. The next append starts on a new line.
+      this.#tailNeedsNewline = true;
       // Memory holds only the events that are on disk: the failed lines leave memory too.
       const failed = new Set(batch.map((item) => item.event));
       this.events = this.events.filter((event) => !failed.has(event));
@@ -170,19 +178,21 @@ export class TransitionLedger {
     for (const item of batch) item.settle();
   }
 
-  /** Append text to the file. A missing folder is made once. */
+  /** Append text to the file, on a line of its own. A missing folder is made once. */
   #appendText(text: string): void {
+    const full = this.#tailNeedsNewline ? `\n${text}` : text;
     try {
-      appendFileSync(this.filePath, text, 'utf-8');
+      appendFileSync(this.filePath, full, 'utf-8');
     } catch (error: unknown) {
       // If the directory does not exist, create it and retry.
       if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
         mkdirSync(path.dirname(this.filePath), { recursive: true });
-        appendFileSync(this.filePath, text, 'utf-8');
+        appendFileSync(this.filePath, full, 'utf-8');
       } else {
         throw error;
       }
     }
+    this.#tailNeedsNewline = false;
   }
 
   /**
@@ -300,6 +310,8 @@ export class TransitionLedger {
     if (removed > 0) {
       const content = this.events.map(e => JSON.stringify(e)).join('\n');
       writeFileSync(this.filePath, content ? content + '\n' : '', 'utf-8');
+      // The rewrite replaced the file, a torn tail with it.
+      this.#tailNeedsNewline = false;
     }
 
     return removed;
@@ -320,6 +332,7 @@ export class TransitionLedger {
       content = '';
     }
     this.events = parseEvents(content);
+    this.#tailNeedsNewline ||= endsInsideLine(content);
     this.loaded = true;
   }
 
@@ -343,6 +356,7 @@ export class TransitionLedger {
       content = '';
     }
     this.events = [...parseEvents(content), ...this.events];
+    this.#tailNeedsNewline ||= endsInsideLine(content);
     this.loaded = true;
   }
 
@@ -504,6 +518,11 @@ export class TransitionLedger {
 /** Report whether an error is a missing-file error. */
 function isMissingFile(error: unknown): boolean {
   return error instanceof Error && (error as NodeJS.ErrnoException).code === 'ENOENT';
+}
+
+/** Report whether the text ends inside a line: it has text and its last character is not a newline. */
+function endsInsideLine(content: string): boolean {
+  return content.length > 0 && !content.endsWith('\n');
 }
 
 /** Parse ledger lines. A malformed line (a partial write) is skipped. */
