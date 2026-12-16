@@ -8,7 +8,7 @@
  * @module core/TransitionLedger
  */
 
-import { appendFileSync, mkdirSync, promises as fs, readFileSync, writeFileSync } from 'fs';
+import { appendFileSync, mkdirSync, promises as fs, readFileSync, statSync, truncateSync, writeFileSync } from 'fs';
 import { randomBytes } from 'crypto';
 import * as path from 'path';
 import type { GraphEventEmitter } from './GraphEventEmitter.js';
@@ -105,8 +105,8 @@ export class TransitionLedger {
   /** True after the events were read from the file. */
   private loaded = false;
   /**
-   * True when the file can end in the middle of a line: a stored file whose last byte is not a newline, or an
-   * append that failed after it wrote a part of its text. The next append then starts with a newline, so its
+   * True when the file can end in the middle of a line: a stored file whose last byte is not a newline, or a
+   * failed append whose text could not be cut back. The next append then starts with a newline, so its
    * line never joins the torn text. A blank line is harmless: the reader skips it.
    */
   #tailNeedsNewline = false;
@@ -167,8 +167,7 @@ export class TransitionLedger {
     try {
       this.#appendText(batch.map((item) => item.line).join(''));
     } catch (error) {
-      // The failed write can have left a part of its text. The next append starts on a new line.
-      this.#tailNeedsNewline = true;
+      // `#appendText` has set the newline guard as far as the file can still end inside a line.
       // Memory holds only the events that are on disk: the failed lines leave memory too.
       const failed = new Set(batch.map((item) => item.event));
       this.events = this.events.filter((event) => !failed.has(event));
@@ -178,19 +177,51 @@ export class TransitionLedger {
     for (const item of batch) item.settle();
   }
 
-  /** Append text to the file, on a line of its own. A missing folder is made once. */
+  /**
+   * Append text to the file, on a line of its own. A missing folder is made once.
+   *
+   * A failed write can leave a part of its text, or all of it, on disk. The call takes the size of the file
+   * before the write and cuts the file back to that size when the write fails, so a failed append leaves no
+   * record that a reopen can read. The steps (size, write, cut) are one synchronous block: no other call of this
+   * process writes between them. If the cut fails too, the text can stay on disk: the newline guard is set, so
+   * the next append starts on a line of its own, and the call throws an `AggregateError` with both errors.
+   */
   #appendText(text: string): void {
     const full = this.#tailNeedsNewline ? `\n${text}` : text;
+    const sizeBefore = fileSizeOrZero(this.filePath);
     try {
-      appendFileSync(this.filePath, full, 'utf-8');
-    } catch (error: unknown) {
-      // If the directory does not exist, create it and retry.
-      if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
-        mkdirSync(path.dirname(this.filePath), { recursive: true });
+      try {
         appendFileSync(this.filePath, full, 'utf-8');
-      } else {
-        throw error;
+      } catch (error: unknown) {
+        // If the directory does not exist, create it and retry.
+        if (error instanceof Error && 'code' in error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+          mkdirSync(path.dirname(this.filePath), { recursive: true });
+          appendFileSync(this.filePath, full, 'utf-8');
+        } else {
+          throw error;
+        }
       }
+    } catch (writeError: unknown) {
+      if (sizeBefore === undefined) {
+        // The size is unknown, so no cut is possible. The file can end inside a line.
+        this.#tailNeedsNewline = true;
+        throw writeError;
+      }
+      try {
+        truncateSync(this.filePath, sizeBefore);
+      } catch (cutError: unknown) {
+        // A file that is gone holds no text of this call. Any other failure leaves the text on disk.
+        if (!isMissingFile(cutError)) {
+          this.#tailNeedsNewline = true;
+          throw new AggregateError(
+            [writeError, cutError],
+            `TransitionLedger: the append failed (${errorText(writeError)}) and the cut back to ${sizeBefore} bytes failed ` +
+              `(${errorText(cutError)}); the text of the failed append can stay in the file and be read again after a reopen`,
+          );
+        }
+      }
+      // The file has its old size again, so the newline guard keeps the value that it had before the call.
+      throw writeError;
     }
     this.#tailNeedsNewline = false;
   }
@@ -513,6 +544,21 @@ export class TransitionLedger {
 
     return JSON.stringify(a) === JSON.stringify(b);
   }
+}
+
+/** The size of a file in bytes, 0 when the file is missing, `undefined` when the size cannot be read. */
+function fileSizeOrZero(file: string): number | undefined {
+  try {
+    return statSync(file).size;
+  } catch (error: unknown) {
+    return isMissingFile(error) ? 0 : undefined;
+  }
+}
+
+/** The message of an error, or the text of another thrown value. */
+function errorText(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return String(error);
 }
 
 /** Report whether an error is a missing-file error. */

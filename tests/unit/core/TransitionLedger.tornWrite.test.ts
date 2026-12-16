@@ -100,7 +100,7 @@ describe('a failed batch that wrote only a part of its text', () => {
       name: 'after a whole line, before its newline',
       batch: ['torn-1'],
       keep: (text) => text.length - 1,
-      cutRecords: [],
+      cutRecords: ['torn-1'],
     },
   ];
 
@@ -121,8 +121,10 @@ describe('a failed batch that wrote only a part of its text', () => {
 
     expect(ledger.query({}).map((event) => event.entityId).sort()).toEqual(['after', 'before-1', 'before-2']);
     expectNoJoinedLines(file, [leftover()]);
+    // A failed append leaves nothing on disk: no record of the failed batch comes back after a reopen,
+    // also not a line that reached the disk whole.
     const ids = await idsAfterOpen(storagePath);
-    expect(ids).toEqual(expect.arrayContaining(['after', 'before-1', 'before-2']));
+    expect(ids).toEqual(['after', 'before-1', 'before-2']);
     for (const name of cutRecords) expect(ids).not.toContain(name);
   });
 
@@ -152,6 +154,85 @@ describe('a failed batch that wrote only a part of its text', () => {
     // The next append works although the file ends in the middle of a line.
     await expect(ledger.append(record('after'))).resolves.toMatchObject({ entityId: 'after' });
     expect(textLines(file).filter(isRecord)).toHaveLength(2);
+  });
+});
+
+describe('a failed append is rolled back to the size of the file before the write', () => {
+  /** Make the next append call fail with the code of a rollback that cannot work. */
+  function failTruncate(): void {
+    vi.spyOn(nodeFs, 'truncateSync').mockImplementation(() => {
+      throw Object.assign(new Error('EPERM: operation not permitted, truncate'), { code: 'EPERM' });
+    });
+    syncBuiltinESMExports();
+  }
+
+  it('removes a text that reached the disk whole before the call failed', async () => {
+    const { storagePath, file } = newLedgerFile();
+    const ledger = new TransitionLedger(storagePath);
+    await ledger.append(record('before'));
+    const sizeBefore = nodeFs.statSync(file).size;
+    failNextAppendAfter((text) => text.length);
+
+    await expect(ledger.append(record('torn'))).rejects.toMatchObject({ code: 'ENOSPC' });
+
+    expect(nodeFs.statSync(file).size).toBe(sizeBefore);
+    expect(await idsAfterOpen(storagePath)).toEqual(['before']);
+    await ledger.append(record('after'));
+    const content = nodeFs.readFileSync(file, 'utf-8');
+    expect(content.startsWith('\n') || content.includes('\n\n')).toBe(false);
+    expect(await idsAfterOpen(storagePath)).toEqual(['after', 'before']);
+  });
+
+  it('leaves no record when the file did not exist before the failed call', async () => {
+    const { storagePath, file } = newLedgerFile();
+    const ledger = new TransitionLedger(storagePath);
+    failNextAppendAfter((text) => text.length);
+
+    await expect(ledger.append(record('torn'))).rejects.toMatchObject({ code: 'ENOSPC' });
+
+    expect(nodeFs.existsSync(file) ? textLines(file) : []).toEqual([]);
+    expect(await idsAfterOpen(storagePath)).toEqual([]);
+  });
+
+  it('keeps the newline guard of a stored torn tail after the rollback', async () => {
+    const { storagePath, file } = newLedgerFile();
+    const whole = (name: string): string => JSON.stringify({ id: `txn_1_${name}`, entityId: name, field: 'f', from: 0, to: 1, timestamp: '2026-01-01T00:00:00.000Z' });
+    const torn = whole('stored-torn').slice(0, 40);
+    const stored = `${whole('before')}\n${torn}`;
+    nodeFs.writeFileSync(file, stored, 'utf-8');
+    const ledger = new TransitionLedger(storagePath);
+    failNextAppendAfter((text) => text.length);
+
+    await expect(ledger.append(record('torn'))).rejects.toMatchObject({ code: 'ENOSPC' });
+    expect(nodeFs.readFileSync(file, 'utf-8')).toBe(stored);
+
+    await ledger.append(record('after'));
+    expectNoJoinedLines(file, [torn]);
+    expect(await idsAfterOpen(storagePath)).toEqual(['after', 'before']);
+  });
+
+  it('rejects with both errors when the rollback fails too, and keeps the newline guard', async () => {
+    const { storagePath, file } = newLedgerFile();
+    const ledger = new TransitionLedger(storagePath);
+    await ledger.append(record('before'));
+    const leftover = failNextAppendAfter((text) => Math.floor(text.length / 2));
+    failTruncate();
+
+    const failure = await ledger.append(record('torn')).then(() => undefined, (error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(AggregateError);
+    const { errors, message } = failure as AggregateError;
+    expect(errors.map((error: { code?: string }) => error.code)).toEqual(['ENOSPC', 'EPERM']);
+    expect(message).toMatch(/ENOSPC/);
+    expect(message).toMatch(/EPERM/);
+    // Memory holds only the events that are on disk by the rule of the ledger, so the failed event is gone.
+    expect(ledger.query({}).map((event) => event.entityId)).toEqual(['before']);
+
+    vi.restoreAllMocks();
+    syncBuiltinESMExports();
+    await ledger.append(record('after'));
+    expectNoJoinedLines(file, [leftover()]);
+    expect(await idsAfterOpen(storagePath)).toEqual(['after', 'before']);
   });
 });
 
