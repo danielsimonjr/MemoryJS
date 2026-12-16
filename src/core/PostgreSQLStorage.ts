@@ -38,6 +38,7 @@ import { relationKeyOf } from './storageCache.js';
 import { borrowGraphView, deepCopyPlain } from '../utils/graphCopy.js';
 import { computeLowercase } from '../utils/indexes.js';
 import { logger } from '../utils/logger.js';
+import { connectionStringSecrets, redactSecrets } from '../utils/entityUtils.js';
 import { setOwnValue } from '../utils/ownValue.js';
 import type {
   Entity,
@@ -286,7 +287,12 @@ export class PostgreSQLStorage implements IGraphStorage {
   }
 
   private readonly connectionString: string;
+  /** The user, the password and the host of the connection string. No error text or log line may hold them. */
+  readonly #secrets: readonly string[];
   private pool: PgPool | null = null;
+
+  /** PostgreSQL has no storage file: its path is a secret connection string. See `isFileBacked`. */
+  readonly fileBacked = false;
 
   /** The cold load in flight, shared by concurrent `ensureLoaded` callers. */
   private loading: Promise<void> | null = null;
@@ -304,6 +310,58 @@ export class PostgreSQLStorage implements IGraphStorage {
 
   constructor(connectionString: string) {
     this.connectionString = connectionString;
+    this.#secrets = connectionStringSecrets(connectionString);
+  }
+
+  /** The text without the secret parts of the connection string. */
+  #scrub(text: string): string {
+    return redactSecrets(text, this.#secrets);
+  }
+
+  /**
+   * Remove the secret parts of the connection string from the message and the stack of a driver error, in place.
+   * A refused connection reports the host, and a failed login reports the user.
+   */
+  #scrubError(error: unknown, depth = 0): unknown {
+    if (error instanceof Error && depth < 4) {
+      try {
+        error.message = this.#scrub(error.message);
+        if (typeof error.stack === 'string') error.stack = this.#scrub(error.stack);
+        // A system error also holds the address and the host name as properties, and may nest other errors.
+        for (const [key, value] of Object.entries(error)) {
+          if (typeof value === 'string') (error as unknown as Record<string, unknown>)[key] = this.#scrub(value);
+        }
+        this.#scrubError(error.cause, depth + 1);
+        const nested = (error as { errors?: unknown }).errors;
+        if (Array.isArray(nested)) for (const inner of nested) this.#scrubError(inner, depth + 1);
+      } catch { /* a frozen error object keeps its text */ }
+    }
+    return error;
+  }
+
+  /** Wrap the pool so that an error that a call rejects with holds no secret part of the connection string. */
+  #guard(pool: PgPool): PgPool {
+    const fail = (error: unknown): never => { throw this.#scrubError(error); };
+    const guardClient = (client: PgPoolClient): PgPoolClient => {
+      const guarded: PgPoolClient = {
+        query: ((text: string, params?: unknown[]) => client.query(text, params).catch(fail)) as PgPoolClient['query'],
+        release: (discard?: boolean) => client.release(discard),
+      };
+      if (client.on) guarded.on = (event, listener) => client.on!(event, listener);
+      if (client.off) guarded.off = (event, listener) => client.off!(event, listener);
+      return guarded;
+    };
+    const guarded: PgPool = {
+      query: ((text: string, params?: unknown[]) => pool.query(text, params).catch(fail)) as PgPool['query'],
+      end: () => pool.end(),
+    };
+    // Code that inspects the pool (a test counts its error listeners) still sees the real pool's members.
+    const inspected = pool as unknown as { listenerCount?: (event: string) => number };
+    if (typeof inspected.listenerCount === 'function') {
+      Object.assign(guarded, { listenerCount: (event: string) => inspected.listenerCount!(event) });
+    }
+    if (pool.connect) guarded.connect = async () => guardClient(await pool.connect!().catch(fail));
+    return guarded;
   }
 
   // ==================== Connection management ====================
@@ -329,12 +387,13 @@ export class PostgreSQLStorage implements IGraphStorage {
         "Run: npm install pg @types/pg",
       );
     }
-    const pool = new pgModule.Pool({ connectionString: this.connectionString });
+    const rawPool = new pgModule.Pool({ connectionString: this.connectionString });
+    const pool = this.#guard(rawPool);
     // pg emits "error" on the pool when the server closes an idle connection (a restart, an admin
     // command, a network fault). With no listener Node throws it as an uncaught exception and ends
     // the process. The pool has already dropped that connection, and the next query opens a new one.
-    pool.on?.('error', (error: Error) => {
-      logger.warn(`PostgreSQLStorage: an idle connection failed and was dropped: ${error.message}`);
+    rawPool.on?.('error', (error: Error) => {
+      logger.warn(`PostgreSQLStorage: an idle connection failed and was dropped: ${this.#scrub(error.message)}`);
     });
     this.pool = pool;
     return pool;
@@ -582,7 +641,7 @@ export class PostgreSQLStorage implements IGraphStorage {
     // A checked-out connection that fails between two statements emits "error" on the client, and
     // without a listener Node throws it as an uncaught exception. The failing statement still rejects.
     const onClientError = (error: Error): void => {
-      logger.warn(`PostgreSQLStorage: the connection failed during saveGraph: ${error.message}`);
+      logger.warn(`PostgreSQLStorage: the connection failed during saveGraph: ${this.#scrub(error.message)}`);
     };
     client?.on?.('error', onClientError);
     let discardConnection = false;
@@ -835,8 +894,17 @@ export class PostgreSQLStorage implements IGraphStorage {
 
   // ==================== Utility ====================
 
+  /**
+   * Always throws. The connection string is secret and no file path, so it is never returned. Code that names
+   * sidecar files from the storage path takes the base path from `ManagerContext` instead.
+   *
+   * @throws Error that names the `sidecarBasePath` option and `MEMORY_SIDECAR_BASE_PATH`; the text holds no part of the connection string.
+   */
   getFilePath(): string {
-    return this.connectionString;
+    throw new Error(
+      'PostgreSQLStorage has no file path: its connection string is secret and no file. ' +
+        'Give the sidecar files a base path with the sidecarBasePath option of ManagerContext or MEMORY_SIDECAR_BASE_PATH.',
+    );
   }
 
   getPendingAppends(): number {
@@ -864,7 +932,7 @@ export class PostgreSQLStorage implements IGraphStorage {
   async #endPool(): Promise<void> {
     if (!this.pool) return;
     try { await this.pool.end(); } catch (e) {
-      logger.warn('PostgreSQLStorage.close: pool.end failed:', e);
+      logger.warn('PostgreSQLStorage.close: pool.end failed:', this.#scrub(e instanceof Error ? e.message : String(e)));
     }
     this.pool = null;
   }

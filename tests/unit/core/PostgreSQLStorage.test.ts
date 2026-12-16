@@ -540,8 +540,9 @@ describe('PostgreSQLStorage', () => {
   });
 
   describe('utility', () => {
-    it('getFilePath returns the connection string', () => {
-      expect(storage.getFilePath()).toBe('postgres://test:test@localhost:5432/test');
+    it('getFilePath refuses and does not return the connection string', () => {
+      expect(() => storage.getFilePath()).toThrow(/sidecarBasePath/);
+      expect(() => storage.getFilePath()).not.toThrow(/test:test|localhost/);
     });
 
     it('clearCache nulls the cache and resets indexes', async () => {

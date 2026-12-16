@@ -778,6 +778,82 @@ export function escapeRegExp(str: string): string {
 
 // ==================== Path Utilities ====================
 
+const POSTGRES_URL_PREFIX = /^\s*(postgres(?:ql)?):\/\//i;
+
+/**
+ * Report whether a text is a PostgreSQL connection URL (`postgres://` or `postgresql://`).
+ *
+ * @param value - The text to test.
+ * @returns True when the text starts with one of the two URL schemes.
+ */
+export function isPostgresConnectionString(value: string): boolean {
+  return typeof value === 'string' && POSTGRES_URL_PREFIX.test(value);
+}
+
+/**
+ * Hide a PostgreSQL connection URL. The result keeps the scheme only, because the user, the password and the
+ * host are secret. A text that is not a connection URL comes back unchanged.
+ *
+ * @param value - A storage path or a connection string.
+ * @returns `postgres://[redacted]` for a connection URL, else the text itself.
+ */
+export function redactConnectionString(value: string): string {
+  const match = typeof value === 'string' ? POSTGRES_URL_PREFIX.exec(value) : null;
+  return match ? `${match[1].toLowerCase()}://[redacted]` : value;
+}
+
+/**
+ * The secret parts of a PostgreSQL connection URL: the whole text, the user, the password and the host.
+ * The text is split by hand, not with `URL`, so a password with an unescaped `@` or `/` is still found.
+ *
+ * @param value - A connection string. A text that is not a URL has no parts and gives only itself.
+ * @returns The parts, longest first, without duplicates.
+ */
+export function connectionStringSecrets(value: string): string[] {
+  const parts = new Set<string>();
+  if (value) parts.add(value);
+  const match = POSTGRES_URL_PREFIX.exec(value);
+  if (match) {
+    const rest = value.slice(match[0].length);
+    const query = rest.search(/[?#]/);
+    const head = query < 0 ? rest : rest.slice(0, query);
+    const at = head.lastIndexOf('@');
+    if (at >= 0) {
+      const userInfo = head.slice(0, at);
+      const colon = userInfo.indexOf(':');
+      const user = colon < 0 ? userInfo : userInfo.slice(0, colon);
+      const password = colon < 0 ? '' : userInfo.slice(colon + 1);
+      for (const text of [user, password]) {
+        parts.add(text);
+        try { parts.add(decodeURIComponent(text)); } catch { /* keep the raw text only */ }
+      }
+    }
+    const hostText = at >= 0 ? head.slice(at + 1) : head;
+    const host = hostText.startsWith('[') ? hostText.slice(1, hostText.indexOf(']')) : hostText.split(/[/:]/, 1)[0];
+    if (host) parts.add(host);
+  }
+  parts.delete('');
+  return [...parts].sort((a, b) => b.length - a.length);
+}
+
+/**
+ * Replace every secret part in a text with `[redacted]`. A part matches as a whole word, so a user named `pg`
+ * does not change the word `pg_hba.conf`; the whole connection text matches anywhere.
+ *
+ * @param text - A message, a stack or a log line.
+ * @param secrets - The parts from {@link connectionStringSecrets}.
+ * @returns The text without the secret parts.
+ */
+export function redactSecrets(text: string, secrets: readonly string[]): string {
+  let result = text;
+  for (const secret of secrets) {
+    const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const whole = POSTGRES_URL_PREFIX.test(secret);
+    result = result.replace(new RegExp(whole ? escaped : `(?<![A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`, 'g'), '[redacted]');
+  }
+  return result;
+}
+
 /**
  * Validate and normalize a file path to prevent path traversal attacks.
  *
@@ -804,6 +880,14 @@ export function escapeRegExp(str: string): string {
  * ```
  */
 export function validateFilePath(filePath: string, baseDir: string = process.cwd(), confineToBase: boolean = true): string {
+  // A connection string is not a path. Its user, password and host are secret: refuse it before any path code or message sees it.
+  if (isPostgresConnectionString(filePath)) {
+    throw new FileOperationError(
+      `A PostgreSQL connection string is not a file path (${redactConnectionString(filePath)}). ` +
+        'Set MEMORY_STORAGE_TYPE=postgres to use it as a connection string.',
+      redactConnectionString(filePath),
+    );
+  }
   // Check for path traversal segments (..) before normalization or resolution
   // This is a defense-in-depth measure as path.resolve/normalize will resolve these
   if (filePath.split(/[/\\]/).includes('..')) {
@@ -875,6 +959,9 @@ export const defaultMemoryPath = path.join(process.cwd(), 'memory.jsonl');
  */
 export async function ensureMemoryFilePath(): Promise<string> {
   if (process.env.MEMORY_FILE_PATH) {
+    // PostgreSQL: the value is a connection string. It is no file path and goes back unchanged.
+    // For the other storage types, validateFilePath refuses a connection string.
+    if (['postgres', 'postgresql'].includes(process.env.MEMORY_STORAGE_TYPE ?? '')) return process.env.MEMORY_FILE_PATH;
     // baseDir=cwd so relative values anchor to the consuming project.
     // confineToBase=false because MEMORY_FILE_PATH is explicit user config
     // and may legitimately point anywhere on disk; ".." defense-in-depth

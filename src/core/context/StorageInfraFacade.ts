@@ -33,6 +33,8 @@ export interface StorageInfraDeps {
   storage: GraphStorage;
   cachePressure: CachePressureCoordinator;
   columnStorePath: string;
+  /** The base path of the sidecar files; the storage path when unset. */
+  sidecarBasePath?: string;
   /** Called once when the Bloom pre-screener is built, so the owner can attach it. */
   onBloomScreenerReady?: (screener: BloomPreScreener) => void;
 }
@@ -44,6 +46,7 @@ export class StorageInfraFacade {
   private readonly storage: GraphStorage;
   private readonly cachePressure: CachePressureCoordinator;
   private readonly columnStorePath: string;
+  private readonly sidecarBasePath?: string;
   private readonly onBloomScreenerReady?: (screener: BloomPreScreener) => void;
 
   // For each cache below: `undefined` = unresolved, `null` = gated off.
@@ -57,6 +60,7 @@ export class StorageInfraFacade {
     this.storage = deps.storage;
     this.cachePressure = deps.cachePressure;
     this.columnStorePath = deps.columnStorePath;
+    this.sidecarBasePath = deps.sidecarBasePath;
     this.onBloomScreenerReady = deps.onBloomScreenerReady;
   }
 
@@ -87,7 +91,7 @@ export class StorageInfraFacade {
         this._tieredPostingsIndex = null;
         return null;
       }
-      const filePath = this.storage.getFilePath();
+      const filePath = this.sidecarBasePath ?? this.storage.getFilePath();
       const warmPath = sidecarPath(filePath, '-tiered-warm', '.jsonl');
       const coldPath = sidecarPath(filePath, '-tiered-cold', '.jsonl.br');
       this._tieredPostingsIndex = buildTieredIndex<unknown>({

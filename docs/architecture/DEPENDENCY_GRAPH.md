@@ -3936,6 +3936,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../../utils/sidecarPath.js` | `resolveSidecarBase` | Import |
 | `../parseArgs.js` | `Command, Option` | Import |
 | `./helpers.js` | `getOptions, createLogger` | Import |
 | `../formatters.js` | `formatError` | Import |
@@ -4014,6 +4015,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../../utils/entityUtils.js` | `isPostgresConnectionString, redactConnectionString` | Import |
 | `../parseArgs.js` | `Command` | Import |
 | `../../core/ManagerContext.js` | `ManagerContext` | Import |
 | `../../types/types.js` | `Entity` | Import (type-only) |
@@ -4039,6 +4041,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../../utils/entityUtils.js` | `isPostgresConnectionString` | Import |
 | `../parseArgs.js` | `Command` | Import |
 | `./helpers.js` | `getOptions, createLogger` | Import |
 | `../formatters.js` | `formatError` | Import |
@@ -4186,6 +4189,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../../utils/entityUtils.js` | `isPostgresConnectionString, redactConnectionString` | Import |
 | `../parseArgs.js` | `Command` | Import |
 | `../../core/ManagerContext.js` | `ManagerContext` | Import |
 | `../../types/types.js` | `Entity, Relation` | Import (type-only) |
@@ -4285,6 +4289,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../../utils/sidecarPath.js` | `resolveSidecarBase` | Import |
 | `../parseArgs.js` | `Command` | Import |
 | `../../search/RankedSearch.js` | `RankedSearch` | Import |
 | `../../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
@@ -4338,6 +4343,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../../utils/entityUtils.js` | `redactConnectionString` | Import |
 | `../parseArgs.js` | `Command` | Import |
 | `../../core/ManagerContext.js` | `ManagerContext` | Import |
 | `../formatters.js` | `formatSuccess, formatError` | Import |
@@ -4643,12 +4649,13 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 | `./TransactionManager.js` | `BatchTransaction` | Import |
 | `../features/ContradictionDetector.js` | `ContradictionDetector` | Import |
 | `../utils/index.js` | `validateFilePath` | Import |
-| `../utils/sidecarPath.js` | `sidecarPath` | Import |
+| `../utils/sidecarPath.js` | `sidecarPath, resolveSidecarBase` | Import |
+| `../utils/entityUtils.js` | `isPostgresConnectionString, redactConnectionString` | Import |
 | `../types/index.js` | `BatchOptions` | Import (type-only) |
 | `../utils/CachePressureCoordinator.js` | `CachePressureCoordinator` | Import |
 | `./ObservationStore.js` | `ObservationStore` | Import |
 | `./GraphStorage.js` | `GraphStorage` | Import |
-| `./StorageFactory.js` | `createStorage, createStorageFromPath` | Import |
+| `./StorageFactory.js` | `createStorage, createStorageFromPath, resolveStorageType, isPostgresStorageType` | Import |
 | `./EntityManager.js` | `EntityManager` | Import |
 | `./RelationManager.js` | `RelationManager` | Import |
 | `./ObservationManager.js` | `ObservationManager` | Import |
@@ -4732,6 +4739,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/graphCopy.js` | `borrowGraphView, deepCopyPlain` | Import |
 | `../utils/indexes.js` | `computeLowercase` | Import |
 | `../utils/logger.js` | `logger` | Import |
+| `../utils/entityUtils.js` | `connectionStringSecrets, redactSecrets` | Import |
 | `../utils/ownValue.js` | `setOwnValue` | Import |
 | `../types/index.js` | `Entity, Relation, IGraphStorage, KnowledgeGraph, ReadonlyKnowledgeGraph, LowercaseData` | Import (type-only) |
 
@@ -4826,7 +4834,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 | `./SQLiteStorage.js` | `` | Dynamic import |
 
 **Exports:**
-- Functions: `registerSQLiteStorage`, `preloadSQLiteStorage`, `createStorage`, `createStorageFromPath`
+- Functions: `registerSQLiteStorage`, `preloadSQLiteStorage`, `resolveStorageType`, `isPostgresStorageType`, `createStorage`, `createStorageFromPath`
 
 ---
 
@@ -4860,7 +4868,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 **Node.js Built-in Dependencies:**
 | Module | Import |
 |--------|--------|
-| `fs` | `appendFileSync, mkdirSync, promises, readFileSync, writeFileSync` |
+| `fs` | `appendFileSync, mkdirSync, promises, readFileSync, statSync, truncateSync, writeFileSync` |
 | `crypto` | `randomBytes` |
 | `path` | `* as path` |
 
@@ -5386,7 +5394,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Types: `DeltaCapableStorage`, `WriteLockableStorage`
-- Functions: `needsLoad`, `hasDeltaPrimitives`, `hasWriteLock`, `appendEntitiesWithFallback`, `appendRelationsWithFallback`, `withStorageWriteLock`
+- Functions: `needsLoad`, `hasDeltaPrimitives`, `isFileBacked`, `hasWriteLock`, `appendEntitiesWithFallback`, `appendRelationsWithFallback`, `withStorageWriteLock`
 
 ---
 
@@ -5478,6 +5486,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/errors.js` | `FileOperationError` | Import |
 | `../utils/index.js` | `compress, decompress, hasBrotliExtension, COMPRESSION_CONFIG` | Import |
 | `../utils/entityUtils.js` | `sanitizeObject, validateFilePath` | Import |
+| `../core/storageCapabilities.js` | `isFileBacked` | Import |
 | `../security/PiiRedactor.js` | `PiiRedactor` | Import |
 | `../types/index.js` | `BackupOptions, BackupResult, Entity, KnowledgeGraph, Relation, RestoreResult` | Import (type-only) |
 | `./IOManager.js` | `BackupMetadata, BackupInfo, PiiRedactionOption` | Import (type-only) |
@@ -7578,7 +7587,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Interfaces: `CommonSearchFilters`
-- Functions: `fnv1aHash`, `hash31`, `findEntityByName`, `findEntityByName`, `findEntityByName`, `findEntityByName`, `findEntitiesByNames`, `entityExists`, `getEntityIndex`, `removeEntityByName`, `getEntityNameSet`, `groupEntitiesByType`, `touchEntity`, `normalizeTag`, `normalizeTags`, `hasMatchingTag`, `hasAllTags`, `filterByTags`, `addUniqueTags`, `removeTags`, `isWithinDateRange`, `parseDateRange`, `isValidISODate`, `getCurrentTimestamp`, `isWithinImportanceRange`, `filterByImportance`, `filterByCreatedDate`, `filterByModifiedDate`, `filterByEntityType`, `entityPassesFilters`, `sanitizeObject`, `escapeCsvFormula`, `unescapeCsvFormula`, `escapeCsvCell`, `escapeRegExp`, `validateFilePath`, `ensureMemoryFilePath`
+- Functions: `fnv1aHash`, `hash31`, `findEntityByName`, `findEntityByName`, `findEntityByName`, `findEntityByName`, `findEntitiesByNames`, `entityExists`, `getEntityIndex`, `removeEntityByName`, `getEntityNameSet`, `groupEntitiesByType`, `touchEntity`, `normalizeTag`, `normalizeTags`, `hasMatchingTag`, `hasAllTags`, `filterByTags`, `addUniqueTags`, `removeTags`, `isWithinDateRange`, `parseDateRange`, `isValidISODate`, `getCurrentTimestamp`, `isWithinImportanceRange`, `filterByImportance`, `filterByCreatedDate`, `filterByModifiedDate`, `filterByEntityType`, `entityPassesFilters`, `sanitizeObject`, `escapeCsvFormula`, `unescapeCsvFormula`, `escapeCsvCell`, `escapeRegExp`, `isPostgresConnectionString`, `redactConnectionString`, `connectionStringSecrets`, `redactSecrets`, `validateFilePath`, `ensureMemoryFilePath`
 - Constants: `defaultMemoryPath`
 
 ---
@@ -7937,8 +7946,14 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 |--------|--------|
 | `path` | `path` |
 
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./entityUtils.js` | `isPostgresConnectionString, validateFilePath` | Import |
+
 **Exports:**
-- Functions: `sidecarPath`
+- Functions: `sidecarPath`, `resolveSidecarBase`
+- Constants: `SIDECAR_BASE_PATH_ENV`
 
 ---
 
@@ -8095,18 +8110,19 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/GraphStorage` | 18 files | 47 files |
 | `src/utils/index` | 37 files | 27 files |
 | `src/utils/errors` | 0 files | 56 files |
-| `src/core/ManagerContext` | 41 files | 12 files |
+| `src/core/ManagerContext` | 42 files | 12 files |
 | `src/search/index` | 51 files | 1 file |
 | `src/utils/logger` | 0 files | 45 files |
 | `src/agent/AgentMemoryManager` | 34 files | 2 files |
 | `src/types/learning` | 2 files | 34 files |
 | `src/core/context/AgentMemoryFacade` | 34 files | 1 file |
+| `src/core/storageCapabilities` | 1 file | 34 files |
 | `src/types/skills` | 1 file | 34 files |
-| `src/core/storageCapabilities` | 1 file | 33 files |
 | `src/agent/learning/RecursiveLearner` | 24 files | 7 files |
 | `src/agent/knowledge/KnowledgeRepository` | 12 files | 18 files |
 | `src/utils/textSimilarity` | 0 files | 30 files |
 | `src/cli/commands/helpers` | 5 files | 24 files |
+| `src/utils/entityUtils` | 3 files | 26 files |
 | `src/agent/bootstrap/Bootstrapper` | 26 files | 2 files |
 | `src/cli/parseArgs` | 0 files | 28 files |
 | `src/agent/ConsolidationPipeline` | 20 files | 7 files |
@@ -8122,7 +8138,6 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/utils/envConfig` | 1 file | 22 files |
 | `src/agent/skills/SkillManager` | 13 files | 9 files |
 | `src/core/context/AgentCognitionFacade` | 21 files | 1 file |
-| `src/utils/entityUtils` | 3 files | 19 files |
 | `src/core/ObservationManager` | 13 files | 8 files |
 | `src/core/governedStorage` | 7 files | 14 files |
 | `src/features/GovernanceManager` | 7 files | 14 files |
@@ -8377,13 +8392,13 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 442 |
 | Total Modules | 12 |
-| Total Lines of Code | 141226 |
-| Total Exports | 3214 |
+| Total Lines of Code | 141555 |
+| Total Exports | 3223 |
 | Total Re-exports | 1870 |
 | Total Classes | 312 |
 | Total Interfaces | 889 |
-| Total Functions | 790 |
-| Total Type Guards | 54 |
+| Total Functions | 798 |
+| Total Type Guards | 57 |
 | Total Enums | 4 |
 | Type-only Imports | 827 |
 | Runtime Circular Deps | 0 |

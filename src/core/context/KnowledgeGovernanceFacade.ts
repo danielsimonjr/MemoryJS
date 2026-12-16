@@ -25,6 +25,8 @@ import { logger } from '../../utils/logger.js';
 /** Constructor dependencies of {@link KnowledgeGovernanceFacade}. */
 export interface KnowledgeGovernanceFacadeDeps {
   storage: GraphStorage;
+  /** The base path of the sidecar files; the storage path when unset. */
+  sidecarBasePath?: string;
   getEntityManager: () => EntityManager;
   getFailureManager: () => FailureManager;
   /** Reads the semantic search without building it: `undefined` while unresolved. */
@@ -71,7 +73,7 @@ export class KnowledgeGovernanceFacade {
 
   get governanceManager(): GovernanceManager {
     if (!this._governanceManager) {
-      const auditPath = process.env.MEMORY_AUDIT_LOG_FILE || sidecarPath(this.deps.storage.getFilePath(), '-audit');
+      const auditPath = process.env.MEMORY_AUDIT_LOG_FILE || sidecarPath(this.deps.sidecarBasePath ?? this.deps.storage.getFilePath(), '-audit');
       this._governanceManager = new GovernanceManager(this.deps.storage, new AuditLog(auditPath));
     }
     return this._governanceManager;
@@ -105,7 +107,7 @@ export class KnowledgeGovernanceFacade {
   get transitionLedger(): TransitionLedger | null {
     if (this._transitionLedger === undefined) {
       if (readEnvLooseFlag('MEMORY_TRANSITION_LEDGER', false)) {
-        this._transitionLedger = new TransitionLedger(this.deps.storage.getFilePath());
+        this._transitionLedger = new TransitionLedger(this.deps.sidecarBasePath ?? this.deps.storage.getFilePath());
         this._transitionLedger.attachToEmitter(this.deps.storage.events, (error: unknown) => {
           logger.warn('TransitionLedger append failed; the transition is not on disk', {
             error: error instanceof Error ? error.message : String(error),

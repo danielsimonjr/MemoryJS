@@ -70,7 +70,7 @@ export const GOVERNED_VIEW_INTERCEPTED = [
  */
 export const GOVERNED_VIEW_FORWARDED = [
   'graphMutex', 'ensureLoaded', 'isLoaded', 'getGraphForMutation', 'compact', 'clearCache', 'flush', 'close', 'whenWritesSettled',
-  'hasEntity', 'getEntityTypes', 'getLowercased', 'hasCachedRelation', 'hasRelations', 'getFilePath', 'getPendingAppends',
+  'hasEntity', 'getEntityTypes', 'getLowercased', 'hasCachedRelation', 'hasRelations', 'getFilePath', 'fileBacked', 'getPendingAppends',
   'getEntitiesByObservationWord', 'getEntitiesByAnyObservationWord', 'getEntitiesByAllObservationWords',
   'getObservationIndexStats', 'fullTextSearch', 'simpleSearch', 'countSessionEntities',
   'recordFilter', 'partialIndexAdvisorSnapshot',

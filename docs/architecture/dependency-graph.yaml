@@ -2,7 +2,7 @@ metadata:
   name: "@danielsimonjr/memoryjs"
   totalFiles: 442
   totalModules: 12
-  totalExports: 3214
+  totalExports: 3223
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -10932,6 +10932,9 @@ modules:
             - extname
             - join
       internalDependencies:
+        - file: ../../utils/sidecarPath.js
+          imports:
+            - resolveSidecarBase
         - file: ../parseArgs.js
           imports:
             - Command
@@ -11073,6 +11076,10 @@ modules:
             - dirname
             - join
       internalDependencies:
+        - file: ../../utils/entityUtils.js
+          imports:
+            - isPostgresConnectionString
+            - redactConnectionString
         - file: ../parseArgs.js
           imports:
             - Command
@@ -11116,6 +11123,9 @@ modules:
             - join
             - resolve
       internalDependencies:
+        - file: ../../utils/entityUtils.js
+          imports:
+            - isPostgresConnectionString
         - file: ../parseArgs.js
           imports:
             - Command
@@ -11404,6 +11414,10 @@ modules:
           imports:
             - promises
       internalDependencies:
+        - file: ../../utils/entityUtils.js
+          imports:
+            - isPostgresConnectionString
+            - redactConnectionString
         - file: ../parseArgs.js
           imports:
             - Command
@@ -11556,6 +11570,9 @@ modules:
           imports:
             - performance
       internalDependencies:
+        - file: ../../utils/sidecarPath.js
+          imports:
+            - resolveSidecarBase
         - file: ../parseArgs.js
           imports:
             - Command
@@ -11640,6 +11657,9 @@ modules:
           imports:
             - performance
       internalDependencies:
+        - file: ../../utils/entityUtils.js
+          imports:
+            - redactConnectionString
         - file: ../parseArgs.js
           imports:
             - Command
@@ -12266,6 +12286,11 @@ modules:
         - file: ../utils/sidecarPath.js
           imports:
             - sidecarPath
+            - resolveSidecarBase
+        - file: ../utils/entityUtils.js
+          imports:
+            - isPostgresConnectionString
+            - redactConnectionString
         - file: ../types/index.js
           imports:
             - BatchOptions
@@ -12283,6 +12308,8 @@ modules:
           imports:
             - createStorage
             - createStorageFromPath
+            - resolveStorageType
+            - isPostgresStorageType
         - file: ./EntityManager.js
           imports:
             - EntityManager
@@ -12489,6 +12516,10 @@ modules:
         - file: ../utils/logger.js
           imports:
             - logger
+        - file: ../utils/entityUtils.js
+          imports:
+            - connectionStringSecrets
+            - redactSecrets
         - file: ../utils/ownValue.js
           imports:
             - setOwnValue
@@ -12702,11 +12733,15 @@ modules:
       exports:
         - registerSQLiteStorage
         - preloadSQLiteStorage
+        - resolveStorageType
+        - isPostgresStorageType
         - createStorage
         - createStorageFromPath
       functions:
         - registerSQLiteStorage
         - preloadSQLiteStorage
+        - resolveStorageType
+        - isPostgresStorageType
         - createStorage
         - createStorageFromPath
     src/core/TransactionManager.ts:
@@ -12792,6 +12827,8 @@ modules:
             - mkdirSync
             - promises
             - readFileSync
+            - statSync
+            - truncateSync
             - writeFileSync
         - module: crypto
           imports:
@@ -14098,6 +14135,7 @@ modules:
       exports:
         - needsLoad
         - hasDeltaPrimitives
+        - isFileBacked
         - hasWriteLock
         - appendEntitiesWithFallback
         - appendRelationsWithFallback
@@ -14105,6 +14143,7 @@ modules:
       functions:
         - needsLoad
         - hasDeltaPrimitives
+        - isFileBacked
         - hasWriteLock
         - appendEntitiesWithFallback
         - appendRelationsWithFallback
@@ -14261,6 +14300,9 @@ modules:
           imports:
             - sanitizeObject
             - validateFilePath
+        - file: ../core/storageCapabilities.js
+          imports:
+            - isFileBacked
         - file: ../security/PiiRedactor.js
           imports:
             - PiiRedactor
@@ -20569,6 +20611,10 @@ modules:
         - unescapeCsvFormula
         - escapeCsvCell
         - escapeRegExp
+        - isPostgresConnectionString
+        - redactConnectionString
+        - connectionStringSecrets
+        - redactSecrets
         - validateFilePath
         - ensureMemoryFilePath
       interfaces:
@@ -20609,6 +20655,10 @@ modules:
         - unescapeCsvFormula
         - escapeCsvCell
         - escapeRegExp
+        - isPostgresConnectionString
+        - redactConnectionString
+        - connectionStringSecrets
+        - redactSecrets
         - validateFilePath
         - ensureMemoryFilePath
       constants:
@@ -22337,11 +22387,20 @@ modules:
         - module: path
           imports:
             - path
-      internalDependencies: []
+      internalDependencies:
+        - file: ./entityUtils.js
+          imports:
+            - isPostgresConnectionString
+            - validateFilePath
       exports:
+        - SIDECAR_BASE_PATH_ENV
         - sidecarPath
+        - resolveSidecarBase
       functions:
         - sidecarPath
+        - resolveSidecarBase
+      constants:
+        - SIDECAR_BASE_PATH_ENV
     src/utils/taskScheduler.ts:
       description: Task Scheduler
       externalDependencies: []
@@ -23144,14 +23203,14 @@ reachability:
 statistics:
   totalTypeScriptFiles: 442
   totalModules: 12
-  totalLinesOfCode: 141226
-  totalExports: 3214
+  totalLinesOfCode: 141555
+  totalExports: 3223
   totalClasses: 312
   totalInterfaces: 889
-  totalFunctions: 790
-  totalTypeGuards: 54
+  totalFunctions: 798
+  totalTypeGuards: 57
   totalEnums: 4
-  totalConstants: 236
+  totalConstants: 237
   totalReExports: 1870
   totalTypeOnlyImports: 827
   runtimeCircularDeps: 0
@@ -23162,4 +23221,4 @@ statistics:
   orphanedFiles: 0
   testOnlyFiles: 0
   unusedFilesCount: 0
-  unusedExportsCount: 194
+  unusedExportsCount: 195

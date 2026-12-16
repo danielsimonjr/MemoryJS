@@ -269,8 +269,9 @@ Vitest with 30s timeout. Coverage excludes `index.ts` barrel files. Custom `per-
 ### Core
 | Variable | Values | Default |
 |----------|--------|---------|
-| `MEMORY_STORAGE_TYPE` | `jsonl`, `sqlite` | `jsonl` |
+| `MEMORY_STORAGE_TYPE` | `jsonl`, `sqlite`, `postgres` | `jsonl` |
 | `MEMORY_FILE_PATH` | Custom storage file path | - |
+| `MEMORY_SIDECAR_BASE_PATH` | Base path of the sidecar files (saved searches, tag aliases, ref index, audit log, ledger, backups, archives). Required when `MEMORY_STORAGE_TYPE=postgres`: the connection string is no file path. The `sidecarBasePath` option of `ManagerContext` wins | storage path |
 | `MEMORY_CLOSE_TIMEOUT_MS` | Strict decimal integer ≥ 0 (ms); other text gives the default; clamped to 2^31 - 1 | `30000` (bound of `closeAsync()`; the `timeoutMs` option wins) |
 | `SKIP_BENCHMARKS` | `true`, `false` | `false` |
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error` | (none) |

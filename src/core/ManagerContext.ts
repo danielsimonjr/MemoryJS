@@ -12,12 +12,13 @@ import { buildDiagnosticsReport, type DiagnosticsOptions } from '../utils/Diagno
 import { BatchTransaction } from './TransactionManager.js';
 import { ContradictionDetector } from '../features/ContradictionDetector.js';
 import { validateFilePath } from '../utils/index.js';
-import { sidecarPath } from '../utils/sidecarPath.js';
+import { sidecarPath, resolveSidecarBase } from '../utils/sidecarPath.js';
+import { isPostgresConnectionString, redactConnectionString } from '../utils/entityUtils.js';
 import type { BatchOptions } from '../types/index.js';
 import { CachePressureCoordinator } from '../utils/CachePressureCoordinator.js';
 import { ObservationStore } from './ObservationStore.js';
 import { GraphStorage } from './GraphStorage.js';
-import { createStorage, createStorageFromPath } from './StorageFactory.js';
+import { createStorage, createStorageFromPath, resolveStorageType, isPostgresStorageType } from './StorageFactory.js';
 // Registers SQLiteStorage with the storage factory so MEMORY_STORAGE_TYPE=sqlite works.
 import './sqlite-register.js';
 import { EntityManager } from './EntityManager.js';
@@ -51,7 +52,19 @@ export type { ProceduralGraphConfig };
 
 /** Options for constructing a {@link ManagerContext}. */
 export interface ManagerContextOptions {
+  /**
+   * The storage file path. With `MEMORY_STORAGE_TYPE=postgres` it is the PostgreSQL connection string,
+   * and the storage gets it unchanged. A connection string is refused for the other storage types.
+   */
   storagePath: string;
+  /**
+   * The base path of the sidecar files and folders (saved searches, tag aliases, ref index, observation
+   * columns, audit log, transition ledger, tiered index, procedural graph, backups, archives). They are named
+   * from this path as they are named from the storage path. `MEMORY_SIDECAR_BASE_PATH` gives the same value;
+   * the option wins. Required for PostgreSQL, where the connection string is no file path. Without it, the
+   * other storage types use the storage path.
+   */
+  sidecarBasePath?: string;
   /** Default type when `MEMORY_STORAGE_TYPE` is unset; the env var wins when set. */
   storageType?: 'jsonl' | 'sqlite';
   defaultProjectId?: string;
@@ -71,6 +84,8 @@ export class ManagerContext {
   /** The governed write gate over `storage`, for the managers whose direct storage writes obey the policy. */
   private readonly governedStorage: GraphStorage;
   readonly defaultProjectId?: string;
+  /** The path from which every sidecar file and folder is named. */
+  private readonly sidecarBase: string;
   private readonly savedSearchesFilePath: string;
   private readonly tagAliasesFilePath: string;
   private readonly refIndexFilePath: string;
@@ -104,11 +119,25 @@ export class ManagerContext {
       typeof pathOrOptions === 'string' ? { storagePath: pathOrOptions } : pathOrOptions;
     this.defaultProjectId = opts.defaultProjectId;
 
-    // confineToBase is false: the path is application-controlled; the ".." check still runs.
-    const validatedPath = validateFilePath(opts.storagePath, undefined, false);
-    this.savedSearchesFilePath = sidecarPath(validatedPath, '-saved-searches');
-    this.tagAliasesFilePath = sidecarPath(validatedPath, '-tag-aliases');
-    this.refIndexFilePath = sidecarPath(validatedPath, '-ref-index');
+    // PostgreSQL: the storage path is a connection string. It goes to the storage unchanged and never
+    // through path code, because its user, password and host are secret and it is no file.
+    // Other types: confineToBase is false: the path is application-controlled; the ".." check still runs.
+    const storageType = resolveStorageType(opts.storageType);
+    const isPostgres = isPostgresStorageType(storageType);
+    if (!isPostgres && isPostgresConnectionString(opts.storagePath)) {
+      throw new Error(
+        `The storage path is a PostgreSQL connection string (${redactConnectionString(opts.storagePath)}), ` +
+          `but the storage type is "${storageType}". Set MEMORY_STORAGE_TYPE=postgres, or give a file path.`,
+      );
+    }
+    const validatedPath = isPostgres ? opts.storagePath : validateFilePath(opts.storagePath, undefined, false);
+    const sidecarBase = this.sidecarBase = resolveSidecarBase(validatedPath, {
+      explicit: opts.sidecarBasePath,
+      required: isPostgres,
+    });
+    this.savedSearchesFilePath = sidecarPath(sidecarBase, '-saved-searches');
+    this.tagAliasesFilePath = sidecarPath(sidecarBase, '-tag-aliases');
+    this.refIndexFilePath = sidecarPath(sidecarBase, '-ref-index');
     this.storage = (opts.storageType
       ? createStorage({ type: opts.storageType, path: validatedPath })
       : createStorageFromPath(validatedPath)) as GraphStorage;
@@ -120,7 +149,8 @@ export class ManagerContext {
     this.infra = new StorageInfraFacade({
       storage: this.storage,
       cachePressure: this.cachePressure,
-      columnStorePath: sidecarPath(validatedPath, '-observations'),
+      columnStorePath: sidecarPath(sidecarBase, '-observations'),
+      sidecarBasePath: sidecarBase,
       onBloomScreenerReady: (screener) => {
         this.searchFacade.peekSearchManager()?.fuzzySearcher.setBloomPreScreener(screener);
       },
@@ -137,6 +167,7 @@ export class ManagerContext {
     });
     this.knowledgeFacade = new KnowledgeGovernanceFacade({
       storage: this.storage,
+      sidecarBasePath: sidecarBase,
       getEntityManager: () => this.entityManager,
       getFailureManager: () => this.failureManager,
       peekSemanticSearch: () => this.searchFacade.peekSemanticSearch(),
@@ -150,6 +181,7 @@ export class ManagerContext {
     });
     this.cognitionFacade = new AgentCognitionFacade({
       storage: governed,
+      sidecarBasePath: sidecarBase,
       getEntityManager: () => this.entityManager,
       getRelationManager: () => this.relationManager,
       getGraphTraversal: () => this.graphTraversal,
@@ -256,6 +288,7 @@ export class ManagerContext {
       entityManager: this.entityManager,
       relationManager: this.relationManager,
       governanceHooks: this.knowledgeFacade.getGovernanceHooks(),
+      sidecarBasePath: this.sidecarBase,
     }));
   }
 
@@ -272,7 +305,7 @@ export class ManagerContext {
   }
 
   get archiveManager(): ArchiveManager {
-    return (this._archiveManager ??= new ArchiveManager(this.storage, this.knowledgeFacade.getGovernanceHooks()));
+    return (this._archiveManager ??= new ArchiveManager(this.storage, this.knowledgeFacade.getGovernanceHooks(), this.sidecarBase));
   }
 
   get refIndex(): RefIndex {

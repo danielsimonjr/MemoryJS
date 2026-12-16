@@ -143,6 +143,20 @@ The `storageType` option takes `jsonl` or `sqlite`. A set `MEMORY_STORAGE_TYPE` 
 backends without code changes. PostgreSQL is selected only through the environment. Its unit tests mock the `pg` client; `bun run test:postgres` runs
 the integration tests against a real PostgreSQL server (see [PostgreSQL tests](#postgresql-tests)).
 
+With PostgreSQL, `new ManagerContext({ storagePath: connectionString, sidecarBasePath })` hands the connection string to the
+storage unchanged. Known limit: the PostgreSQL storage has no `graphMutex` and no `events` yet. Through a `ManagerContext`,
+the storage calls (`ctx.storage.appendEntity`, `loadGraph`) work, but `ctx.entityManager` writes, the transition ledger
+(`MEMORY_TRANSITION_LEDGER`) and the observation column store (`MEMORY_OBSERVATIONS_COLUMNAR`) do not work on PostgreSQL. The string is never a file path and never part of a file name, an error text or a log line, because its
+user, password and host are secret. The sidecar files (saved searches, tag aliases, ref index, observation columns, audit
+log, tiered index, procedural graph, backups, archives; the transition ledger and the observation columns once the backend
+supports them) are named from a base path that you give:
+the `sidecarBasePath` option, or the environment variable `MEMORY_SIDECAR_BASE_PATH` (the option wins). The base path is
+validated like a storage path and its folder must exist. For PostgreSQL it is required, and the constructor throws an error
+that names both when it is missing. For JSONL and SQLite it is optional: without it the sidecar files stay next to the
+storage file, and with it they move to the base path. A connection string with another storage type fails with a redacted
+message and creates no file. `getFilePath()` of the PostgreSQL storage throws, because it has no file. The error texts and
+log lines of the storage hide the user, the password and the host of the connection string.
+
 SQLite notes: the driver is Node's built-in `node:sqlite`, so there is nothing to install and no ABI to match. The
 floor is Node 22.16.0, the first release whose `node:sqlite` includes FTS5. `MEMORY_SQLITE_DRIVER=node` is accepted and
 selects the same driver.
@@ -851,6 +865,7 @@ context window, freshness, mmap, segments, SQLite pool, prospective memory, memo
 | Variable | Description | Default |
 |---|---|---|
 | `MEMORY_STORAGE_TYPE` | `jsonl`, `sqlite`, `postgres` or `postgresql`. Overrides the `storageType` option | `jsonl` |
+| `MEMORY_SIDECAR_BASE_PATH` | Base path of the sidecar files. The `sidecarBasePath` option wins. Required for PostgreSQL | the storage path |
 | `MEMORY_SQLITE_SYNCHRONOUS` | SQLite `synchronous` pragma: `NORMAL` or `FULL` | `NORMAL` |
 | `MEMORY_BACKEND` | Memory Engine backend: `sqlite` or `in-memory` | `sqlite` |
 | `MEMORY_EMBEDDING_PROVIDER` | `openai`, `local`, `llamacpp` or `none` | `local` |
