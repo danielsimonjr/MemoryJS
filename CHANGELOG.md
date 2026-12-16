@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **`TransitionLedger` no longer joins the next record to a torn line.** A write that stops in the middle of its text, or a crash, leaves part of a line at the end of the ledger file. The next append wrote its line directly behind that text, so both became one unreadable line and the new record was lost at the next load. After a failed append, and after a load of a file whose last byte is not a newline, the next append now starts on a new line. A torn line is still skipped on load.
+- **`PostgreSQLStorage.close()` calls that overlap share one `pool.end()`.** `pg` rejects a second `end()` on the same pool, so the second call logged a warning for a close that had worked.
+- **Tests for the drain and the close on a real PostgreSQL server** (`tests/integration/postgres-drain.integration.test.ts`): `whenWritesSettled()`, a write that fails during the drain, the end of every server connection after `close()`, and a second `close()`. Tests for a torn ledger line (`TransitionLedger.tornWrite.test.ts`) and for `close()` with a pool that refuses a second `end()` (`PostgreSQLStorage.close.test.ts`).
 - **CI runs repo-tools 2.15.0.** The pin was 2.10.0. Both documentation gates pass with the current version, and no report or count changes.
 
 ## [6.1.0] - 2026-12-11

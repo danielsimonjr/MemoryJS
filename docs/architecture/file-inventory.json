@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1215,
+  "totalFiles": 1218,
   "byDisposition": {
     "reachable": 438,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 738,
+    "test": 741,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 442,
-    "tests": 738,
+    "tests": 741,
     "tools": 12,
     "config": 3
   },
@@ -1943,7 +1943,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 982
+      "loc": 998
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -2020,7 +2020,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 523
+      "loc": 542
     },
     {
       "file": "src/features/amr/AmrCodec.ts",
@@ -3428,6 +3428,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 270
+    },
+    {
+      "file": "tests/integration/postgres-drain.integration.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 153
     },
     {
       "file": "tests/integration/postgres-governed.integration.test.ts",
@@ -6195,6 +6202,13 @@
       "loc": 133
     },
     {
+      "file": "tests/unit/core/PostgreSQLStorage.close.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 94
+    },
+    {
       "file": "tests/unit/core/PostgreSQLStorage.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6459,6 +6473,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 620
+    },
+    {
+      "file": "tests/unit/core/TransitionLedger.tornWrite.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 207
     },
     {
       "file": "tests/unit/core/update-entity-prospective-fields.test.ts",

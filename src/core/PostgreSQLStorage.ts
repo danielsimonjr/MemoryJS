@@ -269,6 +269,9 @@ export class PostgreSQLStorage implements IGraphStorage {
   /** Write calls that have not settled; {@link whenWritesSettled} waits for them. */
   readonly #writes = new InFlightWrites();
 
+  /** The {@link close} in flight, so that overlapping calls share one `pool.end()`. */
+  #closing: Promise<void> | null = null;
+
   static {
     trackWriteMethods(PostgreSQLStorage.prototype, (self) => (self as PostgreSQLStorage).#writes);
   }
@@ -843,14 +846,27 @@ export class PostgreSQLStorage implements IGraphStorage {
   /**
    * Close the underlying `pg.Pool`. Call from process-shutdown handlers to
    * avoid keeping the event loop alive on idle connections.
+   *
+   * Calls that overlap share one `pool.end()`: `pg` refuses a second `end()` on the same pool.
+   *
+   * @returns A promise that never rejects. A failed `pool.end()` goes to the logger.
    */
-  async close(): Promise<void> {
-    if (this.pool) {
-      try { await this.pool.end(); } catch (e) {
-        logger.warn('PostgreSQLStorage.close: pool.end failed:', e);
-      }
-      this.pool = null;
+  close(): Promise<void> {
+    if (this.#closing) return this.#closing;
+    const closing = this.#endPool().finally(() => {
+      this.#closing = null;
+    });
+    this.#closing = closing;
+    return closing;
+  }
+
+  /** End the pool and forget it. */
+  async #endPool(): Promise<void> {
+    if (!this.pool) return;
+    try { await this.pool.end(); } catch (e) {
+      logger.warn('PostgreSQLStorage.close: pool.end failed:', e);
     }
+    this.pool = null;
   }
 }
 
