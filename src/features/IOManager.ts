@@ -132,6 +132,8 @@ export interface VisualizeOptions { maxEntities?: number; projectId?: string; ou
 
 /** Optional managers and governance hooks that an `IOManager` uses for writes. */
 export interface IOManagerOptions {
+  /** The base path from which the backup folder and the skill root are named; the storage path when unset. */
+  sidecarBasePath?: string;
   entityManager?: EntityManager;
   relationManager?: RelationManager;
   governanceHooks?: GovernanceHooks;
@@ -740,6 +742,7 @@ function renderGraphHtml(escapedTitle: string, nodesJson: string, linksJson: str
 /** Imports, exports, ingests and backs up the knowledge graph; writes use the supplied managers and governance hooks. */
 export class IOManager {
   private readonly backupDir: string;
+  private readonly sidecarBasePath?: string;
   private readonly entityManager?: EntityManager;
   private readonly relationManager?: RelationManager;
   private readonly governanceHooks?: GovernanceHooks;
@@ -749,7 +752,8 @@ export class IOManager {
     private storage: GraphStorage,
     options: IOManagerOptions = {},
   ) {
-    this.backupDir = join(dirname(this.storage.getFilePath()), '.backups');
+    this.sidecarBasePath = options.sidecarBasePath;
+    this.backupDir = join(dirname(this.sidecarBasePath ?? this.storage.getFilePath()), '.backups');
     this.entityManager = options.entityManager;
     this.relationManager = options.relationManager;
     this.governanceHooks = options.governanceHooks;
@@ -775,7 +779,7 @@ export class IOManager {
   }
 
   private storageDir(): string {
-    return dirname(this.storage.getFilePath());
+    return dirname(this.sidecarBasePath ?? this.storage.getFilePath());
   }
 
   private skillPublisher(): SkillPublisher {

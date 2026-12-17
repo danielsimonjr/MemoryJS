@@ -17,6 +17,7 @@
  * @module cli/commands/diag
  */
 
+import { isPostgresConnectionString, redactConnectionString } from '../../utils/entityUtils.js';
 import { Command } from '../parseArgs.js';
 import { promises as fs } from 'node:fs';
 import { performance } from 'node:perf_hooks';
@@ -45,6 +46,7 @@ export const ENV_VAR_CATALOG: Array<{ name: string; defaultValue: string; descri
   // Core
   { name: 'MEMORY_STORAGE_TYPE', defaultValue: 'jsonl', description: 'jsonl | sqlite — storage backend selector' },
   { name: 'MEMORY_FILE_PATH', defaultValue: '(repo default)', description: 'Custom storage file path' },
+  { name: 'MEMORY_SIDECAR_BASE_PATH', defaultValue: '(storage path)', description: 'Base path of the sidecar files; required for PostgreSQL' },
   { name: 'SKIP_BENCHMARKS', defaultValue: 'false', description: 'Skip performance-benchmark tests' },
   { name: 'LOG_LEVEL', defaultValue: '(none)', description: 'debug | info | warn | error' },
   // Embeddings
@@ -114,6 +116,8 @@ async function buildSnapshot(ctx: ManagerContext, storagePath: string): Promise<
   let sizeBytes = 0;
   let exists = false;
   try {
+    // PostgreSQL has no storage file: nothing to read, and the connection string stays out of the report.
+    if (isPostgresConnectionString(storagePath)) throw new Error('no storage file');
     const stat = await fs.stat(storagePath);
     exists = true;
     sizeBytes = stat.size;
@@ -130,7 +134,7 @@ async function buildSnapshot(ctx: ManagerContext, storagePath: string): Promise<
       pid: process.pid,
     },
     storage: {
-      path: storagePath,
+      path: redactConnectionString(storagePath),
       type: process.env.MEMORY_STORAGE_TYPE ?? 'jsonl',
       exists,
       sizeBytes,

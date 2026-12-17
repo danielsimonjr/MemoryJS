@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 442,
     "totalModules": 12,
-    "totalExports": 3214
+    "totalExports": 3224
   },
   "entryPoints": [
     {
@@ -15888,6 +15888,12 @@
         ],
         "internalDependencies": [
           {
+            "file": "../../utils/sidecarPath.js",
+            "imports": [
+              "resolveSidecarBase"
+            ]
+          },
+          {
             "file": "../parseArgs.js",
             "imports": [
               "Command",
@@ -16123,6 +16129,13 @@
         ],
         "internalDependencies": [
           {
+            "file": "../../utils/entityUtils.js",
+            "imports": [
+              "isPostgresConnectionString",
+              "redactConnectionString"
+            ]
+          },
+          {
             "file": "../parseArgs.js",
             "imports": [
               "Command"
@@ -16198,6 +16211,12 @@
           }
         ],
         "internalDependencies": [
+          {
+            "file": "../../utils/entityUtils.js",
+            "imports": [
+              "isPostgresConnectionString"
+            ]
+          },
           {
             "file": "../parseArgs.js",
             "imports": [
@@ -16676,6 +16695,13 @@
         ],
         "internalDependencies": [
           {
+            "file": "../../utils/entityUtils.js",
+            "imports": [
+              "isPostgresConnectionString",
+              "redactConnectionString"
+            ]
+          },
+          {
             "file": "../parseArgs.js",
             "imports": [
               "Command"
@@ -16929,6 +16955,12 @@
         ],
         "internalDependencies": [
           {
+            "file": "../../utils/sidecarPath.js",
+            "imports": [
+              "resolveSidecarBase"
+            ]
+          },
+          {
             "file": "../parseArgs.js",
             "imports": [
               "Command"
@@ -17073,6 +17105,12 @@
           }
         ],
         "internalDependencies": [
+          {
+            "file": "../../utils/entityUtils.js",
+            "imports": [
+              "redactConnectionString"
+            ]
+          },
           {
             "file": "../parseArgs.js",
             "imports": [
@@ -18058,7 +18096,15 @@
           {
             "file": "../utils/sidecarPath.js",
             "imports": [
-              "sidecarPath"
+              "sidecarPath",
+              "resolveSidecarBase"
+            ]
+          },
+          {
+            "file": "../utils/entityUtils.js",
+            "imports": [
+              "isPostgresConnectionString",
+              "redactConnectionString"
             ]
           },
           {
@@ -18090,7 +18136,9 @@
             "file": "./StorageFactory.js",
             "imports": [
               "createStorage",
-              "createStorageFromPath"
+              "createStorageFromPath",
+              "resolveStorageType",
+              "isPostgresStorageType"
             ]
           },
           {
@@ -18455,6 +18503,13 @@
             ]
           },
           {
+            "file": "../utils/entityUtils.js",
+            "imports": [
+              "connectionStringSecrets",
+              "redactSecrets"
+            ]
+          },
+          {
             "file": "../utils/ownValue.js",
             "imports": [
               "setOwnValue"
@@ -18798,12 +18853,16 @@
         "exports": [
           "registerSQLiteStorage",
           "preloadSQLiteStorage",
+          "resolveStorageType",
+          "isPostgresStorageType",
           "createStorage",
           "createStorageFromPath"
         ],
         "functions": [
           "registerSQLiteStorage",
           "preloadSQLiteStorage",
+          "resolveStorageType",
+          "isPostgresStorageType",
           "createStorage",
           "createStorageFromPath"
         ]
@@ -18914,7 +18973,8 @@
           "BatchTransaction"
         ],
         "interfaces": [
-          "TransactionResult"
+          "TransactionResult",
+          "TransactionManagerOptions"
         ],
         "enums": [
           "OperationType"
@@ -18931,6 +18991,8 @@
               "mkdirSync",
               "promises",
               "readFileSync",
+              "statSync",
+              "truncateSync",
               "writeFileSync"
             ]
           },
@@ -20521,6 +20583,7 @@
               "TransactionManager",
               "OperationType",
               "BatchTransaction",
+              "TransactionManagerOptions",
               "TransactionOperation",
               "TransactionResult"
             ],
@@ -20629,6 +20692,7 @@
           "TransactionManager",
           "OperationType",
           "BatchTransaction",
+          "TransactionManagerOptions",
           "TransactionOperation",
           "TransactionResult",
           "createStorage",
@@ -20670,6 +20734,7 @@
           "TransactionManager",
           "OperationType",
           "BatchTransaction",
+          "TransactionManagerOptions",
           "TransactionOperation",
           "TransactionResult",
           "createStorage",
@@ -21045,6 +21110,7 @@
         "exports": [
           "needsLoad",
           "hasDeltaPrimitives",
+          "isFileBacked",
           "hasWriteLock",
           "appendEntitiesWithFallback",
           "appendRelationsWithFallback",
@@ -21053,6 +21119,7 @@
         "functions": [
           "needsLoad",
           "hasDeltaPrimitives",
+          "isFileBacked",
           "hasWriteLock",
           "appendEntitiesWithFallback",
           "appendRelationsWithFallback",
@@ -21298,6 +21365,12 @@
             "imports": [
               "sanitizeObject",
               "validateFilePath"
+            ]
+          },
+          {
+            "file": "../core/storageCapabilities.js",
+            "imports": [
+              "isFileBacked"
             ]
           },
           {
@@ -29761,6 +29834,10 @@
           "unescapeCsvFormula",
           "escapeCsvCell",
           "escapeRegExp",
+          "isPostgresConnectionString",
+          "redactConnectionString",
+          "connectionStringSecrets",
+          "redactSecrets",
           "validateFilePath",
           "ensureMemoryFilePath"
         ],
@@ -29803,6 +29880,10 @@
           "unescapeCsvFormula",
           "escapeCsvCell",
           "escapeRegExp",
+          "isPostgresConnectionString",
+          "redactConnectionString",
+          "connectionStringSecrets",
+          "redactSecrets",
           "validateFilePath",
           "ensureMemoryFilePath"
         ],
@@ -31836,12 +31917,26 @@
             ]
           }
         ],
-        "internalDependencies": [],
+        "internalDependencies": [
+          {
+            "file": "./entityUtils.js",
+            "imports": [
+              "isPostgresConnectionString",
+              "validateFilePath"
+            ]
+          }
+        ],
         "exports": [
-          "sidecarPath"
+          "SIDECAR_BASE_PATH_ENV",
+          "sidecarPath",
+          "resolveSidecarBase"
         ],
         "functions": [
-          "sidecarPath"
+          "sidecarPath",
+          "resolveSidecarBase"
+        ],
+        "constants": [
+          "SIDECAR_BASE_PATH_ENV"
         ]
       },
       "src/utils/taskScheduler.ts": {
@@ -32811,15 +32906,15 @@
   "statistics": {
     "totalTypeScriptFiles": 442,
     "totalModules": 12,
-    "totalLinesOfCode": 141226,
-    "totalExports": 3214,
+    "totalLinesOfCode": 141607,
+    "totalExports": 3224,
     "totalClasses": 312,
-    "totalInterfaces": 889,
-    "totalFunctions": 790,
-    "totalTypeGuards": 54,
+    "totalInterfaces": 890,
+    "totalFunctions": 798,
+    "totalTypeGuards": 57,
     "totalEnums": 4,
-    "totalConstants": 236,
-    "totalReExports": 1870,
+    "totalConstants": 237,
+    "totalReExports": 1871,
     "totalTypeOnlyImports": 827,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 9,
@@ -32829,6 +32924,6 @@
     "orphanedFiles": 0,
     "testOnlyFiles": 0,
     "unusedFilesCount": 0,
-    "unusedExportsCount": 194
+    "unusedExportsCount": 195
   }
 }

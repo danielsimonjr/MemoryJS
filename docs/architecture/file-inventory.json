@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1218,
+  "totalFiles": 1223,
   "byDisposition": {
     "reachable": 438,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 741,
+    "test": 746,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 442,
-    "tests": 741,
+    "tests": 746,
     "tools": 12,
     "config": 3
   },
@@ -1523,7 +1523,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 286
+      "loc": 289
     },
     {
       "file": "src/cli/commands/cache.ts",
@@ -1551,14 +1551,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 297
+      "loc": 301
     },
     {
       "file": "src/cli/commands/doctor.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 526
+      "loc": 531
     },
     {
       "file": "src/cli/commands/entity.ts",
@@ -1614,7 +1614,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 261
+      "loc": 264
     },
     {
       "file": "src/cli/commands/io.ts",
@@ -1656,7 +1656,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 93
+      "loc": 94
     },
     {
       "file": "src/cli/commands/relation.ts",
@@ -1677,7 +1677,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 420
+      "loc": 421
     },
     {
       "file": "src/cli/commands/spell.ts",
@@ -1775,7 +1775,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 224
+      "loc": 226
     },
     {
       "file": "src/core/context/AgentMemoryFacade.ts",
@@ -1803,7 +1803,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 186
+      "loc": 188
     },
     {
       "file": "src/core/context/LearningFacade.ts",
@@ -1824,7 +1824,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 169
+      "loc": 173
     },
     {
       "file": "src/core/entityCreateChecks.ts",
@@ -1887,14 +1887,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 60
+      "loc": 61
     },
     {
       "file": "src/core/ManagerContext.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 653
+      "loc": 686
     },
     {
       "file": "src/core/mmap/FsReadMmapBackend.ts",
@@ -1943,7 +1943,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 998
+      "loc": 1069
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -1999,28 +1999,28 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 112
+      "loc": 120
     },
     {
       "file": "src/core/StorageFactory.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 158
+      "loc": 179
     },
     {
       "file": "src/core/TransactionManager.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 888
+      "loc": 894
     },
     {
       "file": "src/core/TransitionLedger.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 542
+      "loc": 595
     },
     {
       "file": "src/features/amr/AmrCodec.ts",
@@ -2090,7 +2090,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 421
+      "loc": 422
     },
     {
       "file": "src/features/AuditLog.ts",
@@ -2111,7 +2111,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 416
+      "loc": 419
     },
     {
       "file": "src/features/CompressionManager.ts",
@@ -2167,7 +2167,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1810
+      "loc": 1814
     },
     {
       "file": "src/features/KeywordExtractor.ts",
@@ -2909,7 +2909,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 912
+      "loc": 1034
     },
     {
       "file": "src/utils/EntityValidator.ts",
@@ -3161,7 +3161,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 40
+      "loc": 73
     },
     {
       "file": "src/utils/taskScheduler.ts",
@@ -3470,6 +3470,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 75
+    },
+    {
+      "file": "tests/integration/postgres-url-context.integration.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 139
     },
     {
       "file": "tests/integration/procedural-graph-guidance.test.ts",
@@ -6083,6 +6090,13 @@
       "loc": 315
     },
     {
+      "file": "tests/unit/core/ManagerContext.postgresUrl.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 252
+    },
+    {
       "file": "tests/unit/core/ManagerContext.recursa-wiring.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6209,11 +6223,18 @@
       "loc": 94
     },
     {
+      "file": "tests/unit/core/PostgreSQLStorage.secrets.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 146
+    },
+    {
       "file": "tests/unit/core/PostgreSQLStorage.test.ts",
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 703
+      "loc": 704
     },
     {
       "file": "tests/unit/core/rebuild-native.test.ts",
@@ -6461,6 +6482,13 @@
       "loc": 440
     },
     {
+      "file": "tests/unit/core/TransactionManager.sidecar.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 60
+    },
+    {
       "file": "tests/unit/core/TransactionManager.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6479,7 +6507,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 207
+      "loc": 357
     },
     {
       "file": "tests/unit/core/update-entity-prospective-fields.test.ts",
@@ -7922,6 +7950,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 551
+    },
+    {
+      "file": "tests/unit/utils/connectionStringSecrets.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 112
     },
     {
       "file": "tests/unit/utils/csvFormulaGuard.linefeed.test.ts",

@@ -19,6 +19,7 @@
  * @module cli/commands/audit
  */
 
+import { resolveSidecarBase } from '../../utils/sidecarPath.js';
 import { resolve, dirname, basename, extname, join } from 'node:path';
 import { Command, Option } from '../parseArgs.js';
 import { getOptions, createLogger } from './helpers.js';
@@ -55,8 +56,10 @@ export function resolveAuditFilePath(
   if (env.MEMORY_AUDIT_LOG_FILE) {
     return env.MEMORY_AUDIT_LOG_FILE;
   }
-  const dir = dirname(storagePath);
-  const base = basename(storagePath, extname(storagePath));
+  // A PostgreSQL connection string is no file path: the sidecar base path (MEMORY_SIDECAR_BASE_PATH) names the file.
+  const sidecarBase = resolveSidecarBase(storagePath, { required: false, env });
+  const dir = dirname(sidecarBase);
+  const base = basename(sidecarBase, extname(sidecarBase));
   return join(dir, `${base}-audit.jsonl`);
 }
 

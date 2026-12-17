@@ -15,6 +15,7 @@
  * @module cli/commands/inspect
  */
 
+import { isPostgresConnectionString, redactConnectionString } from '../../utils/entityUtils.js';
 import { Command } from '../parseArgs.js';
 import { promises as fs } from 'node:fs';
 import { ManagerContext } from '../../core/ManagerContext.js';
@@ -154,6 +155,8 @@ async function buildSizeReport(ctx: ManagerContext, storagePath: string): Promis
   let sizeBytes = 0;
   let lineCount = 0;
   try {
+    // PostgreSQL has no storage file: nothing to read, and the connection string stays out of the report.
+    if (isPostgresConnectionString(storagePath)) throw new Error('no storage file');
     const stat = await fs.stat(storagePath);
     exists = true;
     sizeBytes = stat.size;
@@ -176,7 +179,7 @@ async function buildSizeReport(ctx: ManagerContext, storagePath: string): Promis
         : Number((observationCount / graph.entities.length).toFixed(2)),
     },
     storage: {
-      path: storagePath,
+      path: redactConnectionString(storagePath),
       exists,
       sizeBytes,
       lineCount,

@@ -188,13 +188,14 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_USER: memoryjs
+          # A distinctive name: a test looks for it in printed objects, and file paths hold the word memoryjs.
+          POSTGRES_USER: ci_login_k7q
           POSTGRES_PASSWORD: ci-throwaway-not-a-secret
           POSTGRES_DB: postgres
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U memoryjs -d postgres"
+          --health-cmd "pg_isready -U ci_login_k7q -d postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
@@ -221,5 +222,5 @@ jobs:
       - name: PostgreSQL integration tests
         run: bunx vitest run --config vitest.postgres.config.ts tests/integration/postgres-
         env:
-          MEMORYJS_TEST_PG_URL: postgres://memoryjs:ci-throwaway-not-a-secret@localhost:5432/postgres
+          MEMORYJS_TEST_PG_URL: postgres://ci_login_k7q:ci-throwaway-not-a-secret@localhost:5432/postgres
           MEMORYJS_TEST_PG_MODULE: ${{ runner.temp }}/pg-client/node_modules/pg/lib/index.js

@@ -93,6 +93,27 @@ function resolveSQLiteStorage(): SQLiteStorageConstructor {
 }
 
 /**
+ * The storage type in force: the environment variable `MEMORY_STORAGE_TYPE`, else the configured type, else
+ * `jsonl`. `createStorage` and `ManagerContext` both use it, so they cannot disagree.
+ *
+ * @param configuredType - The type from the configuration or the option, if any.
+ * @returns The storage type name.
+ */
+export function resolveStorageType(configuredType?: string): string {
+  return process.env.MEMORY_STORAGE_TYPE || configuredType || DEFAULT_STORAGE_TYPE;
+}
+
+/**
+ * Report whether a storage type name selects the PostgreSQL backend.
+ *
+ * @param type - A storage type name, such as the result of {@link resolveStorageType}.
+ * @returns True for `postgres` and `postgresql`.
+ */
+export function isPostgresStorageType(type: string): boolean {
+  return type === 'postgres' || type === 'postgresql';
+}
+
+/**
  * Create a storage instance based on configuration.
  *
  * Uses environment variable MEMORY_STORAGE_TYPE to override default.
@@ -115,7 +136,7 @@ function resolveSQLiteStorage(): SQLiteStorageConstructor {
  */
 export function createStorage(config: StorageConfig): IGraphStorage {
   // Allow environment override
-  const storageType = process.env.MEMORY_STORAGE_TYPE || config.type || DEFAULT_STORAGE_TYPE;
+  const storageType = resolveStorageType(config.type);
 
   switch (storageType) {
     case 'jsonl':

@@ -52,6 +52,14 @@ export function hasDeltaPrimitives(storage: IGraphStorage): storage is DeltaCapa
   return DELTA_METHODS.every(name => typeof storage[name] === 'function');
 }
 
+/**
+ * True unless the storage says that it has no storage file. PostgreSQL has none: its path is a secret
+ * connection string, so code must not read, copy or derive a file name from `getFilePath()` for it.
+ */
+export function isFileBacked(storage: IGraphStorage): boolean {
+  return (storage as { fileBacked?: boolean }).fileBacked !== false;
+}
+
 /** True when the storage exposes a `graphMutex` with an `acquire` method. */
 export function hasWriteLock(storage: IGraphStorage): storage is WriteLockableStorage {
   const mutex = storage.graphMutex;

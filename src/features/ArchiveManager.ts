@@ -82,8 +82,9 @@ export class ArchiveManager {
   constructor(
     private storage: GraphStorage,
     private readonly governanceHooks?: GovernanceHooks,
+    sidecarBasePath?: string,
   ) {
-    const filePath = this.storage.getFilePath();
+    const filePath = sidecarBasePath ?? this.storage.getFilePath();
     const dir = dirname(filePath);
     this.archiveDir = join(dir, '.archives');
   }

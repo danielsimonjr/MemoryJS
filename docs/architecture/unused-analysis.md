@@ -10,9 +10,9 @@
 - **Dormant files** (runtime code on disk, unreachable from any entry/build root): 0
   - **Orphaned (reachable from nothing — delete/wire candidates)**: 0
   - **Test-only (exercised by a test, ships nothing)**: 0
-- **Potentially unused exports**: 194
+- **Potentially unused exports**: 195
   - **Unreferenced anywhere (deletion candidates)**: 5
-  - **Referenced in-module (type contracts / helpers backing live exports)**: 189
+  - **Referenced in-module (type contracts / helpers backing live exports)**: 190
 
 Seeded reachability roots (4):
 
@@ -494,6 +494,10 @@ support exports that ARE used, so they cannot be deleted in isolation.
 
 - `GraphGenerationDependency` (type) — 2 in-file refs
 - `SearchCacheName` (type) — 3 in-file refs
+
+### `src/utils/sidecarPath.ts`
+
+- `SIDECAR_BASE_PATH_ENV` (constant) — 2 in-file refs
 
 ### `src/utils/threadPool.ts`
 

@@ -270,6 +270,12 @@ function applyGraphOperation(
   }
 }
 
+/** Options of a {@link TransactionManager}. */
+export interface TransactionManagerOptions {
+  /** The base path from which the backup folder is named. A storage that has no file (PostgreSQL) needs it; the storage path is the default. */
+  sidecarBasePath?: string;
+}
+
 /** Manages atomic transactions with backup-based rollback. */
 export class TransactionManager {
   private operations: TransactionOperation[] = [];
@@ -290,10 +296,10 @@ export class TransactionManager {
     this.defaultProjectId = projectId;
   }
 
-  constructor(private storage: IGraphStorage) {
-    // IOManager is still typed against the concrete GraphStorage (it needs
-    // getFilePath for backup placement). Widening it is out of DES-1 scope.
-    this.ioManager = new IOManager(storage as GraphStorage);
+  constructor(private storage: IGraphStorage, options: TransactionManagerOptions = {}) {
+    // IOManager is still typed against the concrete GraphStorage. It places its backups from the storage
+    // file, or from `sidecarBasePath` when the storage has no file (PostgreSQL). Widening it is out of DES-1 scope.
+    this.ioManager = new IOManager(storage as GraphStorage, { sidecarBasePath: options.sidecarBasePath });
   }
 
   /** Begin a new transaction. */

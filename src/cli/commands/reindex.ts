@@ -16,6 +16,7 @@
  * @module cli/commands/reindex
  */
 
+import { resolveSidecarBase } from '../../utils/sidecarPath.js';
 import { Command } from '../parseArgs.js';
 import { dirname } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -55,7 +56,7 @@ export function registerReindexCommand(program: Command): void {
           // indexManager is undefined and buildIndex() refuses to run. We
           // construct an ad-hoc instance with the graph file's directory so
           // the rebuild persists alongside the JSONL on disk.
-          const storageDir = dirname(options.storage);
+          const storageDir = dirname(resolveSidecarBase(options.storage, { required: false }));
           const ranked = new RankedSearch(ctx.storage as GraphStorage, storageDir);
           await ranked.buildIndex();
           result.ranked = { ok: true, durationMs: performance.now() - t };

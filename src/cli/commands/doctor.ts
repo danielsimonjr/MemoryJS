@@ -21,6 +21,7 @@
  * @module cli/commands/doctor
  */
 
+import { isPostgresConnectionString } from '../../utils/entityUtils.js';
 import { Command } from '../parseArgs.js';
 import { existsSync, constants as fsConstants } from 'node:fs';
 import { promises as fs } from 'node:fs';
@@ -250,6 +251,10 @@ export async function checkStorageFile(
   const filePath = env.MEMORY_FILE_PATH;
   if (!filePath) {
     return { name, status: 'pass', message: 'MEMORY_FILE_PATH not set — default storage path applies' };
+  }
+
+  if (isPostgresConnectionString(filePath)) {
+    return { name, status: 'pass', message: 'MEMORY_FILE_PATH is a PostgreSQL connection string — the storage file check does not apply' };
   }
 
   const resolved = resolve(filePath);

@@ -23,6 +23,7 @@ export {
   TransactionManager,
   OperationType,
   BatchTransaction,
+  type TransactionManagerOptions,
   type TransactionOperation,
   type TransactionResult,
 } from './TransactionManager.js';

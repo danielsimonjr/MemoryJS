@@ -42,6 +42,8 @@ type BackingSpec = { type: 'jsonl' | 'sqlite' | 'memory'; path?: string };
 /** Constructor dependencies of {@link AgentCognitionFacade}. */
 export interface AgentCognitionFacadeDeps {
   storage: GraphStorage;
+  /** The base path of the sidecar files; the storage path when unset. */
+  sidecarBasePath?: string;
   getEntityManager: () => EntityManager;
   getRelationManager: () => RelationManager;
   getGraphTraversal: () => GraphTraversal;
@@ -110,7 +112,7 @@ export class AgentCognitionFacade {
   private defaultProceduralGraphPath(type: BackingSpec['type']): string | undefined {
     return type === 'memory'
       ? undefined
-      : sidecarPath(this.deps.storage.getFilePath(), '-procedural-graph', type === 'sqlite' ? '.db' : '.jsonl');
+      : sidecarPath(this.deps.sidecarBasePath ?? this.deps.storage.getFilePath(), '-procedural-graph', type === 'sqlite' ? '.db' : '.jsonl');
   }
 
   /**

@@ -31,6 +31,7 @@ import {
   COMPRESSION_CONFIG,
 } from '../utils/index.js';
 import { sanitizeObject, validateFilePath } from '../utils/entityUtils.js';
+import { isFileBacked } from '../core/storageCapabilities.js';
 import { PiiRedactor } from '../security/PiiRedactor.js';
 import type {
   BackupOptions,
@@ -99,7 +100,6 @@ export class BackupManager {
     const backupPath = join(this.backupDir, fileName);
 
     try {
-      const originalPath = this.storage.getFilePath();
       let fileContent: string;
 
       if (opts.redactPii) {
@@ -109,9 +109,12 @@ export class BackupManager {
         // the parsed graph redacts structurally and backend-agnostically.
         const redacted = new PiiRedactor().redactGraph(graph);
         fileContent = this.serializeGraph(redacted);
+      } else if (!isFileBacked(this.storage)) {
+        // No storage file (PostgreSQL): the backup is the serialized graph, and no file name is read from the storage.
+        fileContent = this.serializeGraph(graph);
       } else {
         try {
-          const raw = await fs.readFile(originalPath);
+          const raw = await fs.readFile(this.storage.getFilePath());
           // SQLite backups must use the portable graph JSONL representation;
           // interpreting the binary database as UTF-8 creates an unrestorable
           // backup and cannot safely be written over an open connection.

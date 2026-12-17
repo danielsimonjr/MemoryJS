@@ -18,6 +18,7 @@
  * @module cli/commands/smoke
  */
 
+import { redactConnectionString } from '../../utils/entityUtils.js';
 import { Command } from '../parseArgs.js';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
@@ -393,7 +394,7 @@ export function registerSmokeCommand(program: Command): void {
         : await fs.mkdtemp(join(tmpdir(), 'memoryjs-smoke-'));
       const graphPath = opts.storage ? storagePath : join(storagePath, 'graph.jsonl');
 
-      if (verbose) console.log(`Smoke storage: ${graphPath}`);
+      if (verbose) console.log(`Smoke storage: ${redactConnectionString(graphPath)}`);
 
       const ctx = new ManagerContext(graphPath);
       const steps = buildSteps(ctx);
@@ -403,7 +404,7 @@ export function registerSmokeCommand(program: Command): void {
       printSummary(results, totalMs, verbose);
 
       if (keep) {
-        console.log(`\nKeeping smoke graph at: ${graphPath}`);
+        console.log(`\nKeeping smoke graph at: ${redactConnectionString(graphPath)}`);
       } else if (!opts.storage) {
         // Only auto-clean dirs we created ourselves. Never delete a user-supplied path.
         try {

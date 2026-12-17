@@ -21,7 +21,7 @@ const REFUSED = [
   'appendLines', 'appendLocked', 'appendManyLocked', 'appendOneLocked', 'appendViaSegmentSave',
   'applyPreparedEntityUpdate', 'buildEntityIndexes', 'buildRelationIndex', 'cache', 'cacheEntity', 'cacheState',
   'clearIndexes', 'closeReadPool', 'closed', 'commitEmptyGraph', 'commitGraph', 'commitJsonlText',
-  'commitLoadedGraph', 'compactInternal', 'compactionThreshold', 'connectionString', 'createTables', 'db',
+  'commitLoadedGraph', 'compactInternal', 'compactionThreshold', 'createTables', 'db',
   'dropLegacyAdvisorIndexes', 'durableAppendFile', 'durableWriteFile', 'embeddingsTableReadyFor', 'ensureColumns',
   'ensureEmbeddingsTable', 'entityLeadingBinds', 'entityPositions', 'entityToRow', 'entityTrailingBinds',
   'eventEmitter', 'getPool', 'incomingRelations', 'indexEntity', 'ingestRecord', 'initReadPool', 'initSchema',
