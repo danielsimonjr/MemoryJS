@@ -155,7 +155,11 @@ validated like a storage path and its folder must exist. For PostgreSQL it is re
 that names both when it is missing. For JSONL and SQLite it is optional: without it the sidecar files stay next to the
 storage file, and with it they move to the base path. A connection string with another storage type fails with a redacted
 message and creates no file. `getFilePath()` of the PostgreSQL storage throws, because it has no file. The error texts and
-log lines of the storage hide the user, the password and the host of the connection string.
+log lines of the storage hide the user, the password and the host of the connection string, also the values that the query
+string gives (`user`, `password`, `host`, and the paths `sslkey`, `sslcert` and `sslrootcert`). The storage keeps the string
+in a private field, so a print of the storage, of a `ManagerContext` or of the pool shows no part of it. The IP address that
+a host name resolves to can show in a refused-connection error. A diagnosis needs the address, and an address is no
+credential.
 
 SQLite notes: the driver is Node's built-in `node:sqlite`, so there is nothing to install and no ABI to match. The
 floor is Node 22.16.0, the first release whose `node:sqlite` includes FTS5. `MEMORY_SQLITE_DRIVER=node` is accepted and

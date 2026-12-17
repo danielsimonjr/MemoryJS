@@ -183,8 +183,10 @@ export class TransitionLedger {
    * A failed write can leave a part of its text, or all of it, on disk. The call takes the size of the file
    * before the write and cuts the file back to that size when the write fails, so a failed append leaves no
    * record that a reopen can read. The steps (size, write, cut) are one synchronous block: no other call of this
-   * process writes between them. If the cut fails too, the text can stay on disk: the newline guard is set, so
-   * the next append starts on a line of its own, and the call throws an `AggregateError` with both errors.
+   * process writes between them. If the file has its old size again when the write has failed, no byte reached
+   * the disk: the call skips the cut and throws the write error alone. If the cut fails after a part of the text
+   * was written, that text can stay on disk: the newline guard is set, so the next append starts on a line of
+   * its own, and the call throws an `AggregateError` with both errors.
    */
   #appendText(text: string): void {
     const full = this.#tailNeedsNewline ? `\n${text}` : text;
@@ -205,6 +207,11 @@ export class TransitionLedger {
       if (sizeBefore === undefined) {
         // The size is unknown, so no cut is possible. The file can end inside a line.
         this.#tailNeedsNewline = true;
+        throw writeError;
+      }
+      if (fileSizeOrZero(this.filePath) === sizeBefore) {
+        // No byte reached the disk (a read-only file, a refused open): there is nothing to cut, and a cut
+        // would fail for the same reason. The file and the newline guard keep their values.
         throw writeError;
       }
       try {

@@ -4857,7 +4857,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 
 **Exports:**
 - Classes: `TransactionManager`, `BatchTransaction`
-- Interfaces: `TransactionResult`
+- Interfaces: `TransactionResult`, `TransactionManagerOptions`
 - Types: `TransactionOperation`
 - Enums: `OperationType`
 
@@ -5249,7 +5249,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 | `./ManagerContext.js` | `ManagerContext` | Re-export |
 | `./GraphTraversal.js` | `GraphTraversal` | Re-export |
 | `./ManagerContext.js` | `ManagerContext` | Re-export |
-| `./TransactionManager.js` | `TransactionManager, OperationType, BatchTransaction, TransactionOperation, TransactionResult` | Re-export |
+| `./TransactionManager.js` | `TransactionManager, OperationType, BatchTransaction, TransactionManagerOptions, TransactionOperation, TransactionResult` | Re-export |
 | `./StorageFactory.js` | `createStorage, createStorageFromPath, preloadSQLiteStorage, registerSQLiteStorage` | Re-export |
 | `./storageCapabilities.js` | `hasDeltaPrimitives, hasWriteLock, withStorageWriteLock, DeltaCapableStorage, WriteLockableStorage` | Re-export |
 | `./GraphEventEmitter.js` | `GraphEventEmitter` | Re-export |
@@ -5262,7 +5262,7 @@ Reachable from a root: **442** of 442 files. Dormant: **0** (0 orphaned, 0 test-
 | `./TransitionLedger.js` | `TransitionEvent, TransitionFilter` | Re-export (type-only) |
 
 **Exports:**
-- Re-exports: `GraphStorage`, `SQLiteStorage`, `EntityManager`, `RelationManager`, `ObservationManager`, `HierarchyManager`, `ManagerContext`, `GraphTraversal`, `TransactionManager`, `OperationType`, `BatchTransaction`, `TransactionOperation`, `TransactionResult`, `createStorage`, `createStorageFromPath`, `preloadSQLiteStorage`, `registerSQLiteStorage`, `hasDeltaPrimitives`, `hasWriteLock`, `withStorageWriteLock`, `DeltaCapableStorage`, `WriteLockableStorage`, `GraphEventEmitter`, `RefIndex`, `RefEntry`, `RefIndexStats`, `TransitionLedger`, `ObservationStore`, `ObservationStoreStats`, `EntityStateMachine`, `IllegalStatusTransitionError`, `DEFAULT_ENTITY_STATUS`, `canTransition`, `effectiveStatus`, `EntityManagerOptions`, `ManagerContextOptions`, `ProceduralGraphConfig`, `TransitionEvent`, `TransitionFilter`
+- Re-exports: `GraphStorage`, `SQLiteStorage`, `EntityManager`, `RelationManager`, `ObservationManager`, `HierarchyManager`, `ManagerContext`, `GraphTraversal`, `TransactionManager`, `OperationType`, `BatchTransaction`, `TransactionManagerOptions`, `TransactionOperation`, `TransactionResult`, `createStorage`, `createStorageFromPath`, `preloadSQLiteStorage`, `registerSQLiteStorage`, `hasDeltaPrimitives`, `hasWriteLock`, `withStorageWriteLock`, `DeltaCapableStorage`, `WriteLockableStorage`, `GraphEventEmitter`, `RefIndex`, `RefEntry`, `RefIndexStats`, `TransitionLedger`, `ObservationStore`, `ObservationStoreStats`, `EntityStateMachine`, `IllegalStatusTransitionError`, `DEFAULT_ENTITY_STATUS`, `canTransition`, `effectiveStatus`, `EntityManagerOptions`, `ManagerContextOptions`, `ProceduralGraphConfig`, `TransitionEvent`, `TransitionFilter`
 
 ---
 
@@ -8392,11 +8392,11 @@ graph TD
 |----------|-------|
 | Total TypeScript Files | 442 |
 | Total Modules | 12 |
-| Total Lines of Code | 141555 |
-| Total Exports | 3223 |
-| Total Re-exports | 1870 |
+| Total Lines of Code | 141607 |
+| Total Exports | 3224 |
+| Total Re-exports | 1871 |
 | Total Classes | 312 |
-| Total Interfaces | 889 |
+| Total Interfaces | 890 |
 | Total Functions | 798 |
 | Total Type Guards | 57 |
 | Total Enums | 4 |

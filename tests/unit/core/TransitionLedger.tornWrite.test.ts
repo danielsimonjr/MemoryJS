@@ -159,12 +159,81 @@ describe('a failed batch that wrote only a part of its text', () => {
 
 describe('a failed append is rolled back to the size of the file before the write', () => {
   /** Make the next append call fail with the code of a rollback that cannot work. */
-  function failTruncate(): void {
-    vi.spyOn(nodeFs, 'truncateSync').mockImplementation(() => {
+  function failTruncate(): ReturnType<typeof vi.spyOn> {
+    const spy = vi.spyOn(nodeFs, 'truncateSync').mockImplementation(() => {
       throw Object.assign(new Error('EPERM: operation not permitted, truncate'), { code: 'EPERM' });
     });
     syncBuiltinESMExports();
+    return spy;
   }
+
+  /** Make the next append call fail before any byte reaches the file, as a read-only file does. */
+  function failAppendBeforeAnyByte(): void {
+    vi.spyOn(nodeFs, 'appendFileSync').mockImplementationOnce(() => {
+      throw Object.assign(new Error('EPERM: operation not permitted, open'), { code: 'EPERM' });
+    });
+    syncBuiltinESMExports();
+  }
+
+  it('throws the plain write error, with no cut, when no byte reached the disk', async () => {
+    const { storagePath, file } = newLedgerFile();
+    const ledger = new TransitionLedger(storagePath);
+    await ledger.append(record('before'));
+    const stored = nodeFs.readFileSync(file, 'utf-8');
+    failAppendBeforeAnyByte();
+    const cut = failTruncate();
+
+    const failure = await ledger.append(record('torn')).then(() => undefined, (error: unknown) => error);
+
+    expect(failure).not.toBeInstanceOf(AggregateError);
+    expect(failure).toMatchObject({ code: 'EPERM', message: expect.stringMatching(/open/) });
+    expect(cut).not.toHaveBeenCalled();
+    expect(nodeFs.readFileSync(file, 'utf-8')).toBe(stored);
+
+    vi.restoreAllMocks();
+    syncBuiltinESMExports();
+    await ledger.append(record('after'));
+    expect(nodeFs.readFileSync(file, 'utf-8').includes('\n\n')).toBe(false);
+    expect(await idsAfterOpen(storagePath)).toEqual(['after', 'before']);
+  });
+
+  it('regression guard: keeps the newline guard of a stored torn tail when no byte reached the disk', async () => {
+    const { storagePath, file } = newLedgerFile();
+    const whole = (name: string): string => JSON.stringify({ id: `txn_1_${name}`, entityId: name, field: 'f', from: 0, to: 1, timestamp: '2026-01-01T00:00:00.000Z' });
+    const torn = whole('stored-torn').slice(0, 40);
+    const stored = `${whole('before')}\n${torn}`;
+    nodeFs.writeFileSync(file, stored, 'utf-8');
+    const ledger = new TransitionLedger(storagePath);
+    failAppendBeforeAnyByte();
+    failTruncate();
+
+    await expect(ledger.append(record('torn'))).rejects.toMatchObject({ code: 'EPERM' });
+    expect(nodeFs.readFileSync(file, 'utf-8')).toBe(stored);
+
+    vi.restoreAllMocks();
+    syncBuiltinESMExports();
+    await ledger.append(record('after'));
+    expectNoJoinedLines(file, [torn]);
+    expect(await idsAfterOpen(storagePath)).toEqual(['after', 'before']);
+  });
+
+  it.skipIf(process.getuid?.() === 0)('regression guard: a read-only file: the append rejects with the write error alone and the file keeps its bytes', async () => {
+    const { storagePath, file } = newLedgerFile();
+    const ledger = new TransitionLedger(storagePath);
+    await ledger.append(record('before'));
+    const stored = nodeFs.readFileSync(file, 'utf-8');
+    nodeFs.chmodSync(file, 0o444);
+    try {
+      const failure = await ledger.append(record('torn')).then(() => undefined, (error: unknown) => error);
+
+      expect(failure).not.toBeInstanceOf(AggregateError);
+      expect(failure).toMatchObject({ code: expect.stringMatching(/^(EPERM|EACCES)$/) });
+      expect((failure as Error).message).not.toMatch(/can stay in the file/);
+      expect(nodeFs.readFileSync(file, 'utf-8')).toBe(stored);
+    } finally {
+      nodeFs.chmodSync(file, 0o644);
+    }
+  });
 
   it('removes a text that reached the disk whole before the call failed', async () => {
     const { storagePath, file } = newLedgerFile();

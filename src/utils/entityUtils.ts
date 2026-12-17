@@ -803,7 +803,30 @@ export function redactConnectionString(value: string): string {
 }
 
 /**
- * The secret parts of a PostgreSQL connection URL: the whole text, the user, the password and the host.
+ * The query keys of a connection URL whose value is secret. The driver (`pg-connection-string`) reads `user`,
+ * `password` and `host` there, and they win over the text before the query. It reads the paths of the client
+ * key, the client certificate and the root certificate there too. `hostaddr` and `sslpassword` are the other
+ * names that the PostgreSQL connection URI form gives to a host and to a key password.
+ */
+const SECRET_QUERY_KEYS: ReadonlySet<string> = new Set([
+  'user', 'password', 'host', 'sslkey', 'sslcert', 'sslrootcert', 'hostaddr', 'sslpassword',
+]);
+
+/** A part with fewer characters than this is replaced between quotes only (see `redactSecrets`). */
+const MIN_FREE_TEXT_LENGTH = 3;
+
+/** Add a value in its raw form and in its decoded form. A query value also decodes `+` to a space, as the driver does. */
+function addValueForms(parts: Set<string>, raw: string, isQueryValue: boolean): void {
+  parts.add(raw);
+  for (const text of isQueryValue ? [raw, raw.replace(/\+/g, ' ')] : [raw]) {
+    try { parts.add(decodeURIComponent(text)); } catch { /* keep the raw text only */ }
+  }
+}
+
+/**
+ * The secret parts of a PostgreSQL connection URL: the whole text, the user, the password and the host, and the
+ * secret values of the query string (`user`, `password`, `host` and the key and certificate paths). Every value
+ * is in its raw form and in its decoded form, because an error text can hold either one.
  * The text is split by hand, not with `URL`, so a password with an unescaped `@` or `/` is still found.
  *
  * @param value - A connection string. A text that is not a URL has no parts and gives only itself.
@@ -815,30 +838,40 @@ export function connectionStringSecrets(value: string): string[] {
   const match = POSTGRES_URL_PREFIX.exec(value);
   if (match) {
     const rest = value.slice(match[0].length);
-    const query = rest.search(/[?#]/);
-    const head = query < 0 ? rest : rest.slice(0, query);
+    const hash = rest.indexOf('#');
+    const beforeFragment = hash < 0 ? rest : rest.slice(0, hash);
+    const question = beforeFragment.indexOf('?');
+    const head = question < 0 ? beforeFragment : beforeFragment.slice(0, question);
     const at = head.lastIndexOf('@');
     if (at >= 0) {
       const userInfo = head.slice(0, at);
       const colon = userInfo.indexOf(':');
       const user = colon < 0 ? userInfo : userInfo.slice(0, colon);
       const password = colon < 0 ? '' : userInfo.slice(colon + 1);
-      for (const text of [user, password]) {
-        parts.add(text);
-        try { parts.add(decodeURIComponent(text)); } catch { /* keep the raw text only */ }
-      }
+      for (const text of [user, password]) addValueForms(parts, text, false);
     }
     const hostText = at >= 0 ? head.slice(at + 1) : head;
     const host = hostText.startsWith('[') ? hostText.slice(1, hostText.indexOf(']')) : hostText.split(/[/:]/, 1)[0];
-    if (host) parts.add(host);
+    if (host) addValueForms(parts, host, false);
+    if (question >= 0) {
+      for (const pair of beforeFragment.slice(question + 1).split('&')) {
+        const equals = pair.indexOf('=');
+        if (equals < 0) continue;
+        let key = pair.slice(0, equals);
+        try { key = decodeURIComponent(key); } catch { /* keep the raw key */ }
+        if (SECRET_QUERY_KEYS.has(key.toLowerCase())) addValueForms(parts, pair.slice(equals + 1), true);
+      }
+    }
   }
   parts.delete('');
   return [...parts].sort((a, b) => b.length - a.length);
 }
 
 /**
- * Replace every secret part in a text with `[redacted]`. A part matches as a whole word, so a user named `pg`
- * does not change the word `pg_hba.conf`; the whole connection text matches anywhere.
+ * Replace every secret part in a text with `[redacted]`. The whole connection text matches anywhere. A part of
+ * 3 characters or more matches as a whole word, so a user named `pgx` does not change
+ * the word `pgx_hba.conf`. A shorter part would change ordinary words (a user `a` is no reason to hide every
+ * `a`), so it matches only between quotes, which is how the server names a role or a database.
  *
  * @param text - A message, a stack or a log line.
  * @param secrets - The parts from {@link connectionStringSecrets}.
@@ -848,8 +881,10 @@ export function redactSecrets(text: string, secrets: readonly string[]): string 
   let result = text;
   for (const secret of secrets) {
     const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const whole = POSTGRES_URL_PREFIX.test(secret);
-    result = result.replace(new RegExp(whole ? escaped : `(?<![A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`, 'g'), '[redacted]');
+    let pattern = `(?<![A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`;
+    if (POSTGRES_URL_PREFIX.test(secret)) pattern = escaped;
+    else if (secret.length < MIN_FREE_TEXT_LENGTH) pattern = `(?<=["'])${escaped}(?=["'])`;
+    result = result.replace(new RegExp(pattern, 'g'), '[redacted]');
   }
   return result;
 }

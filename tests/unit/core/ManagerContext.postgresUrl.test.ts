@@ -75,7 +75,7 @@ describe('storage type postgres', () => {
     vi.stubEnv('MEMORY_SIDECAR_BASE_PATH', '');
   });
 
-  it('gives the connection string to the storage and makes no file', async () => {
+  it('regression guard: gives the connection string to the storage and makes no file', async () => {
     const ctx = new ManagerContext({ storagePath: URL_TEXT, sidecarBasePath: sideBase });
 
     expect(ctx.storage).toBeInstanceOf(PostgreSQLStorage);
@@ -182,7 +182,7 @@ describe('a connection string for a storage type that needs a file', () => {
     expect(readdirSync(scratch)).toEqual(['side']);
   });
 
-  it('validateFilePath still accepts the paths of a file', () => {
+  it('regression guard: validateFilePath still accepts the paths of a file', () => {
     expect(validateFilePath('./a.jsonl')).toBe(join(scratch, 'a.jsonl'));
     expect(validateFilePath(join(scratch, 'abs', 'a.jsonl'), undefined, false)).toBe(join(scratch, 'abs', 'a.jsonl'));
     expect(validateFilePath('C:\\data\\a.jsonl', undefined, false)).toContain('a.jsonl');

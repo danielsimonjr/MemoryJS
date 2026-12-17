@@ -3,7 +3,7 @@
     "name": "@danielsimonjr/memoryjs",
     "totalFiles": 442,
     "totalModules": 12,
-    "totalExports": 3223
+    "totalExports": 3224
   },
   "entryPoints": [
     {
@@ -18973,7 +18973,8 @@
           "BatchTransaction"
         ],
         "interfaces": [
-          "TransactionResult"
+          "TransactionResult",
+          "TransactionManagerOptions"
         ],
         "enums": [
           "OperationType"
@@ -20582,6 +20583,7 @@
               "TransactionManager",
               "OperationType",
               "BatchTransaction",
+              "TransactionManagerOptions",
               "TransactionOperation",
               "TransactionResult"
             ],
@@ -20690,6 +20692,7 @@
           "TransactionManager",
           "OperationType",
           "BatchTransaction",
+          "TransactionManagerOptions",
           "TransactionOperation",
           "TransactionResult",
           "createStorage",
@@ -20731,6 +20734,7 @@
           "TransactionManager",
           "OperationType",
           "BatchTransaction",
+          "TransactionManagerOptions",
           "TransactionOperation",
           "TransactionResult",
           "createStorage",
@@ -32902,15 +32906,15 @@
   "statistics": {
     "totalTypeScriptFiles": 442,
     "totalModules": 12,
-    "totalLinesOfCode": 141555,
-    "totalExports": 3223,
+    "totalLinesOfCode": 141607,
+    "totalExports": 3224,
     "totalClasses": 312,
-    "totalInterfaces": 889,
+    "totalInterfaces": 890,
     "totalFunctions": 798,
     "totalTypeGuards": 57,
     "totalEnums": 4,
     "totalConstants": 237,
-    "totalReExports": 1870,
+    "totalReExports": 1871,
     "totalTypeOnlyImports": 827,
     "runtimeCircularDeps": 0,
     "typeOnlyCircularDeps": 9,

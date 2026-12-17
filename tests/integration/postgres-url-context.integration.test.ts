@@ -8,7 +8,9 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { inspect } from 'node:util';
 import { ManagerContext } from '../../src/core/ManagerContext.js';
+import { TransactionManager } from '../../src/core/TransactionManager.js';
 import { logger } from '../../src/utils/logger.js';
 import { cleanupTempDirs, makeTempDir } from '../helpers/tempStorage.js';
 import { createScratchDatabase, hasDatabase, type ScratchDatabase } from '../helpers/postgresTestDatabase.js';
@@ -75,5 +77,62 @@ describe.skipIf(!hasDatabase)('ManagerContext on a PostgreSQL connection string'
         if (secret) expect(shown).not.toContain(secret);
       }
     }
+  });
+
+  it('a failed login and a refused connection with user, password and host in the query string leave no secret in the error or the log', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const real = new URL(database.url);
+    const inQuery = (port: string): string =>
+      `postgres://${encodeURIComponent(real.username)}:wrong-password-xyz@/${real.pathname.slice(1)}?host=${real.hostname}&port=${port}`;
+    const passwordInQuery = `postgres://${real.hostname}:${real.port}/${real.pathname.slice(1)}?user=${encodeURIComponent(real.username)}&password=wrong-password-xyz`;
+
+    for (const url of [inQuery(real.port), inQuery('1'), passwordInQuery]) {
+      const ctx = new ManagerContext({ storagePath: url, sidecarBasePath: sideBase });
+      const error = await ctx.entityManager.getEntity('Alice').then(() => undefined, (e: unknown) => e);
+      await ctx.closeAsync();
+
+      expect(error).toBeInstanceOf(Error);
+      const shown = JSON.stringify(error, Object.getOwnPropertyNames(error as object)) + JSON.stringify(warn.mock.calls);
+      for (const secret of [real.username, 'wrong-password-xyz', real.hostname, url]) {
+        if (secret) expect(shown).not.toContain(secret);
+      }
+    }
+  });
+
+  it('shows no user, password or host of the context, the storage and the pool, with a pool that holds a live connection', async () => {
+    const real = new URL(database.url);
+    const ctx = new ManagerContext({ storagePath: database.url, sidecarBasePath: sideBase });
+    await ctx.storage.appendEntity({ name: 'Printed', entityType: 'person', observations: [] });
+    const seen = new WeakSet<object>();
+    const json = (value: unknown): string => JSON.stringify(value, (_key, item: unknown) => {
+      if (typeof item === 'object' && item !== null) {
+        if (seen.has(item)) return '[cycle]';
+        seen.add(item);
+      }
+      return item;
+    });
+    const pool = (ctx.storage as unknown as { pool: unknown }).pool;
+    expect(pool).not.toBeNull();
+
+    for (const value of [ctx, ctx.storage, pool]) {
+      const shown = [json(value), inspect(value, { depth: Infinity, showHidden: true, maxArrayLength: null, maxStringLength: null })];
+      for (const text of shown) {
+        for (const secret of [real.username, real.password, real.hostname]) expect(text).not.toContain(secret);
+      }
+    }
+    await ctx.closeAsync();
+  });
+
+  it('builds a TransactionManager with the sidecar base path, commits through it and reads the entity back', async () => {
+    const ctx = new ManagerContext({ storagePath: database.url, sidecarBasePath: sideBase });
+    const transaction = new TransactionManager(ctx.storage, { sidecarBasePath: sideBase });
+
+    transaction.begin();
+    transaction.createEntity({ name: 'Staged', entityType: 'person', observations: ['committed by a manager'] });
+    await transaction.commit();
+
+    const staged = (await ctx.storage.loadGraph()).entities.find((entity) => entity.name === 'Staged');
+    await ctx.closeAsync();
+    expect(staged?.observations).toEqual(['committed by a manager']);
   });
 });

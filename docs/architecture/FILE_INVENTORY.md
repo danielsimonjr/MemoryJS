@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1221
+**Total files**: 1223
 
 ## Disposition counts
 
@@ -19,12 +19,12 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 744 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `test` | 746 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
 | `tool` | 12 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1221** | |
+| **Total** | **1223** | |
 
 ## Per-area counts
 
@@ -34,7 +34,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `config` | 3 |
 | `examples` | 15 |
 | `src` | 442 |
-| `tests` | 744 |
+| `tests` | 746 |
 | `tools` | 12 |
 
 ## All files
@@ -307,7 +307,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/GraphStorage.ts` | src | reachable | 2065 |
 | `src/core/GraphTraversal.ts` | src | reachable | 1461 |
 | `src/core/HierarchyManager.ts` | src | reachable | 314 |
-| `src/core/index.ts` | src | reachable | 60 |
+| `src/core/index.ts` | src | reachable | 61 |
 | `src/core/ManagerContext.ts` | src | reachable | 686 |
 | `src/core/mmap/FsReadMmapBackend.ts` | src | reachable | 239 |
 | `src/core/mmap/IMmapBackend.ts` | src | reachable | 169 |
@@ -315,7 +315,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/ObservationManager.ts` | src | reachable | 1011 |
 | `src/core/ObservationStore.ts` | src | reachable | 196 |
 | `src/core/persistedEntityFields.ts` | src | reachable | 75 |
-| `src/core/PostgreSQLStorage.ts` | src | reachable | 1066 |
+| `src/core/PostgreSQLStorage.ts` | src | reachable | 1069 |
 | `src/core/RefIndex.ts` | src | reachable | 380 |
 | `src/core/RelationManager.ts` | src | reachable | 483 |
 | `src/core/segments/FileSegmentStorage.ts` | src | reachable | 678 |
@@ -325,8 +325,8 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/storageCache.ts` | src | reachable | 323 |
 | `src/core/storageCapabilities.ts` | src | reachable | 120 |
 | `src/core/StorageFactory.ts` | src | reachable | 179 |
-| `src/core/TransactionManager.ts` | src | reachable | 888 |
-| `src/core/TransitionLedger.ts` | src | reachable | 588 |
+| `src/core/TransactionManager.ts` | src | reachable | 894 |
+| `src/core/TransitionLedger.ts` | src | reachable | 595 |
 | `src/features/amr/AmrCodec.ts` | src | reachable | 556 |
 | `src/features/amr/AmrFrontMatter.ts` | src | reachable | 156 |
 | `src/features/amr/AmrReader.ts` | src | reachable | 753 |
@@ -453,7 +453,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/definedOnly.ts` | src | reachable | 17 |
 | `src/utils/Diagnostics.ts` | src | reachable | 111 |
 | `src/utils/durableWriteFile.ts` | src | reachable | 289 |
-| `src/utils/entityUtils.ts` | src | reachable | 999 |
+| `src/utils/entityUtils.ts` | src | reachable | 1034 |
 | `src/utils/EntityValidator.ts` | src | reachable | 310 |
 | `src/utils/envConfig.ts` | src | reachable | 197 |
 | `src/utils/errors.ts` | src | reachable | 492 |
@@ -534,7 +534,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/integration/postgres-roundtrip.integration.test.ts` | tests | test | 550 |
 | `tests/integration/postgres-schema.integration.test.ts` | tests | test | 309 |
 | `tests/integration/postgres-storage.integration.test.ts` | tests | test | 75 |
-| `tests/integration/postgres-url-context.integration.test.ts` | tests | test | 80 |
+| `tests/integration/postgres-url-context.integration.test.ts` | tests | test | 139 |
 | `tests/integration/procedural-graph-guidance.test.ts` | tests | test | 57 |
 | `tests/integration/procedural-graph-iomanager-roundtrip.test.ts` | tests | test | 81 |
 | `tests/integration/procedural-graph-recovery.test.ts` | tests | test | 231 |
@@ -908,7 +908,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/ManagerContext.learningLoop.recursive.test.ts` | tests | test | 193 |
 | `tests/unit/core/ManagerContext.learningLoop.test.ts` | tests | test | 209 |
 | `tests/unit/core/ManagerContext.lifetime.test.ts` | tests | test | 315 |
-| `tests/unit/core/ManagerContext.postgresUrl.test.ts` | tests | test | 251 |
+| `tests/unit/core/ManagerContext.postgresUrl.test.ts` | tests | test | 252 |
 | `tests/unit/core/ManagerContext.recursa-wiring.test.ts` | tests | test | 199 |
 | `tests/unit/core/ManagerContext.subclass.test.ts` | tests | test | 25 |
 | `tests/unit/core/ManagerContext.test.ts` | tests | test | 1359 |
@@ -927,7 +927,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/ObservationStore.test.ts` | tests | test | 95 |
 | `tests/unit/core/optimistic-concurrency.test.ts` | tests | test | 133 |
 | `tests/unit/core/PostgreSQLStorage.close.test.ts` | tests | test | 94 |
-| `tests/unit/core/PostgreSQLStorage.secrets.test.ts` | tests | test | 60 |
+| `tests/unit/core/PostgreSQLStorage.secrets.test.ts` | tests | test | 146 |
 | `tests/unit/core/PostgreSQLStorage.test.ts` | tests | test | 704 |
 | `tests/unit/core/rebuild-native.test.ts` | tests | test | 53 |
 | `tests/unit/core/recursa-record-persistence.test.ts` | tests | test | 98 |
@@ -964,9 +964,10 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/syncReadsLoadFirst.test.ts` | tests | test | 95 |
 | `tests/unit/core/temporal-versioning.test.ts` | tests | test | 267 |
 | `tests/unit/core/TransactionBatching.test.ts` | tests | test | 440 |
+| `tests/unit/core/TransactionManager.sidecar.test.ts` | tests | test | 60 |
 | `tests/unit/core/TransactionManager.test.ts` | tests | test | 769 |
 | `tests/unit/core/TransitionLedger.test.ts` | tests | test | 620 |
-| `tests/unit/core/TransitionLedger.tornWrite.test.ts` | tests | test | 288 |
+| `tests/unit/core/TransitionLedger.tornWrite.test.ts` | tests | test | 357 |
 | `tests/unit/core/update-entity-prospective-fields.test.ts` | tests | test | 145 |
 | `tests/unit/core/visibility-fields-persist.test.ts` | tests | test | 46 |
 | `tests/unit/core/visibility-window.test.ts` | tests | test | 99 |
@@ -1173,6 +1174,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/compression/CompressedMap.test.ts` | tests | test | 464 |
 | `tests/unit/utils/compression/ICompressionAdapter.test.ts` | tests | test | 140 |
 | `tests/unit/utils/compressionUtil.test.ts` | tests | test | 551 |
+| `tests/unit/utils/connectionStringSecrets.test.ts` | tests | test | 112 |
 | `tests/unit/utils/csvFormulaGuard.linefeed.test.ts` | tests | test | 32 |
 | `tests/unit/utils/definedOnly.test.ts` | tests | test | 61 |
 | `tests/unit/utils/deleteFromMapWithFlushRollback.test.ts` | tests | test | 81 |

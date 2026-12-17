@@ -1,11 +1,11 @@
 {
-  "totalFiles": 1221,
+  "totalFiles": 1223,
   "byDisposition": {
     "reachable": 438,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 744,
+    "test": 746,
     "tool": 12,
     "config": 3,
     "bench": 5,
@@ -15,7 +15,7 @@
     "benchmarks": 5,
     "examples": 15,
     "src": 442,
-    "tests": 744,
+    "tests": 746,
     "tools": 12,
     "config": 3
   },
@@ -1887,7 +1887,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 60
+      "loc": 61
     },
     {
       "file": "src/core/ManagerContext.ts",
@@ -1943,7 +1943,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1066
+      "loc": 1069
     },
     {
       "file": "src/core/RefIndex.ts",
@@ -2013,14 +2013,14 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 888
+      "loc": 894
     },
     {
       "file": "src/core/TransitionLedger.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 588
+      "loc": 595
     },
     {
       "file": "src/features/amr/AmrCodec.ts",
@@ -2909,7 +2909,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 999
+      "loc": 1034
     },
     {
       "file": "src/utils/EntityValidator.ts",
@@ -3476,7 +3476,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 80
+      "loc": 139
     },
     {
       "file": "tests/integration/procedural-graph-guidance.test.ts",
@@ -6094,7 +6094,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 251
+      "loc": 252
     },
     {
       "file": "tests/unit/core/ManagerContext.recursa-wiring.test.ts",
@@ -6227,7 +6227,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 60
+      "loc": 146
     },
     {
       "file": "tests/unit/core/PostgreSQLStorage.test.ts",
@@ -6482,6 +6482,13 @@
       "loc": 440
     },
     {
+      "file": "tests/unit/core/TransactionManager.sidecar.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 60
+    },
+    {
       "file": "tests/unit/core/TransactionManager.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -6500,7 +6507,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 288
+      "loc": 357
     },
     {
       "file": "tests/unit/core/update-entity-prospective-fields.test.ts",
@@ -7943,6 +7950,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 551
+    },
+    {
+      "file": "tests/unit/utils/connectionStringSecrets.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 112
     },
     {
       "file": "tests/unit/utils/csvFormulaGuard.linefeed.test.ts",

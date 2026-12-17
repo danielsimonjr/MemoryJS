@@ -286,7 +286,8 @@ export class PostgreSQLStorage implements IGraphStorage {
     return this.#writes.whenIdle();
   }
 
-  private readonly connectionString: string;
+  /** A `#` field, not a `private` one: `JSON.stringify` and `util.inspect` of the storage must not show it. */
+  readonly #connectionString: string;
   /** The user, the password and the host of the connection string. No error text or log line may hold them. */
   readonly #secrets: readonly string[];
   private pool: PgPool | null = null;
@@ -309,7 +310,7 @@ export class PostgreSQLStorage implements IGraphStorage {
   private schemaInitPromise: Promise<void> | null = null;
 
   constructor(connectionString: string) {
-    this.connectionString = connectionString;
+    this.#connectionString = connectionString;
     this.#secrets = connectionStringSecrets(connectionString);
   }
 
@@ -387,7 +388,9 @@ export class PostgreSQLStorage implements IGraphStorage {
         "Run: npm install pg @types/pg",
       );
     }
-    const rawPool = new pgModule.Pool({ connectionString: this.connectionString });
+    // The real pool keeps this string in `pool.options`. Only the guarded pool, which holds the real one in
+    // a closure, is stored on this object, so a print of the storage reaches no copy of the string.
+    const rawPool = new pgModule.Pool({ connectionString: this.#connectionString });
     const pool = this.#guard(rawPool);
     // pg emits "error" on the pool when the server closes an idle connection (a restart, an admin
     // command, a network fault). With no listener Node throws it as an uncaught exception and ends
