@@ -150,6 +150,47 @@ describe('ProximitySearch', () => {
     });
   });
 
+  it('keeps every position without enumerating all combinations of repeated words', () => {
+    const text = 'red blue gold green '.repeat(1000).trim();
+    const [match] = search.search([createEntity(text)], {
+      type: 'proximity', terms: ['red', 'blue', 'gold', 'green'], distance: 3,
+    });
+
+    expect(match.minDistance).toBe(3);
+    expect(match.matches[0].positions.get('red')).toHaveLength(1000);
+    expect(match.matches[0].positions.get('green')?.at(-1)).toBe(3999);
+  });
+
+  it('matches exhaustive spans for overlapping, duplicate and absent terms', () => {
+    const words = ['a', 'b', 'c', 'abc', 'x'];
+    for (const first of words) {
+      for (const second of words) {
+        for (const third of words) {
+          const tokens = [first, second, third, 'x', 'b'];
+          const text = tokens.join(' ');
+          const hits = (term: string) => tokens.flatMap((word, i) => word.includes(term) ? [i] : []);
+          let pair = Infinity;
+          let triple = Infinity;
+          for (const a of hits('a')) {
+            for (const b of hits('b')) {
+              pair = Math.min(pair, Math.abs(a - b));
+              for (const c of hits('c')) {
+                triple = Math.min(triple, Math.max(a, b, c) - Math.min(a, b, c));
+              }
+            }
+          }
+
+          const [match] = search.search([createEntity(text)], {
+            type: 'proximity', terms: ['a', 'b', 'c', 'a'], distance: 2,
+          });
+          expect(match?.minDistance).toBe(triple <= 2 ? triple : undefined);
+          expect(ProximitySearch.calculateProximityScore(text, 'A', 'B', 2))
+            .toBe(pair <= 2 ? 1 / (1 + pair) : null);
+        }
+      }
+    }
+  });
+
   describe('Scoring', () => {
     it('should score closer matches higher', () => {
       const entities = [

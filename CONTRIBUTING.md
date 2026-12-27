@@ -37,8 +37,8 @@ Thank you for your interest in contributing to MemoryJS! This document provides 
 
 ### Prerequisites
 
-- Node.js 22.12 or higher (production runtime)
-- Bun 1.4.x or higher (package manager / script driver)
+- Node.js 22.16.0 or higher (production runtime)
+- Bun 1.4.2 or higher (package manager / script driver)
 - Git
 - A code editor (VS Code recommended)
 
@@ -50,7 +50,7 @@ git clone https://github.com/YOUR_USERNAME/MemoryJS.git
 cd MemoryJS
 
 # Install dependencies (bun.lock is authoritative)
-bun install
+bun install --frozen-lockfile
 
 # Build the project
 bun run build
@@ -89,9 +89,9 @@ MemoryJS/
 ### 1. Create a Branch
 
 ```bash
-# Update main branch
-git checkout main
-git pull origin main
+# Update master branch
+git checkout master
+git pull origin master
 
 # Create feature branch
 git checkout -b feature/your-feature-name
@@ -203,9 +203,9 @@ Fixes #123
 ### After Merge
 
 ```bash
-# Update your local main
-git checkout main
-git pull origin main
+# Update your local master
+git checkout master
+git pull origin master
 
 # Delete feature branch
 git branch -d feature/your-feature-name
@@ -415,7 +415,7 @@ bunx vitest run tests/unit/core/EntityManager.test.ts
 bun run test:watch
 
 # Pattern matching
-bunx vitest run --grep "EntityManager"
+bunx vitest run -t "EntityManager" tests/unit/core/EntityManager.test.ts
 
 # PostgreSQL integration tests on a real, portable server (no install needed)
 bun run test:postgres
