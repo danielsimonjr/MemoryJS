@@ -840,45 +840,35 @@ export class ObservationManager {
     // S2 delta persistence: clone only touched entities from the live
     // read-only state; persist via a single updateEntities delta write.
     await this.storage.ensureLoaded();
-    const entityMap = new Map<string, Entity>();
     const timestamp = new Date().toISOString();
-    let hasChanges = false;
-    const touchedNames: string[] = [];
-    // DES-3: observations actually removed, per entity (requested-but-absent
-    // strings are not recorded).
-    const removedByEntity = new Map<string, string[]>();
+    // Map order follows the first actual removal, even when an earlier
+    // request for the same entity matched nothing.
+    const changes = new Map<string, { entity: Entity; removed: string[] }>();
 
-    deletions.forEach(d => {
-      const live = entityMap.get(d.entityName) ?? this.storage.getEntityByName(d.entityName);
-      if (live) {
-        let entity = entityMap.get(d.entityName);
-        if (!entity) {
-          entity = { ...live, observations: [...live.observations] };
-          entityMap.set(d.entityName, entity);
-        }
-        const originalLength = entity.observations.length;
-        const removed = entity.observations.filter(o => d.observations.includes(o));
-        entity.observations = entity.observations.filter(o => !d.observations.includes(o));
-        if (removed.length > 0) {
-          removedByEntity.set(entity.name, [...(removedByEntity.get(entity.name) ?? []), ...removed]);
-        }
+    for (const { entityName, observations } of deletions) {
+      const previous = changes.get(entityName);
+      const current = previous?.entity ?? this.storage.getEntityByName(entityName);
+      if (!current || !current.observations.length || !observations.length) continue;
 
-        // Update lastModified timestamp if observations were deleted
-        if (entity.observations.length < originalLength) {
-          entity.lastModified = timestamp;
-          hasChanges = true;
-          if (!touchedNames.includes(entity.name)) {
-            touchedNames.push(entity.name);
-          }
-        }
+      const requested = new Set(observations);
+      const removed = previous?.removed ?? [];
+      const kept: string[] = [];
+      for (const observation of current.observations) {
+        if (requested.has(observation)) removed.push(observation);
+        else kept.push(observation);
       }
-    });
+      if (kept.length === current.observations.length) continue;
+
+      changes.set(entityName, {
+        entity: { ...current, observations: kept, lastModified: timestamp },
+        removed,
+      });
+    }
 
     // Save all changes in a single atomic delta write
-    if (hasChanges) {
+    if (changes.size > 0) {
       const auditEvents: GovernanceAuditEvent[] = [];
-      const batch = touchedNames.map(name => {
-        const clone = entityMap.get(name)!;
+      const batch = Array.from(changes, ([name, { entity: clone }]) => {
         const before = this.storage.getEntityByName(name)!;
         const event = preflightGovernanceUpdate(
           this.governanceHooks,
@@ -894,7 +884,7 @@ export class ObservationManager {
       // DES-3: announce removed observations after entity:updated.
       const emitter = this.storage.events;
       if (emitter) {
-        for (const [entityName, removed] of removedByEntity) {
+        for (const [entityName, { removed }] of changes) {
           emitter.emitObservationDeleted(entityName, removed);
         }
       }
@@ -904,9 +894,8 @@ export class ObservationManager {
       // to the inline value — important because inline ALSO went to
       // `[]`, so the column store needs to reflect that.
       if (this.columnStore !== null) {
-        for (const name of touchedNames) {
-          const entity = entityMap.get(name);
-          if (entity) await this.shadowWriteColumn(entity.name, entity.observations);
+        for (const { entity } of changes.values()) {
+          await this.shadowWriteColumn(entity.name, entity.observations);
         }
       }
     }

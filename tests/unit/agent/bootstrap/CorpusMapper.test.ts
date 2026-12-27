@@ -1,5 +1,7 @@
 /** CorpusMapper (RS-10): levels, relations, conflicts, determinism, empty corpus, partition rules. */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { EntityManager } from '../../../../src/core/EntityManager.js';
+import type { GraphStorage } from '../../../../src/core/GraphStorage.js';
 import { CorpusMapper, LOCATED_AT_RELATION, navigationLeafName, type CorpusSource } from '../../../../src/agent/bootstrap/CorpusMapper.js';
 import { TOPIC_SUMMARIZES } from '../../../../src/agent/reconstruction/MemoryGraphBridge.js';
 import { isNavigationNodeEntity } from '../../../../src/types/agent-memory.js';
@@ -28,6 +30,25 @@ withBothBackends('CorpusMapper', (backend) => {
     const roots = nodes.filter((n) => n.navigationNodeRecord.level === map.levels);
     expect(roots.map((n) => n.name)).toEqual([map.rootId]);
     expect(map.conflicts).toEqual([]);
+  });
+
+  it('creates each shared ancestor once before its descendants in a single batch', async () => {
+    const storage = backend.create();
+    const entityManager = new EntityManager(storage as GraphStorage);
+    const create = vi.spyOn(entityManager, 'createEntities');
+    const sources = syntheticCorpus(24, 4);
+    const map = await new CorpusMapper({ storage, entityManager }).map(sources, { shardSize: 3 });
+    expect(map.levels).toBeGreaterThanOrEqual(2);
+    expect(create).toHaveBeenCalledTimes(1);
+    const batch = create.mock.calls[0]![0];
+    expect(batch.filter((entity) => entity.parentId)).toHaveLength(map.nodeCount - 1);
+    const seen = new Set<string>();
+    for (const entity of batch) {
+      if (entity.parentId) expect(seen.has(entity.parentId)).toBe(true);
+      seen.add(entity.name);
+    }
+    expect(seen.size).toBe(batch.length);
+    expect(seen.size).toBe(map.nodeCount + sources.length);
   });
 
   it('links parents to children with TOPIC_SUMMARIZES and sets hierarchy', async () => {

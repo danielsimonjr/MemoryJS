@@ -37,8 +37,8 @@ Thank you for your interest in contributing to MemoryJS! This document provides 
 
 ### Prerequisites
 
-- Node.js 22.12 or higher (production runtime)
-- Bun 1.4.x or higher (package manager / script driver)
+- Node.js 22.16.0 or higher (production runtime)
+- Bun 1.4.2 or higher (package manager / script driver)
 - Git
 - A code editor (VS Code recommended)
 
@@ -50,7 +50,7 @@ git clone https://github.com/YOUR_USERNAME/MemoryJS.git
 cd MemoryJS
 
 # Install dependencies (bun.lock is authoritative)
-bun install
+bun install --frozen-lockfile
 
 # Build the project
 bun run build
@@ -89,9 +89,9 @@ MemoryJS/
 ### 1. Create a Branch
 
 ```bash
-# Update main branch
-git checkout main
-git pull origin main
+# Update master branch
+git checkout master
+git pull origin master
 
 # Create feature branch
 git checkout -b feature/your-feature-name
@@ -125,6 +125,17 @@ bun run test
 # Run specific test file
 bunx vitest run tests/unit/core/EntityManager.test.ts
 ```
+
+After editing source or tests, regenerate the architecture reports and verify the counts used by CI. Use the repo-tools version pinned in .github/workflows/typescript.yml.
+
+```bash
+npm ci --prefix tools/create-dependency-graph --ignore-scripts --no-audit --no-fund
+bun run tools:check-duplicates
+bun run tools:check-census
+npx --yes @danielsimonjr/repo-tools@2.15.0 check . --docs=docs/architecture
+```
+
+If the check reports stale metrics, update the indicated tables and run it again. Include the changed reports in your commit.
 
 ### 3. Commit Changes
 
@@ -203,9 +214,9 @@ Fixes #123
 ### After Merge
 
 ```bash
-# Update your local main
-git checkout main
-git pull origin main
+# Update your local master
+git checkout master
+git pull origin master
 
 # Delete feature branch
 git branch -d feature/your-feature-name
@@ -415,7 +426,7 @@ bunx vitest run tests/unit/core/EntityManager.test.ts
 bun run test:watch
 
 # Pattern matching
-bunx vitest run --grep "EntityManager"
+bunx vitest run -t "EntityManager" tests/unit/core/EntityManager.test.ts
 
 # PostgreSQL integration tests on a real, portable server (no install needed)
 bun run test:postgres

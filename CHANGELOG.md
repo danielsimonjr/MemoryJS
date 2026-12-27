@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Proximity search reuses word positions and finds the shortest span without enumerating every combination.
+- Batch observation deletion partitions each requested entity’s observations in one pass per request.
+- Corpus imports look up parents by name when ordering new entities for storage.
+
 ## [6.2.0] - 2026-12-16
 
 - **`new ManagerContext(connectionString)` hands the connection string to the PostgreSQL storage unchanged.** This is necessary but not sufficient for a working PostgreSQL context: the storage has no `graphMutex` and no `events`, so `ctx.entityManager` writes, `MEMORY_TRANSITION_LEDGER` and `MEMORY_OBSERVATIONS_COLUMNAR` still fail on PostgreSQL. Storage calls (`ctx.storage.appendEntity`, `loadGraph`) work. With `MEMORY_STORAGE_TYPE=postgres`, the connection string goes to the storage as it is. It no longer passes through the file path code, which resolved `postgres://user:pass@host/db` as a relative file and named the sidecar files after it. The new option `sidecarBasePath` of `ManagerContextOptions` and the new variable `MEMORY_SIDECAR_BASE_PATH` give the base path of the sidecar files (the option wins). For PostgreSQL the base path is required, and the constructor throws an error that names both when it is missing. For JSONL and SQLite it is optional and the default behaviour does not change. The sidecar users that read it: saved searches, tag aliases, ref index, observation columns, audit log, transition ledger, tiered index, procedural graph, backups and archives (on PostgreSQL, the ledger and the observation columns wait for the missing `events`). `TransactionManager` takes an optional second argument `{ sidecarBasePath }` and passes it to its `IOManager`, so that it works on a storage that has no file; without it, a PostgreSQL storage is refused with the error of `getFilePath()`.

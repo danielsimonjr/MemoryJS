@@ -153,6 +153,27 @@ describe('ObservationManager event emission (DES-3)', () => {
       expect(typeof deleted[0].timestamp).toBe('string');
     });
 
+    it('groups repeated deletions in first-change order and keeps remaining observations ordered', async () => {
+      const { storage, manager } = setup();
+      await seed(storage);
+      await manager.addObservations([{ entityName: 'Alice', contents: ['Mentor', 'Writer'] }]);
+      const log = recordEvents(storage);
+
+      await manager.deleteObservations([
+        { entityName: 'Alice', observations: ['Absent'] },
+        { entityName: 'Bob', observations: ['Designer'] },
+        { entityName: 'Alice', observations: ['Mentor', 'Mentor'] },
+        { entityName: 'Alice', observations: ['Developer', 'Mentor'] },
+      ]);
+
+      expect(deletedEvents(log)).toMatchObject([
+        { entityName: 'Bob', observations: ['Designer'] },
+        { entityName: 'Alice', observations: ['Mentor', 'Developer'] },
+      ]);
+      expect(storage.getEntityByName('Alice')?.observations).toEqual(['Team lead', 'Writer']);
+      expect(storage.getEntityByName('Bob')?.observations).toEqual([]);
+    });
+
     it('deleting only absent strings emits nothing', async () => {
       const { storage, manager } = setup();
       await seed(storage);

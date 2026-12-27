@@ -82,7 +82,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/agent/bootstrap/Bootstrapper.ts` | src | reachable | 248 |
 | `src/agent/bootstrap/bootstrapShared.ts` | src | reachable | 203 |
 | `src/agent/bootstrap/BoundaryRecorder.ts` | src | reachable | 254 |
-| `src/agent/bootstrap/CorpusMapper.ts` | src | reachable | 552 |
+| `src/agent/bootstrap/CorpusMapper.ts` | src | reachable | 544 |
 | `src/agent/bootstrap/ExplorationNotes.ts` | src | reachable | 398 |
 | `src/agent/bootstrap/index.ts` | src | reachable | 20 |
 | `src/agent/bootstrap/PracticeTaskGenerator.ts` | src | reachable | 362 |
@@ -312,7 +312,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/core/mmap/FsReadMmapBackend.ts` | src | reachable | 239 |
 | `src/core/mmap/IMmapBackend.ts` | src | reachable | 169 |
 | `src/core/nodeSqliteAdapter.ts` | src | reachable | 634 |
-| `src/core/ObservationManager.ts` | src | reachable | 1011 |
+| `src/core/ObservationManager.ts` | src | reachable | 1000 |
 | `src/core/ObservationStore.ts` | src | reachable | 196 |
 | `src/core/persistedEntityFields.ts` | src | reachable | 75 |
 | `src/core/PostgreSQLStorage.ts` | src | reachable | 1069 |
@@ -390,7 +390,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/search/OptimizedInvertedIndex.ts` | src | reachable | 489 |
 | `src/search/ParallelSearchExecutor.ts` | src | reachable | 285 |
 | `src/search/PartialIndexAdvisor.ts` | src | reachable | 223 |
-| `src/search/ProximitySearch.ts` | src | reachable | 234 |
+| `src/search/ProximitySearch.ts` | src | reachable | 179 |
 | `src/search/QuantizedVectorStore.ts` | src | reachable | 408 |
 | `src/search/QueryAnalyzer.ts` | src | reachable | 138 |
 | `src/search/QueryCostEstimator.ts` | src | reachable | 826 |
@@ -603,7 +603,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/agent/bootstrap/Bootstrapper.test.ts` | tests | test | 114 |
 | `tests/unit/agent/bootstrap/BootstrapValidation.test.ts` | tests | test | 54 |
 | `tests/unit/agent/bootstrap/BoundaryRecorder.test.ts` | tests | test | 86 |
-| `tests/unit/agent/bootstrap/CorpusMapper.test.ts` | tests | test | 169 |
+| `tests/unit/agent/bootstrap/CorpusMapper.test.ts` | tests | test | 190 |
 | `tests/unit/agent/bootstrap/ExplorationNotes.test.ts` | tests | test | 124 |
 | `tests/unit/agent/bootstrap/PracticeTaskGenerator.test.ts` | tests | test | 168 |
 | `tests/unit/agent/CausalReasoner.test.ts` | tests | test | 339 |
@@ -922,7 +922,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/core/nodeSqliteAdapter.test.ts` | tests | test | 297 |
 | `tests/unit/core/observation-validate-hook.test.ts` | tests | test | 128 |
 | `tests/unit/core/ObservationManager.dedup.test.ts` | tests | test | 495 |
-| `tests/unit/core/ObservationManager.events.test.ts` | tests | test | 217 |
+| `tests/unit/core/ObservationManager.events.test.ts` | tests | test | 238 |
 | `tests/unit/core/ObservationManager.test.ts` | tests | test | 386 |
 | `tests/unit/core/ObservationStore.test.ts` | tests | test | 95 |
 | `tests/unit/core/optimistic-concurrency.test.ts` | tests | test | 133 |
@@ -1092,7 +1092,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/search/OptimizedInvertedIndex.test.ts` | tests | test | 276 |
 | `tests/unit/search/ParallelSearchExecutor.test.ts` | tests | test | 578 |
 | `tests/unit/search/PartialIndexAdvisor.test.ts` | tests | test | 125 |
-| `tests/unit/search/ProximitySearch.test.ts` | tests | test | 530 |
+| `tests/unit/search/ProximitySearch.test.ts` | tests | test | 571 |
 | `tests/unit/search/pruneExpiredEntries.test.ts` | tests | test | 63 |
 | `tests/unit/search/QuantizedVectorStore-topk-pins.test.ts` | tests | test | 93 |
 | `tests/unit/search/QuantizedVectorStore.test.ts` | tests | test | 358 |

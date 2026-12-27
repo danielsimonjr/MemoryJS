@@ -76,34 +76,22 @@ export class ProximitySearch {
     const locations: ProximityMatchLocation[] = [];
     let minDistance = Infinity;
 
-    // Check entity name
-    const nameDistance = this.findProximity(entity.name, node.terms);
-    if (nameDistance !== null && nameDistance <= node.distance) {
-      locations.push({
-        field: 'name',
-        positions: this.getPositions(entity.name, node.terms),
-        distance: nameDistance,
-      });
-      minDistance = Math.min(minDistance, nameDistance);
-    }
-
-    // Check observations
-    for (const obs of entity.observations || []) {
-      const distance = this.findProximity(obs, node.terms);
-      if (distance !== null && distance <= node.distance) {
-        locations.push({
-          field: 'observation',
-          positions: this.getPositions(obs, node.terms),
-          distance,
-        });
-        minDistance = Math.min(minDistance, distance);
+    const checkField = (field: string, text: string): void => {
+      const match = this.findProximity(text, node.terms);
+      if (match && match.distance <= node.distance) {
+        locations.push({ field, ...match });
+        minDistance = Math.min(minDistance, match.distance);
       }
+    };
+
+    checkField('name', entity.name);
+    for (const obs of entity.observations || []) {
+      checkField('observation', obs);
     }
 
     if (locations.length === 0) return null;
 
     // Score: higher for closer matches
-    // 1.0 for adjacent terms, decreasing as distance increases
     const score = 1 / (1 + minDistance);
 
     return {
@@ -114,79 +102,47 @@ export class ProximitySearch {
     };
   }
 
-  /**
-   * Find minimum distance between all terms in text.
-   * Returns null if any term is not found.
-   */
-  private findProximity(text: string, terms: string[]): number | null {
+  /** Keep the positions used to score the field for the match details. */
+  private findProximity(text: string, terms: string[]): Omit<ProximityMatchLocation, 'field'> | null {
     if (terms.length === 0) return null;
-    if (terms.length === 1) return 0; // Single term is always "adjacent" to itself
-
     const words = text.toLowerCase().split(/\s+/);
     const positions = new Map<string, number[]>();
-
-    // Find all positions of each term
     for (const term of terms) {
-      const termPositions = this.scanTerm(words, term);
-      if (termPositions.length === 0) return null; // Term not found
-      positions.set(term, termPositions);
+      if (positions.has(term)) continue;
+      const hits: number[] = [];
+      for (let i = 0; i < words.length; i++) {
+        if (words[i].includes(term)) hits.push(i);
+      }
+      // Single-term searches retain even empty position lists at distance zero.
+      if (hits.length === 0 && terms.length > 1) return null;
+      positions.set(term, hits);
     }
-
-    // Find minimum span containing all terms
-    return this.findMinSpan(positions, terms);
+    const distance = positions.size === 1 ? 0 : this.findMinSpan([...positions.values()]);
+    return { positions, distance };
   }
 
-  /**
-   * Find minimum span containing all terms.
-   */
-  private findMinSpan(positions: Map<string, number[]>, terms: string[]): number {
-    const allPositions = terms.map((t) => positions.get(t)!);
-    let minSpan = Infinity;
-
-    // Use recursive approach to find minimum span
-    // (For small number of terms, this is efficient enough)
-    const findMin = (index: number, selected: number[]): void => {
-      if (index === allPositions.length) {
-        const span = Math.max(...selected) - Math.min(...selected);
-        minSpan = Math.min(minSpan, span);
-        return;
+  /** Each list is nonempty and ordered by word index. */
+  private findMinSpan(lists: number[][]): number {
+    const cursors = lists.map(() => 0);
+    let best = Infinity;
+    let right = 0;
+    while (best > 0) {
+      let first = 0;
+      let left = Infinity;
+      for (let i = 0; i < lists.length; i++) {
+        const position = lists[i][cursors[i]];
+        if (position < left) {
+          left = position;
+          first = i;
+        }
+        right = Math.max(right, position);
       }
-
-      for (const pos of allPositions[index]) {
-        findMin(index + 1, [...selected, pos]);
-      }
-    };
-
-    findMin(0, []);
-    return minSpan;
-  }
-
-  /**
-   * Get positions of all terms in text.
-   */
-  private getPositions(text: string, terms: string[]): Map<string, number[]> {
-    const words = text.toLowerCase().split(/\s+/);
-    const positions = new Map<string, number[]>();
-
-    for (const term of terms) {
-      positions.set(term, this.scanTerm(words, term));
+      best = Math.min(best, right - left);
+      // Advancing any other list can only leave the span unchanged or widen it.
+      cursors[first]++;
+      if (cursors[first] === lists[first].length) break;
     }
-
-    return positions;
-  }
-
-  /**
-   * Get the index of every word that equals the term or contains it.
-   * `findProximity` stops at the first term with no index. `getPositions` keeps every term.
-   */
-  private scanTerm(words: string[], term: string): number[] {
-    const termPositions: number[] = [];
-    for (let i = 0; i < words.length; i++) {
-      if (words[i] === term || words[i].includes(term)) {
-        termPositions.push(i);
-      }
-    }
-    return termPositions;
+    return best;
   }
 
   /**
@@ -199,35 +155,24 @@ export class ProximitySearch {
     maxDistance: number
   ): number | null {
     const words = text.toLowerCase().split(/\s+/);
-    const positions1: number[] = [];
-    const positions2: number[] = [];
-
-    for (let i = 0; i < words.length; i++) {
-      if (words[i].includes(term1.toLowerCase())) {
-        positions1.push(i);
-      }
-      if (words[i].includes(term2.toLowerCase())) {
-        positions2.push(i);
-      }
-    }
-
-    if (positions1.length === 0 || positions2.length === 0) {
-      return null;
-    }
-
-    // Find minimum distance
+    const first = term1.toLowerCase();
+    const second = term2.toLowerCase();
+    let lastFirst = -Infinity;
+    let lastSecond = -Infinity;
     let minDist = Infinity;
-    for (const p1 of positions1) {
-      for (const p2 of positions2) {
-        minDist = Math.min(minDist, Math.abs(p1 - p2));
+    // For each right endpoint only the latest opposite hit can improve the score.
+    for (let i = 0; i < words.length; i++) {
+      if (words[i].includes(first)) {
+        lastFirst = i;
+        minDist = Math.min(minDist, i - lastSecond);
+      }
+      if (words[i].includes(second)) {
+        lastSecond = i;
+        minDist = Math.min(minDist, i - lastFirst);
       }
     }
 
-    if (minDist > maxDistance) {
-      return null;
-    }
-
-    // Score: 1.0 for adjacent, decreasing as distance increases
+    if (minDist === Infinity || minDist > maxDistance) return null;
     return 1 / (1 + minDist);
   }
 }
