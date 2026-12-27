@@ -126,6 +126,17 @@ bun run test
 bunx vitest run tests/unit/core/EntityManager.test.ts
 ```
 
+After editing source or tests, regenerate the architecture reports and verify the counts used by CI. Use the repo-tools version pinned in .github/workflows/typescript.yml.
+
+```bash
+npm ci --prefix tools/create-dependency-graph --ignore-scripts --no-audit --no-fund
+bun run tools:check-duplicates
+bun run tools:check-census
+npx --yes @danielsimonjr/repo-tools@2.15.0 check . --docs=docs/architecture
+```
+
+If the check reports stale metrics, update the indicated tables and run it again. Include the changed reports in your commit.
+
 ### 3. Commit Changes
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/):

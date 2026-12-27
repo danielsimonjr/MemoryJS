@@ -312,7 +312,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 552
+      "loc": 544
     },
     {
       "file": "src/agent/bootstrap/ExplorationNotes.ts",
@@ -1922,7 +1922,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 1011
+      "loc": 1000
     },
     {
       "file": "src/core/ObservationStore.ts",
@@ -2468,7 +2468,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 234
+      "loc": 179
     },
     {
       "file": "src/search/QuantizedVectorStore.ts",
@@ -3959,7 +3959,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 169
+      "loc": 190
     },
     {
       "file": "tests/unit/agent/bootstrap/ExplorationNotes.test.ts",
@@ -6192,7 +6192,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 217
+      "loc": 238
     },
     {
       "file": "tests/unit/core/ObservationManager.test.ts",
@@ -7382,7 +7382,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 530
+      "loc": 571
     },
     {
       "file": "tests/unit/search/pruneExpiredEntries.test.ts",
