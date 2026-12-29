@@ -43,6 +43,30 @@ const DEFAULT_DEDUP_OPTIONS: DeduplicationOptions = {
 };
 
 /**
+ * Queued `addObservations` call awaiting a coalesced group-commit flush.
+ */
+interface PendingObservationAdd {
+  observations: { entityName: string; contents: string[] }[];
+  dedup: DeduplicationOptions | undefined;
+  resolve: (
+    result: { entityName: string; addedObservations: string[]; superseded?: boolean; autoLinkResults?: AutoLinkResult[] }[],
+  ) => void;
+  reject: (err: unknown) => void;
+}
+
+/**
+ * Coalesced batch of concurrent `addObservations` calls sharing a single
+ * `graphMutex` acquisition and a single atomic `updateEntities` commit.
+ */
+interface PendingAddGroup {
+  entries: PendingObservationAdd[];
+  /** `graphMutex.queueLength` captured immediately after the leader queued on `graphMutex`. */
+  queueLengthAtEnqueue: number;
+  /** True once the leader has acquired `graphMutex` (or failed) so later arrivals start a new group. */
+  sealed: boolean;
+}
+
+/**
  * Manages observation operations for entities in the knowledge graph.
  */
 export class ObservationManager {
@@ -99,6 +123,17 @@ export class ObservationManager {
 
   /** Unsubscribe handle from `setColumnStore` event subscription. Null when no store attached. */
   private columnStoreUnsubscribe: (() => void) | null = null;
+
+  /**
+   * Open group-commit batch for concurrent `addObservations` calls.
+   *
+   * Concurrent calls that arrive while the leader is acquiring `graphMutex`
+   * (with no unrelated writer queued after the leader) join this group and
+   * share a single atomic `updateEntities` write (one fsync / one SQLite
+   * transaction), while preserving strict FIFO linearizability, per-call
+   * error isolation, governance checks, and durability before resolution.
+   */
+  private pendingAddGroup: PendingAddGroup | null = null;
 
   /**
    * S2 compat shim: update a batch of entities, preferring the storage's
@@ -467,6 +502,34 @@ export class ObservationManager {
     dedup?: DeduplicationOptions,
     options?: { autoLink?: boolean; autoLinkOptions?: AutoLinkOptions }
   ): Promise<{ entityName: string; addedObservations: string[]; superseded?: boolean; autoLinkResults?: AutoLinkResult[] }[]> {
+    // Group-commit fast path: coalesce concurrent `addObservations` calls that
+    // do not need async per-observation hooks (contradiction detection,
+    // pre-store validation, or auto-linking) into a single `graphMutex` lock
+    // acquisition and a single atomic `updateEntities` commit.
+    //
+    // FIFO linearizability proof: a caller may only join an unsealed group
+    // whose leader either holds the lock (queueLengthAtEnqueue === 0) or sits
+    // at index 0 of `graphMutex`'s queue (queueLengthAtEnqueue === 1), AND only
+    // while `graphMutex.queueLength === queueLengthAtEnqueue`. If any other
+    // writer (e.g. deleteEntities / updateEntity / deleteObservations) queues
+    // on `graphMutex` after the leader, `queueLength` strictly increases and
+    // subsequent `addObservations` calls start a fresh group queued behind it.
+    const shouldAutoLink =
+      (options?.autoLink ?? readEnvStrictFlag('MEMORY_AUTO_LINK')) && Boolean(this._autoLinker);
+    const shouldValidate =
+      Boolean(this.memoryValidatorProvider) && readEnvStrictFlag('MEMORY_VALIDATE_ON_STORE');
+    const mutex = this.storage.graphMutex;
+    const canCoalesce =
+      observations.length > 0 &&
+      !this.contradictionDetector &&
+      !shouldValidate &&
+      !shouldAutoLink &&
+      typeof mutex?.queueLength === 'number';
+
+    if (canCoalesce) {
+      return this.enqueueCoalescedAdd(observations, this.resolveDedup(dedup));
+    }
+
     // Two-phase orchestration:
     //
     // Phase 1 (locked) — snapshot, dedup, contradiction-detect.
@@ -509,6 +572,265 @@ export class ObservationManager {
     }
 
     return regularResults;
+  }
+
+  /**
+   * Enqueue an eligible `addObservations` call into the active group-commit
+   * batch or start a new leader batch on `graphMutex`.
+   */
+  private enqueueCoalescedAdd(
+    observations: { entityName: string; contents: string[] }[],
+    dedup: DeduplicationOptions | undefined,
+  ): Promise<{ entityName: string; addedObservations: string[]; superseded?: boolean; autoLinkResults?: AutoLinkResult[] }[]> {
+    return new Promise((resolve, reject) => {
+      const entry: PendingObservationAdd = { observations, dedup, resolve, reject };
+      const mutex = this.storage.graphMutex;
+      const openGroup = this.pendingAddGroup;
+
+      if (
+        openGroup !== null &&
+        !openGroup.sealed &&
+        openGroup.queueLengthAtEnqueue <= 1 &&
+        mutex.queueLength === openGroup.queueLengthAtEnqueue
+      ) {
+        openGroup.entries.push(entry);
+        return;
+      }
+
+      const group: PendingAddGroup = {
+        entries: [entry],
+        queueLengthAtEnqueue: 0,
+        sealed: false,
+      };
+      this.pendingAddGroup = group;
+      const acquirePromise = mutex.acquire();
+      group.queueLengthAtEnqueue = mutex.queueLength;
+      void this.flushCoalescedAddGroup(group, acquirePromise);
+    });
+  }
+
+  /**
+   * Acquire `graphMutex` for `group`, apply all queued calls in arrival order
+   * with per-call error isolation, commit all touched entities in a single
+   * `updateEntities` write, release `graphMutex`, and settle every caller.
+   */
+  private async flushCoalescedAddGroup(
+    group: PendingAddGroup,
+    acquirePromise: Promise<() => void>,
+  ): Promise<void> {
+    let release: (() => void) | undefined;
+    const acceptedCalls: Array<{
+      entry: PendingObservationAdd;
+      results: { entityName: string; addedObservations: string[]; superseded?: boolean }[];
+    }> = [];
+    const rejectedCalls: Array<{ entry: PendingObservationAdd; error: unknown }> = [];
+    let fatalError: unknown;
+    let hasFatalError = false;
+
+    try {
+      release = await acquirePromise;
+      group.sealed = true;
+      if (this.pendingAddGroup === group) {
+        this.pendingAddGroup = null;
+      }
+
+      if (needsLoad(this.storage)) {
+        await this.storage.ensureLoaded();
+      }
+
+      const entries = group.entries;
+      const timestamp = new Date().toISOString();
+      const workingEntities = new Map<string, Entity>();
+      const obsSets = new Map<string, Set<string>>();
+      const changedNames = new Set<string>();
+      const allAuditEvents: GovernanceAuditEvent[] = [];
+      const useObsSets = entries.length > 1;
+
+      const getObsSet = (name: string, observations: string[]): Set<string> | undefined => {
+        let set = obsSets.get(name);
+        if (set === undefined && (useObsSets || observations.length >= 16)) {
+          set = new Set(observations);
+          obsSets.set(name, set);
+        }
+        return set;
+      };
+
+      for (let idx = 0; idx < entries.length; idx++) {
+        const entry = entries[idx]!;
+
+        // Fast path: single-entity append without fuzzy dedup or governance hooks.
+        // Cannot fail after mutating state, so we avoid per-call array cloning.
+        if (entry.observations.length === 1 && !entry.dedup && !this.governanceHooks) {
+          const o = entry.observations[0]!;
+          let working = workingEntities.get(o.entityName);
+          const base = working ?? this.storage.getEntityByName(o.entityName);
+          if (!base) {
+            rejectedCalls.push({ entry, error: new EntityNotFoundError(o.entityName) });
+            continue;
+          }
+
+          const obsSet = getObsSet(o.entityName, base.observations);
+          const nonExactDuplicates = obsSet
+            ? o.contents.filter((content) => !obsSet.has(content))
+            : o.contents.filter((content) => !base.observations.includes(content));
+
+          if (nonExactDuplicates.length > 0) {
+            if (working === undefined) {
+              working = { ...base, observations: [...base.observations] };
+              workingEntities.set(o.entityName, working);
+            }
+            working.observations.push(...nonExactDuplicates);
+            if (obsSet) {
+              for (const content of nonExactDuplicates) obsSet.add(content);
+            }
+            working.lastModified = timestamp;
+            changedNames.add(o.entityName);
+          }
+
+          acceptedCalls.push({
+            entry,
+            results: [{ entityName: o.entityName, addedObservations: nonExactDuplicates }],
+          });
+          continue;
+        }
+
+        // General path: multi-entity batch, fuzzy dedup, or governance hooks.
+        // Apply mutations into a per-call overlay so any throw (EntityNotFoundError,
+        // GovernanceError) leaves workingEntities untouched for sibling calls.
+        const callClones = new Map<string, Entity>();
+        const callChangedNames = new Set<string>();
+        const callResults: { entityName: string; addedObservations: string[]; superseded?: boolean }[] = [];
+        const callAuditEvents: GovernanceAuditEvent[] = [];
+
+        try {
+          for (const o of entry.observations) {
+            let clone = callClones.get(o.entityName);
+            if (clone === undefined) {
+              const base = workingEntities.get(o.entityName) ?? this.storage.getEntityByName(o.entityName);
+              if (!base) {
+                throw new EntityNotFoundError(o.entityName);
+              }
+              clone = { ...base, observations: [...base.observations] };
+              callClones.set(o.entityName, clone);
+            }
+
+            const nonExactDuplicates = o.contents.filter(
+              (content) => !clone!.observations.includes(content),
+            );
+
+            if (nonExactDuplicates.length > 0) {
+              if (entry.dedup) {
+                const addedObservations = this.applyFuzzyDedup(
+                  nonExactDuplicates,
+                  clone.observations,
+                  entry.dedup,
+                );
+                if (addedObservations.length > 0) {
+                  callChangedNames.add(o.entityName);
+                  clone.lastModified = timestamp;
+                }
+                callResults.push({ entityName: o.entityName, addedObservations });
+              } else {
+                clone.observations.push(...nonExactDuplicates);
+                clone.lastModified = timestamp;
+                callChangedNames.add(o.entityName);
+                callResults.push({ entityName: o.entityName, addedObservations: nonExactDuplicates });
+              }
+            } else {
+              callResults.push({ entityName: o.entityName, addedObservations: [] });
+            }
+          }
+
+          if (callChangedNames.size > 0 && this.governanceHooks) {
+            for (const name of callChangedNames) {
+              const clone = callClones.get(name)!;
+              const before = workingEntities.get(name) ?? this.storage.getEntityByName(name)!;
+              const event = preflightGovernanceUpdate(
+                this.governanceHooks,
+                before,
+                clone,
+                { observations: clone.observations },
+              );
+              if (event) callAuditEvents.push(event);
+            }
+          }
+
+          // Commit this call's overlay into the group's shared working state.
+          for (const name of callChangedNames) {
+            const clone = callClones.get(name)!;
+            workingEntities.set(name, clone);
+            if (obsSets.has(name)) {
+              obsSets.set(name, new Set(clone.observations));
+            }
+            changedNames.add(name);
+          }
+          for (const event of callAuditEvents) {
+            allAuditEvents.push(event);
+          }
+          acceptedCalls.push({ entry, results: callResults });
+        } catch (callErr) {
+          rejectedCalls.push({ entry, error: callErr });
+        }
+      }
+
+      if (changedNames.size > 0) {
+        const batch = Array.from(changedNames, (name) => ({
+          name,
+          updates: { observations: workingEntities.get(name)!.observations },
+        }));
+        await this.updateEntitiesCompat(batch, { timestamp });
+        fireGovernanceAudits(this.governanceHooks, allAuditEvents, 'ObservationManager');
+
+        const emitter = this.storage.events;
+        if (emitter) {
+          for (const call of acceptedCalls) {
+            for (const r of call.results) {
+              if (r.addedObservations.length > 0) {
+                emitter.emitObservationAdded(r.entityName, r.addedObservations);
+              }
+            }
+          }
+        }
+
+        if (this.columnStore !== null) {
+          for (const name of changedNames) {
+            const entity = workingEntities.get(name);
+            if (entity) await this.shadowWriteColumn(entity.name, entity.observations);
+          }
+        }
+      }
+    } catch (err) {
+      group.sealed = true;
+      if (this.pendingAddGroup === group) {
+        this.pendingAddGroup = null;
+      }
+      fatalError = err;
+      hasFatalError = true;
+    } finally {
+      release?.();
+    }
+
+    // Settle all caller promises AFTER releasing `graphMutex` so callers
+    // resuming on `await addObservations(...)` observe the lock released.
+    for (const { entry, error } of rejectedCalls) {
+      entry.reject(error);
+    }
+    if (hasFatalError) {
+      if (rejectedCalls.length === 0 && acceptedCalls.length === 0) {
+        // Fatal error occurred before per-call processing (e.g. acquire/ensureLoaded).
+        for (const entry of group.entries) {
+          entry.reject(fatalError);
+        }
+      } else {
+        for (const { entry } of acceptedCalls) {
+          entry.reject(fatalError);
+        }
+      }
+    } else {
+      for (const { entry, results } of acceptedCalls) {
+        entry.resolve(results);
+      }
+    }
   }
 
   private async addObservationsLocked(
