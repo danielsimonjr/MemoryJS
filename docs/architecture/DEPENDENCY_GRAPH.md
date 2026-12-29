@@ -46,7 +46,7 @@ The codebase is organized into the following modules:
 - **security**: 5 files
 - **root**: 1 file
 - **types**: 14 files
-- **utils**: 64 files
+- **utils**: 68 files
 - **workers**: 1 file
 
 ---
@@ -61,7 +61,7 @@ Seeded build/entry roots (package `exports`, `bin` targets, tsup entries, script
 - `src/sqlite.ts`
 - `src/workers/levenshteinWorker.ts`
 
-Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
+Reachable from a root: **447** of 447 files. Dormant: **0** (0 orphaned, 0 test-only) — see `unused-analysis.md` for the file lists.
 
 ---
 
@@ -4605,14 +4605,14 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../types/index.js` | `Entity, Relation, TraversalOptions, TraversalResult, PathResult, ConnectedComponentsResult, CentralityResult, AccessContext` | Import (type-only) |
+| `../types/index.js` | `Relation, ReadonlyKnowledgeGraph, TraversalOptions, TraversalResult, PathResult, ConnectedComponentsResult, CentralityResult, AccessContext` | Import (type-only) |
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../types/types.js` | `IGraphStorage` | Import (type-only) |
 | `../agent/AccessTracker.js` | `AccessTracker` | Import (type-only) |
 | `../utils/index.js` | `checkCancellation` | Import |
 | `../utils/textSimilarity.js` | `jaccard, tokenizeToSet` | Import |
 | `../utils/relationHelpers.js` | `walkParents` | Import |
-| `../utils/definedOnly.js` | `definedOnly` | Import |
+| `./storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `GraphTraversal`
@@ -4626,10 +4626,11 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../types/index.js` | `Entity, KnowledgeGraph, ReadonlyKnowledgeGraph` | Import (type-only) |
+| `../types/index.js` | `Entity, KnowledgeGraph, ReadonlyKnowledgeGraph, Relation` | Import (type-only) |
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../utils/errors.js` | `EntityNotFoundError, CycleDetectedError` | Import |
-| `../utils/graphCopy.js` | `borrowGraphView, deepCopyPlain` | Import |
+| `../utils/graphCopy.js` | `deepCopyPlain, frozenCopy, isReadViewGuardEnabled` | Import |
+| `./storageCapabilities.js` | `needsLoad` | Import |
 
 **Exports:**
 - Classes: `HierarchyManager`
@@ -4781,7 +4782,7 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/errors.js` | `ValidationError, RelationNotFoundError` | Import |
 | `../utils/index.js` | `BatchCreateRelationsSchema, DeleteRelationsSchema` | Import |
 | `../utils/constants.js` | `GRAPH_LIMITS` | Import |
-| `./storageCapabilities.js` | `appendRelationsWithFallback` | Import |
+| `./storageCapabilities.js` | `appendRelationsWithFallback, needsLoad` | Import |
 | `./EntityManager.js` | `fireGovernanceAudits, preflightGovernanceUpdate, GovernanceAuditEvent, GovernanceHooks` | Import |
 
 **Exports:**
@@ -4847,6 +4848,7 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | `../types/index.js` | `Entity, Relation, IGraphStorage, KnowledgeGraph, LongRunningOperationOptions, BatchOperation, BatchResult, BatchOptions, OperationResult` | Import (type-only) |
 | `./GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `./storageCapabilities.js` | `hasWriteLock` | Import |
+| `./storageCache.js` | `relationKeyOf` | Import |
 | `./persistedEntityFields.js` | `PROSPECTIVE_STATE_FIELDS` | Import |
 | `./entityCreateChecks.js` | `validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, assertNoRepeatedNames, prepareEntityForCreate, repeatedNameMessage` | Import |
 | `./EntityManager.js` | `preflightGovernanceUpdate, fireGovernanceAudits, GovernanceAuditEvent, GovernanceHooks` | Import |
@@ -5601,7 +5603,7 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | `../core/governedStorage.js` | `bindCallerActor` | Import |
 | `../utils/visibilityWindow.js` | `visibilityWindowError` | Import |
 | `../utils/errors.js` | `FileOperationError` | Import |
-| `../utils/index.js` | `compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress, validateFilePath, sanitizeObject, formatZodErrors` | Import |
+| `../utils/index.js` | `compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress, validateFilePath, formatZodErrors` | Import |
 | `../utils/entityUtils.js` | `escapeRegExp, unescapeCsvFormula` | Import |
 | `./StreamingExporter.js` | `StreamingExporter, StreamResult` | Import |
 | `./BackupManager.js` | `BackupManager` | Import |
@@ -5990,7 +5992,6 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/constants.js` | `SEARCH_LIMITS` | Import |
 | `../utils/boundedTopK.js` | `BoundedTopK` | Import |
 | `../utils/graphCopy.js` | `borrowGraphView` | Import |
-| `../utils/searchAlgorithms.js` | `tokenize` | Import |
 | `./ftsCandidates.js` | `getFtsCandidateNames, FtsOwner` | Import |
 
 **Exports:**
@@ -6005,11 +6006,11 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../utils/graphCopy.js` | `deepCopyPlain` | Import |
-| `../types/index.js` | `KnowledgeGraph` | Import (type-only) |
+| `../utils/graphCopy.js` | `borrowGraphView, deepCopyPlain` | Import |
+| `../types/index.js` | `Entity, KnowledgeGraph` | Import (type-only) |
 | `../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../utils/CachePressureCoordinator.js` | `CachePressureCoordinator` | Import (type-only) |
-| `../utils/index.js` | `isWithinDateRange, SEARCH_LIMITS, searchCaches` | Import |
+| `../utils/index.js` | `SEARCH_LIMITS, searchCaches` | Import |
 | `../utils/searchCache.js` | `getCacheOwnerId` | Import |
 | `./SearchFilterChain.js` | `SearchFilterChain, SearchFilters` | Import |
 | `./inducedSubgraph.js` | `collectInducedRelations, inducedSubgraph` | Import |
@@ -6047,14 +6048,15 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
-| `../types/index.js` | `BooleanQueryNode, Entity, KnowledgeGraph` | Import (type-only) |
+| `../utils/graphCopy.js` | `borrowGraphView` | Import |
+| `../types/index.js` | `BooleanQueryNode, Entity, KnowledgeGraph, LowercaseData` | Import (type-only) |
 | `../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../utils/CachePressureCoordinator.js` | `CachePressureCoordinator` | Import (type-only) |
 | `../utils/constants.js` | `SEARCH_LIMITS, QUERY_LIMITS` | Import |
 | `../utils/errors.js` | `ValidationError` | Import |
-| `../utils/searchCache.js` | `cleanupExpiredEntries` | Import |
+| `../utils/searchCache.js` | `cleanupExpiredEntries, getGraphGenerations` | Import |
 | `./SearchFilterChain.js` | `SearchFilterChain, SearchFilters` | Import |
-| `./inducedSubgraph.js` | `inducedSubgraph` | Import |
+| `./inducedSubgraph.js` | `collectInducedRelations, inducedSubgraph` | Import |
 
 **Exports:**
 - Classes: `BooleanSearch`
@@ -6142,6 +6144,7 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 **Internal Dependencies:**
 | File | Imports | Type |
 |------|---------|------|
+| `../utils/graphCopy.js` | `borrowGraphView` | Import |
 | `../types/index.js` | `Entity, KnowledgeGraph, LowercaseData` | Import (type-only) |
 | `../core/GraphStorage.js` | `GraphStorage` | Import (type-only) |
 | `../utils/CachePressureCoordinator.js` | `CachePressureCoordinator` | Import (type-only) |
@@ -6212,6 +6215,7 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | `../utils/constants.js` | `SEMANTIC_SEARCH_LIMITS` | Import |
 | `../types/search.js` | `EvidencePath, EvidencePathOptions` | Import (type-only) |
 | `./EvidencePathBuilder.js` | `EvidencePathBuilder, EvidenceAnchor` | Import |
+| `../utils/boundedTopK.js` | `BoundedTopK` | Import |
 | `../utils/textSimilarity.js` | `jaccard, tokenizeToSet` | Import |
 
 **Exports:**
@@ -6276,7 +6280,6 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports | Type |
 |------|---------|------|
 | `../types/index.js` | `IVectorStore, VectorSearchResult` | Import (type-only) |
-| `../utils/textSimilarity.js` | `cosineSimilarity` | Import |
 | `../utils/boundedTopK.js` | `BoundedTopK` | Import |
 
 **Exports:**
@@ -6303,11 +6306,6 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 
 ### `src/search/NGramIndex.ts` - N-gram Index
 
-**Internal Dependencies:**
-| File | Imports | Type |
-|------|---------|------|
-| `../utils/postingIndex.js` | `removeIdFromPostings` | Import |
-
 **Exports:**
 - Classes: `NGramIndex`
 - Interfaces: `NGramIndexStats`
@@ -6320,6 +6318,7 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports | Type |
 |------|---------|------|
 | `../utils/IIndexHealth.js` | `IIndexHealth, IndexHealthSnapshot` | Import (type-only) |
+| `../utils/wasm/postingOpsKernel.js` | `intersectSortedJsInto, isPostingWasmEnabled, PostingWasmSlab, PostingRange` | Import |
 
 **Exports:**
 - Classes: `OptimizedInvertedIndex`
@@ -6374,6 +6373,11 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 ---
 
 ### `src/search/QuantizedVectorStore.ts` - Quantized Vector Store
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `../utils/wasm/vectorSimKernel.js` | `Float32VectorSlab, isVectorWasmEnabled, selectTopKSlots, Uint8QuantizedSlab, VECTOR_WASM_MIN_DIM, VECTOR_WASM_MIN_ELEMENTS` | Import |
 
 **Exports:**
 - Classes: `QuantizedVectorStore`
@@ -6488,10 +6492,11 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports | Type |
 |------|---------|------|
 | `../utils/boundedTopK.js` | `BoundedTopK` | Import |
+| `../utils/graphCopy.js` | `borrowGraphView` | Import |
 | `../types/index.js` | `DocumentVector, Entity, GraphEventType, IGraphStorage, SearchResult, TFIDFIndex, TokenizedEntity` | Import (type-only) |
 | `../core/GraphEventEmitter.js` | `GraphEventEmitter` | Import (type-only) |
 | `../utils/CachePressureCoordinator.js` | `CachePressureCoordinator` | Import (type-only) |
-| `../utils/index.js` | `calculateTFFromTokens, calculateIDFFromTokenSets, tokenize` | Import |
+| `../utils/index.js` | `tokenize` | Import |
 | `../utils/constants.js` | `SEARCH_LIMITS` | Import |
 | `../utils/searchCache.js` | `evictInsertionOrder` | Import |
 | `./TFIDFIndexManager.js` | `TFIDFIndexManager` | Import |
@@ -6548,7 +6553,7 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 |------|---------|------|
 | `../types/index.js` | `Entity, EntityStatus` | Import (type-only) |
 | `../core/EntityStateMachine.js` | `DEFAULT_ENTITY_STATUS` | Import |
-| `../utils/index.js` | `normalizeTags, hasMatchingTag, filterByImportance, entityPassesFilters, validatePagination, applyPagination, ValidatedPagination` | Import |
+| `../utils/index.js` | `normalizeTags, hasMatchingTag, filterByImportance, validatePagination, applyPagination, ValidatedPagination` | Import |
 
 **Exports:**
 - Classes: `SearchFilterChain`
@@ -6725,7 +6730,7 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | File | Imports | Type |
 |------|---------|------|
 | `../types/index.js` | `IVectorStore, VectorSearchResult` | Import (type-only) |
-| `../utils/textSimilarity.js` | `cosineSimilarity` | Import |
+| `../utils/wasm/vectorSimKernel.js` | `Float32VectorSlab, isVectorWasmEnabled, selectTopKSlots, VECTOR_WASM_MIN_DIM, VECTOR_WASM_MIN_ELEMENTS` | Import |
 | `../utils/textSimilarity.js` | `cosineSimilarity` | Re-export |
 
 **Exports:**
@@ -8086,6 +8091,49 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 
 ---
 
+### `src/utils/wasm/postingOpsBinary.ts` - Generated by bun run build:wasm from tools/assembly/postingOps.ts.
+
+**Exports:**
+- Constants: `postingOpsBinary`
+
+---
+
+### `src/utils/wasm/postingOpsKernel.ts` - WebAssembly Resident Posting-List Intersection Slab
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./postingOpsBinary.js` | `postingOpsBinary` | Import |
+
+**Exports:**
+- Classes: `PostingWasmSlab`
+- Interfaces: `PostingRange`
+- Functions: `isPostingWasmAvailable`, `isPostingWasmEnabled`, `setPostingWasmEnabled`, `intersectSortedJsInto`
+- Constants: `POSTING_WASM_MIN_TOTAL`
+
+---
+
+### `src/utils/wasm/vectorSimBinary.ts` - Generated by bun run build:wasm from tools/assembly/vectorSim.ts.
+
+**Exports:**
+- Constants: `vectorSimBinary`
+
+---
+
+### `src/utils/wasm/vectorSimKernel.ts` - WebAssembly SIMD Vector Similarity Kernels & Linear-Memory Slabs
+
+**Internal Dependencies:**
+| File | Imports | Type |
+|------|---------|------|
+| `./vectorSimBinary.js` | `vectorSimBinary` | Import |
+
+**Exports:**
+- Classes: `Float32VectorSlab`, `Uint8QuantizedSlab`
+- Functions: `isVectorWasmAvailable`, `isVectorWasmEnabled`, `setVectorWasmEnabled`, `selectTopKSlots`
+- Constants: `VECTOR_WASM_MIN_DIM`, `VECTOR_WASM_MIN_ELEMENTS`
+
+---
+
 <a id="workers-dependencies"></a>
 
 ## Workers Dependencies
@@ -8125,16 +8173,16 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/ManagerContext` | 42 files | 12 files |
 | `src/search/index` | 51 files | 1 file |
 | `src/utils/logger` | 0 files | 45 files |
+| `src/core/storageCapabilities` | 1 file | 36 files |
 | `src/agent/AgentMemoryManager` | 34 files | 2 files |
 | `src/types/learning` | 2 files | 34 files |
 | `src/core/context/AgentMemoryFacade` | 34 files | 1 file |
-| `src/core/storageCapabilities` | 1 file | 34 files |
 | `src/types/skills` | 1 file | 34 files |
 | `src/agent/learning/RecursiveLearner` | 24 files | 7 files |
 | `src/agent/knowledge/KnowledgeRepository` | 12 files | 18 files |
-| `src/utils/textSimilarity` | 0 files | 30 files |
 | `src/cli/commands/helpers` | 5 files | 24 files |
 | `src/utils/entityUtils` | 3 files | 26 files |
+| `src/utils/textSimilarity` | 0 files | 29 files |
 | `src/agent/bootstrap/Bootstrapper` | 26 files | 2 files |
 | `src/cli/parseArgs` | 0 files | 28 files |
 | `src/agent/ConsolidationPipeline` | 20 files | 7 files |
@@ -8153,7 +8201,7 @@ Reachable from a root: **443** of 443 files. Dormant: **0** (0 orphaned, 0 test-
 | `src/core/ObservationManager` | 13 files | 8 files |
 | `src/core/governedStorage` | 7 files | 14 files |
 | `src/features/GovernanceManager` | 7 files | 14 files |
-| `src/search/SearchManager` | 17 files | 4 files |
+| `src/search/RankedSearch` | 13 files | 8 files |
 
 ---
 
@@ -8311,7 +8359,7 @@ graph TD
         N91[MemoryMonitor]
         N92[RunExclusiveMutex]
         N93[SchemaValidator]
-        N94[...54 more]
+        N94[...58 more]
     end
 
     subgraph Workers
@@ -8402,21 +8450,21 @@ graph TD
 
 | Category | Count |
 |----------|-------|
-| Total TypeScript Files | 443 |
+| Total TypeScript Files | 447 |
 | Total Modules | 12 |
-| Total Lines of Code | 141561 |
-| Total Exports | 3225 |
+| Total Lines of Code | 148580 |
+| Total Exports | 3241 |
 | Total Re-exports | 1871 |
-| Total Classes | 312 |
-| Total Interfaces | 890 |
-| Total Functions | 798 |
-| Total Type Guards | 57 |
+| Total Classes | 315 |
+| Total Interfaces | 891 |
+| Total Functions | 806 |
+| Total Type Guards | 61 |
 | Total Enums | 4 |
 | Type-only Imports | 827 |
 | Runtime Circular Deps | 0 |
 | Type-only Circular Deps | 9 |
 | Entry/Build Roots | 4 |
-| Reachable Files | 443 |
+| Reachable Files | 447 |
 | Dormant Files (orphaned / test-only) | 0 (0 / 0) |
 
 ---
