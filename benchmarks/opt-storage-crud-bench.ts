@@ -17,6 +17,7 @@ import { SQLiteStorage } from '../src/core/SQLiteStorage.js';
 import { EntityManager } from '../src/core/EntityManager.js';
 import { ObservationManager } from '../src/core/ObservationManager.js';
 import { RelationManager } from '../src/core/RelationManager.js';
+import { BatchTransaction } from '../src/core/TransactionManager.js';
 import { borrowGraphView, deepCopyPlain } from '../src/utils/graphCopy.js';
 import {
   NameIndex,
@@ -388,3 +389,66 @@ benchSync('indexes_build_2000', () => {
   for (const e of seedGraph2000.entities) oi.add(e.name, e.observations);
   return ni.size + lc.size + ri.size + oi.getStats().wordCount;
 });
+
+// 14. BatchTransaction: 500 mixed ops on 2000-entity + 2000-relation graph (CPU apply, save stubbed)
+{
+  const dir = makeTempDir('batch-tx');
+  const storage = new GraphStorage(join(dir, 'memory.jsonl'));
+  await storage.saveGraph(seedGraph2000);
+  (storage as unknown as { saveGraph: () => Promise<void> }).saveGraph = async () => undefined;
+  try {
+    await benchAsync('batchTransaction_500_mixed_ops', async () => {
+      const bt = new BatchTransaction(storage);
+      for (let i = 0; i < 150; i++) {
+        bt.updateEntity(`entity-${1850 + i}`, { importance: (i % 10) + 1 });
+      }
+      for (let i = 0; i < 100; i++) {
+        bt.createEntity({ name: `new-${i}`, entityType: 'topic-0', observations: [`obs ${i}`] });
+      }
+      for (let i = 0; i < 100; i++) {
+        bt.createRelation({ from: `new-${i}`, to: `entity-${1900 + i}`, relationType: 'links' });
+      }
+      for (let i = 0; i < 100; i++) {
+        bt.addObservations(`entity-${1850 + i}`, [`added-${i}`]);
+      }
+      for (let i = 0; i < 50; i++) {
+        bt.deleteEntity(`entity-${1700 + i}`);
+      }
+      const res = await bt.execute();
+      if (!res.success) throw new Error(res.error);
+    });
+  } finally {
+    await storage.close();
+    removeDir(dir);
+  }
+}
+
+// 15. RelationManager: queryAsOf & timeline (100 calls on 2000-entity + 2000-relation graph)
+{
+  const dir = makeTempDir('rel-temporal');
+  const storage = new GraphStorage(join(dir, 'memory.jsonl'));
+  const temporalRelations: Relation[] = seedGraph2000.relations.map((r, i) => ({
+    ...r,
+    properties: {
+      validFrom: `2025-0${(i % 9) + 1}-01`,
+      validUntil: `2026-12-31`,
+    },
+  }));
+  await storage.saveGraph({ entities: seedGraph2000.entities, relations: temporalRelations });
+  const rm = new RelationManager(storage);
+  try {
+    await benchAsync('relationManager_queryAsOf_100', async () => {
+      for (let i = 0; i < 100; i++) {
+        await rm.queryAsOf(`entity-${i}`, '2026-01-15');
+      }
+    });
+    await benchAsync('relationManager_timeline_100', async () => {
+      for (let i = 0; i < 100; i++) {
+        await rm.timeline(`entity-${i}`);
+      }
+    });
+  } finally {
+    await storage.close();
+    removeDir(dir);
+  }
+}
