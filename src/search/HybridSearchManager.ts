@@ -19,7 +19,50 @@ import { addNormalizedLexicalScores, addSimilarityScores, addSymbolicScores } fr
 import { SEMANTIC_SEARCH_LIMITS } from '../utils/constants.js';
 import type { EvidencePath, EvidencePathOptions } from '../types/search.js';
 import { EvidencePathBuilder, type EvidenceAnchor } from './EvidencePathBuilder.js';
+import { BoundedTopK } from '../utils/boundedTopK.js';
 import { jaccard, tokenizeToSet } from '../utils/textSimilarity.js';
+
+/**
+ * Cached name -> Entity lookup map for frozen entity arrays (e.g., `loadGraph()`
+ * snapshots outside production), avoiding repeated O(N) Map construction per search.
+ */
+const frozenEntityMapCache = new WeakMap<readonly Entity[], Map<string, Entity>>();
+
+function buildEntityMap(
+  entities: readonly Entity[],
+  neededNames?: ReadonlySet<string>,
+): Map<string, Entity> {
+  if (Object.isFrozen(entities)) {
+    let cached = frozenEntityMapCache.get(entities);
+    if (!cached) {
+      cached = new Map<string, Entity>();
+      for (let i = 0; i < entities.length; i++) {
+        cached.set(entities[i].name, entities[i]);
+      }
+      frozenEntityMapCache.set(entities, cached);
+    }
+    return cached;
+  }
+
+  const map = new Map<string, Entity>();
+  if (neededNames) {
+    const target = neededNames.size;
+    if (target === 0) return map;
+    for (let i = 0; i < entities.length; i++) {
+      const e = entities[i];
+      if (neededNames.has(e.name)) {
+        map.set(e.name, e);
+        if (map.size === target) break;
+      }
+    }
+    return map;
+  }
+
+  for (let i = 0; i < entities.length; i++) {
+    map.set(entities[i].name, entities[i]);
+  }
+  return map;
+}
 
 export const DEFAULT_HYBRID_WEIGHTS = {
   semantic: 0.5,
@@ -190,17 +233,18 @@ export class HybridSearchManager {
         : Promise.resolve(emptyScores()),
     ]);
 
+    // Collect candidate names once across active text layers.
+    const candidateNames = new Set<string>();
+    for (const name of semanticResults.keys()) candidateNames.add(name);
+    for (const name of lexicalResults.keys()) candidateNames.add(name);
+    for (const name of symbolicResults.keys()) candidateNames.add(name);
+    if (candidateNames.size === 0) return [];
+
     // Graph-connectivity layer: normalized PageRank over the candidate union.
     const graphActive = graphWeight > 0 && this.graphPrior !== null;
-    let graphResults = new Map<string, number>();
-    if (graphActive) {
-      const candidateNames = new Set<string>([
-        ...semanticResults.keys(),
-        ...lexicalResults.keys(),
-        ...symbolicResults.keys(),
-      ]);
-      graphResults = await this.graphPrior!.getScores([...candidateNames]);
-    }
+    const graphResults = graphActive
+      ? await this.graphPrior!.getScores([...candidateNames])
+      : new Map<string, number>();
 
     // Normalize weights (graph participates only when active)
     const totalWeight =
@@ -213,24 +257,22 @@ export class HybridSearchManager {
       graph: graphActive ? graphWeight / totalWeight : 0,
     };
 
-    // Create entity lookup map (shared by merge and neighbor expansion)
-    const entityMap = new Map(graph.entities.map(e => [e.name, e]));
+    // Build only the needed entity entries unless neighbor expansion requires full graph lookup.
+    const needFullEntityMap = Boolean(expandNeighbors && this.graphPrior);
+    const entityMap = buildEntityMap(graph.entities, needFullEntityMap ? undefined : candidateNames);
 
-    // Merge results
-    const merged = this.mergeResults(
+    // Merge and select top-K directly without sorting all candidates when selective.
+    let ranked: ExplainedHybridSearchResult[] = this.mergeTopK(
+      candidateNames,
       entityMap,
       semanticResults,
       lexicalResults,
       symbolicResults,
       graphResults,
       weights,
-      graphActive
+      graphActive,
+      limit,
     );
-
-    // Sort by combined score and limit
-    let ranked: ExplainedHybridSearchResult[] = merged
-      .sort((a, b) => b.scores.combined - a.scores.combined)
-      .slice(0, limit);
 
     // Optional one-hop neighbor expansion (off by default)
     if (expandNeighbors && this.graphPrior) {
@@ -298,13 +340,19 @@ export class HybridSearchManager {
         break;
     }
 
-    const entityMap = new Map(graph.entities.map(entity => [entity.name, entity]));
-    return this.mergeResults(
+    const activeMap =
+      layer === 'semantic' ? semanticResults : layer === 'lexical' ? lexicalResults : symbolicResults;
+    if (activeMap.size === 0) return [];
+
+    const candidateNames = new Set<string>(activeMap.keys());
+    const entityMap = buildEntityMap(graph.entities, candidateNames);
+    return this.mergeTopK(
+      candidateNames,
       entityMap,
       semanticResults,
       lexicalResults,
       symbolicResults,
-      new Map(),
+      empty,
       {
         semantic: layer === 'semantic' ? 1 : 0,
         lexical: layer === 'lexical' ? 1 : 0,
@@ -312,9 +360,8 @@ export class HybridSearchManager {
         graph: 0,
       },
       false,
-    )
-      .sort((a, b) => b.scores.combined - a.scores.combined)
-      .slice(0, limit);
+      limit,
+    );
   }
 
   /**
@@ -455,27 +502,25 @@ export class HybridSearchManager {
   }
 
   /**
-   * Merge results from all layers.
+   * Merge results from all layers and retain the top `limit` entries via
+   * bounded selection (preserving candidate order on ties).
    */
-  private mergeResults(
+  private mergeTopK(
+    allNames: ReadonlySet<string>,
     entityMap: Map<string, Entity>,
     semanticScores: Map<string, number>,
     lexicalScores: Map<string, number>,
     symbolicScores: Map<string, number>,
     graphScores: Map<string, number>,
     weights: { semantic: number; lexical: number; symbolic: number; graph: number },
-    graphActive: boolean
+    graphActive: boolean,
+    limit: number,
   ): GraphHybridSearchResult[] {
-    // Collect all unique entity names that have at least one non-zero score.
-    // Graph scores only rank existing candidates — they never introduce new
-    // ones (the candidate union was built from the text layers).
-    const allNames = new Set([
-      ...semanticScores.keys(),
-      ...lexicalScores.keys(),
-      ...symbolicScores.keys(),
-    ]);
-
-    const results: GraphHybridSearchResult[] = [];
+    if (limit <= 0) return [];
+    const topK = new BoundedTopK<GraphHybridSearchResult>(
+      limit,
+      (a, b) => b.scores.combined - a.scores.combined,
+    );
 
     for (const name of allNames) {
       const entity = entityMap.get(name);
@@ -501,7 +546,7 @@ export class HybridSearchManager {
       // Skip if no layers matched meaningfully
       if (matchedLayers.length === 0) continue;
 
-      results.push({
+      topK.add({
         entity,
         scores: graphActive
           ? { semantic, lexical, symbolic, combined, graph }
@@ -510,7 +555,7 @@ export class HybridSearchManager {
       });
     }
 
-    return results;
+    return topK.sorted();
   }
 
   /**
