@@ -126,6 +126,7 @@
     "THIRD_PARTY_NOTICES"
   ],
   "scripts": {
+    "docs:site": "node tools/create-dependency-graph/generate-site.mjs",
     "build:distance": "node scripts/build-distance.mjs",
     "build:wasm": "node scripts/build-wasm.mjs",
     "build": "node scripts/build-wasm.mjs && tsup && node scripts/emit-dts.mjs && node scripts/check-exports.mjs",

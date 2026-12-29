@@ -1,0 +1,109 @@
+name: Site
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: site-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22.x
+      - run: bun install --frozen-lockfile
+      - run: npm ci --prefix tools/create-dependency-graph --ignore-scripts --no-audit --no-fund
+      - run: bun run test tests/unit/tools/generate-site.test.ts
+      - run: bun run docs:site
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site/
+          if-no-files-found: error
+          retention-days: 1
+
+  # This clean runner handles untrusted output without running repository code.
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      home: ${{ steps.check.outputs.home }}
+      api: ${{ steps.check.outputs.api }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site
+      - name: Allow only the two generated pages
+        id: check
+        shell: bash
+        run: |
+          cd site
+          shopt -s dotglob nullglob
+          files=(*)
+          [[ ${#files[@]} == 2 && -d api && ! -L api ]]
+          files=(api/*)
+          [[ ${#files[@]} == 1 ]]
+          for page in index.html api/index.html; do
+            [[ -f $page && -s $page && ! -L $page ]]
+          done
+          echo "home=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "api=$(sha256sum api/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    needs: [package, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check both live pages against the artifact
+        env:
+          SITE_URL: https://danielsimonjr.com/MemoryJS
+          HOME_SHA: ${{ needs.package.outputs.home }}
+          API_SHA: ${{ needs.package.outputs.api }}
+        shell: bash
+        run: |
+          for attempt in {1..10}; do
+            query="?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt"
+            if curl -fsSL --max-time 15 "$SITE_URL/$query" -o home.html &&
+               curl -fsSL --max-time 15 "$SITE_URL/api/$query" -o api.html &&
+               printf '%s  %s\n' "$HOME_SHA" home.html "$API_SHA" api.html | sha256sum --check; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1

@@ -888,15 +888,15 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1247 | repo-tools map |
+| totalSourceFiles | 1250 | repo-tools map |
 | totalModules | 7 | repo-tools map |
 | entryRoots | 13 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |
 | typeOnlyCircularDeps | 56 | repo-tools map |
 
-The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
+The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. The dependency graph covers `src/`. The test report also reads the tests. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 
-- Source files in `src/`: 292 (292 reachable, 0 dormant).
-- Files per module: adapters 7, agent 105, cli 31, core 25, features 18, entry 1, search 51, security 5, root 1, types 12, utils 35, workers 1.
+- Source files in `src/`: 443 (443 reachable, 0 dormant).
+- Files per module: adapters 12, agent 180, cli 35, core 39, features 28, entry 1, search 63, security 5, root 1, types 14, utils 64, workers 1.
 - Seeded entry roots in `src/`: `src/cli/index.ts`, `src/index.ts`, `src/sqlite.ts`, `src/workers/levenshteinWorker.ts`.
 - Circular dependencies in `src/`: 0 runtime, 9 type-only (one per strongly connected component).

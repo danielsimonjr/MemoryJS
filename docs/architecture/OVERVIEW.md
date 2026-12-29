@@ -281,9 +281,9 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1247 | repo-tools map |
-| totalLinesOfCode | 348205 | repo-tools map |
-| totalExports | 4603 | repo-tools map |
+| totalSourceFiles | 1250 | repo-tools map |
+| totalLinesOfCode | 348469 | repo-tools map |
+| totalExports | 4604 | repo-tools map |
 | totalTypeOnlyImports | 1415 | repo-tools map |
 | totalModules | 7 | repo-tools map |
 | entryRoots | 13 | repo-tools map |
@@ -292,14 +292,14 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 | runtimeCircularDeps | 0 | repo-tools map |
 | typeOnlyCircularDeps | 56 | repo-tools map |
 
-The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
+The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. The dependency graph covers `src/`. The test report also reads the tests. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 
-- Source files in `src/`: 292 (292 reachable, 0 dormant).
-- Lines of code in `src/`: 103,641.
-- Exports in `src/`: 2,030 (1,336 re-exports).
-- Classes 233, interfaces 620, functions 322, type guards 30, enums 4, constants 123.
-- Type-only imports in `src/`: 476.
+- Source files in `src/`: 443 (443 reachable, 0 dormant).
+- Lines of code in `src/`: 141,561.
+- Exports in `src/`: 3,225 (1,871 re-exports).
+- Classes 312, interfaces 890, functions 798, type guards 57, enums 4, constants 238.
+- Type-only imports in `src/`: 827.
 - Circular dependencies in `src/`: 0 runtime, 9 type-only (one per strongly connected component).
-- Files per module: adapters 7, agent 105, cli 31, core 25, features 18, entry 1, search 51, security 5, root 1, types 12, utils 35, workers 1.
+- Files per module: adapters 12, agent 180, cli 35, core 39, features 28, entry 1, search 63, security 5, root 1, types 14, utils 64, workers 1.
 - Seeded entry roots in `src/`: `src/cli/index.ts`, `src/index.ts`, `src/sqlite.ts`, `src/workers/levenshteinWorker.ts`.
-- Test files: 374. Source files with a direct-import test: 281 of 292 (96.2%).
+- Test files: 717. Source files with a direct-import test: 411 of 443 (92.8%).

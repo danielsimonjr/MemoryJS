@@ -9,7 +9,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1226
+**Total files**: 1227
 
 ## Disposition counts
 
@@ -20,11 +20,11 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
 | `test` | 747 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
-| `tool` | 13 | A file under `tools/` — repo meta-tooling. |
+| `tool` | 14 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1226** | |
+| **Total** | **1227** | |
 
 ## Per-area counts
 
@@ -35,7 +35,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `examples` | 15 |
 | `src` | 443 |
 | `tests` | 747 |
-| `tools` | 13 |
+| `tools` | 14 |
 
 ## All files
 
@@ -1151,6 +1151,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/security/RowLevelFilter.test.ts` | tests | test | 157 |
 | `tests/unit/tools-migrate-rebuild-native.test.ts` | tests | test | 52 |
 | `tests/unit/tools/dependency-cycles.test.ts` | tools | tool | 62 |
+| `tests/unit/tools/generate-site.test.ts` | tools | tool | 40 |
 | `tests/unit/tools/observations-to-columns.test.ts` | tools | tool | 780 |
 | `tests/unit/tools/plan-doc-audit.test.ts` | tools | tool | 373 |
 | `tests/unit/tools/segment-jsonl.test.ts` | tools | tool | 411 |

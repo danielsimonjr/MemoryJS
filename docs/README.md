@@ -10,6 +10,29 @@ Completed plans, audit-driven fix plans and superseded designs live in
 tree still cites from code comments is kept at its original path and is noted
 in `archive/README.md`.
 
+## Website
+
+The [MemoryJS website](https://danielsimonjr.com/MemoryJS/) includes a searchable
+[API reference](https://danielsimonjr.com/MemoryJS/api/).
+The [generator](../tools/create-dependency-graph/generate-site.mjs) reads the install command and quick start from the README.
+The documentation tool's TypeScript compiler resolves the source exports for each package subpath.
+Each entry links to its declaration and shows the import statement.
+Function entries also show the call signatures.
+
+Run these commands from the repository root.
+
+```sh
+bun install --frozen-lockfile
+npm ci --prefix tools/create-dependency-graph --ignore-scripts --no-audit --no-fund
+bun run docs:site
+bun run test tests/unit/tools/generate-site.test.ts
+```
+
+The generator writes `site/index.html` and `site/api/index.html`.
+Serve the `site/` directory with a static HTTP server to preview both pages.
+The [Site workflow](../.github/workflows/site.yml) runs on pushes to `master` and manual runs on `master`.
+After a maintainer selects **GitHub Actions** as the Pages source, the workflow deploys the two pages and verifies their contents.
+
 ## `docs/architecture/`
 
 How the library is built: architecture, API surface, data flow and generated

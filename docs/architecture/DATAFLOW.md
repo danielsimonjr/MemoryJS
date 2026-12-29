@@ -1834,14 +1834,14 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalSourceFiles | 1247 | repo-tools map |
+| totalSourceFiles | 1250 | repo-tools map |
 | reachableFiles | 443 | repo-tools map |
 | dormantFiles | 0 | repo-tools map |
 | runtimeCircularDeps | 0 | repo-tools map |
 | typeOnlyCircularDeps | 56 | repo-tools map |
 
-The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
+The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. The dependency graph covers `src/`. The test report also reads the tests. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 
-- Source files in `src/`: 292 (292 reachable, 0 dormant).
+- Source files in `src/`: 443 (443 reachable, 0 dormant).
 - Circular dependencies in `src/`: 0 runtime, 9 type-only (one per strongly connected component).
-- Test files: 374. Source files with a direct-import test: 281 of 292 (96.2%).
+- Test files: 717. Source files with a direct-import test: 411 of 443 (92.8%).
