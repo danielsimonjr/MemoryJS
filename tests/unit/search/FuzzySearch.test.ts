@@ -98,6 +98,28 @@ describe('FuzzySearch', () => {
     expect(tags).toEqual(['b', 'a']);
   });
 
+  it('avoids loadGraph on cache miss and hit and returns frozen copies outside production', async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'development';
+    onTestFinished(() => {
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
+    });
+    const fuzzy = new FuzzySearch(storage, { useWorkerPool: false });
+    await storage.ensureLoaded();
+    const loadSpy = vi.spyOn(storage, 'loadGraph');
+
+    const miss = await fuzzy.fuzzySearch('Alise', 0.7);
+    const hit = await fuzzy.fuzzySearch('Alise', 0.7);
+
+    expect(loadSpy).not.toHaveBeenCalled();
+    expect(miss.entities.map(e => e.name)).toContain('Alice');
+    expect(hit.entities.map(e => e.name)).toEqual(miss.entities.map(e => e.name));
+    expect(Object.isFrozen(miss.entities[0])).toBe(true);
+    expect(Object.isFrozen(hit.entities[0])).toBe(true);
+    expect(Object.isFrozen(storage.getEntityByName('Alice'))).toBe(false);
+  });
+
   describe('Exact and Substring Matching', () => {
     it('should match exact name', async () => {
       const result = await fuzzySearch.fuzzySearch('Alice');
