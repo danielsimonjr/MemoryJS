@@ -71,6 +71,8 @@ export class TFIDFIndexManager implements IIndexHealth {
   private index: TFIDFIndex | undefined = undefined;
   /** Number of indexed documents containing each term. */
   private documentFrequency: Map<string, number> = new Map();
+  /** Inverted postings index mapping each term to entity names containing it. */
+  private postings: Map<string, Set<string>> = new Map();
 
   /** Nesting-safe batching defers removal of obsolete IDF keys; values are lazy. */
   private idfBatchDepth = 0;
@@ -126,8 +128,9 @@ export class TFIDFIndexManager implements IIndexHealth {
     this.generation++;
     const documents = new Map<string, DocumentVector>();
     const documentFrequency = new Map<string, number>();
+    const postings = new Map<string, Set<string>>();
 
-    // Build document vectors - tokenize once per document
+    // Build document vectors, document frequencies, and postings in a single pass
     for (const entity of graph.entities) {
       const documentText = [
         entity.name,
@@ -136,15 +139,21 @@ export class TFIDFIndexManager implements IIndexHealth {
       ].join(' ');
 
       const tokens = tokenize(documentText);
-      const tokenSet = new Set(tokens);
-      for (const term of tokenSet) {
-        documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1);
-      }
-
-      // Calculate term frequencies
       const termFreq: Record<string, number> = {};
-      for (const term of tokens) {
-        termFreq[term] = (termFreq[term] || 0) + 1;
+      for (let i = 0; i < tokens.length; i++) {
+        const term = tokens[i];
+        if (!Object.hasOwn(termFreq, term)) {
+          termFreq[term] = 1;
+          documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1);
+          let posting = postings.get(term);
+          if (!posting) {
+            posting = new Set<string>();
+            postings.set(term, posting);
+          }
+          posting.add(entity.name);
+        } else {
+          termFreq[term] += 1;
+        }
       }
 
       documents.set(entity.name, {
@@ -157,6 +166,7 @@ export class TFIDFIndexManager implements IIndexHealth {
     // Derive IDF directly from the incrementally maintained document
     // frequencies instead of rescanning every document for every term.
     this.documentFrequency = documentFrequency;
+    this.postings = postings;
     const idf = new LazyIDFMap(documentFrequency, () => documents.size);
     this.needsSnapshot = true;
     this.dirtyNames.clear();
@@ -272,6 +282,7 @@ export class TFIDFIndexManager implements IIndexHealth {
       this.snapshotId = snapshotId;
       this.journalRecords = journalRecords;
       this.documentFrequency = this.calculateDocumentFrequency(documents);
+      this.postings = this.buildPostingsFromDocuments(documents);
       this.index = {
         version: serialized.version,
         lastUpdated: serialized.lastUpdated,
@@ -381,6 +392,16 @@ export class TFIDFIndexManager implements IIndexHealth {
     return this.index;
   }
 
+  /** Internal search accessor: inverted term-to-entity-name postings map. */
+  getPostingsForSearch(): ReadonlyMap<string, ReadonlySet<string>> {
+    return this.postings;
+  }
+
+  /** Internal search accessor: document insertion order for stable tie-breaking. */
+  getDocumentOrderForSearch(): ReadonlyMap<string, number> {
+    return this.documentOrder;
+  }
+
   /**
    * Clear the cached index and delete from disk.
    */
@@ -399,6 +420,7 @@ export class TFIDFIndexManager implements IIndexHealth {
     this.documentOrder.clear();
     this.index = undefined;
     this.documentFrequency = new Map();
+    this.postings.clear();
     this.changedTerms.clear();
     await fs.unlink(`${this.indexPath}.journal`).catch(() => {});
     try {
@@ -625,17 +647,25 @@ export class TFIDFIndexManager implements IIndexHealth {
   }
 
   private incrementDocumentFrequency(document: DocumentVector): void {
+    const entityName = document.entityName;
     for (const term of Object.keys(document.terms)) {
       this.documentFrequency.set(
         term,
         (this.documentFrequency.get(term) ?? 0) + 1,
       );
+      let posting = this.postings.get(term);
+      if (!posting) {
+        posting = new Set<string>();
+        this.postings.set(term, posting);
+      }
+      posting.add(entityName);
       this.index?.idf.set(term, 0);
       this.changedTerms.add(term);
     }
   }
 
   private decrementDocumentFrequency(document: DocumentVector): void {
+    const entityName = document.entityName;
     for (const term of Object.keys(document.terms)) {
       const next = (this.documentFrequency.get(term) ?? 0) - 1;
       if (next > 0) this.documentFrequency.set(term, next);
@@ -643,7 +673,29 @@ export class TFIDFIndexManager implements IIndexHealth {
         this.documentFrequency.delete(term);
         this.changedTerms.add(term);
       }
+      const posting = this.postings.get(term);
+      if (posting) {
+        posting.delete(entityName);
+        if (posting.size === 0) this.postings.delete(term);
+      }
     }
+  }
+
+  private buildPostingsFromDocuments(
+    documents: Map<string, DocumentVector>,
+  ): Map<string, Set<string>> {
+    const postings = new Map<string, Set<string>>();
+    for (const [entityName, document] of documents) {
+      for (const term of Object.keys(document.terms)) {
+        let posting = postings.get(term);
+        if (!posting) {
+          posting = new Set<string>();
+          postings.set(term, posting);
+        }
+        posting.add(entityName);
+      }
+    }
+    return postings;
   }
 
   private calculateDocumentFrequency(

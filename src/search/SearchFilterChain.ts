@@ -198,6 +198,47 @@ export class SearchFilterChain {
   }
 
   /**
+   * Create a reusable per-entity predicate with pre-resolved filter state and
+   * lazy draft-head ancestor resolution. Ideal when scoring a selective subset
+   * of candidate entities (e.g., from an inverted posting list) without
+   * pre-filtering the entire corpus.
+   *
+   * @param filters - Metadata filter criteria to pre-resolve
+   * @param corpusEntities - Full corpus used lazily if a superseded entity is tested
+   * @param versionContext - Optional precomputed superseded-name visibility set
+   * @returns Predicate returning true if an entity passes all filters
+   */
+  static createMatcher(
+    filters: SearchFilters,
+    corpusEntities?: readonly Entity[],
+    versionContext?: SearchFilterVersionContext,
+  ): (entity: Entity) => boolean {
+    const resolved = this.resolveFilters(
+      filters,
+      filters.tags?.length ? normalizeTags(filters.tags) : undefined,
+    );
+    let visibleSupersededNames = versionContext?.visibleSupersededNames;
+    const includeSuperseded = filters.includeSuperseded;
+
+    return (entity: Entity): boolean => {
+      if (!this.entityPassesNonVersionFilters(entity, resolved)) {
+        return false;
+      }
+      if (!includeSuperseded && entity.isLatest === false) {
+        if (visibleSupersededNames === undefined) {
+          visibleSupersededNames = corpusEntities
+            ? this.publishedAncestorsOfDraftHeads(corpusEntities)
+            : NO_VISIBLE_SUPERSEDED;
+        }
+        if (!visibleSupersededNames.has(entity.name)) {
+          return false;
+        }
+      }
+      return true;
+    };
+  }
+
+  /**
    * Filter and paginate entities in a single pass with an optional extra
    * predicate and early termination once the requested page window is filled.
    *

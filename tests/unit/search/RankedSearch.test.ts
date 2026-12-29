@@ -2,7 +2,7 @@
  * RankedSearch Unit Tests
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { RankedSearch } from '../../../src/search/RankedSearch.js';
 import { EntityManager } from '../../../src/core/EntityManager.js';
 import { GraphStorage } from '../../../src/core/GraphStorage.js';
@@ -860,6 +860,46 @@ describe('RankedSearch OPT-5: cached totals and lowercase copies', () => {
       expect(after.map(r => [r.entity.name, r.score])).toEqual(beforeScores);
       store.clearCache();
     } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('avoids full-graph loadGraph deep-copy and preserves freeze guard on both indexed and fallback paths', async () => {
+    const dir = join(tmpdir(), `ranked-read-guard-${Date.now()}-${Math.random()}`);
+    await fs.mkdir(dir, { recursive: true });
+    const prevNodeEnv = process.env.NODE_ENV;
+    try {
+      const store = new GraphStorage(join(dir, 'graph.jsonl'));
+      const em = new EntityManager(store);
+      await em.createEntities([
+        { name: 'Alpha', entityType: 'note', observations: ['quantum computing basics'] },
+        { name: 'Beta', entityType: 'note', observations: ['classical gardening notes'] },
+      ]);
+      await store.ensureLoaded();
+
+      const fallback = new RankedSearch(store);
+      const indexed = new RankedSearch(store, dir);
+      await indexed.buildIndex();
+
+      process.env.NODE_ENV = 'development';
+      const loadSpy = vi.spyOn(store, 'loadGraph');
+
+      const fallbackHits = await fallback.searchNodesRanked('quantum');
+      const indexedHits = await indexed.searchNodesRanked('quantum');
+
+      expect(loadSpy).not.toHaveBeenCalled();
+      expect(fallbackHits.map(r => r.entity.name)).toEqual(['Alpha']);
+      expect(indexedHits.map(r => r.entity.name)).toEqual(['Alpha']);
+      expect(Object.isFrozen(fallbackHits[0].entity)).toBe(true);
+      expect(Object.isFrozen(indexedHits[0].entity)).toBe(true);
+      expect(Object.isFrozen(store.getEntityByName('Alpha'))).toBe(false);
+
+      process.env.NODE_ENV = 'production';
+      const prodHits = await indexed.searchNodesRanked('quantum');
+      expect(prodHits[0].entity).toBe(store.getEntityByName('Alpha'));
+    } finally {
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
       await fs.rm(dir, { recursive: true, force: true });
     }
   });
