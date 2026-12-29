@@ -84,6 +84,42 @@ describe('ContextWindowManager.compressForContext', () => {
     const result = amm.contextWindowManager.compressForContext('ab cd', { level: 'light' });
     expect(result.compressed).toBe('ab cd');
   });
+
+  it('round-trips compressed text via legend in reverse order and preserves compression ratio on large input', () => {
+    const amm = ctx.agentMemory();
+    const raw = Array.from({ length: 60 }, (_, i) =>
+      `[service] authentication_gateway_${i % 6}: handles request routing for /api/v2/auth/tokens with latency=${i}ms; depends on database_connection_pool`
+    ).join('\n');
+
+    for (const level of ['light', 'medium', 'aggressive'] as const) {
+      const result = amm.contextWindowManager.compressForContext(raw, { level });
+      expect(Object.keys(result.legend).length).toBeGreaterThan(0);
+      expect(result.stats.savedPercent).toBeGreaterThan(25);
+
+      // Strip legend header and reverse-apply legend entries to recover normalized body.
+      const marker = '\n=============\n\n';
+      const bodyIdx = result.compressed.indexOf(marker);
+      expect(bodyIdx).toBeGreaterThan(0);
+      let restored = result.compressed.slice(bodyIdx + marker.length);
+      const entries = Object.entries(result.legend);
+      for (let i = entries.length - 1; i >= 0; i--) {
+        const [code, original] = entries[i];
+        restored = restored.replaceAll(code, original);
+      }
+      expect(restored).toBe(raw);
+    }
+  });
+
+  it('skips unbalanced bracket candidates and preserves balanced ones', () => {
+    const amm = ctx.agentMemory();
+    const text = 'call(auth_handler) call(auth_handler) call(auth_handler) call(auth_handler)';
+    const result = amm.contextWindowManager.compressForContext(text, { level: 'medium' });
+    for (const original of Object.values(result.legend)) {
+      const opens = (original.match(/[{([<]/g) || []).length;
+      const closes = (original.match(/[})\]>]/g) || []).length;
+      expect(opens).toBe(closes);
+    }
+  });
 });
 
 describe('ContextWindowManager.compressEntitiesForContext', () => {
