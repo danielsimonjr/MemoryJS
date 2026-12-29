@@ -357,6 +357,60 @@ describe('NGramIndex Unicode handling', () => {
     const results = idx.query('HELLO WORLD', 0.0);
     expect(results).toContain('doc');
   });
+
+  it('matches mixed Latin-1 and CJK/emoji documents against pure ASCII and pure Unicode queries', () => {
+    const idx = makeIndex(3);
+    idx.addDocument('mixed', 'hello 世界末 😀😂🎉 world');
+    idx.addDocument('ascii', 'hello world');
+    idx.addDocument('cjk', '机器学习 世界末');
+
+    expect(idx.query('hello', 0.1)).toContain('mixed');
+    expect(idx.query('hello', 0.1)).toContain('ascii');
+    expect(idx.query('😀😂🎉', 0.01)).toContain('mixed');
+    expect(idx.query('世界末', 0.01)).toContain('mixed');
+    expect(idx.query('世界末', 0.01)).toContain('cjk');
+  });
+
+  it('supports n=1, n=2, and n=4 across Latin-1, accented, and emoji text', () => {
+    for (const n of [1, 2, 4]) {
+      const idx = makeIndex(n);
+      idx.addDocument('cafe', 'Café résumé');
+      idx.addDocument('emoji', '😀😂🎉🚀');
+      idx.addDocument('short', 'x');
+
+      expect(idx.query('café résumé', 0.99)).toEqual(['cafe']);
+      expect(idx.query('😀😂🎉🚀', 0.99)).toEqual(['emoji']);
+      expect(idx.query('x', 0.99)).toEqual(['short']);
+      expect(idx.generateNgrams('😀😂🎉')).toEqual(
+        n === 1 ? ['😀', '😂', '🎉'] : n === 2 ? ['😀😂', '😂🎉'] : ['😀😂🎉']
+      );
+    }
+  });
+
+  it('recycles slots cleanly across add, replace, remove, and re-add cycles', () => {
+    const idx = makeIndex(3);
+    for (let i = 0; i < 400; i++) {
+      idx.addDocument(`doc-${i}`, `alpha beta-${i} gamma`);
+    }
+    expect(idx.stats().totalDocuments).toBe(400);
+
+    for (let i = 0; i < 200; i++) {
+      idx.remove(`doc-${i}`);
+    }
+    expect(idx.stats().totalDocuments).toBe(200);
+    expect(idx.query('beta-10', 0.2)).not.toContain('doc-10');
+
+    // Re-add into recycled slots and replace existing docs
+    for (let i = 0; i < 200; i++) {
+      idx.addDocument(`new-${i}`, `delta epsilon-${i}`);
+    }
+    idx.addDocument('doc-250', 'completely replaced text');
+
+    expect(idx.stats().totalDocuments).toBe(400);
+    expect(idx.query('completely replaced text', 0.99)).toEqual(['doc-250']);
+    expect(idx.query('beta-250', 0.2)).not.toContain('doc-250');
+    expect(idx.query('epsilon-42', 0.2)).toContain('new-42');
+  });
 });
 
 // ---------------------------------------------------------------------------
