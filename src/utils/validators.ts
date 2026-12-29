@@ -11,6 +11,86 @@ import type { Entity } from '../types/types.js';
 import type { EntityValidationRule, EntityRuleResult } from './EntityValidator.js';
 import { getFieldByDotPath } from './fieldPath.js';
 
+const DIGIT_SEGMENT_RE = /^\d+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const ACCESSOR_CACHE = new Map<string, (entity: Entity) => unknown>();
+const MAX_ACCESSOR_CACHE = 512;
+
+/**
+ * Compile a dot-delimited field path once into a fast reader matching
+ * `getFieldByDotPath(entity, field)` semantics without per-call `split('.')`
+ * or regex matching. Non-string inputs fall back to `getFieldByDotPath` at
+ * validation time so invalid-field `TypeError` timing and message stay identical.
+ */
+function compileFieldAccessor(field: string): (entity: Entity) => unknown {
+  if (typeof field !== 'string') {
+    return (entity: Entity): unknown => getFieldByDotPath(entity, field);
+  }
+  const cached = ACCESSOR_CACHE.get(field);
+  if (cached) return cached;
+
+  let fn: (entity: Entity) => unknown;
+  if (!field.includes('.')) {
+    if (DIGIT_SEGMENT_RE.test(field)) {
+      const idx = parseInt(field, 10);
+      fn = (entity: Entity): unknown =>
+        entity && typeof entity === 'object' ? (entity as unknown as unknown[])[idx] : undefined;
+    } else {
+      fn = (entity: Entity): unknown =>
+        entity && typeof entity === 'object' ? (entity as unknown as Record<string, unknown>)[field] : undefined;
+    }
+  } else {
+    const rawParts = field.split('.');
+    const len = rawParts.length;
+    const segments: Array<string | number> = new Array(len);
+    for (let i = 0; i < len; i++) {
+      const part = rawParts[i]!;
+      segments[i] = DIGIT_SEGMENT_RE.test(part) ? parseInt(part, 10) : part;
+    }
+
+    if (len === 2) {
+      const s0 = segments[0]!;
+      const s1 = segments[1]!;
+      fn = (entity: Entity): unknown => {
+        if (!entity || typeof entity !== 'object') return undefined;
+        const v0 = (entity as unknown as Record<string | number, unknown>)[s0];
+        if (!v0 || typeof v0 !== 'object') return undefined;
+        return (v0 as Record<string | number, unknown>)[s1];
+      };
+    } else if (len === 3) {
+      const s0 = segments[0]!;
+      const s1 = segments[1]!;
+      const s2 = segments[2]!;
+      fn = (entity: Entity): unknown => {
+        if (!entity || typeof entity !== 'object') return undefined;
+        const v0 = (entity as unknown as Record<string | number, unknown>)[s0];
+        if (!v0 || typeof v0 !== 'object') return undefined;
+        const v1 = (v0 as Record<string | number, unknown>)[s1];
+        if (!v1 || typeof v1 !== 'object') return undefined;
+        return (v1 as Record<string | number, unknown>)[s2];
+      };
+    } else {
+      fn = (entity: Entity): unknown => {
+        let value: unknown = entity;
+        for (let i = 0; i < len; i++) {
+          if (value && typeof value === 'object') {
+            value = (value as Record<string | number, unknown>)[segments[i]!];
+          } else {
+            return undefined;
+          }
+        }
+        return value;
+      };
+    }
+  }
+
+  if (ACCESSOR_CACHE.size < MAX_ACCESSOR_CACHE) {
+    ACCESSOR_CACHE.set(field, fn);
+  }
+  return fn;
+}
+
 const isString = (value: unknown): value is string => typeof value === 'string';
 const isNumber = (value: unknown): value is number => typeof value === 'number';
 
@@ -25,12 +105,13 @@ function typedRule<V>(
   isType: (value: unknown) => value is V,
   test: (value: V) => boolean
 ): EntityValidationRule {
+  const getValue = compileFieldAccessor(field);
   return {
     name,
     field,
     message,
     validate: (entity: Entity): EntityRuleResult => {
-      const value = getFieldByDotPath(entity, field);
+      const value = getValue(entity);
       if (!isType(value)) return { valid: true };
       return { valid: test(value) };
     },
@@ -41,12 +122,13 @@ function typedRule<V>(
  * Require a field to have a value.
  */
 export function required(field: string, message?: string): EntityValidationRule {
+  const getValue = compileFieldAccessor(field);
   return {
     name: 'required',
     field,
     message: message ?? `${field} is required`,
     validate: (entity: Entity): EntityRuleResult => {
-      const value = getFieldByDotPath(entity, field);
+      const value = getValue(entity);
       const valid = value !== undefined && value !== null && value !== '';
       return { valid };
     },
@@ -127,12 +209,13 @@ function numericBoundRule(
   defaultMessage: string,
   message?: string
 ): EntityValidationRule {
+  const getValue = compileFieldAccessor(field);
   return {
     name,
     field,
     message: message ?? defaultMessage,
     validate: (entity: Entity): EntityRuleResult => {
-      const value = getFieldByDotPath(entity, field);
+      const value = getValue(entity);
       if (typeof value !== 'number') return { valid: true };
       return { valid: passes(value) };
     },
@@ -169,13 +252,15 @@ export function max(field: string, maxValue: number, message?: string): EntityVa
  * Require a field to be one of specified values.
  */
 export function oneOf<T>(field: string, values: T[], message?: string): EntityValidationRule {
+  const getValue = compileFieldAccessor(field);
+  const valueSet = values.length > 4 ? new Set<unknown>(values) : undefined;
   return {
     name: 'oneOf',
     field,
     message: message ?? `${field} must be one of: ${values.join(', ')}`,
     validate: (entity: Entity): EntityRuleResult => {
-      const value = getFieldByDotPath(entity, field);
-      return { valid: values.includes(value as T) };
+      const value = getValue(entity);
+      return { valid: valueSet ? valueSet.has(value) : values.includes(value as T) };
     },
   };
 }
@@ -210,13 +295,12 @@ export function maxItems(field: string, maxCount: number, message?: string): Ent
  * Require a field to be a valid email address.
  */
 export function email(field: string, message?: string): EntityValidationRule {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return typedRule(
     'email',
     field,
     message ?? `${field} must be a valid email address`,
     isString,
-    (value) => emailRegex.test(value)
+    (value) => EMAIL_REGEX.test(value)
   );
 }
 
@@ -224,12 +308,13 @@ export function email(field: string, message?: string): EntityValidationRule {
  * Require a field to be a valid URL.
  */
 export function url(field: string, message?: string): EntityValidationRule {
+  const getValue = compileFieldAccessor(field);
   return {
     name: 'url',
     field,
     message: message ?? `${field} must be a valid URL`,
     validate: (entity: Entity): EntityRuleResult => {
-      const value = getFieldByDotPath(entity, field);
+      const value = getValue(entity);
       if (typeof value !== 'string') return { valid: true };
       try {
         new URL(value);
@@ -245,15 +330,15 @@ export function url(field: string, message?: string): EntityValidationRule {
  * Require a field to be a valid ISO 8601 date string.
  */
 export function isoDate(field: string, message?: string): EntityValidationRule {
+  const getValue = compileFieldAccessor(field);
   return {
     name: 'isoDate',
     field,
     message: message ?? `${field} must be a valid ISO 8601 date`,
     validate: (entity: Entity): EntityRuleResult => {
-      const value = getFieldByDotPath(entity, field);
+      const value = getValue(entity);
       if (typeof value !== 'string') return { valid: true };
-      const date = new Date(value);
-      return { valid: !isNaN(date.getTime()) };
+      return { valid: !Number.isNaN(Date.parse(value)) };
     },
   };
 }
@@ -266,12 +351,13 @@ export function typeOf(
   expectedType: 'string' | 'number' | 'boolean' | 'object' | 'array',
   message?: string
 ): EntityValidationRule {
+  const getValue = compileFieldAccessor(field);
   return {
     name: 'typeOf',
     field,
     message: message ?? `${field} must be of type ${expectedType}`,
     validate: (entity: Entity): EntityRuleResult => {
-      const value = getFieldByDotPath(entity, field);
+      const value = getValue(entity);
       if (value === undefined || value === null) return { valid: true };
 
       if (expectedType === 'array') {
@@ -291,12 +377,13 @@ export function custom(
   validator: (value: unknown, entity: Entity) => boolean | Promise<boolean>,
   message: string
 ): EntityValidationRule {
+  const getValue = compileFieldAccessor(field);
   return {
     name: 'custom',
     field,
     message,
     validate: async (entity: Entity): Promise<EntityRuleResult> => {
-      const value = getFieldByDotPath(entity, field);
+      const value = getValue(entity);
       const valid = await validator(value, entity);
       return { valid };
     },
@@ -311,12 +398,13 @@ export function customSync(
   validator: (value: unknown, entity: Entity) => boolean,
   message: string
 ): EntityValidationRule {
+  const getValue = compileFieldAccessor(field);
   return {
     name: 'customSync',
     field,
     message,
     validate: (entity: Entity): EntityRuleResult => {
-      const value = getFieldByDotPath(entity, field);
+      const value = getValue(entity);
       const valid = validator(value, entity);
       return { valid };
     },
