@@ -7,6 +7,38 @@
  * @module utils/searchAlgorithms
  */
 
+import { distanceBinary } from './distanceBinary.js';
+
+type DistanceKernel = (a: string, b: string) => number;
+let kernel: DistanceKernel | null | undefined;
+
+function initializeKernel(): DistanceKernel | null {
+  // Node exposes WebAssembly even when the TS project excludes the DOM library.
+  const wasm = (globalThis as typeof globalThis & {
+    WebAssembly?: {
+      Module: new (bytes: Uint8Array) => object;
+      Instance: new (module: object) => {
+        exports: { memory: { buffer: ArrayBuffer }; distance: (m: number, n: number) => number };
+      };
+    };
+  }).WebAssembly;
+  if (!wasm) return null;
+  try {
+    const module = new wasm.Module(Buffer.from(distanceBinary, 'base64'));
+    const { memory, distance } = new wasm.Instance(module).exports;
+    // Fixed scratch space shared by synchronous calls. See tools/assembly/distance.ts.
+    const units = new Uint16Array(memory.buffer, 1024, 320);
+    return (a, b) => {
+      for (let i = 0; i < a.length; i++) units[i] = a.charCodeAt(i);
+      for (let i = 0; i < b.length; i++) units[a.length + i] = b.charCodeAt(i);
+      return distance(a.length, b.length);
+    };
+  } catch {
+    // Some hosts disable WebAssembly compilation. Cache the fallback.
+    return null;
+  }
+}
+
 // ==================== Levenshtein Distance ====================
 
 /**
@@ -15,7 +47,8 @@
  * Returns the minimum number of single-character edits needed to change
  * one word into another.
  *
- * **Algorithm**: Space-optimized dynamic programming using only two rows.
+ * **Algorithm**: For medium patterns and wide bands, use a single 64-bit
+ * Myers bit vector in WebAssembly. Otherwise use space-optimized dynamic programming using only two rows.
  * Time complexity: O(m*n), Space complexity: O(min(m,n)).
  *
  * This optimization reduces memory usage from O(m*n) to O(min(m,n)) by
@@ -47,6 +80,11 @@ export function levenshteinDistance(
   const n = str2.length;
   if (n - m > limit) return limit + 1;
   if (m === 0) return n;
+
+  if (m >= 16 && m <= 64 && n <= 256 && limit >= 8) {
+    if (kernel === undefined) kernel = initializeKernel();
+    if (kernel) return Math.min(kernel(str1, str2), limit + 1);
+  }
 
   let prev: number[] = new Array(m + 1).fill(Infinity);
   let curr: number[] = new Array(m + 1).fill(Infinity);

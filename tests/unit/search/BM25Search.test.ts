@@ -128,6 +128,24 @@ describe('BM25Search', () => {
   });
 
   describe('Index Building', () => {
+    it('counts repeated terms once per document for IDF across builds and replacements', async () => {
+      const repeated = { name: 'Repeated', entityType: 'document', observations: ['Quartz quartz', 'quartz'] };
+      const single = { name: 'Single', entityType: 'document', observations: ['quartz'] };
+      await entityManager.createEntities([repeated, single]);
+      bm25.setConfig({ k1: 1, b: 0 });
+      await bm25.buildIndex();
+
+      // Seven documents, two containing quartz. Term frequencies are three and one.
+      const idf = Math.log(1 + 5.5 / 2.5);
+      const results = await bm25.search('quartz');
+      expect(results.map(hit => hit.entity.name)).toEqual(['Repeated', 'Single']);
+      expect(results[0].score).toBeCloseTo(idf * 1.5);
+      expect(results[1].score).toBeCloseTo(idf);
+
+      bm25.addDocument(repeated);
+      expect(await bm25.search('quartz')).toEqual(results);
+    });
+
     it('should build index from graph', async () => {
       await bm25.buildIndex();
       expect(bm25.isIndexed()).toBe(true);

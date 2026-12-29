@@ -114,9 +114,11 @@ export class BM25Search {
     this.config = { ...DEFAULT_BM25_CONFIG, ...config };
   }
 
-  private indexPosting(entry: BM25DocumentEntry): void {
+  private indexPosting(entry: BM25DocumentEntry, documentFrequency: Map<string, number>): void {
     this.documentOrder.set(entry.entityName, this.nextOrder++);
     for (const term of entry.termFreqs.keys()) {
+      // termFreqs already contains each term exactly once per document.
+      documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1);
       let posting = this.postings.get(term);
       if (!posting) this.postings.set(term, posting = new Set());
       posting.add(entry.entityName);
@@ -167,7 +169,6 @@ export class BM25Search {
     this.nextOrder = 0;
     const documents = new Map<string, BM25DocumentEntry>();
     const documentFrequency = new Map<string, number>();
-    const termsSeen = new Set<string>();
     let totalDocLength = 0;
 
     // First pass: tokenize all documents and count term frequencies
@@ -181,15 +182,6 @@ export class BM25Search {
         termFreqs.set(token, (termFreqs.get(token) || 0) + 1);
       }
 
-      // Track which terms appear in this document (for IDF calculation)
-      termsSeen.clear();
-      for (const token of tokens) {
-        if (!termsSeen.has(token)) {
-          termsSeen.add(token);
-          documentFrequency.set(token, (documentFrequency.get(token) || 0) + 1);
-        }
-      }
-
       const entry: BM25DocumentEntry = {
         entityName: entity.name,
         termFreqs,
@@ -197,7 +189,7 @@ export class BM25Search {
       };
 
       documents.set(entity.name, entry);
-      this.indexPosting(entry);
+      this.indexPosting(entry, documentFrequency);
       totalDocLength += tokens.length;
     }
 
@@ -416,12 +408,6 @@ export class BM25Search {
     for (const token of tokens) {
       termFreqs.set(token, (termFreqs.get(token) ?? 0) + 1);
     }
-    for (const term of termFreqs.keys()) {
-      this.index.documentFrequency.set(
-        term,
-        (this.index.documentFrequency.get(term) ?? 0) + 1,
-      );
-    }
 
     const entry: BM25DocumentEntry = {
       entityName: entity.name,
@@ -429,7 +415,7 @@ export class BM25Search {
       docLength: tokens.length,
     };
     this.index.documents.set(entity.name, entry);
-    this.indexPosting(entry);
+    this.indexPosting(entry, this.index.documentFrequency);
 
     // Maintain running average document length.
     const oldTotalLength = this.index.avgDocLength * this.index.totalDocs;
