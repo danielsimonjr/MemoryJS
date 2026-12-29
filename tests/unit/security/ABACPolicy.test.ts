@@ -335,4 +335,121 @@ describe('ABAC attribute isolation', () => {
     ] }]);
     expect(policy.evaluate({ subject: {}, resource: {}, action: 'read' })).toBe('not-applicable');
   });
+
+  it('does not traverse Object.prototype inside subject/resource/environment', () => {
+    const policy = new ABACPolicy([{ id: 'match', action: 'read', effect: 'permit', conditions: [
+      { attribute: 'subject.toString', op: 'present' },
+    ] }]);
+    expect(policy.evaluate({ subject: {}, resource: {}, action: 'read' })).toBe('not-applicable');
+  });
+
+  it('enforces max nesting depth (4 nested hops = 5 keys beneath root)', () => {
+    const deep = { a: { b: { c: { d: { e: 'ok', f: { g: 'too-deep' } } } } } };
+    const within = new ABACPolicy([{
+      id: 'd4',
+      action: 'read',
+      effect: 'permit',
+      conditions: [{ attribute: 'subject.a.b.c.d.e', op: 'eq', value: 'ok' }],
+    }]);
+    const beyond = new ABACPolicy([{
+      id: 'd5',
+      action: 'read',
+      effect: 'permit',
+      conditions: [{ attribute: 'subject.a.b.c.d.f.g', op: 'eq', value: 'too-deep' }],
+    }]);
+    expect(within.evaluate({ subject: deep, resource: {}, action: 'read' })).toBe('permit');
+    expect(beyond.evaluate({ subject: deep, resource: {}, action: 'read' })).toBe('not-applicable');
+  });
+
+  it('stops on ancestor cycles during nested attribute lookup', () => {
+    const cyclic: Record<string, unknown> = { role: 'admin' };
+    cyclic.self = cyclic;
+    const direct = new ABACPolicy([{
+      id: 'self-present',
+      action: 'read',
+      effect: 'permit',
+      conditions: [{ attribute: 'subject.self', op: 'present' }],
+    }]);
+    const throughCycle = new ABACPolicy([{
+      id: 'through-cycle',
+      action: 'read',
+      effect: 'permit',
+      conditions: [{ attribute: 'subject.self.role', op: 'eq', value: 'admin' }],
+    }]);
+    expect(direct.evaluate({ subject: cyclic, resource: {}, action: 'read' })).toBe('permit');
+    expect(throughCycle.evaluate({ subject: cyclic, resource: {}, action: 'read' })).toBe('not-applicable');
+  });
+
+  it('does not descend into arrays on nested paths', () => {
+    const policy = new ABACPolicy([{
+      id: 'arr-index',
+      action: 'read',
+      effect: 'permit',
+      conditions: [{ attribute: 'resource.tags.0', op: 'eq', value: 'finance' }],
+    }]);
+    expect(policy.evaluate({ subject: {}, resource: { tags: ['finance'] }, action: 'read' })).toBe('not-applicable');
+  });
+
+  it('supports large `in` / `not-in` sets (> 4 items) and `starts-with` / `neq` / `action` attr', () => {
+    const policy = new ABACPolicy([{
+      id: 'rich',
+      action: '*',
+      effect: 'permit',
+      conditions: [
+        { attribute: 'action', op: 'eq', value: 'read' },
+        { attribute: 'subject.role', op: 'in', value: ['r1', 'r2', 'r3', 'r4', 'r5', 'admin'] },
+        { attribute: 'subject.role', op: 'not-in', value: ['b1', 'b2', 'b3', 'b4', 'b5', 'banned'] },
+        { attribute: 'resource.path', op: 'starts-with', value: '/org/' },
+        { attribute: 'resource.owner', op: 'neq', value: 'eve' },
+      ],
+    }]);
+    expect(policy.evaluate({
+      subject: { role: 'admin' },
+      resource: { path: '/org/docs', owner: 'alice' },
+      action: 'read',
+    })).toBe('permit');
+    expect(policy.evaluate({
+      subject: { role: 'banned' },
+      resource: { path: '/org/docs', owner: 'alice' },
+      action: 'read',
+    })).toBe('not-applicable');
+  });
+
+  it('still throws ABACPolicyError on malformed lower-priority rule even if higher-priority rule matches', () => {
+    const policy = new ABACPolicy([
+      { id: 'hi', action: 'read', effect: 'permit', priority: 100 },
+      {
+        id: 'bad',
+        action: 'read',
+        effect: 'deny',
+        priority: 1,
+        // @ts-expect-error — testing runtime guard
+        conditions: [{ attribute: 'subject.role', op: 'in', value: 'not-an-array' }],
+      },
+    ]);
+    expect(() =>
+      policy.evaluate({ subject: { role: 'admin' }, resource: {}, action: 'read' }),
+    ).toThrow(ABACPolicyError);
+  });
+
+  it('invalidates cached action plans when addRule adds a higher-priority override', () => {
+    const policy = new ABACPolicy([
+      { id: 'p1', action: 'read', effect: 'permit', priority: 1 },
+    ]);
+    expect(policy.evaluate({ subject: {}, resource: {}, action: 'read' })).toBe('permit');
+    policy.addRule({ id: 'd1', action: 'read', effect: 'deny', priority: 10 });
+    expect(policy.evaluate({ subject: {}, resource: {}, action: 'read' })).toBe('deny');
+  });
+
+  it('supports literal dotted keys and null-prototype attribute containers', () => {
+    const subject = Object.create(null) as Record<string, unknown>;
+    subject['team.name'] = 'core';
+    const policy = new ABACPolicy([{
+      id: 'dotted',
+      action: 'read',
+      effect: 'permit',
+      conditions: [{ attribute: 'subject.team.name', op: 'eq', value: 'core' }],
+    }]);
+    expect(policy.evaluate({ subject, resource: {}, action: 'read' })).toBe('permit');
+  });
 });
