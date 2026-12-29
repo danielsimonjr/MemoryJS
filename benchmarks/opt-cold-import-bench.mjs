@@ -163,6 +163,13 @@ async function measureValidation() {
     validateEntity,
     validateRelation,
     validateTags,
+    required,
+    minLength,
+    maxLength,
+    range,
+    oneOf,
+    email,
+    isoDate,
   } = await import(utilsUrl);
 
   const entity = {
@@ -230,17 +237,49 @@ async function measureValidation() {
 
   const tagsInput = ['Engineer', 'Backend', 'Team-Lead'];
 
+  const invalidUpdate = {
+    entityType: '',
+    importance: 99,
+    tags: ['ok', ''],
+    confidence: 'bad',
+  };
+
+  const validatorRules = [
+    required('name'),
+    minLength('name', 2),
+    maxLength('name', 100),
+    range('importance', 0, 10),
+    oneOf('entityType', ['person', 'project', 'concept', 'organization', 'event', 'note']),
+    email('metadata.contact.email'),
+    isoDate('createdAt'),
+    required('metadata.owner.team.name'),
+  ];
+  const validatorEntity = {
+    name: 'Alice Smith',
+    entityType: 'person',
+    observations: ['obs'],
+    importance: 8,
+    createdAt: '2026-01-15T10:30:00.000Z',
+    metadata: { contact: { email: ['bench', 'example.test'].join('@') }, owner: { team: { name: 'core' } } },
+  };
+
   const cases = [
     ['EntitySchema.safeParse', 5000, () => EntitySchema.safeParse(entity)],
     ['CreateEntitySchema.safeParse', 5000, () => CreateEntitySchema.safeParse(createEntity)],
     ['CreateEntitySchema.safeParse (invalid)', 2000, () => CreateEntitySchema.safeParse(invalidEntity)],
     ['UpdateEntitySchema.safeParse', 5000, () => UpdateEntitySchema.safeParse(updatePatch)],
+    ['UpdateEntitySchema.safeParse (invalid)', 2000, () => UpdateEntitySchema.safeParse(invalidUpdate)],
     ['RelationSchema.safeParse', 5000, () => RelationSchema.safeParse(relation)],
     ['BatchCreateEntitiesSchema(50)', 200, () => BatchCreateEntitiesSchema.safeParse(batch50)],
     ['AddObservationsInputSchema(50)', 500, () => AddObservationsInputSchema.safeParse(addObs50)],
     ['validateEntity', 5000, () => validateEntity(entity)],
     ['validateRelation', 5000, () => validateRelation(relation)],
     ['validateTags', 5000, () => validateTags(tagsInput)],
+    ['validators: 8 rules on entity', 10000, () => {
+      for (let i = 0; i < validatorRules.length; i++) validatorRules[i].validate(validatorEntity);
+    }],
+    ['validators: deep dot path required()', 10000, () => validatorRules[7].validate(validatorEntity)],
+    ['validators: isoDate() rule', 10000, () => validatorRules[6].validate(validatorEntity)],
   ];
 
   const results = {};

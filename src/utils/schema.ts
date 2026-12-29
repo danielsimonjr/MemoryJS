@@ -50,6 +50,7 @@ export interface SchemaIssue {
 class ZodErrorBase<T = unknown> extends Error {
   /** Every issue produced by the failed parse, in emission order. */
   readonly issues: SchemaIssue[];
+  private _message: string | undefined;
 
   /**
    * Build an error from a list of issues.
@@ -57,10 +58,22 @@ class ZodErrorBase<T = unknown> extends Error {
    * @param issues - Issues to report.
    */
   constructor(issues: SchemaIssue[]) {
-    super(JSON.stringify(issues, null, 2));
+    super();
     this.name = 'ZodError';
     this.issues = issues;
     void (0 as unknown as T);
+  }
+
+  /** Lazily formats `issues` as pretty JSON on first read (matches ZodError.message). */
+  override get message(): string {
+    if (this._message === undefined) {
+      this._message = JSON.stringify(this.issues, null, 2);
+    }
+    return this._message;
+  }
+
+  override set message(value: string) {
+    this._message = value;
   }
 }
 
@@ -237,9 +250,12 @@ function explicitlyAborted(payload: Payload): boolean {
   return false;
 }
 
-/** Prefix every issue path with one segment, as Zod's `prefixIssues` does. */
-function prefixIssues(issues: readonly InternalIssue[], segment: PropertyKey): InternalIssue[] {
-  return issues.map((entry) => ({ issue: { ...entry.issue, path: [segment, ...entry.issue.path] }, continues: entry.continues }));
+/** Push child issues onto `target`, prefixing each issue path with `segment` in place. */
+function pushPrefixedIssues(target: InternalIssue[], issues: readonly InternalIssue[], segment: PropertyKey): void {
+  for (let i = 0; i < issues.length; i++) {
+    const entry = issues[i]!;
+    target.push({ issue: { ...entry.issue, path: [segment, ...entry.issue.path] }, continues: entry.continues });
+  }
 }
 
 /** Message for a size issue, matching Zod's English locale. */
@@ -1137,7 +1153,7 @@ export class ArraySchema<E extends AnySchema> extends BaseSchema<E['__out'][]> {
       const child: Payload = { value: input[index], issues: [] };
       element._run(child);
       if (child.issues.length > 0) {
-        payload.issues.push(...prefixIssues(child.issues, index));
+        pushPrefixedIssues(payload.issues, child.issues, index);
       }
       out[index] = child.value;
     }
@@ -1207,7 +1223,7 @@ export class TupleSchema<T extends readonly AnySchema[]> extends BaseSchema<{ -r
       const child: Payload = { value: input[index], issues: [] };
       items[index]!._run(child);
       if (child.issues.length > 0) {
-        payload.issues.push(...prefixIssues(child.issues, index));
+        pushPrefixedIssues(payload.issues, child.issues, index);
       }
       out[index] = child.value;
     }
@@ -1432,6 +1448,53 @@ export class ObjectSchema<S extends SchemaShape = SchemaShape> extends BaseSchem
     return this.checks.length === 0 ? out : runFastChecks(out, this.checks);
   }
 
+  private _parseFieldInto(
+    f: CompiledObjectField,
+    input: Record<string, unknown>,
+    knownPresent: boolean,
+    out: Record<string, unknown>,
+    payload: Payload,
+  ): void {
+    const key = f.key;
+    const raw = input[key];
+    const isPresent = knownPresent || raw !== undefined || key in input;
+    if (!isPresent && f.skipWhenAbsent) return;
+    if (raw !== undefined) {
+      const fast = f.directSchema._fast(raw);
+      if (fast !== INVALID) {
+        out[key] = fast;
+        return;
+      }
+    }
+    const child: Payload = { value: raw, issues: [] };
+    f.schema._run(child);
+    if (child.issues.length > 0) {
+      if (f.optin !== undefined && f.isOptionalOut && !isPresent) return;
+      pushPrefixedIssues(payload.issues, child.issues, key);
+    }
+    if (!isPresent && f.optin === undefined) {
+      if (child.issues.length === 0) {
+        pushIssue(
+          payload,
+          makeIssue({
+            code: 'invalid_type',
+            expected: 'nonoptional',
+            path: [key],
+            input: undefined,
+            message: 'Invalid input: expected nonoptional, received undefined',
+          }),
+          undefined,
+        );
+      }
+      return;
+    }
+    if (child.value === undefined) {
+      if (isPresent || (f.optin === 'defaulted' && !f.isOptionalOut)) out[key] = undefined;
+    } else {
+      out[key] = child.value;
+    }
+  }
+
   protected _parse(payload: Payload): void {
     const input = payload.value;
     if (!isObjectValue(input)) {
@@ -1440,38 +1503,68 @@ export class ObjectSchema<S extends SchemaShape = SchemaShape> extends BaseSchem
       pushIssue(payload, issue, undefined);
       return;
     }
-    const { fields, fieldMap, mode } = this._getCompiled();
+    const compiled = this._getCompiled();
+    const { fields, fieldMap, mode } = compiled;
     const out: Record<string, unknown> = {};
+
+    if (compiled.isLargeSparse) {
+      const proto = Object.getPrototypeOf(input);
+      if (proto === Object.prototype || proto === null) {
+        const required = compiled.requiredFields;
+        const presentOptional: CompiledObjectField[] = [];
+        let unrecognized: string[] | undefined;
+        let passthroughKeys: string[] | undefined;
+        for (const key in input) {
+          const f = fieldMap[key];
+          if (f === undefined) {
+            if (mode === 'strict') {
+              (unrecognized ??= []).push(key);
+            } else if (mode === 'passthrough' && key !== '__proto__') {
+              (passthroughKeys ??= []).push(key);
+            }
+          } else if (f.skipWhenAbsent) {
+            presentOptional.push(f);
+          }
+        }
+        for (let i = 1; i < presentOptional.length; i++) {
+          const cur = presentOptional[i]!;
+          let j = i - 1;
+          while (j >= 0 && presentOptional[j]!.order > cur.order) {
+            presentOptional[j + 1] = presentOptional[j]!;
+            j--;
+          }
+          presentOptional[j + 1] = cur;
+        }
+        let ri = 0;
+        let oi = 0;
+        const rLen = required.length;
+        const oLen = presentOptional.length;
+        while (ri < rLen || oi < oLen) {
+          if (ri < rLen && (oi >= oLen || required[ri]!.order < presentOptional[oi]!.order)) {
+            this._parseFieldInto(required[ri++]!, input, false, out, payload);
+          } else {
+            this._parseFieldInto(presentOptional[oi++]!, input, true, out, payload);
+          }
+        }
+        if (passthroughKeys) {
+          for (let i = 0; i < passthroughKeys.length; i++) {
+            const key = passthroughKeys[i]!;
+            const value = input[key];
+            if (value !== undefined) out[key] = value;
+          }
+        }
+        if (unrecognized && unrecognized.length > 0) {
+          const issue = makeIssue({ code: 'unrecognized_keys', keys: unrecognized, input, message: '' });
+          issue.message = defaultMessage(issue);
+          pushIssue(payload, issue, true);
+        }
+        payload.value = out;
+        return;
+      }
+    }
+
     for (let i = 0; i < fields.length; i++) {
-      const f = fields[i]!;
-      const key = f.key;
-      const raw = input[key];
-      const isPresent = raw !== undefined || key in input;
-      if (!isPresent && f.skipWhenAbsent) continue;
-      if (raw !== undefined) {
-        const fast = f.directSchema._fast(raw);
-        if (fast !== INVALID) {
-          out[key] = fast;
-          continue;
-        }
-      }
-      const child: Payload = { value: raw, issues: [] };
-      f.schema._run(child);
-      if (child.issues.length > 0) {
-        if (f.optin !== undefined && f.isOptionalOut && !isPresent) continue;
-        payload.issues.push(...prefixIssues(child.issues, key));
-      }
-      if (!isPresent && f.optin === undefined) {
-        if (child.issues.length === 0) {
-          pushIssue(payload, makeIssue({ code: 'invalid_type', expected: 'nonoptional', path: [key], input: undefined, message: 'Invalid input: expected nonoptional, received undefined' }), undefined);
-        }
-        continue;
-      }
-      if (child.value === undefined) {
-        if (isPresent || (f.optin === 'defaulted' && !f.isOptionalOut)) out[key] = undefined;
-      } else {
-        out[key] = child.value;
-      }
+      this._parseFieldInto(fields[i]!, input, false, out, payload);
     }
     if (mode === 'strict' || mode === 'passthrough') {
       let unrecognized: string[] | undefined;
@@ -1669,7 +1762,7 @@ export class RecordSchema<V extends AnySchema> extends BaseSchema<Record<string,
         const valueChild: Payload = { value: (input as Record<PropertyKey, unknown>)[key], issues: [] };
         valueType._run(valueChild);
         if (valueChild.issues.length > 0) {
-          payload.issues.push(...prefixIssues(valueChild.issues, key));
+          pushPrefixedIssues(payload.issues, valueChild.issues, key);
         }
         out[String(outKey)] = valueChild.value;
       }
@@ -1708,7 +1801,9 @@ export class RecordSchema<V extends AnySchema> extends BaseSchema<Record<string,
       if (outKey === '__proto__') continue;
       const valueChild: Payload = { value: (input as Record<PropertyKey, unknown>)[key], issues: [] };
       valueType._run(valueChild);
-      payload.issues.push(...prefixIssues(valueChild.issues, outKey as PropertyKey));
+      if (valueChild.issues.length > 0) {
+        pushPrefixedIssues(payload.issues, valueChild.issues, outKey as PropertyKey);
+      }
       out[String(outKey)] = valueChild.value;
     }
     payload.value = out;

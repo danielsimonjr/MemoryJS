@@ -11,6 +11,8 @@ import {
   UpdateEntitySchema,
   validateTags,
 } from '../../../src/utils/schemas.js';
+import { email, isoDate, oneOf, required } from '../../../src/utils/validators.js';
+import type { Entity } from '../../../src/types/types.js';
 
 describe('schema fast-path edge cases', () => {
   it('preserves exact shape key order for large sparse schemas regardless of input key order', () => {
@@ -136,5 +138,47 @@ describe('schema fast-path edge cases', () => {
     expect(bad.valid).toBe(false);
     expect(bad.errors).toEqual(['1: Tag must be a non-empty string']);
     expect(validateTags(['gamma'])).toEqual({ valid: true, errors: [] });
+  });
+
+  it('preserves sparse invalid-path issue order and lazy ZodError.message parity', () => {
+    const reversedInvalid = {
+      unknownExtra: 1,
+      importance: 99,
+      observations: ['ok', ''],
+      entityType: 'note',
+      name: '',
+    };
+    const res = CreateEntitySchema.safeParse(reversedInvalid);
+    expect(res.success).toBe(false);
+    if (res.success) return;
+    expect(res.error.issues.map((i) => i.path)).toEqual([
+      ['name'],
+      ['observations', 1],
+      ['importance'],
+      [],
+    ]);
+    expect(res.error.issues[3]!.code).toBe('unrecognized_keys');
+    expect(res.error.message).toBe(JSON.stringify(res.error.issues, null, 2));
+    expect(res.error.toString()).toBe(`ZodError: ${JSON.stringify(res.error.issues, null, 2)}`);
+  });
+
+  it('precompiled validator accessors handle 1..4 segment paths, array indices, and missing intermediates', () => {
+    const entity = {
+      name: 'Alice',
+      entityType: 'person',
+      observations: ['first', 'second'],
+      createdAt: '2026-01-15T10:30:00.000Z',
+      nested: { a: { b: { c: 'deep' } }, email: ['a', 'b.test'].join('@') },
+    } as unknown as Entity;
+
+    expect(required('name').validate(entity)).toEqual({ valid: true });
+    expect(required('observations.1').validate(entity)).toEqual({ valid: true });
+    expect(required('observations.5').validate(entity)).toEqual({ valid: false });
+    expect(email('nested.email').validate(entity)).toEqual({ valid: true });
+    expect(required('nested.a.b.c').validate(entity)).toEqual({ valid: true });
+    expect(required('nested.missing.b.c').validate(entity)).toEqual({ valid: false });
+    expect(isoDate('createdAt').validate(entity)).toEqual({ valid: true });
+    expect(oneOf('entityType', ['a', 'b', 'c', 'd', 'person', 'f']).validate(entity)).toEqual({ valid: true });
+    expect(oneOf('entityType', ['a', 'b', 'c', 'd', 'e', 'f']).validate(entity)).toEqual({ valid: false });
   });
 });
