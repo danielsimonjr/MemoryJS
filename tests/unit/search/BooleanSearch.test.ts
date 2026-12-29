@@ -565,6 +565,49 @@ describe('BooleanSearch', () => {
       expect(result.entities[0]).toHaveProperty('importance');
     });
   });
+
+  describe('read-path fast path and immutability guarantees', () => {
+    it('avoids loadGraph on both cache miss and hit and returns frozen copies outside production', async () => {
+      const prevNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'development';
+      onTestFinished(() => {
+        if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = prevNodeEnv;
+      });
+      await storage.ensureLoaded();
+      const loadSpy = vi.spyOn(storage, 'loadGraph');
+
+      const miss = await booleanSearch.booleanSearch('Alice OR Bob');
+      const hit = await booleanSearch.booleanSearch('Alice OR Bob');
+
+      expect(loadSpy).not.toHaveBeenCalled();
+      expect(miss.entities.map(e => e.name)).toEqual(['Alice', 'Bob']);
+      expect(hit.entities.map(e => e.name)).toEqual(['Alice', 'Bob']);
+      expect(Object.isFrozen(miss.entities[0])).toBe(true);
+      expect(Object.isFrozen(hit.entities[0])).toBe(true);
+      expect(Object.isFrozen(storage.getEntityByName('Alice'))).toBe(false);
+    });
+
+    it('keeps caller tags unchanged and distinguishes comma-containing cache keys', async () => {
+      await entityManager.createEntities([
+        { name: 'TagComma', entityType: 'entry', observations: ['needle'], tags: ['a,b'] },
+        { name: 'TagSplit', entityType: 'entry', observations: ['needle'], tags: ['a', 'b'] },
+      ]);
+      const combined = await booleanSearch.booleanSearch('needle', ['a,b']);
+      const tags = Object.freeze(['b', 'a']) as unknown as string[];
+      const separate = await booleanSearch.booleanSearch('needle', tags);
+      expect(combined.entities.map(e => e.name)).toEqual(['TagComma']);
+      expect(separate.entities.map(e => e.name)).toEqual(['TagSplit']);
+      expect(tags).toEqual(['b', 'a']);
+    });
+
+    it('paginates boolean results accurately with offset and limit', async () => {
+      const page1 = await booleanSearch.booleanSearch('type:person', undefined, undefined, undefined, 0, 2);
+      const page2 = await booleanSearch.booleanSearch('type:person', undefined, undefined, undefined, 1, 2);
+      expect(page1.entities.map(e => e.name)).toEqual(['Alice', 'Bob']);
+      expect(page2.entities.map(e => e.name)).toEqual(['Bob', 'Charlie']);
+    });
+  });
 });
 
 describe('BooleanSearch TTL cleanup (R09 pins)', () => {

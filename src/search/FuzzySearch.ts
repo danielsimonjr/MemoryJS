@@ -7,6 +7,7 @@
  * @module search/FuzzySearch
  */
 
+import { borrowGraphView } from '../utils/graphCopy.js';
 import type { Entity, KnowledgeGraph, LowercaseData } from '../types/index.js';
 import type { GraphStorage } from '../core/GraphStorage.js';
 import type { CachePressureCoordinator } from '../utils/CachePressureCoordinator.js';
@@ -69,6 +70,34 @@ const WORKER_MAX_THRESHOLD = 0.8;
 /** Amortize worker scheduling over useful text, rather than host CPU count alone. */
 const WORKER_TARGET_CHARACTERS = 64 * 1024;
 const WORKER_MIN_CHUNK_ENTITIES = 250;
+
+/** Matches the exact ECMAScript `\s` whitespace set used by `String.prototype.split(/\s+/)`. */
+function isWhitespaceCode(c: number): boolean {
+  if (c === 0x20) return true;
+  if (c < 0x20) return c >= 0x09 && c <= 0x0d;
+  if (c < 0xa0) return false;
+  return (
+    c === 0xa0 ||
+    c === 0x1680 ||
+    c === 0xfeff ||
+    (c >= 0x2000 && c <= 0x200a) ||
+    c === 0x2028 ||
+    c === 0x2029 ||
+    c === 0x202f ||
+    c === 0x205f ||
+    c === 0x3000
+  );
+}
+
+/** Build a 128-byte ASCII presence bitmap for fast substring-impossibility rejection. */
+function buildAsciiCharMask(queryLower: string): Uint8Array {
+  const mask = new Uint8Array(128);
+  for (let i = 0; i < queryLower.length; i++) {
+    const c = queryLower.charCodeAt(i);
+    if (c < 128) mask[c] = 1;
+  }
+  return mask;
+}
 
 /**
  * Match result from worker.
@@ -365,90 +394,105 @@ export class FuzzySearch {
       );
     }
 
-    const graph = await this.storage.loadGraph();
+    const { entities, fromLiveCache } = await this.readEntities();
     const queryLower = query.toLowerCase();
     const entityGeneration = getGraphGenerations(this.storage).entity;
 
-    // Phase 4 Sprint 3: Generate cache key and check cache
+    // Phase 4 Sprint 3: Generate cache key and check cache (O(k) lookup via getEntityByName)
     const cacheKey = this.generateCacheKey(query, threshold, tags, minImportance, maxImportance, offset, limit, projectId);
     const cached = this.fuzzyResultCache.get(cacheKey);
 
-    // Check if cache is valid (entity count hasn't changed)
-    if (cached && cached.entityCount === graph.entities.length && cached.entityGeneration === entityGeneration) {
+    // Check if cache is valid (entity count and generation haven't changed)
+    if (cached && cached.entityCount === entities.length && cached.entityGeneration === entityGeneration) {
       const now = Date.now();
       if (now - cached.timestamp < FUZZY_CACHE_TTL_MS) {
-        // Return cached results
-        const cachedNameSet = new Set(cached.entityNames);
-        const cachedEntities = graph.entities.filter(e => cachedNameSet.has(e.name));
-        const cachedRelations = collectInducedRelations(this.storage, cachedNameSet);
-        return { entities: cachedEntities, relations: cachedRelations };
+        return this.resolveCachedNames(cached.entityNames, entities, fromLiveCache);
       }
     }
 
-    // Resolve version visibility from the complete graph before narrowing candidates.
     const filters: SearchFilters = { tags, minImportance, maxImportance, projectId };
-    const versionContext = {
-      visibleSupersededNames: SearchFilterChain.publishedAncestorsOfDraftHeads(graph.entities),
-    };
-    const eligibleEntities = SearchFilterChain.applyFilters(graph.entities, filters, versionContext);
-
-    // These heuristics cannot prove rejection under substring/word fuzzy
-    // semantics. Use them only when the caller explicitly accepts recall loss.
-    let candidateEntities: readonly Entity[] = eligibleEntities;
-    if (this.approximatePrefilter && this.ngramIndex) {
-      const candidateIds = new Set(this.ngramIndex.query(query, this.ngramThreshold));
-      if (candidateIds.size > 0) {
-        candidateEntities = candidateEntities.filter(e => candidateIds.has(e.name));
-      }
-      // If the NGramIndex returns zero candidates, fall back to full scan to
-      // avoid missing results (can happen for very short queries or very high
-      // threshold values).
-    }
-
-    // Phase 4 follow-up: optional Bloom pre-screen layered AFTER the
-    // NGram prefilter. The Bloom filter operates on EXACT-match
-    // tokens — but fuzzy search is specifically for queries that
-    // DON'T exact-match (e.g. "Alise" finding "Alice" at Levenshtein
-    // distance 1). When the screener returns zero candidates we
-    // therefore fall back to the larger candidate set rather than
-    // trust the empty result; Levenshtein then has the chance to
-    // find tolerant matches the Bloom filter couldn't see.
-    // Lazy build: a write clears the screener (see ManagerContext wiring), so
-    // the first search after a write rebuilds it from the current graph.
-    if (this.approximatePrefilter && this.bloomPreScreener && !this.bloomPreScreener.isBuilt() && graph.entities.length > 0) {
-      await this.bloomPreScreener.build();
-    }
-    if (this.approximatePrefilter && this.bloomPreScreener && this.bloomPreScreener.isBuilt()) {
-      const screened = new Set(this.bloomPreScreener.intersectCandidates(query));
-      if (screened.size > 0 && screened.size < candidateEntities.length) {
-        candidateEntities = candidateEntities.filter((e) => screened.has(e.name));
-      }
-    }
-
-    // Phase 7 Sprint 3: Use worker pool for large graphs with low thresholds
-    // Phase 8: Respect useWorkerPool flag for testing
-    const shouldUseWorkers =
-      this.useWorkerPool &&
-      candidateEntities.length >= WORKER_MIN_ENTITIES &&
-      threshold < WORKER_MAX_THRESHOLD;
-
-    let fuzzyMatched: Entity[];
-
-    if (shouldUseWorkers) {
-      fuzzyMatched = await this.searchWithWorkers(query, threshold, candidateEntities as Entity[]);
-    } else {
-      // Perform single-threaded fuzzy search
-      fuzzyMatched = this.performFuzzyMatch(candidateEntities, queryLower, threshold);
-    }
-
-    // Apply pagination using SearchFilterChain
     const pagination = SearchFilterChain.validatePagination(offset, limit);
-    const paginatedEntities = SearchFilterChain.paginate(fuzzyMatched, pagination);
+    const hasApproximatePrefilter =
+      this.approximatePrefilter && (this.ngramIndex !== null || this.bloomPreScreener !== null);
+    const mayUseWorkers =
+      this.useWorkerPool &&
+      threshold < WORKER_MAX_THRESHOLD &&
+      entities.length >= WORKER_MIN_ENTITIES;
+
+    let paginatedEntities: Entity[];
+
+    if (!hasApproximatePrefilter && !mayUseWorkers) {
+      // Fast single-pass fused filter + fuzzy match + early-stop pagination.
+      const qLen = queryLower.length;
+      const alwaysMatches = threshold <= 0 || qLen === 0;
+      const maxDistAtQLen = alwaysMatches
+        ? 0
+        : Math.floor((1 - threshold) * qLen + Number.EPSILON * qLen);
+      const queryAsciiMask = alwaysMatches ? undefined : buildAsciiCharMask(queryLower);
+
+      paginatedEntities = SearchFilterChain.filterAndPaginateMatching(
+        entities,
+        filters,
+        pagination,
+        alwaysMatches
+          ? undefined
+          : (e) => this.entityFuzzyMatches(e, queryLower, threshold, maxDistAtQLen, queryAsciiMask!),
+      );
+    } else {
+      // Resolve version visibility from the complete graph before narrowing candidates.
+      const eligibleEntities = SearchFilterChain.applyFilters(entities, filters);
+
+      // These heuristics cannot prove rejection under substring/word fuzzy
+      // semantics. Use them only when the caller explicitly accepts recall loss.
+      let candidateEntities: readonly Entity[] = eligibleEntities;
+      if (this.approximatePrefilter && this.ngramIndex) {
+        const candidateIds = new Set(this.ngramIndex.query(query, this.ngramThreshold));
+        if (candidateIds.size > 0) {
+          candidateEntities = candidateEntities.filter(e => candidateIds.has(e.name));
+        }
+        // If the NGramIndex returns zero candidates, fall back to full scan to
+        // avoid missing results (can happen for very short queries or very high
+        // threshold values).
+      }
+
+      // Optional Bloom pre-screen layered AFTER the NGram prefilter.
+      if (this.approximatePrefilter && this.bloomPreScreener && !this.bloomPreScreener.isBuilt() && entities.length > 0) {
+        await this.bloomPreScreener.build();
+      }
+      if (this.approximatePrefilter && this.bloomPreScreener && this.bloomPreScreener.isBuilt()) {
+        const screened = new Set(this.bloomPreScreener.intersectCandidates(query));
+        if (screened.size > 0 && screened.size < candidateEntities.length) {
+          candidateEntities = candidateEntities.filter((e) => screened.has(e.name));
+        }
+      }
+
+      const shouldUseWorkers =
+        this.useWorkerPool &&
+        candidateEntities.length >= WORKER_MIN_ENTITIES &&
+        threshold < WORKER_MAX_THRESHOLD;
+
+      if (shouldUseWorkers) {
+        const fuzzyMatched = await this.searchWithWorkers(query, threshold, candidateEntities as Entity[]);
+        paginatedEntities = SearchFilterChain.paginate(fuzzyMatched, pagination);
+      } else {
+        paginatedEntities = this.performFuzzyMatchPaginated(
+          candidateEntities,
+          queryLower,
+          threshold,
+          pagination.offset,
+          pagination.limit,
+        );
+      }
+    }
 
     // Phase 4 Sprint 3: Cache the results
+    const matchedNames = new Array<string>(paginatedEntities.length);
+    for (let i = 0; i < paginatedEntities.length; i++) {
+      matchedNames[i] = paginatedEntities[i].name;
+    }
     this.fuzzyResultCache.set(cacheKey, {
-      entityNames: paginatedEntities.map(e => e.name),
-      entityCount: graph.entities.length,
+      entityNames: matchedNames,
+      entityCount: entities.length,
       entityGeneration,
       timestamp: Date.now(),
     });
@@ -459,55 +503,261 @@ export class FuzzySearch {
       this.cleanupCache();
     }
 
-    const filteredEntityNames = new Set(paginatedEntities.map(e => e.name));
-    const filteredRelations = collectInducedRelations(this.storage, filteredEntityNames);
+    if (paginatedEntities.length === 0) {
+      return { entities: [], relations: [] };
+    }
+
+    const outputEntities = fromLiveCache
+      ? paginatedEntities.map(e => borrowGraphView(e))
+      : paginatedEntities;
+    const filteredRelations = collectInducedRelations(this.storage, new Set(matchedNames));
 
     return {
-      entities: paginatedEntities,
+      entities: outputEntities,
       relations: filteredRelations,
     };
   }
 
   /**
-   * Phase 4 Sprint 3: Perform the actual fuzzy matching logic.
-   * Extracted from fuzzySearch for cleaner code structure.
+   * Access loaded entities without triggering a full-graph deep-copy and freeze,
+   * falling back to `loadGraph()` for minimal storage doubles.
    */
-  private performFuzzyMatch(entities: readonly Entity[], queryLower: string, threshold: number): Entity[] {
-    return entities.filter(e => {
-      const lowercased = this.storage.getLowercased(e.name);
+  private async readEntities(): Promise<{ entities: readonly Entity[]; fromLiveCache: boolean }> {
+    const storage = this.storage;
+    if (typeof storage.ensureLoaded === 'function') {
+      await storage.ensureLoaded();
+      const cached = storage.cachedGraph;
+      if (cached) {
+        return { entities: cached.entities, fromLiveCache: true };
+      }
+    }
+    const graph = await storage.loadGraph();
+    return { entities: graph.entities, fromLiveCache: false };
+  }
 
-      // Check name match (use pre-computed lowercase)
-      const nameLower = this.truncateField(
-        lowercased?.name
-          ?? e.name.slice(0, FUZZY_SEARCH_LIMITS.MAX_NAME_LENGTH).toLowerCase(),
-        FUZZY_SEARCH_LIMITS.MAX_NAME_LENGTH
-      );
-      if (this.isFuzzyMatchLower(nameLower, queryLower, threshold)) return true;
+  /** Resolve cached entity names in O(k) via `getEntityByName` when available. */
+  private resolveCachedNames(
+    entityNames: string[],
+    entities: readonly Entity[],
+    fromLiveCache: boolean,
+  ): KnowledgeGraph {
+    if (entityNames.length === 0) {
+      return { entities: [], relations: [] };
+    }
 
-      // Check type match (use pre-computed lowercase)
-      const typeLower = this.truncateField(
-        lowercased?.entityType
-          ?? e.entityType.slice(0, FUZZY_SEARCH_LIMITS.MAX_NAME_LENGTH).toLowerCase(),
-        FUZZY_SEARCH_LIMITS.MAX_NAME_LENGTH
-      );
-      if (this.isFuzzyMatchLower(typeLower, queryLower, threshold)) return true;
+    if (typeof this.storage.getEntityByName === 'function') {
+      const resolved: Entity[] = [];
+      const nameSet = new Set<string>();
+      for (let i = 0; i < entityNames.length; i++) {
+        const name = entityNames[i];
+        const entity = this.storage.getEntityByName(name);
+        if (entity) {
+          resolved.push(fromLiveCache ? borrowGraphView(entity) : entity);
+          nameSet.add(name);
+        }
+      }
+      if (resolved.length === 0) {
+        return { entities: [], relations: [] };
+      }
+      return {
+        entities: resolved,
+        relations: collectInducedRelations(this.storage, nameSet),
+      };
+    }
 
-      // Check observations (use pre-computed lowercase array)
-      const obsLower = lowercased?.observations
-        ? lowercased.observations.map(o =>
-          this.truncateField(o, FUZZY_SEARCH_LIMITS.MAX_OBSERVATION_LENGTH))
-        : e.observations.map(o =>
-          o.slice(0, FUZZY_SEARCH_LIMITS.MAX_OBSERVATION_LENGTH).toLowerCase());
-      return obsLower.some(
-        o =>
-          // For observations, split into words and check each word
-          o
-            .split(/\s+/)
-            .some(word => this.isFuzzyMatchLower(word, queryLower, threshold)) ||
-          // Also check if the observation contains the query
-          this.isFuzzyMatchLower(o, queryLower, threshold)
-      );
-    }) as Entity[];
+    const cachedNameSet = new Set(entityNames);
+    const cachedEntities = entities.filter(e => cachedNameSet.has(e.name));
+    return {
+      entities: cachedEntities,
+      relations: collectInducedRelations(this.storage, cachedNameSet),
+    };
+  }
+
+  /**
+   * Perform single-threaded fuzzy matching with early-stop pagination.
+   */
+  private performFuzzyMatchPaginated(
+    entities: readonly Entity[],
+    queryLower: string,
+    threshold: number,
+    offset: number,
+    limit: number,
+  ): Entity[] {
+    const start = Math.trunc(offset);
+    const end = Math.trunc(offset + limit);
+    if (!(end > start) || entities.length === 0) {
+      return [];
+    }
+
+    const qLen = queryLower.length;
+    if (threshold <= 0 || qLen === 0) {
+      return entities.slice(start, end) as Entity[];
+    }
+
+    const maxDistAtQLen = Math.floor((1 - threshold) * qLen + Number.EPSILON * qLen);
+    const queryAsciiMask = buildAsciiCharMask(queryLower);
+    const page: Entity[] = [];
+    let matched = 0;
+
+    for (let i = 0; i < entities.length; i++) {
+      const entity = entities[i];
+      if (!this.entityFuzzyMatches(entity, queryLower, threshold, maxDistAtQLen, queryAsciiMask)) {
+        continue;
+      }
+      if (matched >= start) {
+        page.push(entity);
+      }
+      matched++;
+      if (matched >= end) {
+        break;
+      }
+    }
+
+    return page;
+  }
+
+  /**
+   * Test whether a single entity fuzzily matches `queryLower` across its name,
+   * entityType, and observations without intermediate array or regex-split allocations.
+   */
+  private entityFuzzyMatches(
+    e: Entity,
+    queryLower: string,
+    threshold: number,
+    maxDistAtQLen: number,
+    queryAsciiMask: Uint8Array,
+  ): boolean {
+    const lowercased = this.storage.getLowercased?.(e.name);
+
+    // Check name match (use pre-computed lowercase)
+    const nameLower = this.truncateField(
+      lowercased?.name
+        ?? e.name.slice(0, FUZZY_SEARCH_LIMITS.MAX_NAME_LENGTH).toLowerCase(),
+      FUZZY_SEARCH_LIMITS.MAX_NAME_LENGTH
+    );
+    if (this.isFuzzyMatchLower(nameLower, queryLower, threshold)) return true;
+
+    // Check type match (use pre-computed lowercase)
+    const typeLower = this.truncateField(
+      lowercased?.entityType
+        ?? e.entityType.slice(0, FUZZY_SEARCH_LIMITS.MAX_NAME_LENGTH).toLowerCase(),
+      FUZZY_SEARCH_LIMITS.MAX_NAME_LENGTH
+    );
+    if (this.isFuzzyMatchLower(typeLower, queryLower, threshold)) return true;
+
+    // Check observations directly without .map() or .split(/\s+/) allocations.
+    const cachedObs = lowercased?.observations;
+    const rawObs = e.observations;
+    const obsCount = cachedObs ? cachedObs.length : rawObs.length;
+    const maxObsLen = FUZZY_SEARCH_LIMITS.MAX_OBSERVATION_LENGTH;
+
+    for (let i = 0; i < obsCount; i++) {
+      const o = cachedObs
+        ? this.truncateField(cachedObs[i], maxObsLen)
+        : rawObs[i].slice(0, maxObsLen).toLowerCase();
+      if (this.observationFuzzyMatches(o, queryLower, threshold, maxDistAtQLen, queryAsciiMask)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Exact allocation-free equivalent of:
+   *   `o.split(/\s+/).some(w => isFuzzyMatchLower(w, q, threshold)) || isFuzzyMatchLower(o, q, threshold)`
+   * Assumes `threshold > 0` and `queryLower.length > 0`.
+   */
+  private observationFuzzyMatches(
+    o: string,
+    queryLower: string,
+    threshold: number,
+    maxDistAtQLen: number,
+    queryAsciiMask: Uint8Array,
+  ): boolean {
+    const oLen = o.length;
+    // Empty observation or leading/trailing whitespace produces an empty token
+    // in `o.split(/\s+/)`, which matches `queryLower.includes('') === true`.
+    if (
+      oLen === 0 ||
+      isWhitespaceCode(o.charCodeAt(0)) ||
+      isWhitespaceCode(o.charCodeAt(oLen - 1))
+    ) {
+      return true;
+    }
+
+    // Fast substring check covers full-observation and any-word `s1.includes(queryLower)`.
+    if (o.includes(queryLower)) {
+      return true;
+    }
+
+    const qLen = queryLower.length;
+
+    // Scan whitespace-delimited words in-place.
+    let pos = 0;
+    while (pos < oLen) {
+      while (pos < oLen && isWhitespaceCode(o.charCodeAt(pos))) pos++;
+      if (pos >= oLen) break;
+      const wordStart = pos;
+      while (pos < oLen && !isWhitespaceCode(o.charCodeAt(pos))) pos++;
+      const wordLen = pos - wordStart;
+
+      if (wordLen < qLen) {
+        // Possible `queryLower.includes(word)` check, gated by ASCII endpoint bitmap.
+        const first = o.charCodeAt(wordStart);
+        const last = wordLen > 1 ? o.charCodeAt(pos - 1) : first;
+        let word: string | undefined;
+        if (
+          (first >= 128 || queryAsciiMask[first] === 1) &&
+          (last >= 128 || queryAsciiMask[last] === 1)
+        ) {
+          word = o.slice(wordStart, pos);
+          if (queryLower.includes(word)) return true;
+        }
+        if (qLen - wordLen <= maxDistAtQLen) {
+          if (word === undefined) word = o.slice(wordStart, pos);
+          const distance = levenshteinDistance(word, queryLower, maxDistAtQLen);
+          if (1 - distance / qLen >= threshold) return true;
+        }
+      } else if (wordLen === qLen) {
+        // Exact match was already ruled out by `!o.includes(queryLower)`.
+        if (maxDistAtQLen > 0) {
+          const word = o.slice(wordStart, pos);
+          const distance = levenshteinDistance(word, queryLower, maxDistAtQLen);
+          if (1 - distance / qLen >= threshold) return true;
+        }
+      } else {
+        // wordLen > qLen: `word.includes(queryLower)` ruled out by `!o.includes(queryLower)`,
+        // and `queryLower.includes(word)` is impossible. Only Levenshtein can match.
+        const maxDist = Math.floor((1 - threshold) * wordLen + Number.EPSILON * wordLen);
+        if (wordLen - qLen <= maxDist) {
+          const word = o.slice(wordStart, pos);
+          const distance = levenshteinDistance(word, queryLower, maxDist);
+          if (1 - distance / wordLen >= threshold) return true;
+        }
+      }
+    }
+
+    // Full-observation match (only needed when `!o.includes(queryLower)`).
+    if (oLen < qLen) {
+      if (queryLower.includes(o)) return true;
+      if (qLen - oLen <= maxDistAtQLen) {
+        const distance = levenshteinDistance(o, queryLower, maxDistAtQLen);
+        if (1 - distance / qLen >= threshold) return true;
+      }
+    } else if (oLen === qLen) {
+      if (maxDistAtQLen > 0) {
+        const distance = levenshteinDistance(o, queryLower, maxDistAtQLen);
+        if (1 - distance / qLen >= threshold) return true;
+      }
+    } else {
+      const maxDist = Math.floor((1 - threshold) * oLen + Number.EPSILON * oLen);
+      if (oLen - qLen <= maxDist) {
+        const distance = levenshteinDistance(o, queryLower, maxDist);
+        if (1 - distance / oLen >= threshold) return true;
+      }
+    }
+
+    return false;
   }
 
   private truncateField(value: string, maxLength: number): string {
