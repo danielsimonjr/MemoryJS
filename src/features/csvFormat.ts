@@ -55,17 +55,42 @@ const cell = (value: string | undefined): string => escapeCsvCell(value);
 // The importer reads a record that starts with `#` as a comment, so a first cell like that is quoted.
 const firstCell = (value: string): string => escapeCsvCell(value, { alwaysQuote: String(value).startsWith('#') });
 
+const JOIN_LIST_SPECIAL = /[\\;]|^\s|\s$/;
+const ASCII_WS_RE = /\s/;
+
+function escapeListItem(item: string): string {
+  if (!JOIN_LIST_SPECIAL.test(item)) return item;
+  return item.replace(/[\\;]/g, '\\$&').replace(/^\s+|\s+$/g, edge => edge.replace(/\s/g, '\\$&'));
+}
+
+function formatAccessControlItem(item: unknown): string {
+  return typeof item === 'string' ? item : JSON.stringify(item);
+}
+
 /** One entity row of the importable CSV: guarded and quoted cells, lists joined by `joinList`. */
 export function csvEntityRow(entity: Entity): string {
   // Each value is read and escaped in turn, so a throwing getter or `toString` hits at the same step as before.
   const observationsStr = joinList(entity.observations);
   const tagsStr = entity.tags ? joinList(entity.tags) : '';
   const importanceStr = entity.importance !== undefined ? String(entity.importance) : '';
-  return [
-    firstCell(entity.name), cell(entity.entityType), cell(observationsStr), cell(entity.createdAt),
-    cell(entity.lastModified), cell(tagsStr), cell(importanceStr),
-    ...ACCESS_CONTROL_FIELDS.map(field => cell(accessControlText(entity, field))),
-  ].join(',');
+  const base =
+    `${firstCell(entity.name)},${cell(entity.entityType)},${cell(observationsStr)},` +
+    `${cell(entity.createdAt)},${cell(entity.lastModified)},${cell(tagsStr)},${cell(importanceStr)}`;
+  const e = entity as unknown as Record<string, unknown>;
+  if (
+    e.agentId == null &&
+    e.visibility == null &&
+    e.allowedRoles == null &&
+    e.visibleFrom == null &&
+    e.visibleUntil == null
+  ) {
+    return `${base},,,,,`;
+  }
+  return (
+    `${base},${cell(accessControlText(entity, 'agentId'))},${cell(accessControlText(entity, 'visibility'))},` +
+    `${cell(accessControlText(entity, 'allowedRoles'))},${cell(accessControlText(entity, 'visibleFrom'))},` +
+    `${cell(accessControlText(entity, 'visibleUntil'))}`
+  );
 }
 
 /** The visibility levels that `VisibilityResolver` knows. */
@@ -135,17 +160,19 @@ export function assertExportable(entities: Iterable<Entity>, format: string, inc
 export function accessControlText(entity: Entity, field: AccessControlField): string | undefined {
   const value = (entity as unknown as Record<string, unknown>)[field];
   if (value === undefined || value === null) return undefined;
-  const text = (item: unknown): string => (typeof item === 'string' ? item : JSON.stringify(item));
-  if (ACCESS_CONTROL_LIST_FIELDS.has(field) && Array.isArray(value)) return joinList(value.map(text));
-  return text(value);
+  if (ACCESS_CONTROL_LIST_FIELDS.has(field) && Array.isArray(value)) {
+    const len = value.length;
+    if (len === 0) return '';
+    const texts = new Array<string>(len);
+    for (let i = 0; i < len; i++) texts[i] = formatAccessControlItem(value[i]);
+    return joinList(texts);
+  }
+  return formatAccessControlItem(value);
 }
 
 /** One relation row of the importable CSV. */
 export function csvRelationRow(relation: Relation): string {
-  return [
-    firstCell(relation.from), cell(relation.to), cell(relation.relationType),
-    cell(relation.createdAt), cell(relation.lastModified),
-  ].join(',');
+  return `${firstCell(relation.from)},${cell(relation.to)},${cell(relation.relationType)},${cell(relation.createdAt)},${cell(relation.lastModified)}`;
 }
 
 /**
@@ -153,13 +180,31 @@ export function csvRelationRow(relation: Relation): string {
  * `splitList` can return the items unchanged. An item without these two characters keeps its bytes.
  */
 export function joinList(items: readonly string[]): string {
-  return items
-    .map(item => item.replace(/[\\;]/g, '\\$&').replace(/^\s+|\s+$/g, edge => edge.replace(/\s/g, '\\$&')))
-    .join('; ');
+  const len = items.length;
+  if (len === 0) return '';
+  if (len === 1) return escapeListItem(items[0]);
+  let out = escapeListItem(items[0]);
+  for (let i = 1; i < len; i++) {
+    out += '; ' + escapeListItem(items[i]);
+  }
+  return out;
 }
 
 /** The list reader of a file without the format marker: split at every semicolon, trim, drop empty items. */
-export const splitListLegacy = (text: string): string[] => text.split(';').map(item => item.trim()).filter(item => item);
+export const splitListLegacy = (text: string): string[] => {
+  if (text.length === 0) return [];
+  const items: string[] = [];
+  let start = 0;
+  for (;;) {
+    const semi = text.indexOf(';', start);
+    const end = semi === -1 ? text.length : semi;
+    const trimmed = text.slice(start, end).trim();
+    if (trimmed.length > 0) items.push(trimmed);
+    if (semi === -1) break;
+    start = semi + 1;
+  }
+  return items;
+};
 
 /**
  * Split list text at each semicolon that has no backslash in front of it. Each item is trimmed and an empty
@@ -168,31 +213,60 @@ export const splitListLegacy = (text: string): string[] => text.split(';').map(i
  * except where it holds a literal `\\` or `\;`.
  */
 export function splitList(text: string): string[] {
+  const len = text.length;
+  if (len === 0) return [];
+
+  // Fast path: without backslashes, splitting is plain `;` slicing + trim.
+  if (text.indexOf('\\') === -1) {
+    return splitListLegacy(text);
+  }
+
   const items: string[] = [];
   let item = '';
-  let escaped = new Set<number>(); // positions in `item` of a white space character that had a backslash in front
-  const flush = (): void => {
-    let start = 0;
-    let end = item.length;
-    while (start < end && /\s/.test(item[start]) && !escaped.has(start)) start++;
-    while (end > start && /\s/.test(item[end - 1]) && !escaped.has(end - 1)) end--;
-    if (end > start) items.push(item.slice(start, end));
-    item = '';
-    escaped = new Set();
+  let chunkStart = 0;
+  let escaped: Set<number> | null = null; // positions in `item` of a white space character that had a backslash in front
+
+  const flush = (flushEnd: number): void => {
+    if (flushEnd > chunkStart) {
+      item += text.slice(chunkStart, flushEnd);
+    }
+    if (item.length > 0) {
+      if (escaped === null) {
+        const trimmed = item.trim();
+        if (trimmed.length > 0) items.push(trimmed);
+      } else {
+        let start = 0;
+        let end = item.length;
+        while (start < end && ASCII_WS_RE.test(item[start]) && !escaped.has(start)) start++;
+        while (end > start && ASCII_WS_RE.test(item[end - 1]) && !escaped.has(end - 1)) end--;
+        if (end > start) items.push(item.slice(start, end));
+        escaped = null;
+      }
+      item = '';
+    }
   };
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1];
-    if (ch === '\\' && next !== undefined && (next === '\\' || next === ';' || /\s/.test(next))) {
-      if (/\s/.test(next)) escaped.add(item.length);
-      item += next;
-      i++;
-    } else if (ch === ';') {
-      flush();
-    } else {
-      item += ch;
+
+  for (let i = 0; i < len; i++) {
+    const code = text.charCodeAt(i);
+    if (code === 92 /* '\\' */ && i + 1 < len) {
+      const next = text[i + 1];
+      const nextCode = next.charCodeAt(0);
+      const isWs = nextCode === 32 || (nextCode >= 9 && nextCode <= 13) || (nextCode >= 160 && ASCII_WS_RE.test(next));
+      if (nextCode === 92 || nextCode === 59 /* ';' */ || isWs) {
+        if (i > chunkStart) item += text.slice(chunkStart, i);
+        if (isWs) {
+          if (escaped === null) escaped = new Set<number>();
+          escaped.add(item.length);
+        }
+        item += next;
+        i++;
+        chunkStart = i + 1;
+      }
+    } else if (code === 59 /* ';' */) {
+      flush(i);
+      chunkStart = i + 1;
     }
   }
-  flush();
+  flush(len);
   return items;
 }
