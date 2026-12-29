@@ -51,7 +51,7 @@ Correct typos using the graph's own vocabulary as a dictionary.
 
 ### 11.1 ~~Heuristic Guidelines Manager (3B.8)~~ — ✅ shipped (v2.0.x)
 
-**Evidence:** storage-backed `HeuristicManager` (`src/agent/HeuristicManager.ts`), `HeuristicExtractionStage`, `ctx.heuristicManager`; tests `tests/unit/agent/HeuristicManager.test.ts`; plan closed in [`HEURISTIC_3B8_PLAN.md`](./HEURISTIC_3B8_PLAN.md); ROADMAP item 4.
+**Evidence:** storage-backed `HeuristicManager` (`src/agent/HeuristicManager.ts`), `HeuristicExtractionStage`, `ctx.heuristicManager`; tests `tests/unit/agent/HeuristicManager.test.ts`; plan closed in [`HEURISTIC_3B8_PLAN.md`](../archive/roadmap/HEURISTIC_3B8_PLAN.md) (archived); ROADMAP item 4.
 
 Crystallize implicit patterns into explicit natural-language strategies. Final 3B item — closes the "From Storage to Experience" memory-evolution series.
 
@@ -67,13 +67,13 @@ Crystallize implicit patterns into explicit natural-language strategies. Final 3
 
 ### 11.2 ~~Prospective memory (new memory type)~~ — ✅ shipped
 
-**Evidence:** `ProspectiveMemoryManager` (`src/agent/ProspectiveMemoryManager.ts`), `ctx.prospectiveMemory`, `ProspectivePromotionStage`, wake-up L1.5 layer; tests `tests/unit/agent/ProspectiveMemoryManager.test.ts`; design in [`MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md) (shipped sections §4–§6); CHANGELOG prospective-memory entries.
+**Evidence:** `ProspectiveMemoryManager` (`src/agent/ProspectiveMemoryManager.ts`), `ctx.prospectiveMemory`, `ProspectivePromotionStage`, wake-up L1.5 layer; tests `tests/unit/agent/ProspectiveMemoryManager.test.ts`; design in [`MEMORY_TYPES_EXPANSION.md`](../archive/roadmap/MEMORY_TYPES_EXPANSION.md) (archived) (shipped sections §4–§6); CHANGELOG prospective-memory entries.
 
 Memory for intentions to perform actions at specific future times or in specific future contexts. Extends the canonical `MemoryType` union to `'working' | 'episodic' | 'semantic' | 'procedural' | 'prospective'`.
 
 **Cognitive-science basis**: Einstein & McDaniel 1990 — distinguishes **time-based** (T+5h) from **event-based** (when I see X) prospective memory.
 
-**Historical status (pre-ship):** design + integration spec lived in [`MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md); summary below retained for rationale.
+**Historical status (pre-ship):** design + integration spec lived in [`MEMORY_TYPES_EXPANSION.md`](../archive/roadmap/MEMORY_TYPES_EXPANSION.md) (archived); summary below retained for rationale.
 
 **Proposal**:
 - New `ProspectiveEntity` extending `AgentEntity` with `trigger` (time / time-window / event / conditional) + `action` (inject-context / invoke / tag-related) + lifecycle (`status`, `firedAt`, `fireCount`, `maxFireCount`)
@@ -83,13 +83,13 @@ Memory for intentions to perform actions at specific future times or in specific
 - CLI surface in same release: `memory prospective schedule "..." --at "..."`, `memory prospective list`, `memory prospective cancel <name>`
 - MCP surface (`schedule_reminder`, `list_pending_reminders`, `cancel_reminder`) ships in a follow-up minor release of `@danielsimonjr/memory-mcp`
 
-**Design decisions** (locked in [`MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md) §6):
+**Design decisions** (locked in [`MEMORY_TYPES_EXPANSION.md`](../archive/roadmap/MEMORY_TYPES_EXPANSION.md) (archived) §6):
 - D1: `action: 'invoke'` fires procedures via **dependency injection** (callback in constructor), not direct `ProcedureManager` import
 - D2: `cancelOnEvent` uses **OR semantics** (first match) — mirrors trigger semantics, AND-style cancellation can be composed
 - D3: Default visibility is `private` — matches every other memory type
 - D4: CLI ships with library release; MCP follows in `@danielsimonjr/memory-mcp` next minor
 
-**Effort**: ~10 days (1–2 weeks). Effort breakdown in [`MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md) §4.7.
+**Effort**: ~10 days (1–2 weeks). Effort breakdown in [`MEMORY_TYPES_EXPANSION.md`](../archive/roadmap/MEMORY_TYPES_EXPANSION.md) (archived) §4.7.
 
 **Differentiator**: no competitor library (MemPalace, Supermemory, mem0, LangChain, LlamaIndex, Letta) has prospective memory as a typed tier — they all quietly assume memory is past-tense.
 

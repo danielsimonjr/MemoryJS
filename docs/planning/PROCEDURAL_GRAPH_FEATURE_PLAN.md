@@ -5,7 +5,7 @@
 > **Audited repository baseline:** `danielsimonjr/MemoryJS`, `master` at `914324c` (`@danielsimonjr/memoryjs` 4.0.0).
 > **Code baseline note:** every commit after `549ce11018e5ab2188173ae225c877705d50e453` (`d07b205`, `b518ed8`, `914324c`) touches only `docs/` and `CHANGELOG.md`; `549ce11` therefore remains the source-code baseline for every `[C#]` fact below.
 > **Source:** Yuxing Lu, Yicheng Chen, Shanchan Wu, and Sercan O. Arik, *Procedural Graphs: Self-Evolving Execution Structures for LLM Agents*, supplied 36-page PDF, arXiv:2609.09153v1, 8 September 2026.
-> **Companion:** the subagent-executable build plan derived from this document is [`superpowers/plans/2026-09-10-procedural-graph-implementation.md`](../superpowers/plans/2026-09-10-procedural-graph-implementation.md).
+> **Companion:** the subagent-executable build plan derived from this document is [`superpowers/plans/2026-09-10-procedural-graph-implementation.md`](../archive/superpowers/plans/2026-09-10-procedural-graph-implementation.md).
 
 ## 1. Feature objective and design boundary
 

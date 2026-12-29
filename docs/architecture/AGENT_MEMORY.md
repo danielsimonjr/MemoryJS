@@ -867,7 +867,7 @@ type ConflictStrategy =
   added
 - **CLI**: `memory tool-affordance list|show|stats|suggest`
 - **Scope note**: MemoryJS tracks tool-call outcomes, not just
-  memories. See [`TOOL_AFFORDANCE_PLAN.md`](../roadmap/TOOL_AFFORDANCE_PLAN.md)
+  memories. See [`TOOL_AFFORDANCE_PLAN.md`](../archive/roadmap/TOOL_AFFORDANCE_PLAN.md)
 
 ### Project Context
 
