@@ -34,9 +34,11 @@ export function deepCopyPlain<T>(value: T): T {
     return value;
   }
   if (Array.isArray(value)) {
-    const out = new Array(value.length);
-    for (let i = 0; i < value.length; i++) {
-      out[i] = deepCopyPlain(value[i]);
+    const len = value.length;
+    const out = new Array(len);
+    for (let i = 0; i < len; i++) {
+      const item = value[i];
+      out[i] = item !== null && typeof item === 'object' ? deepCopyPlain(item) : item;
     }
     return out as T;
   }
@@ -48,8 +50,17 @@ export function deepCopyPlain<T>(value: T): T {
     return structuredClone(value);
   }
   const out: Record<string, unknown> = {};
-  for (const key of Object.keys(value)) {
-    setOwnValue(out, key, deepCopyPlain((value as Record<string, unknown>)[key]));
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record);
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]!;
+    const v = record[key];
+    const copied = v !== null && typeof v === 'object' ? deepCopyPlain(v) : v;
+    if (key === '__proto__') {
+      setOwnValue(out, key, copied);
+    } else {
+      out[key] = copied;
+    }
   }
   return out as T;
 }
@@ -65,8 +76,18 @@ export function deepFreeze<T>(value: T): T {
     return value;
   }
   Object.freeze(value);
-  for (const child of Object.values(value as Record<string, unknown>)) {
-    deepFreeze(child);
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      const item = value[i];
+      if (item !== null && typeof item === 'object') deepFreeze(item);
+    }
+    return value;
+  }
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record);
+  for (let i = 0; i < keys.length; i++) {
+    const child = record[keys[i]!];
+    if (child !== null && typeof child === 'object') deepFreeze(child);
   }
   return value;
 }
@@ -84,19 +105,33 @@ export function frozenCopy<T>(value: T): T {
     return value;
   }
   if (Array.isArray(value)) {
-    const out = new Array(value.length);
-    for (let i = 0; i < value.length; i++) {
-      out[i] = frozenCopy(value[i]);
+    const len = value.length;
+    const out = new Array(len);
+    for (let i = 0; i < len; i++) {
+      const item = value[i];
+      out[i] = item !== null && typeof item === 'object' ? frozenCopy(item) : item;
     }
     return Object.freeze(out) as T;
   }
+  if (value instanceof Date) {
+    return Object.freeze(new Date(value.getTime())) as T;
+  }
   const proto: unknown = Object.getPrototypeOf(value);
   if (proto !== Object.prototype && proto !== null) {
-    return structuredClone(value);
+    return deepFreeze(structuredClone(value));
   }
   const out: Record<string, unknown> = {};
-  for (const key of Object.keys(value)) {
-    setOwnValue(out, key, frozenCopy((value as Record<string, unknown>)[key]));
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record);
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]!;
+    const v = record[key];
+    const copied = v !== null && typeof v === 'object' ? frozenCopy(v) : v;
+    if (key === '__proto__') {
+      setOwnValue(out, key, copied);
+    } else {
+      out[key] = copied;
+    }
   }
   return Object.freeze(out) as T;
 }
@@ -122,5 +157,5 @@ export function isReadViewGuardEnabled(): boolean {
  * @returns The graph to hand to a `loadGraph` caller
  */
 export function borrowGraphView<T extends object>(live: T): T {
-  return isReadViewGuardEnabled() ? deepFreeze(deepCopyPlain(live)) : live;
+  return isReadViewGuardEnabled() ? frozenCopy(live) : live;
 }

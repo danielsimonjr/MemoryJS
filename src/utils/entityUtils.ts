@@ -648,16 +648,6 @@ export function entityPassesFilters(
 // ==================== Security Utilities ====================
 
 /**
- * Dangerous keys that should never be allowed in object assignment.
- * These can be used for prototype pollution attacks.
- */
-const DANGEROUS_KEYS = new Set([
-  '__proto__',
-  'constructor',
-  'prototype',
-]);
-
-/**
  * Sanitizes an object by removing potentially dangerous keys.
  * This prevents prototype pollution attacks when using Object.assign() or spread operators.
  *
@@ -681,10 +671,12 @@ export function sanitizeObject<T extends Record<string, unknown>>(obj: T): Parti
   }
 
   const result: Partial<T> = {};
+  const keys = Object.keys(obj);
 
-  for (const key of Object.keys(obj)) {
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]!;
     // Skip dangerous keys
-    if (DANGEROUS_KEYS.has(key)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
       continue;
     }
 
