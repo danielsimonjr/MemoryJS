@@ -14,6 +14,7 @@ import type {
 } from '../types/index.js';
 import type { GraphStorage } from './GraphStorage.js';
 import { hasWriteLock } from './storageCapabilities.js';
+import { relationKeyOf } from './storageCache.js';
 import { PROSPECTIVE_STATE_FIELDS } from './persistedEntityFields.js';
 import { validateEntityForCreate, validateEntityUpdate, validateRelationForCreate, assertNameNotReserved, assertCreateAllowed, assertGraphSizeAllows, assertNoRepeatedNames, prepareEntityForCreate, repeatedNameMessage } from './entityCreateChecks.js';
 import { preflightGovernanceUpdate, fireGovernanceAudits, type GovernanceAuditEvent, type GovernanceHooks } from './EntityManager.js';
@@ -123,17 +124,226 @@ function governDelete(governance: GovernanceRun | undefined, entity: Entity): vo
   governance.events.push({ operation: 'delete', entityName: entity.name, before: structuredClone(entity) });
 }
 
+/**
+ * O(1) working index maintained alongside a mutable `KnowledgeGraph` during a
+ * `TransactionManager.commit()` or `BatchTransaction.execute()` run.
+ *
+ * Eliminates quadratic O(M * (N + R)) linear scans across `graph.entities` and
+ * `graph.relations` while preserving exact insertion/original order, governance
+ * checks, and partial-failure (`stopOnError: false`) isolation. Relation
+ * indexes are built lazily on the first relation operation or entity delete so
+ * entity-only batches avoid scanning `graph.relations`.
+ */
+class GraphMutationIndex {
+  readonly entityByName: Map<string, Entity> = new Map();
+  private relationByKey: Map<string, Relation> | null = null;
+  private duplicateRelations: Map<string, Relation[]> | null = null;
+  private incidentRelations: Map<string, Set<Relation>> | null = null;
+  private readonly deletedEntities = new Set<Entity>();
+  private readonly deletedRelations = new Set<Relation>();
+  private dirtyEntities = false;
+  private dirtyRelations = false;
+
+  constructor(readonly graph: KnowledgeGraph) {
+    const entities = graph.entities;
+    for (let i = 0; i < entities.length; i++) {
+      const entity = entities[i]!;
+      this.entityByName.set(entity.name, entity);
+    }
+  }
+
+  /** Lazily build relation key and adjacency indexes on first relation/delete use. */
+  private ensureRelationIndex(): void {
+    if (this.relationByKey !== null) return;
+    const byKey = new Map<string, Relation>();
+    const incident = new Map<string, Set<Relation>>();
+    const relations = this.graph.relations;
+    for (let i = 0; i < relations.length; i++) {
+      const r = relations[i]!;
+      const key = relationKeyOf(r);
+      if (!byKey.has(key)) {
+        byKey.set(key, r);
+      } else {
+        if (this.duplicateRelations === null) this.duplicateRelations = new Map();
+        let list = this.duplicateRelations.get(key);
+        if (!list) {
+          list = [];
+          this.duplicateRelations.set(key, list);
+        }
+        list.push(r);
+      }
+      let fromSet = incident.get(r.from);
+      if (!fromSet) {
+        fromSet = new Set();
+        incident.set(r.from, fromSet);
+      }
+      fromSet.add(r);
+      if (r.to !== r.from) {
+        let toSet = incident.get(r.to);
+        if (!toSet) {
+          toSet = new Set();
+          incident.set(r.to, toSet);
+        }
+        toSet.add(r);
+      }
+    }
+    this.relationByKey = byKey;
+    this.incidentRelations = incident;
+  }
+
+  private addIncident(r: Relation): void {
+    const incident = this.incidentRelations!;
+    let fromSet = incident.get(r.from);
+    if (!fromSet) {
+      fromSet = new Set();
+      incident.set(r.from, fromSet);
+    }
+    fromSet.add(r);
+    if (r.to !== r.from) {
+      let toSet = incident.get(r.to);
+      if (!toSet) {
+        toSet = new Set();
+        incident.set(r.to, toSet);
+      }
+      toSet.add(r);
+    }
+  }
+
+  private removeIncident(r: Relation): void {
+    const incident = this.incidentRelations!;
+    const fromSet = incident.get(r.from);
+    if (fromSet) {
+      fromSet.delete(r);
+      if (fromSet.size === 0) incident.delete(r.from);
+    }
+    if (r.to !== r.from) {
+      const toSet = incident.get(r.to);
+      if (toSet) {
+        toSet.delete(r);
+        if (toSet.size === 0) incident.delete(r.to);
+      }
+    }
+  }
+
+  get entityCount(): number {
+    return this.entityByName.size;
+  }
+
+  getEntity(name: string): Entity | undefined {
+    return this.entityByName.get(name);
+  }
+
+  hasEntity(name: string): boolean {
+    return this.entityByName.has(name);
+  }
+
+  addEntity(entity: Entity): void {
+    this.graph.entities.push(entity);
+    this.entityByName.set(entity.name, entity);
+  }
+
+  deleteEntity(name: string): Entity | undefined {
+    const entity = this.entityByName.get(name);
+    if (!entity) return undefined;
+    this.entityByName.delete(name);
+    this.deletedEntities.add(entity);
+    this.dirtyEntities = true;
+
+    this.ensureRelationIndex();
+    const incident = this.incidentRelations!.get(name);
+    if (incident) {
+      const byKey = this.relationByKey!;
+      for (const r of Array.from(incident)) {
+        this.deletedRelations.add(r);
+        this.dirtyRelations = true;
+        const key = relationKeyOf(r);
+        if (byKey.get(key) === r) {
+          byKey.delete(key);
+        }
+        this.duplicateRelations?.delete(key);
+        this.removeIncident(r);
+      }
+    }
+    return entity;
+  }
+
+  getRelation(from: string, to: string, relationType: string): Relation | undefined {
+    this.ensureRelationIndex();
+    return this.relationByKey!.get(relationKeyOf({ from, to, relationType }));
+  }
+
+  hasRelation(relation: Pick<Relation, 'from' | 'to' | 'relationType'>): boolean {
+    this.ensureRelationIndex();
+    return this.relationByKey!.has(relationKeyOf(relation));
+  }
+
+  addRelation(relation: Relation): void {
+    this.ensureRelationIndex();
+    const key = relationKeyOf(relation);
+    this.graph.relations.push(relation);
+    this.relationByKey!.set(key, relation);
+    this.addIncident(relation);
+  }
+
+  deleteRelation(from: string, to: string, relationType: string): Relation | undefined {
+    this.ensureRelationIndex();
+    const key = relationKeyOf({ from, to, relationType });
+    const relation = this.relationByKey!.get(key);
+    if (!relation) return undefined;
+    const dups = this.duplicateRelations?.get(key);
+    if (dups && dups.length > 0) {
+      this.relationByKey!.set(key, dups.shift()!);
+    } else {
+      this.relationByKey!.delete(key);
+    }
+    this.deletedRelations.add(relation);
+    this.dirtyRelations = true;
+    this.removeIncident(relation);
+    return relation;
+  }
+
+  /**
+   * Compact `graph.entities` and `graph.relations` once after all staged
+   * operations finish, preserving exact original/insertion order.
+   */
+  materialize(): void {
+    if (this.dirtyEntities) {
+      const entities = this.graph.entities;
+      const kept: Entity[] = [];
+      for (let i = 0; i < entities.length; i++) {
+        const entity = entities[i]!;
+        if (!this.deletedEntities.has(entity)) kept.push(entity);
+      }
+      this.graph.entities = kept;
+      this.deletedEntities.clear();
+      this.dirtyEntities = false;
+    }
+    if (this.dirtyRelations) {
+      const relations = this.graph.relations;
+      const kept: Relation[] = [];
+      for (let i = 0; i < relations.length; i++) {
+        const relation = relations[i]!;
+        if (!this.deletedRelations.has(relation)) kept.push(relation);
+      }
+      this.graph.relations = kept;
+      this.deletedRelations.clear();
+      this.dirtyRelations = false;
+    }
+  }
+}
+
 /** Ask `canUpdate` for each endpoint of a changed relation, as `RelationManager` does, and keep their audit events. */
 function governRelationEndpoints(
   governance: GovernanceRun | undefined,
-  graph: KnowledgeGraph,
+  index: GraphMutationIndex,
   relation: Pick<Relation, 'from' | 'to'>,
   updates: Partial<Entity>,
 ): void {
   if (!governance?.hooks) return;
   const events: GovernanceAuditEvent[] = [];
-  for (const name of new Set([relation.from, relation.to])) {
-    const entity = graph.entities.find(e => e.name === name);
+  const names = relation.from === relation.to ? [relation.from] : [relation.from, relation.to];
+  for (let i = 0; i < names.length; i++) {
+    const entity = index.getEntity(names[i]!);
     if (!entity) continue;
     const event = preflightGovernanceUpdate(governance.hooks, entity, { ...entity, ...updates }, updates);
     if (event) events.push(event);
@@ -142,7 +352,7 @@ function governRelationEndpoints(
 }
 
 /**
- * Apply one entity or relation operation to an in-memory graph.
+ * Apply one entity or relation operation to an indexed in-memory graph.
  * The transaction path and the batch path both call this function.
  * The function throws a KnowledgeGraphError when the operation cannot apply.
  * The batch path counts the returned GraphEffect. The transaction path ignores it.
@@ -153,7 +363,7 @@ function governRelationEndpoints(
  * A delete removes the entity and every relation that touches it.
  * A relation delete removes the first relation that matches from, to and relationType.
  *
- * @param graph - Graph to change in place.
+ * @param index - Indexed mutable graph wrapper to change in place.
  * @param operation - Operation to apply.
  * @param timestamp - Time to write into the changed records.
  * @param governance - The governance hooks of the run. Each operation asks its policy before it changes the graph,
@@ -161,7 +371,7 @@ function governRelationEndpoints(
  * @returns Counter name that the operation increments.
  */
 function applyGraphOperation(
-  graph: KnowledgeGraph,
+  index: GraphMutationIndex,
   operation: GraphOperation,
   timestamp: string,
   governance?: GovernanceRun,
@@ -177,10 +387,10 @@ function applyGraphOperation(
       delete checked.lastModified;
       validateEntityForCreate(checked);
       assertNameNotReserved(operation.data);
-      if (graph.entities.some(e => e.name === operation.data.name)) {
+      if (index.hasEntity(operation.data.name)) {
         throw new KnowledgeGraphError(`Entity "${operation.data.name}" already exists`, 'DUPLICATE_ENTITY');
       }
-      assertGraphSizeAllows(graph.entities.length, 1);
+      assertGraphSizeAllows(index.entityCount, 1);
       // The shared create routine of EntityManager.createEntities; a batch create stamps the run time.
       const entity = prepareEntityForCreate(operation.data as Entity, {
         timestamp,
@@ -189,13 +399,13 @@ function applyGraphOperation(
       });
       assertCreateAllowed(hooks, entity);
       if (governance?.hooks) governance.events.push({ operation: 'create', entityName: entity.name, after: structuredClone(entity) });
-      graph.entities.push(entity);
+      index.addEntity(entity);
       return 'entitiesCreated';
     }
 
     case 'updateEntity': {
       const { name, updates } = operation.data;
-      const entity = graph.entities.find(e => e.name === name);
+      const entity = index.getEntity(name);
       if (!entity) {
         throw new KnowledgeGraphError(`Entity "${name}" not found`, 'ENTITY_NOT_FOUND');
       }
@@ -212,14 +422,12 @@ function applyGraphOperation(
 
     case 'deleteEntity': {
       const { name } = operation.data;
-      const index = graph.entities.findIndex(e => e.name === name);
-      if (index === -1) {
+      const entity = index.getEntity(name);
+      if (!entity) {
         throw new KnowledgeGraphError(`Entity "${name}" not found`, 'ENTITY_NOT_FOUND');
       }
-      governDelete(governance, graph.entities[index]);
-      graph.entities.splice(index, 1);
-      // Delete related relations
-      graph.relations = graph.relations.filter(r => r.from !== name && r.to !== name);
+      governDelete(governance, entity);
+      index.deleteEntity(name);
       return 'entitiesDeleted';
     }
 
@@ -228,43 +436,39 @@ function applyGraphOperation(
       // stale value is not checked), and both endpoints exist.
       const { createdAt: _createdAt, lastModified: _lastModified, ...checked } = operation.data as Relation;
       validateRelationForCreate(checked);
-      for (const endpoint of [operation.data.from, operation.data.to]) {
-        if (!graph.entities.some(e => e.name === endpoint)) {
-          throw new KnowledgeGraphError(`Relation endpoint "${endpoint}" not found`, 'ENTITY_NOT_FOUND');
-        }
+      if (!index.hasEntity(operation.data.from)) {
+        throw new KnowledgeGraphError(`Relation endpoint "${operation.data.from}" not found`, 'ENTITY_NOT_FOUND');
+      }
+      if (!index.hasEntity(operation.data.to)) {
+        throw new KnowledgeGraphError(`Relation endpoint "${operation.data.to}" not found`, 'ENTITY_NOT_FOUND');
       }
       const relation: Relation = {
         ...operation.data,
         createdAt: timestamp,
         lastModified: timestamp,
       };
-      const exists = graph.relations.some(
-        r => r.from === relation.from && r.to === relation.to && r.relationType === relation.relationType
-      );
-      if (exists) {
+      if (index.hasRelation(relation)) {
         throw new KnowledgeGraphError(
           `Relation "${relation.from}" -> "${relation.to}" (${relation.relationType}) already exists`,
           'DUPLICATE_RELATION'
         );
       }
-      governRelationEndpoints(governance, graph, relation, {});
-      graph.relations.push(relation);
+      governRelationEndpoints(governance, index, relation, {});
+      index.addRelation(relation);
       return 'relationsCreated';
     }
 
     case 'deleteRelation': {
       const { from, to, relationType } = operation.data;
-      const index = graph.relations.findIndex(
-        r => r.from === from && r.to === to && r.relationType === relationType
-      );
-      if (index === -1) {
+      const relation = index.getRelation(from, to, relationType);
+      if (!relation) {
         throw new KnowledgeGraphError(
           `Relation "${from}" -> "${to}" (${relationType}) not found`,
           'RELATION_NOT_FOUND'
         );
       }
-      governRelationEndpoints(governance, graph, graph.relations[index], {});
-      graph.relations.splice(index, 1);
+      governRelationEndpoints(governance, index, relation, {});
+      index.deleteRelation(from, to, relationType);
       return 'relationsDeleted';
     }
   }
@@ -400,18 +604,22 @@ export class TransactionManager {
       // Phase 3: Apply all operations (30-80% progress)
       assertNoRepeatedNames(this.operations.flatMap(op => (op.type === OperationType.CREATE_ENTITY ? [op.data.name] : [])));
       const governance: GovernanceRun = { hooks: this.governanceHooks, events: [], defaultProjectId: this.defaultProjectId };
+      const index = new GraphMutationIndex(graph);
       let operationsExecuted = 0;
       for (const operation of this.operations) {
         // Check for cancellation between operations
         checkCancellation(options?.signal, 'commit');
 
-        this.applyOperation(graph, operation, timestamp, governance);
+        this.applyOperation(graph, operation, timestamp, governance, index);
         operationsExecuted++;
 
         // Map operation progress (0-100%) to overall progress (30-80%)
-        const opProgress = totalOperations > 0 ? Math.round(30 + (operationsExecuted / totalOperations) * 50) : 80;
-        reportProgress?.(createProgress(opProgress, 100, 'applying operations'));
+        if (reportProgress) {
+          const opProgress = totalOperations > 0 ? Math.round(30 + (operationsExecuted / totalOperations) * 50) : 80;
+          reportProgress(createProgress(opProgress, 100, 'applying operations'));
+        }
       }
+      index.materialize();
 
       // Check for cancellation before save
       checkCancellation(options?.signal, 'commit');
@@ -512,26 +720,33 @@ export class TransactionManager {
   }
 
   /** Apply one staged operation to the mutable graph copy; throws on conflict. */
-  private applyOperation(graph: KnowledgeGraph, operation: TransactionOperation, timestamp: string, governance: GovernanceRun): void {
+  private applyOperation(
+    graph: KnowledgeGraph,
+    operation: TransactionOperation,
+    timestamp: string,
+    governance?: GovernanceRun,
+    index?: GraphMutationIndex,
+  ): void {
+    const idx = index ?? new GraphMutationIndex(graph);
     switch (operation.type) {
       case OperationType.CREATE_ENTITY:
-        applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp, governance);
+        applyGraphOperation(idx, { type: 'createEntity', data: operation.data }, timestamp, governance);
         break;
 
       case OperationType.UPDATE_ENTITY:
-        applyGraphOperation(graph, { type: 'updateEntity', data: operation.data }, timestamp, governance);
+        applyGraphOperation(idx, { type: 'updateEntity', data: operation.data }, timestamp, governance);
         break;
 
       case OperationType.DELETE_ENTITY:
-        applyGraphOperation(graph, { type: 'deleteEntity', data: operation.data }, timestamp, governance);
+        applyGraphOperation(idx, { type: 'deleteEntity', data: operation.data }, timestamp, governance);
         break;
 
       case OperationType.CREATE_RELATION:
-        applyGraphOperation(graph, { type: 'createRelation', data: operation.data }, timestamp, governance);
+        applyGraphOperation(idx, { type: 'createRelation', data: operation.data }, timestamp, governance);
         break;
 
       case OperationType.DELETE_RELATION:
-        applyGraphOperation(graph, { type: 'deleteRelation', data: operation.data }, timestamp, governance);
+        applyGraphOperation(idx, { type: 'deleteRelation', data: operation.data }, timestamp, governance);
         break;
 
       default: {
@@ -540,6 +755,7 @@ export class TransactionManager {
         throw new KnowledgeGraphError(`Unknown operation type: ${(_exhaustiveCheck as TransactionOperation).type}`, 'UNKNOWN_OPERATION');
       }
     }
+    if (!index) idx.materialize();
   }
 }
 
@@ -672,13 +888,15 @@ export class BatchTransaction {
   ): Promise<BatchResult> {
     const { stopOnError = true, validateBeforeExecute = true } = options;
 
-    // Load graph for mutation
+    // Load graph for mutation and build O(1) lookup index once for both
+    // validation and execution.
     const graph = await this.storage.getGraphForMutation();
+    const index = new GraphMutationIndex(graph);
     const timestamp = new Date().toISOString();
 
     // Optional: Validate all operations before executing
     if (validateBeforeExecute) {
-      const validationError = this.validateOperations(graph);
+      const validationError = this.validateOperations(index.entityByName);
       if (validationError) {
         return {
           ...result,
@@ -700,7 +918,7 @@ export class BatchTransaction {
       const operation = this.operations[i];
 
       try {
-        this.applyBatchOperation(graph, operation, timestamp, result, governance);
+        this.applyBatchOperation(graph, operation, timestamp, result, governance, index);
         result.operationsExecuted++;
         if (!stopOnError) {
           operationResults.push({ index: i, success: true });
@@ -731,6 +949,7 @@ export class BatchTransaction {
 
     // Save the modified graph if any operations succeeded
     if (result.operationsExecuted > 0) {
+      index.materialize();
       try {
         await this.storage.saveGraph(graph);
         fireGovernanceAudits(governance.hooks, governance.events, 'BatchTransaction');
@@ -749,9 +968,8 @@ export class BatchTransaction {
    * @private
    */
   private validateOperations(
-    graph: KnowledgeGraph
+    entityNames: ReadonlyMap<string, Entity>
   ): { message: string; index: number } | null {
-    const entityNames = new Set(graph.entities.map(e => e.name));
     const pendingCreates = new Set<string>();
     const pendingDeletes = new Set<string>();
 
@@ -824,34 +1042,36 @@ export class BatchTransaction {
     operation: BatchOperation,
     timestamp: string,
     result: BatchResult,
-    governance: GovernanceRun,
+    governance?: GovernanceRun,
+    index?: GraphMutationIndex,
   ): void {
+    const idx = index ?? new GraphMutationIndex(graph);
     switch (operation.type) {
       // Each case builds the operation again, so that operation.type is read once
       // (by this switch) and operation.data once, as before the shared function.
       case 'createEntity':
-        result[applyGraphOperation(graph, { type: 'createEntity', data: operation.data }, timestamp, governance)]++;
+        result[applyGraphOperation(idx, { type: 'createEntity', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'updateEntity':
-        result[applyGraphOperation(graph, { type: 'updateEntity', data: operation.data }, timestamp, governance)]++;
+        result[applyGraphOperation(idx, { type: 'updateEntity', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'deleteEntity':
-        result[applyGraphOperation(graph, { type: 'deleteEntity', data: operation.data }, timestamp, governance)]++;
+        result[applyGraphOperation(idx, { type: 'deleteEntity', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'createRelation':
-        result[applyGraphOperation(graph, { type: 'createRelation', data: operation.data }, timestamp, governance)]++;
+        result[applyGraphOperation(idx, { type: 'createRelation', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'deleteRelation':
-        result[applyGraphOperation(graph, { type: 'deleteRelation', data: operation.data }, timestamp, governance)]++;
+        result[applyGraphOperation(idx, { type: 'deleteRelation', data: operation.data }, timestamp, governance)]++;
         break;
 
       case 'addObservations': {
         const { name, observations } = operation.data;
-        const entity = graph.entities.find(e => e.name === name);
+        const entity = idx.getEntity(name);
         if (!entity) {
           throw new KnowledgeGraphError(`Entity "${name}" not found`, 'ENTITY_NOT_FOUND');
         }
@@ -868,7 +1088,7 @@ export class BatchTransaction {
 
       case 'deleteObservations': {
         const { name, observations } = operation.data;
-        const entity = graph.entities.find(e => e.name === name);
+        const entity = idx.getEntity(name);
         if (!entity) {
           throw new KnowledgeGraphError(`Entity "${name}" not found`, 'ENTITY_NOT_FOUND');
         }
@@ -889,5 +1109,6 @@ export class BatchTransaction {
         );
       }
     }
+    if (!index) idx.materialize();
   }
 }
