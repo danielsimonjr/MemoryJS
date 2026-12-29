@@ -9,8 +9,46 @@
 
 import { distanceBinary } from './distanceBinary.js';
 
-type DistanceKernel = (a: string, b: string) => number;
+interface DistanceKernel {
+  myers(a: string, b: string, start: number, m: number, n: number): number;
+  bandedFrom(
+    a: string,
+    b: string,
+    start: number,
+    m: number,
+    n: number,
+    limit: number,
+    startJ: number,
+    jsRow: Int32Array,
+    copyLo: number,
+    copyHi: number,
+  ): number;
+}
+
+const WASM_INPUT_OFFSET = 525312;
+const WASM_INPUT_CAPACITY = 32768;
+const WASM_DPROW_OFFSET = 623616;
+const WASM_DPROW_CAPACITY = 7936;
+const DP_INF = 0x3fffffff;
+
 let kernel: DistanceKernel | null | undefined;
+let reusableDpRow = new Int32Array(256);
+
+function decodeDistanceBase64(b64: string): Uint8Array {
+  if (typeof Buffer !== 'undefined') {
+    return Buffer.from(b64, 'base64');
+  }
+  const atobFn = (globalThis as typeof globalThis & { atob?: (s: string) => string }).atob;
+  if (!atobFn) {
+    throw new Error('Base64 decoding unavailable');
+  }
+  const binary = atobFn(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
 
 function initializeKernel(): DistanceKernel | null {
   // Node exposes WebAssembly even when the TS project excludes the DOM library.
@@ -18,20 +56,33 @@ function initializeKernel(): DistanceKernel | null {
     WebAssembly?: {
       Module: new (bytes: Uint8Array) => object;
       Instance: new (module: object) => {
-        exports: { memory: { buffer: ArrayBuffer }; distance: (m: number, n: number) => number };
+        exports: {
+          memory: { buffer: ArrayBuffer };
+          distance: (m: number, n: number) => number;
+          bandedFrom: (m: number, n: number, limit: number, startJ: number) => number;
+        };
       };
     };
   }).WebAssembly;
   if (!wasm) return null;
   try {
-    const module = new wasm.Module(Buffer.from(distanceBinary, 'base64'));
-    const { memory, distance } = new wasm.Instance(module).exports;
-    // Fixed scratch space shared by synchronous calls. See tools/assembly/distance.ts.
-    const units = new Uint16Array(memory.buffer, 1024, 320);
-    return (a, b) => {
-      for (let i = 0; i < a.length; i++) units[i] = a.charCodeAt(i);
-      for (let i = 0; i < b.length; i++) units[a.length + i] = b.charCodeAt(i);
-      return distance(a.length, b.length);
+    const module = new wasm.Module(decodeDistanceBase64(distanceBinary));
+    const { memory, distance, bandedFrom } = new wasm.Instance(module).exports;
+    // Fixed scratch buffers shared by synchronous calls. See tools/assembly/distance.ts.
+    const units = new Uint16Array(memory.buffer, WASM_INPUT_OFFSET, WASM_INPUT_CAPACITY);
+    const dpRow = new Int32Array(memory.buffer, WASM_DPROW_OFFSET, WASM_DPROW_CAPACITY);
+    return {
+      myers(a, b, start, m, n) {
+        for (let i = 0; i < m; i++) units[i] = a.charCodeAt(start + i);
+        for (let j = 0; j < n; j++) units[m + j] = b.charCodeAt(start + j);
+        return distance(m, n);
+      },
+      bandedFrom(a, b, start, m, n, limit, startJ, jsRow, copyLo, copyHi) {
+        for (let i = 0; i < m; i++) units[i] = a.charCodeAt(start + i);
+        for (let j = 0; j < n; j++) units[m + j] = b.charCodeAt(start + j);
+        for (let i = copyLo; i <= copyHi; i++) dpRow[i] = jsRow[i];
+        return bandedFrom(m, n, limit, startJ);
+      },
     };
   } catch {
     // Some hosts disable WebAssembly compilation. Cache the fallback.
@@ -47,17 +98,16 @@ function initializeKernel(): DistanceKernel | null {
  * Returns the minimum number of single-character edits needed to change
  * one word into another.
  *
- * **Algorithm**: For medium patterns and wide bands, use a single 64-bit
- * Myers bit vector in WebAssembly. Otherwise use space-optimized dynamic programming using only two rows.
- * Time complexity: O(m*n), Space complexity: O(min(m,n)).
- *
- * This optimization reduces memory usage from O(m*n) to O(min(m,n)) by
- * observing that each row only depends on the previous row.
+ * **Algorithm**: Strips common prefix and suffix in O(k), fast-paths
+ * `maxDistance <= 1`, dispatches wide-band strings (`m >= 16`) to a
+ * single-/multi-word 64-bit Myers bit-vector WebAssembly kernel, and uses
+ * a tight Ukkonen banded single-row `Int32Array` DP (with WASM handoff for
+ * long surviving near-matches) for narrow cutoffs or fallback environments.
  *
  * @param str1 - First string to compare
  * @param str2 - Second string to compare
  * @param maxDistance - Optional cutoff. Distances above it return maxDistance + 1.
- *   Restricts work to O(n * min(m, 2 * maxDistance + 1)) cells.
+ *   Restricts work to O(n * min(m, maxDistance + 1)) cells.
  * @returns Minimum number of edits, or the cutoff sentinel when exceeded
  *
  * @example
@@ -76,40 +126,110 @@ export function levenshteinDistance(
     ? Math.max(0, Math.floor(maxDistance)) : Number.POSITIVE_INFINITY;
   if (str1 === str2) return 0;
   if (str1.length > str2.length) [str1, str2] = [str2, str1];
-  const m = str1.length;
-  const n = str2.length;
-  if (n - m > limit) return limit + 1;
-  if (m === 0) return n;
+  const rawM = str1.length;
+  const rawN = str2.length;
+  const diff = rawN - rawM;
+  if (diff > limit) return limit + 1;
+  if (rawM === 0) return rawN;
+  if (limit === 0) return 1;
 
-  if (m >= 16 && m <= 64 && n <= 256 && limit >= 8) {
-    if (kernel === undefined) kernel = initializeKernel();
-    if (kernel) return Math.min(kernel(str1, str2), limit + 1);
+  // Strip common prefix and suffix in O(k) without allocating substrings.
+  let start = 0;
+  while (start < rawM && str1.charCodeAt(start) === str2.charCodeAt(start)) start++;
+  if (start === rawM) return diff;
+
+  let mEnd = rawM;
+  let nEnd = rawN;
+  while (mEnd > start && str1.charCodeAt(mEnd - 1) === str2.charCodeAt(nEnd - 1)) {
+    mEnd--;
+    nEnd--;
   }
 
-  let prev: number[] = new Array(m + 1).fill(Infinity);
-  let curr: number[] = new Array(m + 1).fill(Infinity);
-  for (let i = 0; i <= Math.min(m, limit); i++) prev[i] = i;
+  const m = mEnd - start;
+  const n = nEnd - start;
+  if (m === 0) return n;
+  // After maximal prefix/suffix trim, both endpoints differ, so distance === 1 iff n === 1.
+  if (limit === 1) return n === 1 ? 1 : 2;
+
+  const effLimit = limit >= n ? n : limit;
+  const blocks = (m + 63) >> 6;
+  const myersMinLimit = blocks === 1 ? 8 : blocks * 3;
+
+  // Wide-band / unbounded path: 64-bit single-/multi-word Myers bit-vector in WASM.
+  if (m >= 16 && m + n <= WASM_INPUT_CAPACITY && effLimit >= myersMinLimit) {
+    if (kernel === undefined) kernel = initializeKernel();
+    if (kernel) {
+      const d = kernel.myers(str1, str2, start, m, n);
+      return d > effLimit ? effLimit + 1 : d;
+    }
+  }
+
+  // Tight Ukkonen banded DP in a single reusable Int32Array row.
+  // Band width is diff + 2 * halfSlack + 1 <= effLimit + 1 (half of 2 * limit + 1).
+  const halfSlack = (effLimit - diff) >> 1;
+  if (reusableDpRow.length <= m + 1) {
+    let cap = reusableDpRow.length;
+    while (cap <= m + 1) cap *= 2;
+    reusableDpRow = new Int32Array(cap);
+  }
+  const row = reusableDpRow;
+  const initHi = m < halfSlack ? m : halfSlack;
+  for (let i = 0; i <= initHi; i++) row[i] = i;
+
+  // For long tight-band strings, run a short JS probe (effLimit + 2 rows) so
+  // non-matches exit in O(limit^2) without paying the WASM copy cost; surviving
+  // near-matches hand off the remaining rows to WASM bandedFrom.
+  const canWasmBanded =
+    m >= 64 &&
+    m < WASM_DPROW_CAPACITY &&
+    m + n <= WASM_INPUT_CAPACITY &&
+    n >= 96;
+  const probeLimit = canWasmBanded ? Math.min(n, effLimit + 2) : n;
 
   for (let j = 1; j <= n; j++) {
-    const start = Math.max(1, j - limit);
-    const end = Math.min(m, j + limit);
-    curr[0] = j <= limit ? j : Infinity;
-    if (start > 1) curr[start - 1] = Infinity;
-    let minimum = curr[0];
-    // Only cells within the requested edit distance can reach an accepted match.
-    for (let i = start; i <= end; i++) {
-      curr[i] = Math.min(
-        prev[i] + 1,
-        curr[i - 1] + 1,
-        prev[i - 1] + (str1.charCodeAt(i - 1) === str2.charCodeAt(j - 1) ? 0 : 1),
-      );
-      minimum = Math.min(minimum, curr[i]);
+    const chB = str2.charCodeAt(start + j - 1);
+    let bandLo = j - diff - halfSlack;
+    let bandHi = j + halfSlack;
+    if (bandHi <= m) {
+      row[bandHi] = DP_INF;
+    } else {
+      bandHi = m;
     }
-    if (end < m) curr[end + 1] = Infinity;
-    if (minimum > limit) return limit + 1;
-    [prev, curr] = [curr, prev];
+
+    let diag: number;
+    let left: number;
+    if (bandLo <= 1) {
+      bandLo = 1;
+      diag = j - 1;
+      left = j;
+    } else {
+      diag = row[bandLo - 1];
+      left = DP_INF;
+    }
+
+    let rowMin = left;
+    for (let i = bandLo; i <= bandHi; i++) {
+      const above = row[i];
+      const sub = diag + (str1.charCodeAt(start + i - 1) === chB ? 0 : 1);
+      let best = above < left ? above + 1 : left + 1;
+      if (sub < best) best = sub;
+      row[i] = best;
+      diag = above;
+      left = best;
+      if (best < rowMin) rowMin = best;
+    }
+    if (rowMin > effLimit) return effLimit + 1;
+
+    if (canWasmBanded && j === probeLimit && n - j >= 48 && (n - j) * (effLimit + 1) >= 256) {
+      if (kernel === undefined) kernel = initializeKernel();
+      if (kernel) {
+        return kernel.bandedFrom(str1, str2, start, m, n, effLimit, j, row, bandLo, bandHi);
+      }
+    }
   }
-  return Math.min(prev[m], limit + 1);
+
+  const ans = row[m];
+  return ans > effLimit ? effLimit + 1 : ans;
 }
 
 // ==================== TF-IDF ====================

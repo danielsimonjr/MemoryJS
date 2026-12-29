@@ -45,6 +45,64 @@ describe('Levenshtein fast path parity', () => {
     checkPair('ab'.repeat(32), 'ba'.repeat(32));
     checkPair('a'.repeat(16), 'b'.repeat(16));
   });
+
+  it.each([65, 127, 128, 129, 256, 320])('matches reference for multi-word Myers at length %i', length => {
+    const base = 'abcde\u00e9\u4e2dfghij'.repeat(Math.ceil(length / 12)).slice(0, length);
+    const mutated = 'z' + base.slice(1, Math.floor(length / 2)) + 'XY' + base.slice(Math.floor(length / 2) + 1, -1) + 'q';
+    checkPair(base, mutated);
+    checkPair(base, base.slice(5) + '123456789');
+  });
+
+  it('matches reference across tight bandedFrom handoff and scattered edits (128..512 chars)', () => {
+    for (const len of [128, 256, 512]) {
+      const alphabet = 'abcdefghijklmnop';
+      const aArr = Array.from({ length: len }, (_, i) => alphabet[(i * 7 + 3) % alphabet.length]);
+      const bArr = [...aArr];
+      // 4 scattered edits including endpoints (0 common prefix/suffix)
+      bArr[0] = 'z';
+      bArr[Math.floor(len / 3)] = 'z';
+      bArr[Math.floor((2 * len) / 3)] = 'z';
+      bArr[len - 1] = 'z';
+      const a = aArr.join('');
+      const b = bArr.join('');
+      const ins = b.slice(0, 100) + 'XY' + b.slice(100); // unequal lengths (diff = 2)
+      for (const lim of [0, 1, 2, 3, 4, 5, 6, 8, 16, 64, Infinity]) {
+        expect(levenshteinDistance(a, b, lim)).toBe(Math.min(4, lim + 1));
+        expect(levenshteinDistance(b, a, lim)).toBe(Math.min(4, lim + 1));
+        expect(levenshteinDistance(a, ins, lim)).toBe(Math.min(6, lim + 1));
+      }
+      // Non-match with tight cutoff exercises JS probe early exit
+      const far = 'qrst'.repeat(Math.ceil(len / 4)).slice(0, len);
+      expect(levenshteinDistance(a, far, 5)).toBe(6);
+      expect(levenshteinDistance(a, far, 16)).toBe(17);
+    }
+  });
+
+  it('matches between WASM and JS-fallback paths across multi-word Myers and bandedFrom', async () => {
+    const cases: Array<[string, string, number]> = [
+      ['a'.repeat(5) + 'x' + 'b'.repeat(120) + 'y', 'a'.repeat(5) + 'z' + 'b'.repeat(120) + 'w', 5],
+      ['abcdefgh'.repeat(32), 'zbcdefgh'.repeat(32).slice(0, 255) + 'q', Infinity],
+      ['abcdefgh'.repeat(40), '1234' + 'abcdefgh'.repeat(40).slice(4, -3) + '789', 16],
+      ['xy'.repeat(256), 'xz' + 'xy'.repeat(255), 1],
+      ['xy'.repeat(256), 'xz' + 'xy'.repeat(254) + 'ab', 1],
+      ['ab'.repeat(256), 'cd'.repeat(256), 5],
+    ];
+    const wasmResults = cases.map(([a, b, lim]) => levenshteinDistance(a, b, lim));
+
+    vi.resetModules();
+    const compile = vi.spyOn(WebAssembly, 'Module').mockImplementation(function () {
+      throw new Error('disabled');
+    });
+    try {
+      const { levenshteinDistance: jsDistance } = await import('../../../src/utils/searchAlgorithms.js');
+      const jsResults = cases.map(([a, b, lim]) => jsDistance(a, b, lim));
+      expect(wasmResults).toEqual(jsResults);
+      // Confirm expected distances directly
+      expect(wasmResults).toEqual([2, 33, 7, 1, 2, 6]);
+    } finally {
+      compile.mockRestore();
+    }
+  });
 });
 
 it('initializes WASM lazily and reuses the module', async () => {

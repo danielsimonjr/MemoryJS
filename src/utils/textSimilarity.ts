@@ -110,10 +110,16 @@ export function tokenizeAlphanumeric(s: string): string[] {
  */
 export function buildTFVector(tokens: string[], vocab: Set<string>): number[] {
   const freq = new Map<string, number>();
-  for (const t of tokens) {
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
     freq.set(t, (freq.get(t) ?? 0) + 1);
   }
-  return Array.from(vocab).map((t) => freq.get(t) ?? 0);
+  const vec = new Array<number>(vocab.size);
+  let idx = 0;
+  for (const t of vocab) {
+    vec[idx++] = freq.get(t) ?? 0;
+  }
+  return vec;
 }
 
 /**
@@ -182,15 +188,33 @@ export function calculateTextSimilarity(text1: string, text2: string): number {
     return 0;
   }
 
-  // Build vocabulary from both texts
-  const allTokens = new Set([...tokens1, ...tokens2]);
+  // Sparse frequency maps avoid allocating a union vocabulary Set and two dense vectors.
+  const freq1 = new Map<string, number>();
+  for (let i = 0; i < tokens1.length; i++) {
+    const t = tokens1[i];
+    freq1.set(t, (freq1.get(t) ?? 0) + 1);
+  }
+  const freq2 = new Map<string, number>();
+  for (let i = 0; i < tokens2.length; i++) {
+    const t = tokens2[i];
+    freq2.set(t, (freq2.get(t) ?? 0) + 1);
+  }
 
-  // Build term frequency vectors
-  const vec1 = buildTFVector(tokens1, allTokens);
-  const vec2 = buildTFVector(tokens2, allTokens);
+  let norm1 = 0;
+  for (const c of freq1.values()) norm1 += c * c;
+  let norm2 = 0;
+  for (const c of freq2.values()) norm2 += c * c;
+  if (norm1 === 0 || norm2 === 0) return 0;
 
-  // Calculate cosine similarity
-  return cosineSimilarity(vec1, vec2);
+  let dot = 0;
+  const [smaller, larger] = freq1.size <= freq2.size ? [freq1, freq2] : [freq2, freq1];
+  for (const [term, count] of smaller) {
+    const other = larger.get(term);
+    if (other !== undefined) dot += count * other;
+  }
+
+  const similarity = dot / (Math.sqrt(norm1) * Math.sqrt(norm2));
+  return Math.max(-1, Math.min(1, similarity));
 }
 
 /**
@@ -204,10 +228,11 @@ export function calculateTextSimilarity(text1: string, text2: string): number {
  * @returns Jaccard similarity score (0-1)
  */
 export function jaccard(a: Set<string>, b: Set<string>): number {
-  if (a.size === 0 && b.size === 0) return 0;
+  if (a.size === 0 || b.size === 0) return 0;
+  const [smaller, larger] = a.size <= b.size ? [a, b] : [b, a];
   let inter = 0;
-  for (const t of a) {
-    if (b.has(t)) inter += 1;
+  for (const t of smaller) {
+    if (larger.has(t)) inter += 1;
   }
   return inter / (a.size + b.size - inter);
 }
