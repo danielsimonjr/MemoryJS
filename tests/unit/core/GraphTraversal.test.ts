@@ -680,4 +680,93 @@ describe('GraphTraversal', () => {
       }
     });
   });
+
+  describe('Analytical accuracy & edge cases', () => {
+    it('computes exact analytical betweenness centrality on path and diamond graphs', async () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'betweenness-exact-'));
+      const s = new GraphStorage(path.join(dir, 'mem.jsonl'));
+      try {
+        // Path graph: P0 - P1 - P2 - P3 - P4 (n = 5, norm = 2 / (4 * 3) = 1/6)
+        // Raw unordered-pair * 2 Brandes sums: P0=0, P1=6, P2=8, P3=6, P4=0
+        // Normalized: P0=0, P1=1.0, P2=4/3? Wait: Brandes counts both (u,v) and (v,u),
+        // and normalization is 2 / ((n-1)(n-2)) = 1/6 -> P1 = 6/6 = 1, P2 = 8/6 = 4/3?
+        // Actually raw directed-pair sums: P1 lies on 3*2=6 directed pairs, P2 on 4*2=8.
+        await s.saveGraph({
+          entities: ['P0', 'P1', 'P2', 'P3', 'P4'].map(name => ({
+            name, entityType: 'node', observations: [],
+          })),
+          relations: [
+            { from: 'P0', to: 'P1', relationType: 'e' },
+            { from: 'P1', to: 'P2', relationType: 'e' },
+            { from: 'P2', to: 'P3', relationType: 'e' },
+            { from: 'P3', to: 'P4', relationType: 'e' },
+          ],
+        });
+        const gt = new GraphTraversal(s);
+        const pathRes = await gt.calculateBetweennessCentrality({ topN: 5 });
+        expect(pathRes.scores.get('P0')).toBeCloseTo(0, 10);
+        expect(pathRes.scores.get('P4')).toBeCloseTo(0, 10);
+        expect(pathRes.scores.get('P1')).toBeCloseTo(1, 10);
+        expect(pathRes.scores.get('P3')).toBeCloseTo(1, 10);
+        expect(pathRes.scores.get('P2')).toBeCloseTo(8 / 6, 10);
+        expect(pathRes.topEntities[0].name).toBe('P2');
+
+        // Diamond: S-L, S-R, L-T, R-T (all 4 symmetric, each lies on 1/2 of 2 directed pairs = 1)
+        // n = 4, norm = 2 / (3 * 2) = 1/3 -> each score = 1/3
+        await s.saveGraph({
+          entities: ['S', 'L', 'R', 'T'].map(name => ({
+            name, entityType: 'node', observations: [],
+          })),
+          relations: [
+            { from: 'S', to: 'L', relationType: 'e' },
+            { from: 'S', to: 'R', relationType: 'e' },
+            { from: 'L', to: 'T', relationType: 'e' },
+            { from: 'R', to: 'T', relationType: 'e' },
+          ],
+        });
+        const diamRes = await gt.calculateBetweennessCentrality({ topN: 4 });
+        for (const name of ['S', 'L', 'R', 'T']) {
+          expect(diamRes.scores.get(name)).toBeCloseTo(1 / 3, 10);
+        }
+      } finally {
+        s.clearCache();
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    it('handles topN=0 and case-insensitive entityTypes+relationTypes filters', async () => {
+      const deg = await traversal.calculateDegreeCentrality('both', 0);
+      expect(deg.topEntities).toEqual([]);
+      expect(deg.scores.size).toBe(8);
+
+      const bfsFiltered = traversal.bfs('A', {
+        entityTypes: ['NODE'],
+        relationTypes: ['CONNECTS'],
+      });
+      expect(bfsFiltered.nodes).toEqual(['A', 'B', 'C', 'D']);
+    });
+
+    it('handles dangling relation endpoints in findConnectedComponents', async () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cc-dangling-'));
+      const s = new GraphStorage(path.join(dir, 'mem.jsonl'));
+      try {
+        await s.saveGraph({
+          entities: [
+            { name: 'A', entityType: 'node', observations: [] },
+            { name: 'B', entityType: 'node', observations: [] },
+          ],
+          relations: [
+            { from: 'A', to: 'Ghost', relationType: 'r' },
+          ],
+        });
+        const res = await new GraphTraversal(s).findConnectedComponents();
+        expect(res.count).toBe(2);
+        expect(res.largestComponentSize).toBe(2);
+        expect(res.components[0]).toEqual(expect.arrayContaining(['A', 'Ghost']));
+      } finally {
+        s.clearCache();
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  });
 });
