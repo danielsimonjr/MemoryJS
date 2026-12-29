@@ -23,7 +23,7 @@ const REFUSED = [
   'clearIndexes', 'closeReadPool', 'closed', 'commitEmptyGraph', 'commitGraph', 'commitJsonlText',
   'commitLoadedGraph', 'compactInternal', 'compactionThreshold', 'createTables', 'db',
   'dropLegacyAdvisorIndexes', 'durableAppendFile', 'durableWriteFile', 'embeddingsTableReadyFor', 'ensureColumns',
-  'ensureEmbeddingsTable', 'entityLeadingBinds', 'entityPositions', 'entityToRow', 'entityTrailingBinds',
+  'ensureEmbeddingsTable', 'entityPositions', 'entityToRow',
   'eventEmitter', 'getPool', 'incomingRelations', 'indexEntity', 'ingestRecord', 'initReadPool', 'initSchema',
   'initialize', 'initialized', 'insertEntityRow', 'insertEntityRows', 'insertRelationRow', 'insertRelationRows',
   'loadCache', 'loadFromDatabase', 'loadFromDisk', 'loadFromSegments', 'loadSyncIfCold', 'loadViaMmap', 'loading',
