@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Levenshtein distance uses an embedded AssemblyScript WebAssembly kernel for medium strings with wide edit bounds and falls back to JavaScript when compilation is unavailable.
+- BM25 indexing counts document frequencies while building postings, avoiding a second scan of each document’s tokens.
 - Proximity search reuses word positions and finds the shortest span without enumerating every combination.
 - Batch observation deletion partitions each requested entity’s observations in one pass per request.
 - Corpus imports look up parents by name when ordering new entities for storage.

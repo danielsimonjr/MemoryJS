@@ -9,22 +9,22 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 
 **Excluded by design (not source):** `node_modules/`, `dist/`, `*.d.ts` ambient declarations, and dot-directories.
 
-**Total files**: 1223
+**Total files**: 1226
 
 ## Disposition counts
 
 | Disposition | Count | Meaning |
 | --- | --: | --- |
-| `reachable` | 438 | A `src/` file in the module graph, reachable from a root. |
+| `reachable` | 439 | A `src/` file in the module graph, reachable from a root. |
 | `build-entry` | 4 | A detected build/exports/`bin`/worker/tsup root (index, cli/index, levenshteinWorker, …). |
 | `test-only` | 0 | A `src/` file not reachable from src roots but imported by a test. |
 | `orphan` | 0 | A `src/` file reachable from nothing — a delete/wire candidate (fails the gate under --strict-orphans). |
-| `test` | 746 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
-| `tool` | 12 | A file under `tools/` — repo meta-tooling. |
+| `test` | 747 | A test source file (under a `tests/` dir, or a `*.test.ts`/`*.spec.ts`). |
+| `tool` | 13 | A file under `tools/` — repo meta-tooling. |
 | `config` | 3 | A build/test config source (`*.config.ts`: vitest/tsup). |
 | `bench` | 5 | A `benchmarks/` source file (run directly via tsx, not imported). |
 | `example` | 15 | An `examples/` or `docs/` reference/illustration source. |
-| **Total** | **1223** | |
+| **Total** | **1226** | |
 
 ## Per-area counts
 
@@ -33,9 +33,9 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `benchmarks` | 5 |
 | `config` | 3 |
 | `examples` | 15 |
-| `src` | 442 |
-| `tests` | 746 |
-| `tools` | 12 |
+| `src` | 443 |
+| `tests` | 747 |
+| `tools` | 13 |
 
 ## All files
 
@@ -359,7 +359,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/search/BasicSearch.ts` | src | reachable | 169 |
 | `src/search/BloomFilter.ts` | src | reachable | 143 |
 | `src/search/BloomPreScreener.ts` | src | reachable | 156 |
-| `src/search/BM25Search.ts` | src | reachable | 539 |
+| `src/search/BM25Search.ts` | src | reachable | 525 |
 | `src/search/BooleanSearch.ts` | src | reachable | 571 |
 | `src/search/EarlyTerminationManager.ts` | src | reachable | 182 |
 | `src/search/EmbeddingCache.ts` | src | reachable | 340 |
@@ -452,6 +452,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/constants.ts` | src | reachable | 344 |
 | `src/utils/definedOnly.ts` | src | reachable | 17 |
 | `src/utils/Diagnostics.ts` | src | reachable | 111 |
+| `src/utils/distanceBinary.ts` | src | reachable | 4 |
 | `src/utils/durableWriteFile.ts` | src | reachable | 289 |
 | `src/utils/entityUtils.ts` | src | reachable | 1034 |
 | `src/utils/EntityValidator.ts` | src | reachable | 310 |
@@ -487,7 +488,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `src/utils/schema.ts` | src | reachable | 1663 |
 | `src/utils/schemas.ts` | src | reachable | 968 |
 | `src/utils/SchemaValidator.ts` | src | reachable | 373 |
-| `src/utils/searchAlgorithms.ts` | src | reachable | 252 |
+| `src/utils/searchAlgorithms.ts` | src | reachable | 290 |
 | `src/utils/searchCache.ts` | src | reachable | 523 |
 | `src/utils/sidecarPath.ts` | src | reachable | 73 |
 | `src/utils/taskScheduler.ts` | src | reachable | 642 |
@@ -1051,7 +1052,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/scripts/test-postgres.test.ts` | tests | test | 342 |
 | `tests/unit/search/BasicSearch.test.ts` | tests | test | 458 |
 | `tests/unit/search/BloomFilter.test.ts` | tests | test | 175 |
-| `tests/unit/search/BM25Search.test.ts` | tests | test | 338 |
+| `tests/unit/search/BM25Search.test.ts` | tests | test | 356 |
 | `tests/unit/search/BM25SearchReadPath.test.ts` | tests | test | 281 |
 | `tests/unit/search/BM25Tokenize.test.ts` | tests | test | 61 |
 | `tests/unit/search/BooleanSearch.test.ts` | tests | test | 653 |
@@ -1207,6 +1208,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/inFlightWrites.test.ts` | tests | test | 38 |
 | `tests/unit/utils/jsonlMapFile.test.ts` | tests | test | 162 |
 | `tests/unit/utils/jsonlRecordFile.test.ts` | tests | test | 89 |
+| `tests/unit/utils/levenshteinParity.test.ts` | tests | test | 79 |
 | `tests/unit/utils/logger.test.ts` | tests | test | 253 |
 | `tests/unit/utils/MemoryMonitor.test.ts` | tests | test | 413 |
 | `tests/unit/utils/mutateMapWithFlushRollback.test.ts` | tests | test | 34 |
@@ -1253,6 +1255,7 @@ Every tracked `.ts` file in the repo — `src/`, `tests/`, `tools/`, `benchmarks
 | `tests/unit/utils/WorkerTaskManager.test.ts` | tests | test | 255 |
 | `tests/unit/workers/levenshteinWorker.test.ts` | tests | test | 425 |
 | `tests/unit/workers/WorkerPool.test.ts` | tests | test | 168 |
+| `tools/assembly/distance.ts` | tools | tool | 38 |
 | `tools/chunking-for-files/chunking-for-files.ts` | tools | tool | 1255 |
 | `tools/compress-for-context/compress-for-context.ts` | tools | tool | 1461 |
 | `tools/create-dependency-graph/create-dependency-graph.ts` | tools | tool | 3791 |

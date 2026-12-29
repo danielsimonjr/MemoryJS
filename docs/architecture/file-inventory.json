@@ -1,12 +1,12 @@
 {
-  "totalFiles": 1223,
+  "totalFiles": 1226,
   "byDisposition": {
-    "reachable": 438,
+    "reachable": 439,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
-    "test": 746,
-    "tool": 12,
+    "test": 747,
+    "tool": 13,
     "config": 3,
     "bench": 5,
     "example": 15
@@ -14,9 +14,9 @@
   "byArea": {
     "benchmarks": 5,
     "examples": 15,
-    "src": 442,
-    "tests": 746,
-    "tools": 12,
+    "src": 443,
+    "tests": 747,
+    "tools": 13,
     "config": 3
   },
   "files": [
@@ -2251,7 +2251,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 539
+      "loc": 525
     },
     {
       "file": "src/search/BooleanSearch.ts",
@@ -2898,6 +2898,13 @@
       "loc": 111
     },
     {
+      "file": "src/utils/distanceBinary.ts",
+      "package": "@danielsimonjr/memoryjs",
+      "area": "src",
+      "disposition": "reachable",
+      "loc": 4
+    },
+    {
       "file": "src/utils/durableWriteFile.ts",
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
@@ -3147,7 +3154,7 @@
       "package": "@danielsimonjr/memoryjs",
       "area": "src",
       "disposition": "reachable",
-      "loc": 252
+      "loc": 290
     },
     {
       "file": "src/utils/searchCache.ts",
@@ -7095,7 +7102,7 @@
       "package": "(root)",
       "area": "tests",
       "disposition": "test",
-      "loc": 338
+      "loc": 356
     },
     {
       "file": "tests/unit/search/BM25SearchReadPath.test.ts",
@@ -8183,6 +8190,13 @@
       "loc": 89
     },
     {
+      "file": "tests/unit/utils/levenshteinParity.test.ts",
+      "package": "(root)",
+      "area": "tests",
+      "disposition": "test",
+      "loc": 79
+    },
+    {
       "file": "tests/unit/utils/logger.test.ts",
       "package": "(root)",
       "area": "tests",
@@ -8503,6 +8517,13 @@
       "area": "tests",
       "disposition": "test",
       "loc": 168
+    },
+    {
+      "file": "tools/assembly/distance.ts",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 38
     },
     {
       "file": "tools/chunking-for-files/chunking-for-files.ts",
