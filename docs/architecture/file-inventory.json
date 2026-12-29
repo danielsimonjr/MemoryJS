@@ -1,12 +1,12 @@
 {
-  "totalFiles": 1226,
+  "totalFiles": 1227,
   "byDisposition": {
     "reachable": 439,
     "build-entry": 4,
     "test-only": 0,
     "orphan": 0,
     "test": 747,
-    "tool": 13,
+    "tool": 14,
     "config": 3,
     "bench": 5,
     "example": 15
@@ -16,7 +16,7 @@
     "examples": 15,
     "src": 443,
     "tests": 747,
-    "tools": 13,
+    "tools": 14,
     "config": 3
   },
   "files": [
@@ -7789,6 +7789,13 @@
       "area": "tools",
       "disposition": "tool",
       "loc": 62
+    },
+    {
+      "file": "tests/unit/tools/generate-site.test.ts",
+      "package": "(root)",
+      "area": "tools",
+      "disposition": "tool",
+      "loc": 40
     },
     {
       "file": "tests/unit/tools/observations-to-columns.test.ts",

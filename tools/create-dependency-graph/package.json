@@ -6,7 +6,7 @@
   "scripts": {
     "build": "npm run build:ts && npm run build:exe",
     "build:ts": "tsc",
-    "build:exe": "npx @yao-pkg/pkg . --target node22-win-x64 --output create-dependency-graph.exe",
+    "build:exe": "tsc --module commonjs --moduleResolution node --outDir dist/cjs && npx @yao-pkg/pkg dist/cjs/create-dependency-graph.js --target node22-win-x64 --output create-dependency-graph.exe",
     "start": "node dist/create-dependency-graph.js"
   },
   "bin": {

@@ -2650,10 +2650,10 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 4603 | repo-tools map |
-| totalSourceFiles | 1247 | repo-tools map |
+| totalExports | 4604 | repo-tools map |
+| totalSourceFiles | 1250 | repo-tools map |
 
-The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. These generators read `src/` only. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
+The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. The dependency graph covers `src/`. The test report also reads the tests. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 
-- Exports in `src/`: 2,030 (1,336 re-exports).
-- Source files in `src/`: 292 (292 reachable, 0 dormant).
+- Exports in `src/`: 3,225 (1,871 re-exports).
+- Source files in `src/`: 443 (443 reachable, 0 dormant).
