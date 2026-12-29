@@ -26,6 +26,20 @@ import {
   type GovernanceHooks,
 } from '../core/EntityManager.js';
 
+const EMPTY_STRING_SET: ReadonlySet<string> = new Set<string>();
+const EMPTY_STRING_ARRAY: readonly string[] = [];
+
+/** Lightweight prepared record stored directly inside prefix buckets during findDuplicates. */
+interface DuplicateCandidate {
+  readonly name: string;
+  readonly nameLower: string;
+  readonly obsList: readonly string[];
+  readonly observationSet: ReadonlySet<string>;
+  readonly tagList: readonly string[];
+  readonly tagSet: ReadonlySet<string>;
+  processed: boolean;
+}
+
 /**
  * Combine the four factor results of an entity comparison into one weighted score.
  *
@@ -86,7 +100,7 @@ export class CompressionManager {
    * @param entity - The entity to prepare
    * @returns PreparedEntity with pre-computed data including hash
    */
-  private prepareEntity(entity: Entity): PreparedEntity {
+  protected prepareEntity(entity: Entity): PreparedEntity {
     const nameLower = entity.name.toLowerCase();
     return {
       entity,
@@ -99,18 +113,60 @@ export class CompressionManager {
   }
 
   /**
-   * Prepare multiple entities for efficient similarity comparisons.
-   * Use this before batch comparison operations.
-   *
-   * @param entities - Entities to prepare
-   * @returns Map of entity name to PreparedEntity
+   * Prepare a lightweight duplicate candidate stored directly in prefix buckets.
+   * Keeps deduplicated lowercase arrays alongside Sets so inner-loop intersections
+   * use plain indexed loops without allocating Set iterators.
    */
-  private prepareEntities(entities: readonly Entity[]): Map<string, PreparedEntity> {
-    const prepared = new Map<string, PreparedEntity>();
-    for (const entity of entities) {
-      prepared.set(entity.name, this.prepareEntity(entity));
+  private prepareCandidate(entity: Entity): DuplicateCandidate {
+    const obs = entity.observations;
+    let observationSet: ReadonlySet<string>;
+    let obsList: readonly string[];
+    if (obs.length === 0) {
+      observationSet = EMPTY_STRING_SET;
+      obsList = EMPTY_STRING_ARRAY;
+    } else {
+      const set = new Set<string>();
+      const list: string[] = [];
+      for (let i = 0; i < obs.length; i++) {
+        const lower = obs[i].toLowerCase();
+        if (!set.has(lower)) {
+          set.add(lower);
+          list.push(lower);
+        }
+      }
+      observationSet = set;
+      obsList = list;
     }
-    return prepared;
+
+    const tags = entity.tags;
+    let tagSet: ReadonlySet<string>;
+    let tagList: readonly string[];
+    if (!tags || tags.length === 0) {
+      tagSet = EMPTY_STRING_SET;
+      tagList = EMPTY_STRING_ARRAY;
+    } else {
+      const set = new Set<string>();
+      const list: string[] = [];
+      for (let i = 0; i < tags.length; i++) {
+        const lower = tags[i].toLowerCase();
+        if (!set.has(lower)) {
+          set.add(lower);
+          list.push(lower);
+        }
+      }
+      tagSet = set;
+      tagList = list;
+    }
+
+    return {
+      name: entity.name,
+      nameLower: entity.name.toLowerCase(),
+      obsList,
+      observationSet,
+      tagList,
+      tagSet,
+      processed: false,
+    };
   }
 
   /**
@@ -118,8 +174,6 @@ export class CompressionManager {
    *
    * Uses configurable weights defined in SIMILARITY_WEIGHTS constant.
    * See SIMILARITY_WEIGHTS for the breakdown of scoring factors.
-   *
-   * NOTE: For batch comparisons, use prepareEntities() + calculatePreparedSimilarity() for better performance.
    *
    * @param e1 - First entity
    * @param e2 - Second entity
@@ -155,8 +209,8 @@ export class CompressionManager {
    * Efficiently calculate intersection size of two Sets without creating a new Set.
    * Iterates over the smaller set for O(min(m,n)) complexity.
    */
-  private setIntersectionSize(a: Set<string>, b: Set<string>): number {
-    // Always iterate over smaller set
+  private setIntersectionSize(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+    if (a.size === 0 || b.size === 0) return 0;
     const [smaller, larger] = a.size <= b.size ? [a, b] : [b, a];
     let count = 0;
     for (const item of smaller) {
@@ -173,7 +227,7 @@ export class CompressionManager {
    * @param p2 - Second prepared entity
    * @returns Similarity score from 0 (completely different) to 1 (identical)
    */
-  private calculatePreparedSimilarity(p1: PreparedEntity, p2: PreparedEntity): number {
+  protected calculatePreparedSimilarity(p1: PreparedEntity, p2: PreparedEntity): number {
     // Name similarity (Levenshtein-based) - use pre-computed lowercase
     const nameDistance = levenshteinDistance(p1.nameLower, p2.nameLower);
     const maxNameLength = Math.max(p1.nameLower.length, p2.nameLower.length);
@@ -200,12 +254,97 @@ export class CompressionManager {
   }
 
   /**
+   * Fast intersection size using precomputed deduplicated lists against the
+   * larger Set (avoids Set iterator allocation in the O(k²) inner loop).
+   */
+  private listSetIntersectionSize(
+    listA: readonly string[],
+    setA: ReadonlySet<string>,
+    listB: readonly string[],
+    setB: ReadonlySet<string>,
+  ): number {
+    const smaller = listA.length <= listB.length ? listA : listB;
+    const larger = listA.length <= listB.length ? setB : setA;
+    let count = 0;
+    for (let i = 0; i < smaller.length; i++) {
+      if (larger.has(smaller[i])) count++;
+    }
+    return count;
+  }
+
+  /**
+   * Test whether two same-type duplicate candidates meet `threshold`.
+   * Evaluates cheap observation/tag Jaccard first to derive an exact Levenshtein
+   * `maxDistance` cutoff, skipping edit distance altogether whenever the
+   * threshold is unreachable or already met, and bounding DP work otherwise.
+   */
+  private meetsSameTypeThreshold(
+    p1: DuplicateCandidate,
+    p2: DuplicateCandidate,
+    threshold: number
+  ): boolean {
+    const obsSize1 = p1.obsList.length;
+    const obsSize2 = p2.obsList.length;
+    let observationSimilarity = 0;
+    if (obsSize1 > 0 && obsSize2 > 0) {
+      const obsInter = this.listSetIntersectionSize(p1.obsList, p1.observationSet, p2.obsList, p2.observationSet);
+      observationSimilarity = obsInter / (obsSize1 + obsSize2 - obsInter);
+    }
+
+    const tagSize1 = p1.tagList.length;
+    const tagSize2 = p2.tagList.length;
+    const hasTags = tagSize1 > 0 || tagSize2 > 0;
+    let tagSimilarity = 0;
+    if (tagSize1 > 0 && tagSize2 > 0) {
+      const tagInter = this.listSetIntersectionSize(p1.tagList, p1.tagSet, p2.tagList, p2.tagSet);
+      tagSimilarity = tagInter / (tagSize1 + tagSize2 - tagInter);
+    }
+
+    const factors = hasTags
+      ? SIMILARITY_WEIGHTS.NAME + SIMILARITY_WEIGHTS.TYPE + SIMILARITY_WEIGHTS.OBSERVATIONS + SIMILARITY_WEIGHTS.TAGS
+      : SIMILARITY_WEIGHTS.NAME + SIMILARITY_WEIGHTS.TYPE + SIMILARITY_WEIGHTS.OBSERVATIONS;
+    const nonNameScore =
+      SIMILARITY_WEIGHTS.TYPE +
+      observationSimilarity * SIMILARITY_WEIGHTS.OBSERVATIONS +
+      (hasTags ? tagSimilarity * SIMILARITY_WEIGHTS.TAGS : 0);
+
+    const len1 = p1.nameLower.length;
+    const len2 = p2.nameLower.length;
+    const maxNameLength = len1 >= len2 ? len1 : len2;
+    if (maxNameLength === 0) return false; // 1 - 0/0 is NaN -> NaN >= threshold is false
+
+    // Upper bound check: even an identical name (nameSimilarity = 1) cannot reach threshold.
+    const requiredScore = threshold * factors;
+    if (nonNameScore + SIMILARITY_WEIGHTS.NAME + 1e-12 < requiredScore) {
+      return false;
+    }
+
+    // Lower bound check: even a completely disjoint name (nameSimilarity = 0) meets threshold.
+    if (nonNameScore >= requiredScore) {
+      return true;
+    }
+
+    // Exact maximum Levenshtein edit distance that can still reach threshold.
+    const minNameSim = (requiredScore - nonNameScore) / SIMILARITY_WEIGHTS.NAME;
+    const maxDist = Math.floor(maxNameLength * (1 - minNameSim) + 1e-9);
+    if (maxDist < 0) return false;
+    if (Math.abs(len1 - len2) > maxDist) return false;
+
+    const nameDistance = levenshteinDistance(p1.nameLower, p2.nameLower, maxDist);
+    if (nameDistance > maxDist) return false;
+
+    const nameSimilarity = 1 - nameDistance / maxNameLength;
+    return weightedEntitySimilarity(nameSimilarity, true, observationSimilarity, hasTags, tagSimilarity) >= threshold;
+  }
+
+  /**
    * Find duplicate entities in the graph based on similarity threshold.
    *
    * OPTIMIZED: Uses bucketing strategies to reduce O(n²) comparisons:
    * 1. Buckets entities by entityType (only compare same types)
    * 2. Within each type, buckets by name prefix (first 2 chars normalized)
    * 3. Only compares entities within same or adjacent buckets
+   * 4. Uses symmetric upper-triangle intra-bucket loops and bounded Levenshtein cutoffs
    *
    * Phase 9B: Supports progress tracking and cancellation via LongRunningOperationOptions.
    *
@@ -225,10 +364,13 @@ export class CompressionManager {
 
     const graph = await this.storage.loadGraph();
     // Versioning guard: skip superseded entities
-    const entities = graph.entities.filter(e => e.isLatest !== false);
+    const entities: Entity[] = [];
+    for (let i = 0; i < graph.entities.length; i++) {
+      const e = graph.entities[i];
+      if (e.isLatest !== false) entities.push(e);
+    }
 
     const duplicateGroups: string[][] = [];
-    const processed = new Set<string>();
 
     // Setup progress reporter
     const reportProgress = createProgressReporter(options?.onProgress);
@@ -236,84 +378,91 @@ export class CompressionManager {
     let processedCount = 0;
     reportProgress?.(createProgress(0, totalEntities, 'findDuplicates'));
 
-    // OPTIMIZATION: Pre-prepare all entities once before comparisons
-    const preparedEntities = this.prepareEntities(entities);
-
     // Step 1: Bucket entities by type (reduces comparisons drastically)
     const typeMap = new Map<string, Entity[]>();
-    for (const entity of entities) {
+    for (let i = 0; i < entities.length; i++) {
+      const entity = entities[i];
       const normalizedType = entity.entityType.toLowerCase();
-      if (!typeMap.has(normalizedType)) {
-        typeMap.set(normalizedType, []);
+      const bucket = typeMap.get(normalizedType);
+      if (bucket !== undefined) {
+        bucket.push(entity);
+      } else {
+        typeMap.set(normalizedType, [entity]);
       }
-      typeMap.get(normalizedType)!.push(entity);
     }
 
-    // Step 2: For each type bucket, sub-bucket by name prefix
-    for (const entities of typeMap.values()) {
+    // Step 2: For each type bucket, sub-bucket prepared candidates by name prefix
+    for (const typeEntities of typeMap.values()) {
       // Check for cancellation between type buckets
       checkCancellation(options?.signal, 'findDuplicates');
 
-      // Skip single-entity types (no duplicates possible)
-      if (entities.length < 2) {
-        processedCount += entities.length;
+      // Skip single-entity types (no duplicates possible; skip prepare work too)
+      if (typeEntities.length < 2) {
+        processedCount += typeEntities.length;
         reportProgress?.(createProgress(processedCount, totalEntities, 'findDuplicates'));
         continue;
       }
 
-      // Create name prefix buckets (first 2 chars, normalized)
-      const prefixMap = new Map<string, Entity[]>();
-      for (const entity of entities) {
-        const prefix = entity.name.toLowerCase().slice(0, 2);
-        if (!prefixMap.has(prefix)) {
-          prefixMap.set(prefix, []);
+      // Create name prefix buckets (first 2 chars, normalized) holding prepared candidates directly
+      const prefixMap = new Map<string, DuplicateCandidate[]>();
+      for (let i = 0; i < typeEntities.length; i++) {
+        const candidate = this.prepareCandidate(typeEntities[i]);
+        const prefix = candidate.nameLower.slice(0, 2);
+        const bucket = prefixMap.get(prefix);
+        if (bucket !== undefined) {
+          bucket.push(candidate);
+        } else {
+          prefixMap.set(prefix, [candidate]);
         }
-        prefixMap.get(prefix)!.push(entity);
       }
 
-      // Step 3: Compare only within buckets (or adjacent buckets for fuzzy matching)
+      // Step 3: Compare only within buckets (upper-triangle) and adjacent next bucket
       const prefixKeys = Array.from(prefixMap.keys()).sort();
 
       for (let bucketIdx = 0; bucketIdx < prefixKeys.length; bucketIdx++) {
         // Check for cancellation between prefix buckets
         checkCancellation(options?.signal, 'findDuplicates');
 
-        const currentPrefix = prefixKeys[bucketIdx];
-        const currentBucket = prefixMap.get(currentPrefix)!;
+        const currentBucket = prefixMap.get(prefixKeys[bucketIdx])!;
+        const nextBucket = bucketIdx + 1 < prefixKeys.length
+          ? prefixMap.get(prefixKeys[bucketIdx + 1])!
+          : undefined;
+        const currLen = currentBucket.length;
 
-        // Collect entities to compare: current bucket + adjacent buckets
-        const candidateEntities: Entity[] = [...currentBucket];
+        for (let i = 0; i < currLen; i++) {
+          const p1 = currentBucket[i];
+          if (p1.processed) continue;
 
-        // Add next bucket if exists (handles fuzzy prefix matching)
-        if (bucketIdx + 1 < prefixKeys.length) {
-          candidateEntities.push(...prefixMap.get(prefixKeys[bucketIdx + 1])!);
-        }
+          let group: string[] | null = null;
 
-        // Compare entities within candidate pool
-        for (let i = 0; i < currentBucket.length; i++) {
-          const entity1 = currentBucket[i];
-          if (processed.has(entity1.name)) continue;
-
-          // OPTIMIZATION: Use prepared entity for comparison
-          const prepared1 = preparedEntities.get(entity1.name)!;
-          const group: string[] = [entity1.name];
-
-          for (let j = 0; j < candidateEntities.length; j++) {
-            const entity2 = candidateEntities[j];
-            if (entity1.name === entity2.name || processed.has(entity2.name)) continue;
-
-            // OPTIMIZATION: Use prepared entity and optimized similarity
-            const prepared2 = preparedEntities.get(entity2.name)!;
-            const similarity = this.calculatePreparedSimilarity(prepared1, prepared2);
-            if (similarity >= threshold) {
-              group.push(entity2.name);
-              processed.add(entity2.name);
+          // Symmetric intra-bucket scan: pairs (j, i) with j < i were already tested.
+          for (let j = i + 1; j < currLen; j++) {
+            const p2 = currentBucket[j];
+            if (p2.processed || p1.name === p2.name) continue;
+            if (this.meetsSameTypeThreshold(p1, p2, threshold)) {
+              if (group === null) group = [p1.name];
+              group.push(p2.name);
+              p2.processed = true;
             }
           }
 
-          if (group.length > 1) {
+          // Adjacent next-bucket scan (fuzzy prefix boundary)
+          if (nextBucket !== undefined) {
+            const nextLen = nextBucket.length;
+            for (let j = 0; j < nextLen; j++) {
+              const p2 = nextBucket[j];
+              if (p2.processed || p1.name === p2.name) continue;
+              if (this.meetsSameTypeThreshold(p1, p2, threshold)) {
+                if (group === null) group = [p1.name];
+                group.push(p2.name);
+                p2.processed = true;
+              }
+            }
+          }
+
+          if (group !== null) {
             duplicateGroups.push(group);
-            processed.add(entity1.name);
+            p1.processed = true;
           }
 
           processedCount++;
