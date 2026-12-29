@@ -454,4 +454,64 @@ describe('BasicSearch', () => {
     expect(names).toContain('brew');
     expect(names).not.toContain('brew-v2');
   });
+
+  describe('read-path fast path and immutability guarantees', () => {
+    it('searchNodes avoids full-graph loadGraph deep-copy once storage is loaded', async () => {
+      await storage.ensureLoaded();
+      const loadSpy = vi.spyOn(storage, 'loadGraph');
+
+      const result = await basicSearch.searchNodes('Alice');
+      expect(result.entities.map(e => e.name)).toEqual(['Alice']);
+      expect(loadSpy).not.toHaveBeenCalled();
+    });
+
+    it('searchNodes with enableCache=false returns frozen copies outside production', async () => {
+      const prevNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'development';
+      onTestFinished(() => {
+        if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = prevNodeEnv;
+      });
+      const uncached = new BasicSearch(storage, false);
+      const result = await uncached.searchNodes('Alice');
+      expect(result.entities).toHaveLength(1);
+      expect(Object.isFrozen(result.entities[0])).toBe(true);
+      expect(Object.isFrozen(result.entities[0].observations)).toBe(true);
+      expect(Object.isFrozen(storage.getEntityByName('Alice'))).toBe(false);
+    });
+
+    it('openNodes deduplicates names, avoids loadGraph, and returns frozen copies outside production', async () => {
+      const prevNodeEnv = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'development';
+      onTestFinished(() => {
+        if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = prevNodeEnv;
+      });
+      await storage.ensureLoaded();
+      const loadSpy = vi.spyOn(storage, 'loadGraph');
+
+      const result = await basicSearch.openNodes(['Alice', 'Alice', 'Bob', 'Missing']);
+      expect(result.entities.map(e => e.name)).toEqual(['Alice', 'Bob']);
+      expect(result.relations.some(r => r.from === 'Alice' && r.to === 'Bob')).toBe(true);
+      expect(loadSpy).not.toHaveBeenCalled();
+      expect(Object.isFrozen(result.entities[0])).toBe(true);
+      expect(Object.isFrozen(storage.getEntityByName('Alice'))).toBe(false);
+    });
+
+    it('searchNodes paginates accurately with offset and limit', async () => {
+      const all = await basicSearch.searchNodes('person');
+      expect(all.entities.map(e => e.name)).toEqual(['Alice', 'Bob', 'Charlie']);
+
+      const page1 = await basicSearch.searchNodes('person', undefined, undefined, undefined, 0, 2);
+      expect(page1.entities.map(e => e.name)).toEqual(['Alice', 'Bob']);
+
+      const page2 = await basicSearch.searchNodes('person', undefined, undefined, undefined, 1, 2);
+      expect(page2.entities.map(e => e.name)).toEqual(['Bob', 'Charlie']);
+    });
+
+    it('searchByDateRange rejects valid dated entities when a date bound is invalid', async () => {
+      const result = await basicSearch.searchByDateRange('not-a-date');
+      expect(result.entities).toHaveLength(0);
+    });
+  });
 });

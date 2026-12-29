@@ -6,11 +6,11 @@
  * @module search/BasicSearch
  */
 
-import { deepCopyPlain } from '../utils/graphCopy.js';
-import type { KnowledgeGraph } from '../types/index.js';
+import { borrowGraphView, deepCopyPlain } from '../utils/graphCopy.js';
+import type { Entity, KnowledgeGraph } from '../types/index.js';
 import type { GraphStorage } from '../core/GraphStorage.js';
 import type { CachePressureCoordinator } from '../utils/CachePressureCoordinator.js';
-import { isWithinDateRange, SEARCH_LIMITS, searchCaches } from '../utils/index.js';
+import { SEARCH_LIMITS, searchCaches } from '../utils/index.js';
 import { getCacheOwnerId } from '../utils/searchCache.js';
 import { SearchFilterChain, type SearchFilters } from './SearchFilterChain.js';
 import { collectInducedRelations, inducedSubgraph } from './inducedSubgraph.js';
@@ -27,6 +27,56 @@ export class BasicSearch {
       currentEntries: () => searchCaches.basic.currentEntries(),
       evictTo: (target) => searchCaches.basic.evictTo(target),
     });
+  }
+
+  /**
+   * Access the loaded entity list without triggering a full-graph deep-copy
+   * and freeze on real storage backends, while falling back to `loadGraph()`
+   * for minimal storage doubles that do not expose `ensureLoaded`/`cachedGraph`.
+   */
+  private async readEntities(): Promise<{ entities: readonly Entity[]; fromLiveCache: boolean }> {
+    if (typeof this.storage.ensureLoaded === 'function') {
+      await this.storage.ensureLoaded();
+      const cached = this.storage.cachedGraph;
+      if (cached) {
+        return { entities: cached.entities, fromLiveCache: true };
+      }
+    }
+    const graph = await this.storage.loadGraph();
+    return { entities: graph.entities, fromLiveCache: false };
+  }
+
+  /**
+   * Case-insensitive substring match against entity name, type, and observations.
+   * Uses the storage lowercase cache without per-entity closure allocations.
+   */
+  private entityMatchesQuery(entity: Entity, queryLower: string): boolean {
+    const lowercased = this.storage.getLowercased(entity.name);
+    if (lowercased) {
+      if (
+        lowercased.name.includes(queryLower) ||
+        lowercased.entityType.includes(queryLower)
+      ) {
+        return true;
+      }
+      const obs = lowercased.observations;
+      for (let i = 0; i < obs.length; i++) {
+        if (obs[i].includes(queryLower)) return true;
+      }
+      return false;
+    }
+
+    if (
+      entity.name.toLowerCase().includes(queryLower) ||
+      entity.entityType.toLowerCase().includes(queryLower)
+    ) {
+      return true;
+    }
+    const obs = entity.observations;
+    for (let i = 0; i < obs.length; i++) {
+      if (obs[i].toLowerCase().includes(queryLower)) return true;
+    }
+    return false;
   }
 
   /** Search nodes by text query with optional filters and pagination. */
@@ -49,59 +99,74 @@ export class BasicSearch {
       }
     }
 
-    const graph = await this.storage.loadGraph();
+    const { entities, fromLiveCache } = await this.readEntities();
     const queryLower = query.toLowerCase();
-
-    // First filter by text match (search-specific)
-    // OPTIMIZED: Uses pre-computed lowercase cache to avoid repeated toLowerCase() calls
-    const textMatched = graph.entities.filter(e => {
-      const lowercased = this.storage.getLowercased(e.name);
-      if (lowercased) {
-        return (
-          lowercased.name.includes(queryLower) ||
-          lowercased.entityType.includes(queryLower) ||
-          lowercased.observations.some(o => o.includes(queryLower))
-        );
-      }
-      // Fallback for entities not in cache (shouldn't happen in normal use)
-      return (
-        e.name.toLowerCase().includes(queryLower) ||
-        e.entityType.toLowerCase().includes(queryLower) ||
-        e.observations.some(o => o.toLowerCase().includes(queryLower))
-      );
-    });
-
-    // Apply tag and importance filters using SearchFilterChain
-    const filters: SearchFilters = { tags, minImportance, maxImportance, projectId, entityType };
-    const versionContext = {
-      visibleSupersededNames: SearchFilterChain.publishedAncestorsOfDraftHeads(graph.entities),
-    };
-    const filteredEntities = SearchFilterChain.applyFilters(textMatched, filters, versionContext);
-
-    // Apply pagination using SearchFilterChain
     const pagination = SearchFilterChain.validatePagination(offset, limit);
-    const paginatedEntities = SearchFilterChain.paginate(filteredEntities, pagination);
+    const filters: SearchFilters = { tags, minImportance, maxImportance, projectId, entityType };
 
-    const filteredEntityNames = new Set(paginatedEntities.map(e => e.name));
-    const filteredRelations = collectInducedRelations(this.storage, filteredEntityNames);
+    const paginatedEntities = SearchFilterChain.filterAndPaginateMatching(
+      entities,
+      filters,
+      pagination,
+      queryLower.length > 0 ? (e) => this.entityMatchesQuery(e, queryLower) : undefined,
+    );
 
-    const result = { entities: paginatedEntities, relations: filteredRelations };
+    const filteredRelations = paginatedEntities.length > 0
+      ? collectInducedRelations(this.storage, new Set(paginatedEntities.map(e => e.name)))
+      : [];
 
     // Cache the result
     if (this.enableCache) {
+      const result: KnowledgeGraph = { entities: paginatedEntities, relations: filteredRelations };
       searchCaches.basic.set(cacheKey, result, this.storage);
       this.cachePressure?.evictIfOverBudget();
-      // Hand the caller a copy: the result holds live storage entities.
-      return deepCopyPlain(result);
+      // Hand the caller an independent copy so live storage entities are never exposed.
+      return paginatedEntities.length === 0
+        ? { entities: [], relations: [] }
+        : deepCopyPlain(result);
     }
 
-    return result;
+    const outputEntities = fromLiveCache
+      ? paginatedEntities.map(e => borrowGraphView(e))
+      : paginatedEntities;
+    return { entities: outputEntities, relations: filteredRelations };
   }
 
   /** Open specific nodes by name. */
   async openNodes(names: string[]): Promise<KnowledgeGraph> {
-    const graph = await this.storage.loadGraph();
+    if (names.length === 0) {
+      return { entities: [], relations: [] };
+    }
 
+    if (
+      typeof this.storage.ensureLoaded === 'function' &&
+      typeof this.storage.getEntityByName === 'function'
+    ) {
+      await this.storage.ensureLoaded();
+      const seen = new Set<string>();
+      const entities: Entity[] = [];
+      for (let i = 0; i < names.length; i++) {
+        const name = names[i];
+        if (seen.has(name)) continue;
+        seen.add(name);
+        const entity = this.storage.getEntityByName(name);
+        if (entity) {
+          entities.push(borrowGraphView(entity));
+        }
+      }
+      if (entities.length === 0) {
+        return { entities: [], relations: [] };
+      }
+      const matchedNames = entities.length === seen.size
+        ? seen
+        : new Set(entities.map(e => e.name));
+      return {
+        entities,
+        relations: collectInducedRelations(this.storage, matchedNames),
+      };
+    }
+
+    const graph = await this.storage.loadGraph();
     const requestedNames = new Set(names);
     const filteredEntities = graph.entities.filter(e => requestedNames.has(e.name));
     return inducedSubgraph(this.storage, filteredEntities);
@@ -125,44 +190,55 @@ export class BasicSearch {
       }
     }
 
-    const graph = await this.storage.loadGraph();
+    const { entities, fromLiveCache } = await this.readEntities();
+    const hasDateFilter = Boolean(startDate || endDate);
+    const startMs = startDate ? Date.parse(startDate) : undefined;
+    const endMs = endDate ? Date.parse(endDate) : undefined;
+    const invalidDateBound =
+      (startMs !== undefined && Number.isNaN(startMs)) ||
+      (endMs !== undefined && Number.isNaN(endMs));
 
-    // First filter by date range (search-specific - uses createdAt OR lastModified)
-    const dateFiltered = graph.entities.filter(e => {
-      const dateToCheck = e.createdAt || e.lastModified;
-      if (dateToCheck && !isWithinDateRange(dateToCheck, startDate, endDate)) {
-        return false;
-      }
+    const matchesDateRange = (dateToCheck: string | undefined): boolean => {
+      if (!hasDateFilter || !dateToCheck) return true;
+      if (invalidDateBound) return false;
+      const ms = Date.parse(dateToCheck);
+      if (Number.isNaN(ms)) return false;
+      if (startMs !== undefined && ms < startMs) return false;
+      if (endMs !== undefined && ms > endMs) return false;
       return true;
-    });
-
-    // Apply entity type and tag filters using SearchFilterChain
-    const filters: SearchFilters = { tags, entityType };
-    const versionContext = {
-      visibleSupersededNames: SearchFilterChain.publishedAncestorsOfDraftHeads(graph.entities),
     };
-    const filteredEntities = SearchFilterChain.applyFilters(dateFiltered, filters, versionContext);
 
-    // Apply pagination using SearchFilterChain
+    const filters: SearchFilters = { tags, entityType };
     const pagination = SearchFilterChain.validatePagination(offset, limit);
-    const paginatedEntities = SearchFilterChain.paginate(filteredEntities, pagination);
+    const paginatedEntities = SearchFilterChain.filterAndPaginateMatching(
+      entities,
+      filters,
+      pagination,
+      hasDateFilter ? (e) => matchesDateRange(e.createdAt || e.lastModified) : undefined,
+    );
 
-    const filteredEntityNames = new Set(paginatedEntities.map(e => e.name));
-    const filteredRelations = collectInducedRelations(this.storage, filteredEntityNames, (r) => {
-      const dateToCheck = r.createdAt || r.lastModified;
-      return !dateToCheck || isWithinDateRange(dateToCheck, startDate, endDate);
-    });
-
-    const result = { entities: paginatedEntities, relations: filteredRelations };
+    const filteredRelations = paginatedEntities.length > 0
+      ? collectInducedRelations(
+          this.storage,
+          new Set(paginatedEntities.map(e => e.name)),
+          hasDateFilter ? (r) => matchesDateRange(r.createdAt || r.lastModified) : undefined,
+        )
+      : [];
 
     // Cache the result
     if (this.enableCache) {
+      const result: KnowledgeGraph = { entities: paginatedEntities, relations: filteredRelations };
       searchCaches.basic.set(cacheKey, result, this.storage);
       this.cachePressure?.evictIfOverBudget();
-      // Hand the caller a copy: the result holds live storage entities.
-      return deepCopyPlain(result);
+      // Hand the caller an independent copy so live storage entities are never exposed.
+      return paginatedEntities.length === 0
+        ? { entities: [], relations: [] }
+        : deepCopyPlain(result);
     }
 
-    return result;
+    const outputEntities = fromLiveCache
+      ? paginatedEntities.map(e => borrowGraphView(e))
+      : paginatedEntities;
+    return { entities: outputEntities, relations: filteredRelations };
   }
 }
