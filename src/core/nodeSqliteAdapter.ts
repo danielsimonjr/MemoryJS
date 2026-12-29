@@ -323,11 +323,30 @@ function bindParams(plan: ParameterPlan, params: readonly unknown[]): unknown[] 
   if (params.length > plan.positional) {
     throw new RangeError('Too many parameter values were provided');
   }
-  return params.map((value) => bindValue(value));
+  // Fast path: validate positional params in place and avoid allocating a new
+  // array unless an `undefined` value must be coerced to `null`.
+  const len = params.length;
+  let copied: unknown[] | null = null;
+  for (let i = 0; i < len; i++) {
+    const value = params[i];
+    if (value === null || typeof value === 'string' || typeof value === 'number') {
+      if (copied !== null) copied[i] = value;
+      continue;
+    }
+    const bound = bindValue(value);
+    if (copied === null && bound !== value) {
+      copied = params.slice();
+    }
+    if (copied !== null) copied[i] = bound;
+  }
+  return copied ?? (params as unknown[]);
 }
 
 /** Map one bound value, translating `undefined` to NULL like better-sqlite3. */
 function bindValue(value: unknown): unknown {
+  if (value === null || typeof value === 'string' || typeof value === 'number') {
+    return value;
+  }
   if (value === undefined) return null;
   if (typeof value === 'bigint') {
     if (value > INT64_MAX || value < INT64_MIN) {
@@ -335,12 +354,7 @@ function bindValue(value: unknown): unknown {
     }
     return value;
   }
-  if (
-    value === null
-    || typeof value === 'number'
-    || typeof value === 'string'
-    || value instanceof Uint8Array
-  ) {
+  if (value instanceof Uint8Array) {
     return value;
   }
   throw new TypeError(UNBINDABLE);
@@ -360,30 +374,76 @@ function invoke(
   return Array.isArray(args) ? stmt[method](...args) : stmt[method](args);
 }
 
-/**
- * Convert one column value from `node:sqlite` to better-sqlite3's representation.
- *
- * Integers arrive as `bigint` (the statement reads bigints so a value above 2^53
- * does not throw) and become numbers; BLOBs become `Buffer`.
- */
-function column(value: unknown): unknown {
-  if (typeof value === 'bigint') return Number(value);
-  if (value instanceof Uint8Array) {
-    return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
-  }
-  return value;
-}
-
 /** Convert a row object into a plain object, preserving column order. */
 function row<T>(value: unknown): T | undefined {
   if (value === null || value === undefined) return undefined;
   if (!isPlainObject(value)) return value as T;
   const source = value as Record<string, unknown>;
+  const keys = Object.keys(source);
+  if (Object.getPrototypeOf(source) === null) {
+    Object.setPrototypeOf(source, Object.prototype);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i]!;
+      const v = source[key];
+      if (typeof v === 'bigint') {
+        source[key] = Number(v);
+      } else if (v !== null && typeof v === 'object' && v instanceof Uint8Array) {
+        source[key] = Buffer.from(v.buffer, v.byteOffset, v.byteLength);
+      }
+    }
+    return source as T;
+  }
   const out: Record<string, unknown> = {};
-  for (const key of Object.keys(source)) {
-    out[key] = column(source[key]);
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]!;
+    const v = source[key];
+    if (typeof v === 'bigint') {
+      out[key] = Number(v);
+    } else if (v !== null && typeof v === 'object' && v instanceof Uint8Array) {
+      out[key] = Buffer.from(v.buffer, v.byteOffset, v.byteLength);
+    } else {
+      out[key] = v;
+    }
   }
   return out as T;
+}
+
+/**
+ * Normalize all rows returned by `stmt.all()` in place when they are fresh
+ * null-prototype objects from `node:sqlite`, computing column keys once for
+ * the entire batch instead of once per row.
+ */
+function normalizeRows(rawRows: unknown[]): unknown[] {
+  const len = rawRows.length;
+  if (len === 0) return rawRows;
+  const first = rawRows[0];
+  if (first !== null && typeof first === 'object' && Object.getPrototypeOf(first) === null) {
+    const keys = Object.keys(first as Record<string, unknown>);
+    const kLen = keys.length;
+    for (let i = 0; i < len; i++) {
+      const src = rawRows[i] as Record<string, unknown>;
+      if (src !== null && typeof src === 'object' && Object.getPrototypeOf(src) === null) {
+        Object.setPrototypeOf(src, Object.prototype);
+        for (let j = 0; j < kLen; j++) {
+          const key = keys[j]!;
+          const v = src[key];
+          if (typeof v === 'bigint') {
+            src[key] = Number(v);
+          } else if (v !== null && typeof v === 'object' && v instanceof Uint8Array) {
+            src[key] = Buffer.from(v.buffer, v.byteOffset, v.byteLength);
+          }
+        }
+      } else {
+        rawRows[i] = row<unknown>(src);
+      }
+    }
+    return rawRows;
+  }
+  const out = new Array<unknown>(len);
+  for (let i = 0; i < len; i++) {
+    out[i] = row<unknown>(rawRows[i]);
+  }
+  return out;
 }
 
 /** Minimal shape of the `node:sqlite` module this adapter needs. */
@@ -539,7 +599,7 @@ export function createNodeSqliteDatabaseCtor(): new (
           if (!returnsData) throw new TypeError(NO_RETURN_DATA);
           const args = bindParams(plan, params);
           try {
-            return (invoke(stmt, 'all', args) as unknown[]).map((value) => row<unknown>(value));
+            return normalizeRows(invoke(stmt, 'all', args) as unknown[]);
           } catch (error) {
             throw normalizeError(error);
           }
