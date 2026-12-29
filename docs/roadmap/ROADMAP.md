@@ -1,10 +1,10 @@
 # MemoryJS Roadmap
 
-**Last refreshed**: 2026-12-09 (v5.3.0; perf & scale baseline v1.15.0 via PR #34). Memorilla research note added 2026-10-18 — [MEMORILLA_LATENT_MEMORY_PLAN.md](./MEMORILLA_LATENT_MEMORY_PLAN.md). EMMA research track added 2026-10-29 (M1–M3 shipped v4.4.0) in the section below. EmbodiEvo research track added 2026-12-05, Hatchery research track added 2026-12-06, in the sections below.
+**Last refreshed**: 2026-12-28 (v6.2.0 docs sweep; archived completed plans live under [`docs/archive/`](../archive/README.md)).
 
 Forward-looking work tracker. **Shipped features are not listed here** — see [CHANGELOG.md](../../CHANGELOG.md) for the per-version history and [`docs/planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md`](../planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md) for the per-phase task ledger of completed work.
 
-> **Where the codebase is now (v5.3.0)**
+> **Where the codebase is now** (2026-12-09 snapshot; current version 6.2.0)
 >
 > - 427 `src/` TypeScript files / ~140k LOC / 13,337 passing tests (596 test files; `SKIP_BENCHMARKS=true`) / 11 modules
 > - Phases 1–3, 3B (3B.1–3B.8), 3C, 3D, η-series, δ, β, Phase 2 memory-types sprints 4–8, and Phase 3 memory-types expansion all shipped (see [CHANGELOG.md](../../CHANGELOG.md))
@@ -51,7 +51,7 @@ Forward-looking work tracker. **Shipped features are not listed here** — see [
 ### Priority 2 — within 1–2 sprints
 
 #### 6. ~~Tool Affordance Memory (Phase 2 Sprint 7 — new memory type)~~ — ✅ shipped (v2.0.x)
-- Closed via four workflow turns per [`TOOL_AFFORDANCE_PLAN.md`](./TOOL_AFFORDANCE_PLAN.md): Tool A `ToolAffordanceManager` + `'tool_affordance'` memory type, Tool B `ToolCallObserver` producer pipeline, Tool C `MCPToolObserverAdapter` protocol shim, Tool D CLI + docs close
+- Closed via four workflow turns per [`docs/archive/roadmap/TOOL_AFFORDANCE_PLAN.md`](../archive/roadmap/TOOL_AFFORDANCE_PLAN.md) (archived): Tool A `ToolAffordanceManager` + `'tool_affordance'` memory type, Tool B `ToolCallObserver` producer pipeline, Tool C `MCPToolObserverAdapter` protocol shim, Tool D CLI + docs close
 - Scope expansion: MemoryJS now tracks tool-call outcomes via `ctx.toolCallObserver` in addition to entity-layer memories. Documented on the Phase 2 Q4 resolution
 - Manager surface: `recordOutcome` / `rollingStats` / `suggestTool` / `get` / `list` / `remove`. Observer: `observeStart` / `observeComplete` / `observeError` / `observePartial` / `cancel`. MCP shim: `wrapToolCall(envelope, handler)`. CLI: `memory tool-affordance list|show|stats|suggest`
 
@@ -68,10 +68,9 @@ Forward-looking work tracker. **Shipped features are not listed here** — see [
 - Concrete external drivers still pending: **pgvector**, **Pinecone**, **Weaviate**
 - Effort: high (each driver is its own integration project + auth + rate-limiting story)
 
-#### 9. PostgreSQL backend (MEM-05)
-- Multi-user / multi-tenant deployment with row-level tenant isolation
-- `IDatabaseAdapter` interface shipped; concrete `PostgreSQLBackend` not started
-- Effort: high (PostgreSQL ↔ FTS / pg_trgm parity work)
+#### 9. ~~PostgreSQL backend (MEM-05)~~ — ✅ shipped
+- ~~Multi-user / multi-tenant deployment with row-level tenant isolation~~ (done: `PostgreSQLStorage` shipped v2.6.0, `src/core/PostgreSQLStorage.ts` with tsvector FTS; connection strings in `ManagerContext` v6.2.0, #390; real-database tests under `bun run test:postgres` and the CI `postgres (18)` job)
+- Concrete vector-DB drivers (MEM-06) remain the open backend item — see item 8.
 
 #### 10. ~~Spell correction layer~~ — ✅ shipped (v2.0.x)
 - Closed via `src/search/SpellChecker.ts` — two-stage bigram-Jaccard pre-filter + Levenshtein re-rank, vocabulary auto-built from entity names + tag values, exposed via `ctx.spellChecker`
@@ -90,7 +89,7 @@ Forward-looking work tracker. **Shipped features are not listed here** — see [
 ### Priority 3 — within the next quarter
 
 #### ~~Phase 3 memory-types expansion (Decision Rationale + Project Context + `do_not_remember`)~~ — ✅ shipped (v2.0.x)
-- All three types from the Phase 2 backlog's P3/P4 section shipped via 9 workflow turns (3 per type) per [`MEMORY_TYPES_EXPANSION_PHASE_3.md`](./MEMORY_TYPES_EXPANSION_PHASE_3.md)
+- All three types from the Phase 2 backlog's P3/P4 section shipped via 9 workflow turns (3 per type) per [`docs/archive/roadmap/MEMORY_TYPES_EXPANSION_PHASE_3.md`](../archive/roadmap/MEMORY_TYPES_EXPANSION_PHASE_3.md) (archived)
 - `do_not_remember`: storage-backed `ExclusionManager` (substring-mode v1; regex deferred) + write-block in `MemoryEngine.addTurn` (returns `{blocked, blockedByRuleId}`) + throw in `WorkingMemoryManager.createWorkingMemory` (`MemoryWriteBlockedError`). CLI: `memory exclude`
 - Decision Rationale: storage-backed `DecisionManager` with discriminated lifecycle (proposed → accepted | rejected; accepted → superseded) + ADR markdown dual-write (`exportAsAdrMarkdown` / static `parseAdrMarkdown`). CLI: `memory decision`
 - Project Context: storage-backed `ProjectContextManager` (one record per `projectId`; facts/conventions/commands/glossary) + `ContextWindowManager.wakeUp` integration (`WakeUpResult.projectContext` field). CLI: `memory project-context`
@@ -241,7 +240,7 @@ Forward-looking work tracker. **Shipped features are not listed here** — see [
 
 ### Research track — Memorilla (2026-10-18), audited against `src/`
 
-> Full audit and acceptance criteria: [`MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md) §3–§4.
+> Full audit and acceptance criteria: [`docs/archive/roadmap/MEMORILLA_LATENT_MEMORY_PLAN.md`](../archive/roadmap/MEMORILLA_LATENT_MEMORY_PLAN.md) §3–§4.
 > Planning only. Paper numbers are the authors' Qwen results, not targets.
 
 > Source: Fallahpour et al., *Memorilla: Latent Semantic Memory for LLMs*, arXiv:2610.21375 (15 Oct 2026).
@@ -519,30 +518,33 @@ Suggested order: **H1 → H2 → H3**. No new log store, no general SQL over the
 
 | Track | Outstanding items |
 |-------|-------------------|
-| **Agent memory** (Phase 3B finish + Phase 2 expansions) | _(none outstanding — Tool Affordance Memory shipped v2.0.x per [`TOOL_AFFORDANCE_PLAN.md`](./TOOL_AFFORDANCE_PLAN.md); merge/strip observation-dedup actions deferred as design follow-ups)_ |
+| **Agent memory** (Phase 3B finish + Phase 2 expansions) | _(none outstanding — Tool Affordance Memory shipped v2.0.x per [`docs/archive/roadmap/TOOL_AFFORDANCE_PLAN.md`](../archive/roadmap/TOOL_AFFORDANCE_PLAN.md); merge/strip observation-dedup actions deferred as design follow-ups)_ |
 | **Dedup** | _(none outstanding — entity-level observation dedup shipped v2.0.x; merge/strip actions deferred as design follow-ups)_ |
-| **Backends** | MEM-05 PostgreSQL, MEM-06 concrete vector DBs |
+| **Backends** | MEM-06 concrete vector DBs (MEM-05 PostgreSQL **shipped v2.6.0** — `PostgreSQLStorage`) |
 | **Search** | Query DSL frontend (spell correction shipped v2.0.x — `src/search/SpellChecker.ts`) |
 | **Integration** | Elasticsearch, REST API polish, framework adapters, GraphQL |
 | **Enterprise** | Distributed coordinator, cloud-native artefacts, GDPR tooling, encryption layer |
 | **Long horizon** | GPU, GraphSAGE, KG completion, real-time WS transport, affective tagging (deferred P3) |
-| **Latent memory (Memorilla)** | _(E1–E5 shipped v4.4.0; E3 is library-only — `src/` does not call `setSummarizer()`.)_ Soft tokens and GRPO dropped. See [`MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md). |
+| **Latent memory (Memorilla)** | _(E1–E5 shipped v4.4.0; E3 is library-only — `src/` does not call `setSummarizer()`.)_ Soft tokens and GRPO dropped. See [`docs/archive/roadmap/MEMORILLA_LATENT_MEMORY_PLAN.md`](../archive/roadmap/MEMORILLA_LATENT_MEMORY_PLAN.md). |
 | **Failure-edit loop (EMMA)** | _(M1–M3 shipped v4.4.0 — see EMMA research track above.)_ |
 | **Experience composition (EmbodiEvo)** | EE4 use log (adopt/reject plus downstream outcome; adoption is not success); EE1 CEG view (states as nodes, experiences as edges) over `ProceduralGraph`; EE2 state-to-state path composition; EE3 usage-feedback and consistency review inside `ProceduralGraphEvolution`. Path finding, procedural-graph evolution, experience extraction, world snapshots, and existing feedback writers are already present and are not re-proposed. See the EmbodiEvo research track above. |
 | **Raw-log search (Hatchery)** | H1 agent-callable FTS5 and read-only SQL over `InteractionLog` (plus `range` / `describe` on the existing Recursa log tools); H2 L1 pointers from snippets, queries, and summaries back to `e<n>`; H3 L0 materialised views sized by access frequency. The append-only log, graph FTS5, index tiers, and write-time consolidators already exist and are not re-proposed. Complements EE1–EE4: L2 stays lossless, derived experiences and EE4 use records cite it. See the Hatchery research track above. |
 | **Out of scope** | Clawvault (sibling repo), sensory buffer (covered by ingest pipeline), Memorilla soft-token injection and in-core GRPO, EmbodiEvo robotics runtime / VLA policies / EB-Habitat–style benchmarks |
 
-**Genuinely active P1/P2 items: 4** (MEM-06 external vector drivers, MEM-05 PostgreSQL, query DSL frontend, REST API polish remainder). Everything else is gated, strategic, or long-horizon.
+**Genuinely active P1/P2 items: 3** (MEM-06 external vector drivers, query DSL frontend, REST API polish remainder). Everything else is gated, strategic, or long-horizon.
 
 ---
 
 ## Dependency Strategy
 
-### Current dependencies (minimal)
-- `better-sqlite3` — SQLite backend (optional peer at runtime; scheduled for a `node:sqlite` major)
-- `zod` — runtime validation
+### Current dependencies (zero runtime dependencies)
+The `dependencies` block of `package.json` is empty. `node:sqlite` (Node ≥ 22.16.0) is the SQLite backend, so there is no native addon to rebuild. Peer dependencies (`@huggingface/transformers`, `pg`, `yaml`) stay optional at runtime:
 
-Worker pooling (`src/utils/threadPool.ts`), concurrency control (`src/utils/RunExclusiveMutex.ts`), natural-language temporal parsing (`src/search/enDate/`), CLI argument parsing (`src/cli/parseArgs.ts`), table rendering (`src/cli/plainTable.ts`), and color output (`src/cli/ansi.ts`) are in-repo.
+- `@huggingface/transformers` — local embedding provider (optional peer)
+- `pg` — `PostgreSQLStorage` (optional peer)
+- `yaml` — optional peer
+
+In-repo replacements from the dependency-reduction track (PRs #290–#320): CLI argument parsing (`src/cli/parseArgs.ts`), Zod-subset schemas (`src/utils/schema.ts`), the English date parser (`src/search/enDate/`), table rendering (`src/cli/plainTable.ts`), color output (`src/cli/ansi.ts`), worker pool on `node:worker_threads` (`src/utils/threadPool.ts`), `RunExclusiveMutex` (`src/utils/RunExclusiveMutex.ts`), and the task scheduler.
 
 ### Adding new dependencies
 
@@ -614,7 +616,7 @@ Items reaching P1/P2 must have:
   - Sourced the Phase 3B design (3B.1–3B.7 all now shipped; 3B.8 remains)
 - **Fallahpour, A., Idehpour, P., Kothapalli, V., Mounier, N., Wu, S., Pardis, S., and Leskovec, J. (2026).** ["Memorilla: Latent Semantic Memory for LLMs."](https://arxiv.org/abs/2610.21375) arXiv:2610.21375. HTML: <https://arxiv.org/html/2610.21375>. Site: <https://memory.stanford.edu/>.
   - Write-once embeddings and a K = 16 soft-token readout for a frozen LLM
-  - Audited in [`MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md). E1–E5 shipped v4.4.0 (SQLite `embeddings` wiring, `ContextPackage` compression fields, hybrid-ranked retrieval, summarizer API, question-type profiles, repeat-turn count). Soft-token injection is dropped.
+  - Audited in [`docs/archive/roadmap/MEMORILLA_LATENT_MEMORY_PLAN.md`](../archive/roadmap/MEMORILLA_LATENT_MEMORY_PLAN.md). E1–E5 shipped v4.4.0 (SQLite `embeddings` wiring, `ContextPackage` compression fields, hybrid-ranked retrieval, summarizer API, question-type profiles, repeat-turn count). Soft-token injection is dropped.
 - **Niu, R., Liu, K., Yu, R., and Klinkner, K. (2026).** ["EMMA: Structured Episodic Memory for Multi-Agent Workflow Synthesis."](https://arxiv.org/abs/2610.35966) arXiv:2610.35966.
   - A reflector assigns each diagnosed failure to the scope that owns the correction and proposes one guarded edit inside that scope.
   - Audited in the EMMA research track above. M1–M3 shipped v4.4.0 (`blamedComponent`, `applyGuardedEdit` / `causedByFailureId`, `noteHelped` / `retire` / `getLatestPublished`, draft-head search filters).
@@ -630,8 +632,8 @@ Items reaching P1/P2 must have:
 - [CHANGELOG.md](../../CHANGELOG.md) — per-version history of shipped features
 - [`docs/planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md`](../planning/FUTURE_FEATURES_IMPLEMENTATION_PLAN.md) — per-phase task ledger for the perf & scale track
 - [`docs/roadmap/future_features.md`](./future_features.md) — companion roadmap with the §1–§15 narrative framing
-- [`docs/roadmap/MEMORY_TYPES_EXPANSION.md`](./MEMORY_TYPES_EXPANSION.md) — Phase 1 design (prospective memory, ✅ shipped)
-- [`docs/roadmap/MEMORY_TYPES_EXPANSION_PHASE_2.md`](./MEMORY_TYPES_EXPANSION_PHASE_2.md) — Phase 2 planning (catalog-driven candidate set: failure-memory hardening / plan / trust hierarchy / tool affordance / reflection)
+- [`docs/archive/roadmap/MEMORY_TYPES_EXPANSION.md`](../archive/roadmap/MEMORY_TYPES_EXPANSION.md) (archived) — Phase 1 design (prospective memory, ✅ shipped)
+- [`docs/archive/roadmap/MEMORY_TYPES_EXPANSION_PHASE_2.md`](../archive/roadmap/MEMORY_TYPES_EXPANSION_PHASE_2.md) (archived) — Phase 2 planning (catalog-driven candidate set: failure-memory hardening / plan / trust hierarchy / tool affordance / reflection)
 - [`docs/architecture/DEPENDENCY_GRAPH.md`](../architecture/DEPENDENCY_GRAPH.md) — auto-generated dependency map; source of truth for what exists in `src/`
 - [`docs/roadmap/GAP_ANALYSIS_VS_MEMPALACE.md`](./GAP_ANALYSIS_VS_MEMPALACE.md), [`GAP_ANALYSIS_VS_SUPERMEMORY.md`](./GAP_ANALYSIS_VS_SUPERMEMORY.md) — comparative analysis against adjacent projects
-- [`docs/roadmap/MEMORILLA_LATENT_MEMORY_PLAN.md`](./MEMORILLA_LATENT_MEMORY_PLAN.md) — Memorilla (arXiv:2610.21375) summary, codebase audit, and enhancements E1–E3
+- [`docs/archive/roadmap/MEMORILLA_LATENT_MEMORY_PLAN.md`](../archive/roadmap/MEMORILLA_LATENT_MEMORY_PLAN.md) (archived) — Memorilla (arXiv:2610.21375) summary, codebase audit, and enhancements E1–E3
