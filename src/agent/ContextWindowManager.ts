@@ -1670,6 +1670,9 @@ export class ContextWindowManager {
     '.javascript': '.js',
   };
 
+  private static readonly COMMON_PATTERN_ENTRIES: ReadonlyArray<readonly [string, string]> =
+    Object.entries(ContextWindowManager.COMMON_PATTERNS);
+
   /**
    * Compress text for token-efficient context loading.
    * Finds repeated substrings, replaces with paragraph-sign codes, generates a legend.
@@ -1714,10 +1717,12 @@ export class ContextWindowManager {
     }
 
     // Prepend legend if any abbreviations were made
-    if (Object.keys(legend).length > 0) {
+    const legendEntries = Object.entries(legend);
+    const hasLegend = legendEntries.length > 0;
+    if (hasLegend) {
       const legendStr =
         '=== Legend ===\n' +
-        Object.entries(legend)
+        legendEntries
           .map(([a, f]) => `${a} = ${f}`)
           .join('\n') +
         '\n=============\n\n';
@@ -1725,7 +1730,6 @@ export class ContextWindowManager {
     }
 
     const originalTokens = this.estimateStringTokens(text);
-    const hasLegend = Object.keys(legend).length > 0;
     const compressedTokens = hasLegend
       ? this.estimateStringTokens(compressed)
       : originalTokens;
@@ -1791,49 +1795,175 @@ export class ContextWindowManager {
     minOccurrences: number,
     maxSubstrings: number = 36
   ): Array<{ substring: string; count: number; savings: number }> {
+    const len = text.length;
     // Early return for text that can't possibly have repeated substrings
-    if (text.length < minLength * 2) return [];
+    if (len < minLength * 2) return [];
 
-    const substringCounts = new Map<string, number>();
-    const MAX_MAP_SIZE = 10000;
-
-    // Split text into tokens at natural break points
-    const tokens = text.split(/(\s+|[{}()[\]<>:;,."'`|=])/);
-
-    // Build n-grams of consecutive tokens
-    outer: for (let n = 1; n <= 6; n++) {
-      for (let i = 0; i <= tokens.length - n; i++) {
-        const ngram = tokens.slice(i, i + n).join('');
-
-        if (ngram.length < minLength || ngram.length > 50) continue;
-        if (/^\s*$/.test(ngram)) continue;
-        if ((ngram.match(/\s/g) || []).length > ngram.length * 0.5) continue;
-
-        const opens = (ngram.match(/[{([<]/g) || []).length;
-        const closes = (ngram.match(/[})\]>]/g) || []).length;
-        if (opens !== closes) continue;
-
-        substringCounts.set(ngram, (substringCounts.get(ngram) || 0) + 1);
-        if (substringCounts.size >= MAX_MAP_SIZE) break outer;
+    // 4-char counting filter (lossless: zero false negatives). Any substring
+    // of length >= 4 occurring >= minOccurrences times must have both its
+    // 4-char prefix and 4-char suffix occur >= minOccurrences times.
+    const useGram4 = minLength >= 4 && len >= 4;
+    let gram4: Uint32Array | null = null;
+    let gram4Hash: Uint16Array | null = null;
+    if (useGram4) {
+      gram4 = new Uint32Array(GRAM4_BUCKETS);
+      gram4Hash = new Uint16Array(len);
+      let c0 = text.charCodeAt(0);
+      let c1 = text.charCodeAt(1);
+      let c2 = text.charCodeAt(2);
+      const limit = len - 3;
+      for (let i = 0; i < limit; i++) {
+        const c3 = text.charCodeAt(i + 3);
+        const h = (((((c0 * 31 + c1) | 0) * 31 + c2) | 0) * 31 + c3) & GRAM4_MASK;
+        gram4Hash[i] = h;
+        gram4[h]++;
+        c0 = c1;
+        c1 = c2;
+        c2 = c3;
       }
     }
 
-    // Also find common path patterns
+    // Single linear pass to record token boundaries and O(1) prefix sums for
+    // whitespace and bracket counts (replaces regex split + per-ngram regexes).
+    const tokEnds = new Int32Array(len + 1);
+    const prefixWs = new Int32Array(len + 1);
+    const prefixOpen = new Int32Array(len + 1);
+    const prefixClose = new Int32Array(len + 1);
+
+    let tokCount = 0;
+    let wsAcc = 0;
+    let openAcc = 0;
+    let closeAcc = 0;
+    let pos = 0;
+    while (pos < len) {
+      const cls = classifyCompressionChar(text, pos);
+      if (cls === CHAR_WS) {
+        let runEnd = pos + 1;
+        while (runEnd < len && classifyCompressionChar(text, runEnd) === CHAR_WS) {
+          runEnd++;
+        }
+        wsAcc += runEnd - pos;
+        pos = runEnd;
+      } else if (cls === CHAR_DELIM) {
+        pos++;
+      } else if (cls === CHAR_OPEN) {
+        openAcc++;
+        pos++;
+      } else if (cls === CHAR_CLOSE) {
+        closeAcc++;
+        pos++;
+      } else {
+        let runEnd = pos + 1;
+        while (runEnd < len && classifyCompressionChar(text, runEnd) === CHAR_WORD) {
+          runEnd++;
+        }
+        pos = runEnd;
+      }
+      tokCount++;
+      tokEnds[tokCount] = pos;
+      prefixWs[tokCount] = wsAcc;
+      prefixOpen[tokCount] = openAcc;
+      prefixClose[tokCount] = closeAcc;
+    }
+
+    // Track exact non-overlapping occurrence counts directly during n-gram
+    // scanning: since all tokens are non-empty maximal runs / single delimiters,
+    // any identical substring always spans the exact same token count `n` and
+    // is visited in strictly increasing `start` order. Map each unique string
+    // once to a dense ID so repeat hits avoid Map.set() re-hashing.
+    const MAX_MAP_SIZE = 10000;
+    const candidateId = new Map<string, number>();
+    const candStrings: string[] = [];
+    const candCounts = new Int32Array(MAX_MAP_SIZE);
+    const candLastEnd = new Int32Array(MAX_MAP_SIZE);
+    let candLen = 0;
+    let hitCap = false;
+
+    // Build n-grams of 1..6 consecutive tokens, rejecting invalid or
+    // impossible-to-repeat windows in O(1) before slicing any string.
+    outer: for (let n = 1; n <= 6; n++) {
+      const iLimit = tokCount - n;
+      for (let i = 0; i <= iLimit; i++) {
+        const start = tokEnds[i];
+        const end = tokEnds[i + n];
+        const subLen = end - start;
+        if (subLen < minLength || subLen > 50) continue;
+
+        const ws = prefixWs[i + n] - prefixWs[i];
+        if (ws === subLen || ws * 2 > subLen) continue;
+
+        if (prefixOpen[i + n] - prefixOpen[i] !== prefixClose[i + n] - prefixClose[i]) {
+          continue;
+        }
+
+        if (
+          useGram4 &&
+          (gram4![gram4Hash![start]] < minOccurrences ||
+            gram4![gram4Hash![end - 4]] < minOccurrences)
+        ) {
+          continue;
+        }
+
+        const ngram = text.slice(start, end);
+        const id = candidateId.get(ngram);
+        if (id === undefined) {
+          if (candLen >= MAX_MAP_SIZE) {
+            hitCap = true;
+            break outer;
+          }
+          candidateId.set(ngram, candLen);
+          candStrings.push(ngram);
+          candCounts[candLen] = 1;
+          candLastEnd[candLen] = end;
+          candLen++;
+        } else if (start >= candLastEnd[id]) {
+          candCounts[id]++;
+          candLastEnd[id] = end;
+        }
+      }
+    }
+
+    // Also find common path patterns (counted separately to prevent double-counting
+    // paths already captured as n-grams).
+    const pathCounts = new Map<string, number>();
     const pathRe = /[a-zA-Z0-9_\-./]+\/[a-zA-Z0-9_\-./]+/g;
-    let pathMatch;
+    let pathMatch: RegExpExecArray | null;
     while ((pathMatch = pathRe.exec(text)) !== null) {
       const p = pathMatch[0];
-      if (p.length >= minLength && substringCounts.size < MAX_MAP_SIZE) {
-        substringCounts.set(p, (substringCounts.get(p) || 0) + 1);
+      const pLen = p.length;
+      if (pLen >= minLength) {
+        if (
+          !useGram4 ||
+          (gram4![gram4Hash![pathMatch.index]] >= minOccurrences &&
+            gram4![gram4Hash![pathMatch.index + pLen - 4]] >= minOccurrences)
+        ) {
+          const prev = pathCounts.get(p);
+          if (prev !== undefined) {
+            pathCounts.set(p, prev + 1);
+          } else if (pathCounts.size < MAX_MAP_SIZE) {
+            pathCounts.set(p, 1);
+          }
+        }
       }
     }
 
-    // Calculate savings for each substring, verifying count with actual text occurrences
+    // Calculate net savings for each candidate with >= minOccurrences.
+    // When the n-gram scan completed without hitting MAX_MAP_SIZE, the dense
+    // non-overlapping counts are already exact; only re-verify with indexOf if
+    // early truncation occurred.
     const candidates: Array<{ substring: string; count: number; savings: number }> = [];
 
-    for (const [substring, _mapCount] of substringCounts.entries()) {
-      // Verify count using actual text occurrences (fixes n-gram overcounting)
-      const actualCount = text.split(substring).length - 1;
+    for (let id = 0; id < candLen; id++) {
+      const substring = candStrings[id];
+      const ngramCount = candCounts[id];
+      const pathCount = pathCounts.size > 0 ? (pathCounts.get(substring) ?? 0) : 0;
+      if (pathCount > 0) pathCounts.delete(substring);
+
+      let actualCount = ngramCount >= pathCount ? ngramCount : pathCount;
+      if (hitCap && actualCount < minOccurrences) {
+        actualCount = countNonOverlapping(text, substring);
+      }
+
       if (actualCount >= minOccurrences) {
         const abbrevLength = 2; // §X
         const legendCost = abbrevLength + substring.length + 4;
@@ -1846,40 +1976,56 @@ export class ContextWindowManager {
       }
     }
 
+    for (const [substring, pathCount] of pathCounts) {
+      if (pathCount >= minOccurrences) {
+        const abbrevLength = 2; // §X
+        const legendCost = abbrevLength + substring.length + 4;
+        const savingsPerOccurrence = substring.length - abbrevLength;
+        const netSavings = savingsPerOccurrence * pathCount - legendCost;
+
+        if (netSavings > 5) {
+          candidates.push({ substring, count: pathCount, savings: netSavings });
+        }
+      }
+    }
+
     candidates.sort((a, b) => b.savings - a.savings);
 
     // Filter out substrings that overlap significantly with higher-value ones
     const selected: Array<{ substring: string; count: number; savings: number }> = [];
-    const usedSubstrings: string[] = [];
+    const usedEntries: Array<{ raw: string; trimmed: string; prefix70: string }> = [];
 
-    for (const candidate of candidates) {
-      let isTooSimilar = false;
-      const candidateTrimmed = candidate.substring.trim();
-
+    for (let i = 0; i < candidates.length; i++) {
+      const candidate = candidates[i];
+      const candidateRaw = candidate.substring;
+      const candidateTrimmed = candidateRaw.trim();
       if (candidateTrimmed.length < 3) continue;
 
-      for (const used of usedSubstrings) {
-        const usedTrimmed = used.trim();
+      const candidatePrefix70 = candidateTrimmed.slice(0, Math.floor(candidateTrimmed.length * 0.7));
+      let isTooSimilar = false;
 
-        if (used.includes(candidate.substring) || candidate.substring.includes(used)) {
+      for (let j = 0; j < usedEntries.length; j++) {
+        const used = usedEntries[j];
+        if (used.raw.includes(candidateRaw) || candidateRaw.includes(used.raw)) {
           isTooSimilar = true;
           break;
         }
 
         if (
-          candidateTrimmed === usedTrimmed ||
-          candidateTrimmed.includes(usedTrimmed) ||
-          usedTrimmed.includes(candidateTrimmed)
+          candidateTrimmed === used.trimmed ||
+          candidateTrimmed.includes(used.trimmed) ||
+          used.trimmed.includes(candidateTrimmed)
         ) {
           isTooSimilar = true;
           break;
         }
 
-        const shorter =
-          candidateTrimmed.length < usedTrimmed.length ? candidateTrimmed : usedTrimmed;
-        const longer =
-          candidateTrimmed.length >= usedTrimmed.length ? candidateTrimmed : usedTrimmed;
-        if (longer.includes(shorter.slice(0, Math.floor(shorter.length * 0.7)))) {
+        if (candidateTrimmed.length < used.trimmed.length) {
+          if (used.trimmed.includes(candidatePrefix70)) {
+            isTooSimilar = true;
+            break;
+          }
+        } else if (candidateTrimmed.includes(used.prefix70)) {
           isTooSimilar = true;
           break;
         }
@@ -1887,7 +2033,11 @@ export class ContextWindowManager {
 
       if (!isTooSimilar) {
         selected.push(candidate);
-        usedSubstrings.push(candidate.substring);
+        usedEntries.push({
+          raw: candidateRaw,
+          trimmed: candidateTrimmed,
+          prefix70: candidatePrefix70,
+        });
         if (selected.length >= maxSubstrings) break;
       }
     }
@@ -1909,11 +2059,12 @@ export class ContextWindowManager {
 
     // Keep savings-descending order — do NOT re-sort by length,
     // which would break priority ordering and cause cascading issues.
-    substrings.forEach((item, index) => {
+    for (let index = 0; index < substrings.length; index++) {
+      const sub = substrings[index].substring;
       const abbrev = `\u00a7${index.toString(36)}`; // §0, §1, ... §z (capped at 36)
-      legend[abbrev] = item.substring;
-      compressed = compressed.split(item.substring).join(abbrev);
-    });
+      legend[abbrev] = sub;
+      compressed = compressed.replaceAll(sub, abbrev);
+    }
 
     return { compressed, legend };
   }
@@ -1925,20 +2076,17 @@ export class ContextWindowManager {
   private applyCommonPatterns(text: string): { text: string; legend: Record<string, string> } {
     let result = text;
     const legend: Record<string, string> = {};
+    const entries = ContextWindowManager.COMMON_PATTERN_ENTRIES;
 
-    for (const [pattern, replacement] of Object.entries(ContextWindowManager.COMMON_PATTERNS)) {
-      try {
-        if (!result.includes(pattern)) continue;
-        const count = result.split(pattern).length - 1;
-        const savings = (pattern.length - replacement.length) * count;
+    for (let i = 0; i < entries.length; i++) {
+      const [pattern, replacement] = entries[i];
+      const count = countNonOverlapping(result, pattern);
+      if (count === 0) continue;
+      const savings = (pattern.length - replacement.length) * count;
 
-        if (savings > pattern.length + replacement.length + 5) {
-          legend[replacement] = pattern;
-          result = result.split(pattern).join(replacement);
-        }
-      } catch {
-        // Skip this pattern if it fails
-        continue;
+      if (savings > pattern.length + replacement.length + 5) {
+        legend[replacement] = pattern;
+        result = result.replaceAll(pattern, replacement);
       }
     }
 
@@ -1948,6 +2096,50 @@ export class ContextWindowManager {
 }
 
 // ==================== Helpers ====================
+
+const GRAM4_BUCKETS = 16384;
+const GRAM4_MASK = GRAM4_BUCKETS - 1;
+
+const CHAR_WORD = 0;
+const CHAR_WS = 1;
+const CHAR_DELIM = 2;
+const CHAR_OPEN = 3;
+const CHAR_CLOSE = 4;
+const UNICODE_WS_RE = /\s/;
+
+/** ASCII classification table matching `/(\s+|[{}()[\]<>:;,."'`|=])/`. */
+const COMPRESSION_CHAR_CLASS = (() => {
+  const table = new Uint8Array(128);
+  table[9] = CHAR_WS;  // \t
+  table[10] = CHAR_WS; // \n
+  table[11] = CHAR_WS; // \v
+  table[12] = CHAR_WS; // \f
+  table[13] = CHAR_WS; // \r
+  table[32] = CHAR_WS; // ' '
+  for (const ch of ':;,."\'`|=') table[ch.charCodeAt(0)] = CHAR_DELIM;
+  for (const ch of '{([<') table[ch.charCodeAt(0)] = CHAR_OPEN;
+  for (const ch of '})]>') table[ch.charCodeAt(0)] = CHAR_CLOSE;
+  return table;
+})();
+
+function classifyCompressionChar(text: string, idx: number): number {
+  const code = text.charCodeAt(idx);
+  if (code < 128) return COMPRESSION_CHAR_CLASS[code];
+  return UNICODE_WS_RE.test(text[idx]) ? CHAR_WS : CHAR_WORD;
+}
+
+/** Count non-overlapping occurrences of non-empty `needle` in `haystack` without allocating. */
+function countNonOverlapping(haystack: string, needle: string): number {
+  const step = needle.length;
+  if (step === 0) return 0;
+  let count = 0;
+  let idx = haystack.indexOf(needle, 0);
+  while (idx !== -1) {
+    count++;
+    idx = haystack.indexOf(needle, idx + step);
+  }
+  return count;
+}
 
 /**
  * Format a prospective intention's trigger as a wake-up-line prefix.
