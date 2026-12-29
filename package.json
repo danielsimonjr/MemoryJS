@@ -127,7 +127,8 @@
   ],
   "scripts": {
     "build:distance": "node scripts/build-distance.mjs",
-    "build": "tsup && node scripts/emit-dts.mjs && node scripts/check-exports.mjs",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "build": "node scripts/build-wasm.mjs && tsup && node scripts/emit-dts.mjs && node scripts/check-exports.mjs",
     "build:watch": "tsup --watch",
     "build:tsc": "tsc",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.probes.json",

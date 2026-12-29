@@ -7,6 +7,15 @@
  * @module search/QuantizedVectorStore
  */
 
+import {
+  Float32VectorSlab,
+  isVectorWasmEnabled,
+  selectTopKSlots,
+  Uint8QuantizedSlab,
+  VECTOR_WASM_MIN_DIM,
+  VECTOR_WASM_MIN_ELEMENTS,
+} from '../utils/wasm/vectorSimKernel.js';
+
 /**
  * Quantization parameters for a vector set.
  */
@@ -99,6 +108,19 @@ export class QuantizedVectorStore {
   private isQuantized = false;
   private quantizationErrors: number[] = [];
 
+  // Lazily-built contiguous slabs for fast JS / WASM SIMD batch search.
+  private fullSlab: Float32VectorSlab | null = null;
+  private fullIds: string[] = [];
+  private fullIdToSlot: Map<string, number> = new Map();
+  private fullHasMixedDim = false;
+  private fullDirty = true;
+
+  private quantSlab: Uint8QuantizedSlab | null = null;
+  private quantIds: string[] = [];
+  private quantIdToSlot: Map<string, number> = new Map();
+  private quantHasMixedDim = false;
+  private quantDirty = true;
+
   constructor(options?: QuantizedVectorStoreOptions) {
     this.options = { ...DEFAULT_OPTIONS, ...options };
     this.fullPrecisionVectors = new Map();
@@ -112,8 +134,27 @@ export class QuantizedVectorStore {
    * @param vector - Float vector (any dimension, must be consistent)
    */
   add(id: string, vector: number[]): void {
+    const existed = this.fullPrecisionVectors.has(id);
     const float32 = new Float32Array(vector);
     this.fullPrecisionVectors.set(id, float32);
+
+    if (!this.fullDirty && this.fullSlab !== null && !this.fullHasMixedDim) {
+      if (float32.length !== this.fullSlab.dim) {
+        this.fullDirty = true;
+      } else if (existed) {
+        const slot = this.fullIdToSlot.get(id);
+        if (slot !== undefined) this.fullSlab.setRow(slot, float32);
+        else this.fullDirty = true;
+      } else {
+        const slot = this.fullSlab.count;
+        this.fullSlab.ensureCapacity(slot + 1);
+        this.fullSlab.setRow(slot, float32);
+        this.fullIds.push(id);
+        this.fullIdToSlot.set(id, slot);
+      }
+    } else {
+      this.fullDirty = true;
+    }
 
     // Check if we should quantize
     if (
@@ -123,8 +164,30 @@ export class QuantizedVectorStore {
       this.quantize();
     } else if (this.isQuantized) {
       // Add to quantized store
+      const quantExisted = this.quantizedVectors.has(id);
       const quantized = this.quantizeVector(float32);
       this.quantizedVectors.set(id, quantized);
+
+      if (!this.quantDirty && this.quantSlab !== null && !this.quantHasMixedDim && this.quantizationParams) {
+        if (quantized.length !== this.quantSlab.dim) {
+          this.quantDirty = true;
+        } else if (quantExisted) {
+          const slot = this.quantIdToSlot.get(id);
+          if (slot !== undefined) {
+            this.quantSlab.setRow(slot, quantized, this.quantizationParams.scale, this.quantizationParams.min);
+          } else {
+            this.quantDirty = true;
+          }
+        } else {
+          const slot = this.quantSlab.count;
+          this.quantSlab.ensureCapacity(slot + 1);
+          this.quantSlab.setRow(slot, quantized, this.quantizationParams.scale, this.quantizationParams.min);
+          this.quantIds.push(id);
+          this.quantIdToSlot.set(id, slot);
+        }
+      } else {
+        this.quantDirty = true;
+      }
 
       // Track error if enabled
       if (this.options.trackAccuracy) {
@@ -142,7 +205,9 @@ export class QuantizedVectorStore {
    */
   remove(id: string): boolean {
     const existed = this.fullPrecisionVectors.delete(id);
-    this.quantizedVectors.delete(id);
+    const quantExisted = this.quantizedVectors.delete(id);
+    if (existed) this.fullDirty = true;
+    if (quantExisted) this.quantDirty = true;
     return existed;
   }
 
@@ -179,28 +244,102 @@ export class QuantizedVectorStore {
    */
   search(query: number[], k: number): QuantizedSearchResult[] {
     if (!(k > 0)) return [];
-    const queryVector = new Float32Array(query);
-    const results: QuantizedSearchResult[] = [];
+    const limit = Number.isFinite(k) ? Math.floor(k) : Number.MAX_SAFE_INTEGER;
+    if (limit <= 0) return [];
 
     if (this.isQuantized && this.options.asymmetric) {
-      // Asymmetric search: query in full precision, stored vectors quantized
+      if (this.quantizedVectors.size === 0 || !this.quantizationParams) return [];
+      if (this.quantDirty) this.rebuildQuantSlab();
+
+      const { scale, min } = this.quantizationParams;
+      if (!this.quantHasMixedDim && this.quantSlab !== null) {
+        if (query.length !== this.quantSlab.dim) {
+          const take = Math.min(limit, this.quantIds.length);
+          const out = new Array<QuantizedSearchResult>(take);
+          for (let i = 0; i < take; i++) {
+            out[i] = { id: this.quantIds[i], similarity: 0, quantized: true };
+          }
+          return out;
+        }
+        const scores = this.quantSlab.batchAsymmetricCosine(query, scale, min);
+        const topSlots = selectTopKSlots(scores, this.quantSlab.count, limit);
+        const results = new Array<QuantizedSearchResult>(topSlots.length);
+        for (let i = 0; i < topSlots.length; i++) {
+          const slot = topSlots[i];
+          results[i] = { id: this.quantIds[slot], similarity: scores[slot], quantized: true };
+        }
+        return results;
+      }
+
+      // Mixed-dimension asymmetric fallback (zero dequantization allocation).
+      const queryVector = new Float32Array(query);
+      const count = this.quantizedVectors.size;
+      const ids = new Array<string>(count);
+      const scores = new Float64Array(count);
+      let qNormSq = 0;
+      let qSum = 0;
+      for (let i = 0; i < queryVector.length; i++) {
+        qNormSq += queryVector[i] * queryVector[i];
+        qSum += queryVector[i];
+      }
+      const qNorm = Math.sqrt(qNormSq);
+      const minQSum = min * qSum;
+      let idx = 0;
       for (const [id, quantized] of this.quantizedVectors) {
-        const reconstructed = this.dequantizeVector(quantized);
-        const similarity = this.cosineSimilarity(queryVector, reconstructed);
-        results.push({ id, similarity, quantized: true });
+        ids[idx] = id;
+        scores[idx] = this.asymmetricCosineInline(queryVector, qNorm, minQSum, quantized, scale, min);
+        idx++;
       }
-    } else {
-      // Full precision search
-      for (const [id, vector] of this.fullPrecisionVectors) {
-        const similarity = this.cosineSimilarity(queryVector, vector);
-        results.push({ id, similarity, quantized: false });
+      const topSlots = selectTopKSlots(scores, count, limit);
+      const results = new Array<QuantizedSearchResult>(topSlots.length);
+      for (let i = 0; i < topSlots.length; i++) {
+        const slot = topSlots[i];
+        results[i] = { id: ids[slot], similarity: scores[slot], quantized: true };
       }
+      return results;
     }
 
-    // Sort by similarity descending and take top k
-    return results
-      .sort((a, b) => b.similarity - a.similarity)
-      .slice(0, Math.floor(k));
+    // Full precision search
+    if (this.fullPrecisionVectors.size === 0) return [];
+    if (this.fullDirty) this.rebuildFullSlab();
+
+    if (!this.fullHasMixedDim && this.fullSlab !== null) {
+      if (query.length !== this.fullSlab.dim) {
+        const take = Math.min(limit, this.fullIds.length);
+        const out = new Array<QuantizedSearchResult>(take);
+        for (let i = 0; i < take; i++) {
+          out[i] = { id: this.fullIds[i], similarity: 0, quantized: false };
+        }
+        return out;
+      }
+      const scores = this.fullSlab.batchCosine(query, false);
+      const topSlots = selectTopKSlots(scores, this.fullSlab.count, limit);
+      const results = new Array<QuantizedSearchResult>(topSlots.length);
+      for (let i = 0; i < topSlots.length; i++) {
+        const slot = topSlots[i];
+        results[i] = { id: this.fullIds[slot], similarity: scores[slot], quantized: false };
+      }
+      return results;
+    }
+
+    // Mixed-dimension full-precision fallback.
+    const queryVector = new Float32Array(query);
+    const count = this.fullPrecisionVectors.size;
+    const ids = new Array<string>(count);
+    const scores = new Float64Array(count);
+    let idx = 0;
+    for (const [id, vector] of this.fullPrecisionVectors) {
+      ids[idx] = id;
+      scores[idx] = this.cosineSimilarity(queryVector, vector);
+      idx++;
+    }
+    const topSlots = selectTopKSlots(scores, count, limit);
+    const results = new Array<QuantizedSearchResult>(topSlots.length);
+    for (let i = 0; i < topSlots.length; i++) {
+      const slot = topSlots[i];
+      results[i] = { id: ids[slot], similarity: scores[slot], quantized: false };
+    }
+    return results;
   }
 
   /**
@@ -215,9 +354,22 @@ export class QuantizedVectorStore {
 
     if (this.isQuantized && this.options.asymmetric) {
       const quantized = this.quantizedVectors.get(id);
-      if (!quantized) return undefined;
-      const reconstructed = this.dequantizeVector(quantized);
-      return this.cosineSimilarity(queryVector, reconstructed);
+      if (!quantized || !this.quantizationParams) return undefined;
+      const { scale, min } = this.quantizationParams;
+      let qNormSq = 0;
+      let qSum = 0;
+      for (let i = 0; i < queryVector.length; i++) {
+        qNormSq += queryVector[i] * queryVector[i];
+        qSum += queryVector[i];
+      }
+      return this.asymmetricCosineInline(
+        queryVector,
+        Math.sqrt(qNormSq),
+        min * qSum,
+        quantized,
+        scale,
+        min,
+      );
     } else {
       const vector = this.fullPrecisionVectors.get(id);
       if (!vector) return undefined;
@@ -237,6 +389,7 @@ export class QuantizedVectorStore {
 
     // Quantize all vectors
     this.quantizedVectors.clear();
+    this.quantDirty = true;
     for (const [id, vector] of this.fullPrecisionVectors) {
       const quantized = this.quantizeVector(vector);
       this.quantizedVectors.set(id, quantized);
@@ -297,6 +450,16 @@ export class QuantizedVectorStore {
     this.quantizationParams = null;
     this.isQuantized = false;
     this.quantizationErrors = [];
+    this.fullSlab = null;
+    this.fullIds = [];
+    this.fullIdToSlot.clear();
+    this.fullHasMixedDim = false;
+    this.fullDirty = true;
+    this.quantSlab = null;
+    this.quantIds = [];
+    this.quantIdToSlot.clear();
+    this.quantHasMixedDim = false;
+    this.quantDirty = true;
   }
 
   /**
@@ -321,6 +484,7 @@ export class QuantizedVectorStore {
       const float32 = new Float32Array(vector);
       this.fullPrecisionVectors.set(id, float32);
     }
+    this.fullDirty = true;
 
     if (quantize && this.fullPrecisionVectors.size >= this.options.minVectorsForQuantization) {
       this.quantize();
@@ -328,6 +492,115 @@ export class QuantizedVectorStore {
   }
 
   // Private methods
+
+  private rebuildFullSlab(): void {
+    this.fullIds = [];
+    this.fullIdToSlot.clear();
+    this.fullHasMixedDim = false;
+    this.fullDirty = false;
+
+    const count = this.fullPrecisionVectors.size;
+    if (count === 0) {
+      this.fullSlab = null;
+      return;
+    }
+
+    let dim = -1;
+    for (const vec of this.fullPrecisionVectors.values()) {
+      if (dim === -1) dim = vec.length;
+      else if (vec.length !== dim) {
+        this.fullHasMixedDim = true;
+        this.fullSlab = null;
+        return;
+      }
+    }
+
+    if (dim <= 0) {
+      this.fullHasMixedDim = true;
+      this.fullSlab = null;
+      return;
+    }
+
+    const useWasm =
+      isVectorWasmEnabled() &&
+      dim >= VECTOR_WASM_MIN_DIM &&
+      count * dim >= VECTOR_WASM_MIN_ELEMENTS;
+    const slab = new Float32VectorSlab(dim, count, useWasm);
+    let slot = 0;
+    for (const [id, vec] of this.fullPrecisionVectors) {
+      slab.setRow(slot, vec);
+      this.fullIds.push(id);
+      this.fullIdToSlot.set(id, slot);
+      slot++;
+    }
+    this.fullSlab = slab;
+  }
+
+  private rebuildQuantSlab(): void {
+    this.quantIds = [];
+    this.quantIdToSlot.clear();
+    this.quantHasMixedDim = false;
+    this.quantDirty = false;
+
+    const count = this.quantizedVectors.size;
+    if (count === 0 || !this.quantizationParams) {
+      this.quantSlab = null;
+      return;
+    }
+
+    let dim = -1;
+    for (const vec of this.quantizedVectors.values()) {
+      if (dim === -1) dim = vec.length;
+      else if (vec.length !== dim) {
+        this.quantHasMixedDim = true;
+        this.quantSlab = null;
+        return;
+      }
+    }
+
+    if (dim <= 0) {
+      this.quantHasMixedDim = true;
+      this.quantSlab = null;
+      return;
+    }
+
+    const { scale, min } = this.quantizationParams;
+    const useWasm =
+      isVectorWasmEnabled() &&
+      dim >= VECTOR_WASM_MIN_DIM &&
+      count * dim >= VECTOR_WASM_MIN_ELEMENTS;
+    const slab = new Uint8QuantizedSlab(dim, count, useWasm);
+    let slot = 0;
+    for (const [id, vec] of this.quantizedVectors) {
+      slab.setRow(slot, vec, scale, min);
+      this.quantIds.push(id);
+      this.quantIdToSlot.set(id, slot);
+      slot++;
+    }
+    this.quantSlab = slab;
+  }
+
+  private asymmetricCosineInline(
+    query: Float32Array,
+    qNorm: number,
+    minQSum: number,
+    quantized: Uint8Array,
+    scale: number,
+    min: number,
+  ): number {
+    if (query.length !== quantized.length) return 0;
+    if (qNorm === 0) return 0;
+    let rawDot = 0;
+    let normRSq = 0;
+    for (let i = 0; i < quantized.length; i++) {
+      const code = quantized[i];
+      rawDot += code * query[i];
+      const recon = code * scale + min;
+      normRSq += recon * recon;
+    }
+    const denom = qNorm * Math.sqrt(normRSq);
+    return denom === 0 ? 0 : (scale * rawDot + minQSum) / denom;
+  }
 
   private computeQuantizationParams(): QuantizationParams {
     let min = Infinity;
