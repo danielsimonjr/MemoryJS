@@ -52,6 +52,9 @@ cd MemoryJS
 # Install dependencies (bun.lock is authoritative)
 bun install --frozen-lockfile
 
+# Install the documentation tool for the site test
+npm ci --prefix tools/create-dependency-graph --ignore-scripts --no-audit --no-fund
+
 # Build the project
 bun run build
 

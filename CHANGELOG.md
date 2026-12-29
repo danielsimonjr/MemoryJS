@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The MemoryJS website includes a quick start and a searchable API reference generated from the TypeScript source.
+- `bun run docs:site` builds both pages for the GitHub Pages workflow.
+
 ### Changed
 
+- The four tool lockfiles use updated versions of `tar` and `semver`.
+- The dependency graph tool compiles a CommonJS entry for its Windows executable so the packager can load the graph code.
 - Levenshtein distance uses an embedded AssemblyScript WebAssembly kernel for medium strings with wide edit bounds and falls back to JavaScript when compilation is unavailable.
 - BM25 indexing counts document frequencies while building postings, avoiding a second scan of each document’s tokens.
 - Proximity search reuses word positions and finds the shortest span without enumerating every combination.

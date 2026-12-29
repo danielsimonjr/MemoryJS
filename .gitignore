@@ -4,6 +4,7 @@ tools/*/node_modules/
 
 # Build output
 dist/
+site/
 tools/*/dist/
 tools/*/*.exe
 

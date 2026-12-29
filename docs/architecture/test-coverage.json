@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "totalSourceFiles": 440,
-    "totalTestFiles": 705,
-    "testedCount": 409,
-    "untestedCount": 31,
-    "coveragePercent": "93.0",
+    "totalSourceFiles": 443,
+    "totalTestFiles": 717,
+    "testedCount": 411,
+    "untestedCount": 32,
+    "coveragePercent": "92.8",
     "effectiveCoverage": {
       "policyLoaded": false,
-      "activeFiles": 440,
-      "testedActive": 409,
-      "activeUntested": 31,
+      "activeFiles": 443,
+      "testedActive": 411,
+      "activeUntested": 32,
       "excludedTotal": 0,
-      "percent": "93.0",
+      "percent": "92.8",
       "breakdown": {
-        "active_untested": 31
+        "active_untested": 32
       }
     }
   },
@@ -46,6 +46,7 @@
     "src/search/enDate/timezones.ts",
     "src/search/tiered/MapFileTier.ts",
     "src/sqlite.ts",
+    "src/utils/distanceBinary.ts",
     "src/utils/jsonlRecordFile.ts",
     "src/utils/prospectiveFireCap.ts",
     "src/utils/visibilityWindow.ts"
@@ -433,6 +434,7 @@
     "src/utils/graphCopy.ts",
     "src/utils/halfLife.ts",
     "src/utils/ids.ts",
+    "src/utils/inFlightWrites.ts",
     "src/utils/index.ts",
     "src/utils/indexes.ts",
     "src/utils/jsonlMapFile.ts",
@@ -454,6 +456,7 @@
     "src/utils/taskScheduler.ts",
     "src/utils/textSimilarity.ts",
     "src/utils/threadPool.ts",
+    "src/utils/timerLimits.ts",
     "src/utils/timing.ts",
     "src/utils/tokenEstimate.ts",
     "src/utils/unrefInterval.ts",
@@ -701,6 +704,7 @@
       "tests/unit/agent/AgentMemoryManager.test.ts",
       "tests/unit/agent/ConsolidationScheduler.test.ts",
       "tests/unit/core/ManagerContext.agentEnvDefaults.test.ts",
+      "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/exports-barrels.recursa.test.ts",
       "tests/unit/exports-barrels.test.ts",
       "tests/unit/utils/schemas.safeParseSchema.test.ts"
@@ -762,6 +766,7 @@
       "tests/knowledge-graph.test.ts",
       "tests/unit/agent/AgentMemoryManager.test.ts",
       "tests/unit/agent/DecayScheduler.test.ts",
+      "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/exports-barrels.recursa.test.ts",
       "tests/unit/exports-barrels.test.ts",
       "tests/unit/utils/schemas.safeParseSchema.test.ts"
@@ -800,6 +805,7 @@
       "tests/knowledge-graph.test.ts",
       "tests/unit/agent/AgentMemoryManager.test.ts",
       "tests/unit/agent/DreamEngine.test.ts",
+      "tests/unit/core/ManagerContext.closeOrders.test.ts",
       "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/exports-barrels.recursa.test.ts",
       "tests/unit/exports-barrels.test.ts",
@@ -2361,6 +2367,7 @@
       "tests/unit/agent/skills/SkillPublisher.test.ts",
       "tests/unit/agent/skills/SkillPublisherConfinement.test.ts",
       "tests/unit/agent/skills/SkillWritePath.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/exports-barrels.recursa.test.ts",
       "tests/unit/exports-barrels.test.ts",
@@ -2442,7 +2449,8 @@
       "tests/unit/cli/amr.test.ts"
     ],
     "src/cli/commands/audit.ts": [
-      "tests/unit/cli/audit.test.ts"
+      "tests/unit/cli/audit.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts"
     ],
     "src/cli/commands/cache.ts": [
       "tests/unit/cli/cache-reindex.test.ts"
@@ -2457,7 +2465,8 @@
       "tests/unit/cli/diag.test.ts"
     ],
     "src/cli/commands/doctor.ts": [
-      "tests/unit/cli/doctor.test.ts"
+      "tests/unit/cli/doctor.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts"
     ],
     "src/cli/commands/entity.ts": [],
     "src/cli/commands/exclusion.ts": [
@@ -2591,6 +2600,7 @@
       "tests/unit/agent/ToolCallObserver.test.ts",
       "tests/unit/agent/WorkThreadManager.test.ts",
       "tests/unit/agent/WorldModel.test.ts",
+      "tests/unit/agent/bootstrap/CorpusMapper.test.ts",
       "tests/unit/agent/knowledge/KnowledgeRepository.governance.test.ts",
       "tests/unit/agent/learning/ChildKnowledgeOverlay.race.test.ts",
       "tests/unit/agent/learning/LearningReflector.test.ts",
@@ -2722,6 +2732,7 @@
       "tests/unit/agent/WorkThreadManager.test.ts",
       "tests/unit/agent/WorkingMemoryManager.test.ts",
       "tests/unit/agent/WorldModel.test.ts",
+      "tests/unit/agent/bootstrap/CorpusMapper.test.ts",
       "tests/unit/agent/learning/ChildKnowledgeOverlay.race.test.ts",
       "tests/unit/agent/learning/InheritedTaskIds.test.ts",
       "tests/unit/agent/learning/LeafCriterionIds.test.ts",
@@ -2749,6 +2760,8 @@
       "tests/unit/core/GraphTraversal.test.ts",
       "tests/unit/core/GraphTraversalLookFor.test.ts",
       "tests/unit/core/HierarchyManager.test.ts",
+      "tests/unit/core/ManagerContext.closeOrders.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/core/ObservationManager.dedup.test.ts",
       "tests/unit/core/ObservationManager.events.test.ts",
@@ -2758,6 +2771,7 @@
       "tests/unit/core/RelationManager.test.ts",
       "tests/unit/core/StorageFactory.test.ts",
       "tests/unit/core/TransactionBatching.test.ts",
+      "tests/unit/core/TransactionManager.sidecar.test.ts",
       "tests/unit/core/TransactionManager.test.ts",
       "tests/unit/core/appendFallback.test.ts",
       "tests/unit/core/batch-create-governance.test.ts",
@@ -2874,6 +2888,7 @@
       "tests/integration/core/observation-manager-contradiction.test.ts",
       "tests/integration/features/contradiction-detector-supersede.test.ts",
       "tests/integration/features/governance-enforcement.test.ts",
+      "tests/integration/postgres-url-context.integration.test.ts",
       "tests/integration/procedural-graph-iomanager-roundtrip.test.ts",
       "tests/integration/search/project-scope-isolation.test.ts",
       "tests/integration/storage-dedup-safety.test.ts",
@@ -2936,13 +2951,16 @@
       "tests/unit/core/ManagerContext.agentEnvDefaults.test.ts",
       "tests/unit/core/ManagerContext.bootstrapper.test.ts",
       "tests/unit/core/ManagerContext.close.test.ts",
+      "tests/unit/core/ManagerContext.closeOrders.test.ts",
       "tests/unit/core/ManagerContext.learningLoop.facade.test.ts",
       "tests/unit/core/ManagerContext.learningLoop.recursive.test.ts",
       "tests/unit/core/ManagerContext.learningLoop.test.ts",
       "tests/unit/core/ManagerContext.lifetime.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
       "tests/unit/core/ManagerContext.recursa-wiring.test.ts",
       "tests/unit/core/ManagerContext.subclass.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
+      "tests/unit/core/PostgreSQLStorage.secrets.test.ts",
       "tests/unit/core/agent-manager-governance-review.test.ts",
       "tests/unit/core/agent-manager-governance.test.ts",
       "tests/unit/core/batch-create-governance.test.ts",
@@ -3054,12 +3072,17 @@
       "tests/unit/utils/schemas.safeParseSchema.test.ts"
     ],
     "src/core/PostgreSQLStorage.ts": [
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-governed.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/postgres-schema.integration.test.ts",
       "tests/integration/postgres-storage.integration.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
+      "tests/unit/core/PostgreSQLStorage.close.test.ts",
+      "tests/unit/core/PostgreSQLStorage.secrets.test.ts",
       "tests/unit/core/PostgreSQLStorage.test.ts",
+      "tests/unit/core/TransactionManager.sidecar.test.ts",
       "tests/unit/core/governed-view-surface.test.ts"
     ],
     "src/core/RefIndex.ts": [
@@ -3135,6 +3158,8 @@
       "tests/unit/core/ConcurrencyControl.test.ts",
       "tests/unit/core/EntityManager.test.ts",
       "tests/unit/core/HierarchyManager.test.ts",
+      "tests/unit/core/ManagerContext.closeOrders.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
       "tests/unit/core/RelationManager-metadata.test.ts",
       "tests/unit/core/SQLiteStorage.autoIndexDeprecation.test.ts",
       "tests/unit/core/SQLiteStorage.test.ts",
@@ -3188,11 +3213,13 @@
     "src/core/TransactionManager.ts": [
       "tests/file-path.test.ts",
       "tests/integration/operation-progress.test.ts",
+      "tests/integration/postgres-url-context.integration.test.ts",
       "tests/integration/transaction-isolation.test.ts",
       "tests/knowledge-graph.test.ts",
       "tests/unit/core/BatchTransaction.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/core/TransactionBatching.test.ts",
+      "tests/unit/core/TransactionManager.sidecar.test.ts",
       "tests/unit/core/TransactionManager.test.ts",
       "tests/unit/core/batch-create-governance.test.ts",
       "tests/unit/core/batch-create-persisted-fields.test.ts",
@@ -3214,6 +3241,7 @@
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/core/ObservationManager.events.test.ts",
       "tests/unit/core/TransitionLedger.test.ts",
+      "tests/unit/core/TransitionLedger.tornWrite.test.ts",
       "tests/unit/exports-barrels.recursa.test.ts",
       "tests/unit/exports-barrels.test.ts",
       "tests/unit/utils/schemas.safeParseSchema.test.ts"
@@ -3332,6 +3360,7 @@
       "tests/integration/core/observation-manager-contradiction.test.ts",
       "tests/integration/features/contradiction-detector-supersede.test.ts",
       "tests/integration/features/governance-enforcement.test.ts",
+      "tests/integration/postgres-url-context.integration.test.ts",
       "tests/integration/procedural-graph-iomanager-roundtrip.test.ts",
       "tests/integration/search/project-scope-isolation.test.ts",
       "tests/integration/storage-dedup-safety.test.ts",
@@ -3394,13 +3423,16 @@
       "tests/unit/core/ManagerContext.agentEnvDefaults.test.ts",
       "tests/unit/core/ManagerContext.bootstrapper.test.ts",
       "tests/unit/core/ManagerContext.close.test.ts",
+      "tests/unit/core/ManagerContext.closeOrders.test.ts",
       "tests/unit/core/ManagerContext.learningLoop.facade.test.ts",
       "tests/unit/core/ManagerContext.learningLoop.recursive.test.ts",
       "tests/unit/core/ManagerContext.learningLoop.test.ts",
       "tests/unit/core/ManagerContext.lifetime.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
       "tests/unit/core/ManagerContext.recursa-wiring.test.ts",
       "tests/unit/core/ManagerContext.subclass.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
+      "tests/unit/core/PostgreSQLStorage.secrets.test.ts",
       "tests/unit/core/agent-manager-governance-review.test.ts",
       "tests/unit/core/agent-manager-governance.test.ts",
       "tests/unit/core/batch-create-governance.test.ts",
@@ -3542,6 +3574,7 @@
       "tests/unit/utils/schemas.safeParseSchema.test.ts"
     ],
     "src/features/BackupManager.ts": [
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
       "tests/unit/features/BackupManager.test.ts"
     ],
     "src/features/CompressionManager.ts": [
@@ -3621,6 +3654,7 @@
       "tests/knowledge-graph.test.ts",
       "tests/performance/task-scheduler-benchmarks.test.ts",
       "tests/unit/agent/skills/SkillIOConfinement.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
       "tests/unit/core/ManagerContext.test.ts",
       "tests/unit/exports-barrels.recursa.test.ts",
       "tests/unit/exports-barrels.test.ts",
@@ -4577,6 +4611,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -4779,6 +4814,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -4917,6 +4953,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -5054,6 +5091,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -5194,6 +5232,7 @@
       "tests/integration/agent/recursa-loop.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -5370,6 +5409,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/procedural-graph-recovery.test.ts",
@@ -5527,6 +5567,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -5667,6 +5708,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -5805,6 +5847,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -5946,6 +5989,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -6084,6 +6128,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -6224,6 +6269,7 @@
       "tests/integration/agent/recursa-leaf-learner.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -6379,6 +6425,7 @@
       "tests/file-path.test.ts",
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -6518,6 +6565,7 @@
       "tests/integration/backup-compression.test.ts",
       "tests/integration/hybrid-search.test.ts",
       "tests/integration/operation-progress.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
       "tests/integration/postgres-resilience.integration.test.ts",
       "tests/integration/postgres-roundtrip.integration.test.ts",
       "tests/integration/smart-search.test.ts",
@@ -7072,6 +7120,7 @@
     "src/utils/definedOnly.ts": [
       "tests/unit/utils/definedOnly.test.ts"
     ],
+    "src/utils/distanceBinary.ts": [],
     "src/utils/durableWriteFile.ts": [
       "tests/integration/procedural-graph-recovery.test.ts",
       "tests/unit/utils/durableWriteFile.test.ts"
@@ -7080,6 +7129,7 @@
       "tests/file-path.test.ts",
       "tests/knowledge-graph.test.ts",
       "tests/performance/foundation-benchmarks.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
       "tests/unit/core/segments/FileSegmentStorage.test.ts",
       "tests/unit/core/segments/ISegmentStorage.test.ts",
       "tests/unit/core/segments/assertValidSegmentId.test.ts",
@@ -7090,6 +7140,7 @@
       "tests/unit/search/RankedSearch.test.ts",
       "tests/unit/search/SearchFilterChain.test.ts",
       "tests/unit/tools/segment-jsonl.test.ts",
+      "tests/unit/utils/connectionStringSecrets.test.ts",
       "tests/unit/utils/csvFormulaGuard.linefeed.test.ts",
       "tests/unit/utils/entityUtils.dateFilter.test.ts",
       "tests/unit/utils/entityUtils.test.ts",
@@ -7242,6 +7293,9 @@
     "src/utils/ids.ts": [
       "tests/unit/utils/ids.test.ts"
     ],
+    "src/utils/inFlightWrites.ts": [
+      "tests/unit/utils/inFlightWrites.test.ts"
+    ],
     "src/utils/index.ts": [
       "tests/file-path.test.ts",
       "tests/knowledge-graph.test.ts",
@@ -7283,6 +7337,8 @@
     "src/utils/jsonlRecordFile.ts": [],
     "src/utils/logger.ts": [
       "tests/file-path.test.ts",
+      "tests/integration/postgres-drain.integration.test.ts",
+      "tests/integration/postgres-url-context.integration.test.ts",
       "tests/knowledge-graph.test.ts",
       "tests/unit/adapters/rest-input-binding.test.ts",
       "tests/unit/adapters/rest-input-security.test.ts",
@@ -7293,7 +7349,10 @@
       "tests/unit/agent/ProspectiveMemoryManager.conditional.test.ts",
       "tests/unit/agent/procedural/graph/backing/jsonl.test.ts",
       "tests/unit/core/ManagerContext.close.test.ts",
+      "tests/unit/core/ManagerContext.closeOrders.test.ts",
       "tests/unit/core/ManagerContext.lifetime.test.ts",
+      "tests/unit/core/PostgreSQLStorage.close.test.ts",
+      "tests/unit/core/PostgreSQLStorage.secrets.test.ts",
       "tests/unit/core/SQLiteStorage.autoIndexDeprecation.test.ts",
       "tests/unit/core/context/ManagerContext.close.test.ts",
       "tests/unit/core/mmap/GraphStorage-mmap-wiring.test.ts",
@@ -7459,6 +7518,7 @@
       "tests/unit/search/SearchFilterChain.test.ts",
       "tests/unit/utils/entityUtils.test.ts",
       "tests/unit/utils/formatters.test.ts",
+      "tests/unit/utils/levenshteinParity.test.ts",
       "tests/unit/utils/schemas.safeParseSchema.test.ts",
       "tests/unit/utils/schemas.test.ts",
       "tests/unit/utils/searchAlgorithms.test.ts",
@@ -7490,6 +7550,7 @@
     ],
     "src/utils/sidecarPath.ts": [
       "tests/unit/agent/harness/InteractionLog.hardening.test.ts",
+      "tests/unit/core/ManagerContext.postgresUrl.test.ts",
       "tests/unit/core/context/StorageInfraFacade.test.ts",
       "tests/unit/utils/sidecarPath.test.ts"
     ],
@@ -7542,6 +7603,9 @@
       "tests/unit/utils/threadPool.parity.test.ts",
       "tests/unit/utils/threadPool.test.ts"
     ],
+    "src/utils/timerLimits.ts": [
+      "tests/unit/core/ManagerContext.closeOrders.test.ts"
+    ],
     "src/utils/timing.ts": [
       "tests/unit/utils/timing.test.ts"
     ],
@@ -7564,6 +7628,7 @@
       "tests/unit/utils/tokenEstimate.test.ts"
     ],
     "src/utils/unrefInterval.ts": [
+      "tests/unit/core/ManagerContext.closeOrders.test.ts",
       "tests/unit/core/ManagerContext.lifetime.test.ts",
       "tests/unit/utils/unrefInterval.test.ts"
     ],
@@ -8055,6 +8120,24 @@
       "src/utils/errors.ts",
       "src/types/types.ts"
     ],
+    "tests/integration/postgres-drain.integration.test.ts": [
+      "src/core/PostgreSQLStorage.ts",
+      "src/utils/logger.ts",
+      "src/types/index.ts",
+      "src/types/search.ts",
+      "src/types/types.ts",
+      "src/types/agent-memory.ts",
+      "src/types/task-scheduler.ts",
+      "src/types/artifact.ts",
+      "src/types/progress.ts",
+      "src/types/reconstruction.ts",
+      "src/types/event.ts",
+      "src/types/result.ts",
+      "src/types/proceduralGraph.ts",
+      "src/types/skills.ts",
+      "src/types/learning.ts",
+      "src/types/procedure.ts"
+    ],
     "tests/integration/postgres-governed.integration.test.ts": [
       "src/core/PostgreSQLStorage.ts"
     ],
@@ -8099,6 +8182,12 @@
     ],
     "tests/integration/postgres-storage.integration.test.ts": [
       "src/core/PostgreSQLStorage.ts"
+    ],
+    "tests/integration/postgres-url-context.integration.test.ts": [
+      "src/core/ManagerContext.ts",
+      "src/core/sqlite-register.ts",
+      "src/core/TransactionManager.ts",
+      "src/utils/logger.ts"
     ],
     "tests/integration/procedural-graph-guidance.test.ts": [
       "src/agent/procedural/graph/ProceduralGraph.ts",
@@ -9729,6 +9818,8 @@
       "src/types/agent-memory.ts"
     ],
     "tests/unit/agent/bootstrap/CorpusMapper.test.ts": [
+      "src/core/EntityManager.ts",
+      "src/core/GraphStorage.ts",
       "src/agent/bootstrap/CorpusMapper.ts",
       "src/agent/reconstruction/MemoryGraphBridge.ts",
       "src/types/agent-memory.ts",
@@ -10762,6 +10853,16 @@
       "src/core/columns/JsonlColumnStore.ts",
       "src/utils/logger.ts"
     ],
+    "tests/unit/core/ManagerContext.closeOrders.test.ts": [
+      "src/core/ManagerContext.ts",
+      "src/core/sqlite-register.ts",
+      "src/core/GraphStorage.ts",
+      "src/core/SQLiteStorage.ts",
+      "src/agent/DreamEngine.ts",
+      "src/utils/unrefInterval.ts",
+      "src/utils/timerLimits.ts",
+      "src/utils/logger.ts"
+    ],
     "tests/unit/core/ManagerContext.learningLoop.facade.test.ts": [
       "src/core/ManagerContext.ts",
       "src/core/sqlite-register.ts",
@@ -10806,7 +10907,23 @@
       "src/core/columns/JsonlColumnStore.ts",
       "src/utils/logger.ts",
       "src/agent/DreamEngine.ts",
+      "src/agent/DecayScheduler.ts",
+      "src/agent/ConsolidationScheduler.ts",
       "src/utils/unrefInterval.ts"
+    ],
+    "tests/unit/core/ManagerContext.postgresUrl.test.ts": [
+      "src/core/ManagerContext.ts",
+      "src/core/sqlite-register.ts",
+      "src/core/GraphStorage.ts",
+      "src/core/SQLiteStorage.ts",
+      "src/core/PostgreSQLStorage.ts",
+      "src/features/BackupManager.ts",
+      "src/features/IOManager.ts",
+      "src/agent/skills/SkillPublisher.ts",
+      "src/utils/entityUtils.ts",
+      "src/utils/sidecarPath.ts",
+      "src/cli/commands/audit.ts",
+      "src/cli/commands/doctor.ts"
     ],
     "tests/unit/core/ManagerContext.recursa-wiring.test.ts": [
       "src/core/ManagerContext.ts",
@@ -10869,6 +10986,16 @@
     ],
     "tests/unit/core/ObservationStore.test.ts": [
       "src/core/ObservationStore.ts"
+    ],
+    "tests/unit/core/PostgreSQLStorage.close.test.ts": [
+      "src/core/PostgreSQLStorage.ts",
+      "src/utils/logger.ts"
+    ],
+    "tests/unit/core/PostgreSQLStorage.secrets.test.ts": [
+      "src/core/ManagerContext.ts",
+      "src/core/sqlite-register.ts",
+      "src/core/PostgreSQLStorage.ts",
+      "src/utils/logger.ts"
     ],
     "tests/unit/core/PostgreSQLStorage.test.ts": [
       "src/types/index.ts",
@@ -10937,6 +11064,11 @@
       "src/core/TransactionManager.ts",
       "src/core/GraphStorage.ts"
     ],
+    "tests/unit/core/TransactionManager.sidecar.test.ts": [
+      "src/core/GraphStorage.ts",
+      "src/core/PostgreSQLStorage.ts",
+      "src/core/TransactionManager.ts"
+    ],
     "tests/unit/core/TransactionManager.test.ts": [
       "src/core/TransactionManager.ts",
       "src/types/types.ts",
@@ -10946,6 +11078,9 @@
     "tests/unit/core/TransitionLedger.test.ts": [
       "src/core/TransitionLedger.ts",
       "src/core/GraphEventEmitter.ts"
+    ],
+    "tests/unit/core/TransitionLedger.tornWrite.test.ts": [
+      "src/core/TransitionLedger.ts"
     ],
     "tests/unit/core/agent-manager-governance-review.test.ts": [
       "src/core/ManagerContext.ts",
@@ -14321,6 +14456,7 @@
       "src/types/types.ts"
     ],
     "tests/unit/tools/dependency-cycles.test.ts": [],
+    "tests/unit/tools/generate-site.test.ts": [],
     "tests/unit/tools/observations-to-columns.test.ts": [
       "src/types/types.ts"
     ],
@@ -14506,6 +14642,9 @@
       "src/utils/compressionUtil.ts",
       "src/utils/constants.ts"
     ],
+    "tests/unit/utils/connectionStringSecrets.test.ts": [
+      "src/utils/entityUtils.ts"
+    ],
     "tests/unit/utils/csvFormulaGuard.linefeed.test.ts": [
       "src/utils/entityUtils.ts"
     ],
@@ -14659,6 +14798,9 @@
     "tests/unit/utils/ids.test.ts": [
       "src/utils/ids.ts"
     ],
+    "tests/unit/utils/inFlightWrites.test.ts": [
+      "src/utils/inFlightWrites.ts"
+    ],
     "tests/unit/utils/indexBuckets.test.ts": [
       "src/utils/indexes.ts",
       "src/core/RefIndex.ts"
@@ -14688,6 +14830,9 @@
       "src/features/TagManager.ts",
       "src/search/SavedSearchManager.ts",
       "src/search/BasicSearch.ts"
+    ],
+    "tests/unit/utils/levenshteinParity.test.ts": [
+      "src/utils/searchAlgorithms.ts"
     ],
     "tests/unit/utils/logger.test.ts": [
       "src/utils/logger.ts"
@@ -15407,6 +15552,10 @@
     },
     {
       "file": "src/sqlite.ts",
+      "category": null
+    },
+    {
+      "file": "src/utils/distanceBinary.ts",
       "category": null
     },
     {
