@@ -193,6 +193,34 @@ interface AppendDescriptor<T> {
   emit(owner: GraphStorage, item: T): void;
 }
 
+/** Maximum plain-object nesting depth allowed in a parsed JSONL record. */
+const MAX_JSONL_NESTING_DEPTH = 256;
+
+/**
+ * Check whether a freshly `JSON.parse()`d plain object tree contains any
+ * prototype-pollution keys (`__proto__`, `constructor`, `prototype`) while
+ * bounding nesting depth. Returns `true` if a dangerous key was found (caller
+ * falls back to `sanitizeObject`), or `false` when the parsed object can be
+ * kept directly without allocating a clone.
+ */
+function hasDangerousKeys(obj: Record<string, unknown>, depth = 0): boolean {
+  if (depth > MAX_JSONL_NESTING_DEPTH) {
+    throw new RangeError('Maximum JSONL object nesting depth exceeded');
+  }
+  for (const key in obj) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      return true;
+    }
+    const value = obj[key];
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      if (hasDangerousKeys(value as Record<string, unknown>, depth + 1)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /** A JSONL line that failed to parse or to sanitize. `cause` is the error message. */
 class MalformedJsonlLine {
   readonly cause: string;
@@ -668,24 +696,43 @@ export class GraphStorage implements IGraphStorage {
    * append-only updates.
    */
   private commitJsonlText(data: string): void {
-    const lines = data.split('\n');
     const entityMap = new Map<string, Entity>();
     const relationMap = new Map<string, Relation>();
     let nonEmptyLines = 0;
     let malformedCount = 0;
     let firstMalformed: { lineNumber: number; cause: string } | null = null;
-    for (let index = 0; index < lines.length; index++) {
-      const line = lines[index];
-      if (line.trim() === '') continue;
-      nonEmptyLines++;
-      const rec = this.parseJsonlLine(line);
-      if (rec instanceof MalformedJsonlLine) {
-        malformedCount++;
-        if (firstMalformed === null) firstMalformed = { lineNumber: index + 1, cause: rec.cause };
-        continue;
+    const len = data.length;
+    let lineStart = 0;
+    let lineNumber = 0;
+    while (lineStart <= len) {
+      let lineEnd = data.indexOf('\n', lineStart);
+      if (lineEnd === -1) lineEnd = len;
+      lineNumber++;
+      let contentEnd = lineEnd;
+      if (contentEnd > lineStart && data.charCodeAt(contentEnd - 1) === 13) {
+        contentEnd--;
       }
-      if (rec === null) continue;
-      this.ingestRecord(rec, entityMap, relationMap);
+      const nextStart = lineEnd + 1;
+      if (contentEnd > lineStart) {
+        let trimmed: string;
+        if (data.charCodeAt(lineStart) === 123 && data.charCodeAt(contentEnd - 1) === 125) {
+          trimmed = data.slice(lineStart, contentEnd);
+        } else {
+          trimmed = data.slice(lineStart, contentEnd).trim();
+        }
+        if (trimmed.length > 0) {
+          nonEmptyLines++;
+          const rec = this.parseJsonlLine(trimmed);
+          if (rec instanceof MalformedJsonlLine) {
+            malformedCount++;
+            if (firstMalformed === null) firstMalformed = { lineNumber, cause: rec.cause };
+          } else if (rec !== null) {
+            this.ingestRecord(rec, entityMap, relationMap);
+          }
+        }
+      }
+      lineStart = nextStart;
+      if (lineEnd === len) break;
     }
     if (this.commitLoadedGraph(entityMap, relationMap, malformedCount)) {
       this.#staleLines = Math.max(0, nonEmptyLines - (entityMap.size + relationMap.size));
@@ -875,11 +922,24 @@ export class GraphStorage implements IGraphStorage {
    */
   private parseJsonlLine(line: string): Record<string, unknown> | MalformedJsonlLine | null {
     try {
-      const parsed: unknown = JSON.parse(line.trim());
+      const len = line.length;
+      let input = line;
+      if (len > 0) {
+        const first = line.charCodeAt(0);
+        const last = line.charCodeAt(len - 1);
+        if (first !== 123 || last !== 125) {
+          // Only allocate a trimmed string when edges aren't already `{...}`.
+          input = line.trim();
+        }
+      }
+      const parsed: unknown = JSON.parse(input);
       if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
         return null;
       }
-      return sanitizeObject(parsed as Record<string, unknown>) as Record<string, unknown>;
+      const record = parsed as Record<string, unknown>;
+      return hasDangerousKeys(record)
+        ? (sanitizeObject(record) as Record<string, unknown>)
+        : record;
     } catch (error) {
       return new MalformedJsonlLine(error instanceof Error ? error.message : String(error));
     }
@@ -1279,10 +1339,17 @@ export class GraphStorage implements IGraphStorage {
    * write helper — no cache/index/event side effects (callers own those).
    */
   private async writeGraphFile(graph: KnowledgeGraph): Promise<void> {
-    const lines = [
-      ...graph.entities.map(serializeEntityLine),
-      ...graph.relations.map(serializeRelationLine),
-    ];
+    const entities = graph.entities;
+    const relations = graph.relations;
+    const eLen = entities.length;
+    const rLen = relations.length;
+    const lines = new Array<string>(eLen + rLen);
+    for (let i = 0; i < eLen; i++) {
+      lines[i] = serializeEntityLine(entities[i]!);
+    }
+    for (let i = 0; i < rLen; i++) {
+      lines[eLen + i] = serializeRelationLine(relations[i]!);
+    }
     await this.durableWriteFile(lines.join('\n'));
   }
 

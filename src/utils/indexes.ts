@@ -159,11 +159,28 @@ export class TypeIndex {
  * @returns A new object with lowercased name, type, observations, and tags. A missing tags field gives an empty array.
  */
 export function computeLowercase(entity: Entity): LowercaseData {
+  const srcObs = entity.observations;
+  const obsLen = srcObs.length;
+  const observations = new Array<string>(obsLen);
+  for (let i = 0; i < obsLen; i++) {
+    observations[i] = srcObs[i]!.toLowerCase();
+  }
+  const srcTags = entity.tags;
+  let tags: string[];
+  if (srcTags && srcTags.length > 0) {
+    const tagLen = srcTags.length;
+    tags = new Array<string>(tagLen);
+    for (let i = 0; i < tagLen; i++) {
+      tags[i] = srcTags[i]!.toLowerCase();
+    }
+  } else {
+    tags = [];
+  }
   return {
     name: entity.name.toLowerCase(),
     entityType: entity.entityType.toLowerCase(),
-    observations: entity.observations.map(o => o.toLowerCase()),
-    tags: entity.tags?.map(t => t.toLowerCase()) ?? [],
+    observations,
+    tags,
   };
 }
 
@@ -232,18 +249,19 @@ export class RelationIndex {
     const fromRelations = this.fromIndex.get(entityName);
     const toRelations = this.toIndex.get(entityName);
 
-    const combined = new Set<Relation>();
-    if (fromRelations) {
-      for (const r of fromRelations) {
-        combined.add(r);
-      }
-    }
-    if (toRelations) {
+    let result: Relation[];
+    if (!fromRelations) {
+      if (!toRelations) return [];
+      result = Array.from(toRelations);
+    } else if (!toRelations) {
+      result = Array.from(fromRelations);
+    } else {
+      const combined = new Set<Relation>(fromRelations);
       for (const r of toRelations) {
         combined.add(r);
       }
+      result = Array.from(combined);
     }
-    const result = Array.from(combined);
     return graphOrder ? result.sort((a, b) => this.positions.get(a)! - this.positions.get(b)!) : result;
   }
 
@@ -365,6 +383,18 @@ export class RelationIndex {
   }
 }
 
+/**
+ * 128-byte ASCII character classification table for ObservationIndex tokenization:
+ * 0 = separator, 1 = lowercase/digit (a-z, 0-9), 2 = uppercase (A-Z).
+ */
+const ASCII_TOKEN_CLASS = (() => {
+  const table = new Uint8Array(128);
+  for (let c = 48; c <= 57; c++) table[c] = 1; // 0-9
+  for (let c = 97; c <= 122; c++) table[c] = 1; // a-z
+  for (let c = 65; c <= 90; c++) table[c] = 2; // A-Z
+  return table;
+})();
+
 /** Inverted index mapping observation keywords to entity names. */
 export class ObservationIndex {
   private index: Map<string, Set<string>> = new Map();
@@ -372,15 +402,78 @@ export class ObservationIndex {
 
   add(entityName: string, observations: string[]): void {
     const entityWords = new Set<string>();
+    const index = this.index;
 
-    for (const observation of observations) {
-      const words = this.tokenize(observation);
-      for (const word of words) {
-        entityWords.add(word);
-        if (!this.index.has(word)) {
-          this.index.set(word, new Set());
+    for (let o = 0; o < observations.length; o++) {
+      const text = observations[o]!;
+      const len = text.length;
+      let wordStart = -1;
+      let hasUpper = false;
+      let needsUnicodeFold = false;
+
+      for (let i = 0; i < len; i++) {
+        const c = text.charCodeAt(i);
+        const cls = c < 128 ? ASCII_TOKEN_CLASS[c]! : 0;
+        if (cls !== 0) {
+          if (wordStart === -1) {
+            wordStart = i;
+            hasUpper = cls === 2;
+          } else if (cls === 2) {
+            hasUpper = true;
+          }
+        } else if (c === 0x0130 || c === 0x017f || c === 0x212a) {
+          // Rare Unicode code points whose toLowerCase() maps to ASCII a-z
+          // (İ, ſ, K): fall back to full toLowerCase() scan for exact parity.
+          needsUnicodeFold = true;
+          break;
+        } else if (wordStart !== -1) {
+          if (i - wordStart >= 2) {
+            const raw = text.slice(wordStart, i);
+            const word = hasUpper ? raw.toLowerCase() : raw;
+            const prevSize = entityWords.size;
+            entityWords.add(word);
+            if (entityWords.size !== prevSize) {
+              let posting = index.get(word);
+              if (posting === undefined) {
+                posting = new Set();
+                index.set(word, posting);
+              }
+              posting.add(entityName);
+            }
+          }
+          wordStart = -1;
+          hasUpper = false;
         }
-        this.index.get(word)!.add(entityName);
+      }
+
+      if (needsUnicodeFold) {
+        const words = this.tokenize(text);
+        for (let w = 0; w < words.length; w++) {
+          const word = words[w]!;
+          const prevSize = entityWords.size;
+          entityWords.add(word);
+          if (entityWords.size !== prevSize) {
+            let posting = index.get(word);
+            if (posting === undefined) {
+              posting = new Set();
+              index.set(word, posting);
+            }
+            posting.add(entityName);
+          }
+        }
+      } else if (wordStart !== -1 && len - wordStart >= 2) {
+        const raw = text.slice(wordStart, len);
+        const word = hasUpper ? raw.toLowerCase() : raw;
+        const prevSize = entityWords.size;
+        entityWords.add(word);
+        if (entityWords.size !== prevSize) {
+          let posting = index.get(word);
+          if (posting === undefined) {
+            posting = new Set();
+            index.set(word, posting);
+          }
+          posting.add(entityName);
+        }
       }
     }
 
@@ -401,10 +494,12 @@ export class ObservationIndex {
 
   getEntitiesWithAnyWord(words: string[]): Set<string> {
     const result = new Set<string>();
-    for (const word of words) {
-      const entities = this.getEntitiesWithWord(word);
-      for (const entity of entities) {
-        result.add(entity);
+    for (let i = 0; i < words.length; i++) {
+      const entities = this.index.get(words[i]!.toLowerCase());
+      if (entities) {
+        for (const entity of entities) {
+          result.add(entity);
+        }
       }
     }
     return result;
@@ -413,11 +508,11 @@ export class ObservationIndex {
   getEntitiesWithAllWords(words: string[]): Set<string> {
     if (words.length === 0) return new Set();
 
-    // Gather one posting set per word; any empty set => empty intersection.
+    // Gather one posting set per word; any empty/missing set => empty intersection.
     const postingSets: Set<string>[] = [];
-    for (const word of words) {
-      const entities = this.getEntitiesWithWord(word);
-      if (entities.size === 0) return new Set();
+    for (let i = 0; i < words.length; i++) {
+      const entities = this.index.get(words[i]!.toLowerCase());
+      if (!entities || entities.size === 0) return new Set();
       postingSets.push(entities);
     }
 
@@ -425,9 +520,9 @@ export class ObservationIndex {
     postingSets.sort((a, b) => a.size - b.size);
 
     const result = new Set<string>();
-    outer: for (const entity of postingSets[0]) {
+    outer: for (const entity of postingSets[0]!) {
       for (let i = 1; i < postingSets.length; i++) {
-        if (!postingSets[i].has(entity)) continue outer;
+        if (!postingSets[i]!.has(entity)) continue outer;
       }
       result.add(entity);
     }

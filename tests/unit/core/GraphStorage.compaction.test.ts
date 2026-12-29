@@ -145,4 +145,30 @@ describe('GraphStorage stale-line compaction tracking', () => {
     expect((await storage.loadGraph()).entities).toHaveLength(5);
     await storage.close();
   });
+
+  it('strips prototype-pollution keys on loadGraph while keeping clean records intact', async () => {
+    const dir = makeTempDir('memoryjs-load-sanitize-');
+    const file = join(dir, 'memory.jsonl');
+    const pollutedLine =
+      '{"type":"entity","name":"Polluted","entityType":"note","observations":["ok"],"__proto__":{"polluted":true},"constructor":"bad","metadata":{"prototype":{"x":1},"safe":"yes"}}';
+    const cleanLine = JSON.stringify({
+      type: 'entity',
+      name: 'Clean',
+      entityType: 'note',
+      observations: ['hello'],
+    });
+    await fs.writeFile(file, `${pollutedLine}\n${cleanLine}\n`, 'utf8');
+
+    const storage = new GraphStorage(file);
+    const graph = await storage.loadGraph();
+    expect(graph.entities.map((e) => e.name)).toEqual(['Polluted', 'Clean']);
+    const polluted = graph.entities[0] as unknown as Record<string, unknown>;
+    expect(Object.prototype.hasOwnProperty.call(polluted, '__proto__')).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(polluted, 'constructor')).toBe(false);
+    const meta = polluted.metadata as Record<string, unknown>;
+    expect(Object.prototype.hasOwnProperty.call(meta, 'prototype')).toBe(false);
+    expect(meta.safe).toBe('yes');
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    await storage.close();
+  });
 });
