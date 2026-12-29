@@ -16,10 +16,11 @@ const KERNELS = [
     doc: '/** Embedded WebAssembly for source, ESM and CommonJS consumers. */',
     args: [
       '--runtime', 'stub',
-      '--optimize',
+      '--optimizeLevel', '3',
+      '--shrinkLevel', '0',
       '--noAssert',
-      '--initialMemory', '9',
-      '--maximumMemory', '9',
+      '--initialMemory', '10',
+      '--maximumMemory', '10',
     ],
   },
   {

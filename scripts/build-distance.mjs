@@ -2,8 +2,9 @@ import asc from 'assemblyscript/asc';
 import { writeFileSync } from 'node:fs';
 
 const { error, stderr } = await asc.main([
-  'tools/assembly/distance.ts', '--runtime', 'stub', '--optimize', '--noAssert',
-  '--initialMemory', '9', '--maximumMemory', '9', '--outFile', 'distance.wasm',
+  'tools/assembly/distance.ts', '--runtime', 'stub', '--optimizeLevel', '3',
+  '--shrinkLevel', '0', '--noAssert', '--initialMemory', '10', '--maximumMemory', '10',
+  '--outFile', 'distance.wasm',
 ], {
   writeFile(name, bytes) {
     if (name !== 'distance.wasm') throw new Error(name);
