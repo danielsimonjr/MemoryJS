@@ -487,14 +487,15 @@ export class EntityManager {
     // Setup progress reporter
     const reportProgress = createProgressReporter(options?.onProgress);
     const total = entities.length;
-    reportProgress?.(createProgress(0, total, 'createEntities'));
+    if (reportProgress) reportProgress(createProgress(0, total, 'createEntities'));
 
     // Acquire shared mutex to prevent TOCTOU race between validation and mutation
     const release = await this.storage.graphMutex.acquire();
     try {
-      // Read-only snapshot for validation; persistence happens via the
+      // Read-only count check via cachedGraph when warm (avoids O(N) deep-copy
+      // + deep-freeze per batch in non-production); persistence happens via the
       // delta primitive `appendEntities` (S2) — O(changed), not O(graph).
-      const graph = await this.storage.loadGraph();
+      const graph = this.storage.cachedGraph ?? await this.storage.loadGraph();
       const timestamp = new Date().toISOString();
 
       // Check graph size limits
@@ -515,7 +516,7 @@ export class EntityManager {
         // The shared create routine: id, timestamps, tags, importance range and default project id.
         newEntities.push(prepareEntityForCreate(e, { timestamp, defaultProjectId: this.defaultProjectId }));
         processed++;
-        reportProgress?.(createProgress(processed, entitiesToAdd.length, 'createEntities'));
+        if (reportProgress) reportProgress(createProgress(processed, entitiesToAdd.length, 'createEntities'));
       }
 
       // Governance (Sec1): consult canCreate for every entity BEFORE the
@@ -527,13 +528,15 @@ export class EntityManager {
       // one SQLite transaction; emits entity:created per entity)
       if (newEntities.length > 0) {
         await appendEntitiesWithFallback(this.storage, newEntities);
-        for (const entity of newEntities) {
-          this.fireAudit({ operation: 'create', entityName: entity.name, after: { ...entity } });
+        if (this.governanceHooks?.audit) {
+          for (const entity of newEntities) {
+            this.fireAudit({ operation: 'create', entityName: entity.name, after: { ...entity } });
+          }
         }
       }
 
       // Report completion
-      reportProgress?.(createProgress(entitiesToAdd.length, entitiesToAdd.length, 'createEntities'));
+      if (reportProgress) reportProgress(createProgress(entitiesToAdd.length, entitiesToAdd.length, 'createEntities'));
 
       return newEntities;
     } finally {
@@ -732,7 +735,7 @@ export class EntityManager {
    * ```
    */
   async listProjects(): Promise<string[]> {
-    const graph = await this.storage.loadGraph();
+    const graph = this.storage.cachedGraph ?? await this.storage.loadGraph();
     const projects = new Set<string>();
     for (const entity of graph.entities) {
       if (entity.projectId) {
@@ -1379,7 +1382,7 @@ export class EntityManager {
   async replaceTag(oldTag: string, newTag: string): Promise<{ affectedEntities: string[]; count: number }> {
     const release = await this.storage.graphMutex.acquire();
     try {
-      const graph = await this.storage.loadGraph();
+      const graph = this.storage.cachedGraph ?? await this.storage.loadGraph();
       const timestamp = new Date().toISOString();
       const normalizedOldTag = oldTag.toLowerCase();
       const normalizedNewTag = newTag.toLowerCase();
@@ -1425,7 +1428,7 @@ export class EntityManager {
   async mergeTags(tag1: string, tag2: string, targetTag: string): Promise<{ affectedEntities: string[]; count: number }> {
     const release = await this.storage.graphMutex.acquire();
     try {
-      const graph = await this.storage.loadGraph();
+      const graph = this.storage.cachedGraph ?? await this.storage.loadGraph();
       const timestamp = new Date().toISOString();
       const normalizedTag1 = tag1.toLowerCase();
       const normalizedTag2 = tag2.toLowerCase();
