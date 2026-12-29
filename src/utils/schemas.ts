@@ -928,12 +928,14 @@ export function validateImportance(importance: number): boolean {
     && importance <= IMPORTANCE_RANGE.MAX;
 }
 
+/** Tag array validation schema hoisted to module scope so `validateTags` avoids per-call schema allocation. */
+const tagsValidationSchema = z.array(
+  z.string().refine(s => s.trim().length > 0, { message: 'Tag must be a non-empty string' })
+);
+
 /** Validate an array of tags. */
 export function validateTags(tags: unknown): ValidationResult {
-  const schema = z.array(z.string().refine(s => s.trim().length > 0, { message: 'Tag must be a non-empty string' }));
-  const result = schema.safeParse(tags);
-  if (result.success) return { valid: true, errors: [] };
-  return { valid: false, errors: formatZodErrors(result.error) };
+  return runSchemaValidation(tagsValidationSchema, tags);
 }
 
 /** Stringify a non-string value for an error message without `[object Object]`. */
