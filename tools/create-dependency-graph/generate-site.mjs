@@ -62,10 +62,11 @@ function publicEntries() {
 }
 
 const readme = readFileSync(join(root, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
-const install = readme.match(/## Installation\n\nInstall with `([^`]+)`/)?.[1];
+const installLine = readme.match(/## Installation\n\nInstall with (.+)/)?.[1] ?? '';
+const install = Array.from(installLine.matchAll(/`([^`]+)`/g), match => match[1]);
 const example = readme.match(/## Quick Start\n[\s\S]*?```ts\n([\s\S]+?)\n```/)?.[1];
 const close = readme.match(/### Lifetime of a context\n\nCall `([^`]+)`/)?.[1];
-if (!install || !example || !close) throw new Error('Check the installation and quick start sections of README.md');
+if (!install.length || !example || !close) throw new Error('Check the installation and quick start sections of README.md');
 
 writeSite(process.argv[2] ?? join(root, 'site'), {
   name: 'MemoryJS',

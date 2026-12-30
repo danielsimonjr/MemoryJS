@@ -131,7 +131,7 @@ ${site.features.map(([title, detail]) =>
   ).join('\n')}
 </div>
 <h2 id="start">Install</h2>
-<pre><code>${escape(site.install)}</code></pre>
+${site.install.map(command => `<pre><code>${escape(command)}</code></pre>`).join('\n<p>or</p>\n')}
 <h2>Quick start</h2>
 <pre><code>${escape(site.quickStart)}</code></pre>
 `);
