@@ -17,6 +17,7 @@ it('builds a repeatable project site from public TypeScript exports and README e
 
     const { home, api } = generate();
     expect(home).toContain('href="api/"');
+    expect(home).toContain('npm install @danielsimonjr/memoryjs');
     expect(home).toContain('bun add @danielsimonjr/memoryjs');
     expect(home).toContain('await ctx.entityManager.createEntities(');
     expect(home).toContain('await ctx.closeAsync()');
