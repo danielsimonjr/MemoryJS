@@ -48,7 +48,7 @@ Every entry point below is exercised by a runnable file in [`examples/`](example
 
 ## Installation
 
-Install with `bun add @danielsimonjr/memoryjs`.
+Install with `npm install @danielsimonjr/memoryjs` or `bun add @danielsimonjr/memoryjs`.
 
 npm and pnpm consumers can install the same package from the npm registry. Subpath imports keep load footprints
 small; SQLite registration and generated shared chunks are retained as side effects: `/sqlite`, `/core`, `/search`, `/agent`, `/features`, `/utils`, `/types`,
