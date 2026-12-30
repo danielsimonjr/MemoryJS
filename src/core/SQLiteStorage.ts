@@ -503,20 +503,22 @@ export class SQLiteStorage implements IGraphStorage {
     // loaded lazily here — see loadDatabaseCtor.
     const Database = loadDatabaseCtor();
     this.db = new Database(this.validatedDbFilePath);
-    try {
-      const currentMode = statSync(this.validatedDbFilePath).mode & 0o777;
-      const restrictedMode = currentMode & 0o600;
-      if (currentMode !== restrictedMode) {
-        chmodSync(this.validatedDbFilePath, restrictedMode);
+    if (process.platform !== 'win32') {
+      try {
+        const currentMode = statSync(this.validatedDbFilePath).mode & 0o777;
+        const restrictedMode = currentMode & 0o600;
+        if (currentMode !== restrictedMode) {
+          chmodSync(this.validatedDbFilePath, restrictedMode);
+        }
+      } catch (error) {
+        // Permission hardening is best-effort on filesystems/platforms that do
+        // not implement POSIX chmod semantics; database initialization proceeds.
+        logger.warn(
+          `[SQLiteStorage] Could not restrict database permissions: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
       }
-    } catch (error) {
-      // Permission hardening is best-effort on filesystems/platforms that do
-      // not implement POSIX chmod semantics; database initialization proceeds.
-      logger.warn(
-        `[SQLiteStorage] Could not restrict database permissions: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
-      );
     }
 
     // Enable foreign keys and WAL mode for better performance
@@ -584,12 +586,16 @@ export class SQLiteStorage implements IGraphStorage {
    */
   private createTables(): void {
     if (!this.db) throw new Error('Database not initialized');
+    const db = this.db;
+    const isFreshSchema =
+      db.prepare(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'entities'`).get() === undefined;
 
-    // Entities table with referential integrity for parentId.
-    // contentHash and agentMetadata are added by migrateEntitiesTable for
-    // backwards compatibility with v1.10 and earlier DBs; new DBs created
-    // here also get them via that same migration call below.
-    this.db.exec(`
+    const applySchema = (): void => {
+      // Entities table with referential integrity for parentId.
+      // contentHash and agentMetadata are added by migrateEntitiesTable for
+      // backwards compatibility with v1.10 and earlier DBs; new DBs created
+      // here also get them via that same migration call below.
+      db.exec(`
       CREATE TABLE IF NOT EXISTS entities (
         name TEXT PRIMARY KEY,
         id TEXT,
@@ -611,9 +617,9 @@ export class SQLiteStorage implements IGraphStorage {
       )
     `);
 
-    // Relations table with referential integrity (CASCADE delete)
-    // Phase 1 Sprint 5: Added weight, confidence, properties, metadata columns
-    this.db.exec(`
+      // Relations table with referential integrity (CASCADE delete)
+      // Phase 1 Sprint 5: Added weight, confidence, properties, metadata columns
+      db.exec(`
       CREATE TABLE IF NOT EXISTS relations (
         fromEntity TEXT NOT NULL REFERENCES entities(name) ON DELETE CASCADE,
         toEntity TEXT NOT NULL REFERENCES entities(name) ON DELETE CASCADE,
@@ -628,27 +634,27 @@ export class SQLiteStorage implements IGraphStorage {
       )
     `);
 
-    // Schema migration for existing DBs (Phase 1 Sprint 5)
-    this.migrateRelationsTable();
+      // Schema migration for existing DBs (Phase 1 Sprint 5)
+      this.migrateRelationsTable();
 
-    // Schema migration for existing DBs (v1.8.0)
-    this.migrateEntitiesTable();
-    this.migrateEmbeddingsTable();
+      // Schema migration for existing DBs (v1.8.0)
+      this.migrateEntitiesTable();
+      this.migrateEmbeddingsTable();
 
-    // Indexes for fast lookups
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_type ON entities(entityType)`);
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_parent ON entities(parentId)`);
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_entities_projectId ON entities(projectId)`);
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_entities_isLatest ON entities(isLatest)`);
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_from ON relations(fromEntity)`);
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_to ON relations(toEntity)`);
+      // Indexes for fast lookups
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_type ON entities(entityType)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_parent ON entities(parentId)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_entities_projectId ON entities(projectId)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_entities_isLatest ON entities(isLatest)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_from ON relations(fromEntity)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_to ON relations(toEntity)`);
 
-    // Phase 4 Sprint 1: Additional indexes for range queries (O(n) -> O(log n))
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_importance ON entities(importance)`);
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_lastmodified ON entities(lastModified)`);
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_createdat ON entities(createdAt)`);
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_type ON relations(relationType)`);
-    this.db.exec(`
+      // Phase 4 Sprint 1: Additional indexes for range queries (O(n) -> O(log n))
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_importance ON entities(importance)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_lastmodified ON entities(lastModified)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_createdat ON entities(createdAt)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_type ON relations(relationType)`);
+      db.exec(`
       CREATE INDEX IF NOT EXISTS idx_entities_session_created_at
       ON entities(
         CASE
@@ -659,17 +665,17 @@ export class SQLiteStorage implements IGraphStorage {
       )
     `);
 
-    // Phase 1 Sprint 5: Indexes for relation metadata queries
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_weight ON relations(weight)`);
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_confidence ON relations(confidence)`);
+      // Phase 1 Sprint 5: Indexes for relation metadata queries
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_weight ON relations(weight)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_relation_confidence ON relations(confidence)`);
 
-    // Composite index for common query patterns (type + importance filtering)
-    this.db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_type_importance ON entities(entityType, importance)`);
+      // Composite index for common query patterns (type + importance filtering)
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_entity_type_importance ON entities(entityType, importance)`);
 
-    // FTS5 virtual table for full-text search
-    // content='' makes it an external content table (we manage content ourselves)
-    try {
-      this.db.exec(`
+      // FTS5 virtual table for full-text search
+      // content='' makes it an external content table (we manage content ourselves)
+      try {
+        db.exec(`
         CREATE VIRTUAL TABLE IF NOT EXISTS entities_fts USING fts5(
           name,
           entityType,
@@ -679,26 +685,26 @@ export class SQLiteStorage implements IGraphStorage {
           content_rowid='rowid'
         )
       `);
-    } catch (error) {
-      throw explainMissingFts5(error);
-    }
+      } catch (error) {
+        throw explainMissingFts5(error);
+      }
 
-    // Triggers to keep FTS5 index in sync with entities table
-    this.db.exec(`
+      // Triggers to keep FTS5 index in sync with entities table
+      db.exec(`
       CREATE TRIGGER IF NOT EXISTS entities_ai AFTER INSERT ON entities BEGIN
         INSERT INTO entities_fts(rowid, name, entityType, observations, tags)
         VALUES (NEW.rowid, NEW.name, NEW.entityType, NEW.observations, NEW.tags);
       END
     `);
 
-    this.db.exec(`
+      db.exec(`
       CREATE TRIGGER IF NOT EXISTS entities_ad AFTER DELETE ON entities BEGIN
         INSERT INTO entities_fts(entities_fts, rowid, name, entityType, observations, tags)
         VALUES ('delete', OLD.rowid, OLD.name, OLD.entityType, OLD.observations, OLD.tags);
       END
     `);
 
-    this.db.exec(`
+      db.exec(`
       CREATE TRIGGER IF NOT EXISTS entities_au AFTER UPDATE ON entities BEGIN
         INSERT INTO entities_fts(entities_fts, rowid, name, entityType, observations, tags)
         VALUES ('delete', OLD.rowid, OLD.name, OLD.entityType, OLD.observations, OLD.tags);
@@ -706,6 +712,18 @@ export class SQLiteStorage implements IGraphStorage {
         VALUES (NEW.rowid, NEW.name, NEW.entityType, NEW.observations, NEW.tags);
       END
     `);
+    };
+
+    // On a fresh database, wrap all DDL statements in a single IMMEDIATE
+    // transaction (1 commit instead of ~25 autocommit commits). On an existing
+    // database, run directly so clean opens take no write lock and any
+    // migration backfill honors SQLite's busy_timeout without deferred-upgrade
+    // SQLITE_BUSY aborts.
+    if (isFreshSchema) {
+      db.transaction(applySchema).immediate!();
+    } else {
+      applySchema();
+    }
   }
 
   /**
@@ -875,15 +893,34 @@ export class SQLiteStorage implements IGraphStorage {
     'learningTraceRecord',
   ];
 
+  private static readonly EXTENSION_FIELD_SET: ReadonlySet<string> = new Set(
+    SQLiteStorage.EXTENSION_FIELDS,
+  );
+
   /** Build the JSON blob payload for the `agentMetadata` column. */
   private serializeExtensionFields(entity: Entity): string | null {
     const src = entity as unknown as Record<string, unknown>;
-    const out: Record<string, unknown> = {};
-    for (const field of SQLiteStorage.EXTENSION_FIELDS) {
-      const v = src[field];
-      if (v !== undefined) out[field] = v;
+    const keys = Object.keys(src);
+    let remaining = 0;
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i]!;
+      if (SQLiteStorage.EXTENSION_FIELD_SET.has(key) && src[key] !== undefined) {
+        remaining++;
+      }
     }
-    return Object.keys(out).length === 0 ? null : JSON.stringify(out);
+    if (remaining === 0) return null;
+
+    const out: Record<string, unknown> = {};
+    const fields = SQLiteStorage.EXTENSION_FIELDS;
+    for (let i = 0; i < fields.length; i++) {
+      const field = fields[i]!;
+      const v = src[field];
+      if (v !== undefined) {
+        out[field] = v;
+        if (--remaining === 0) break;
+      }
+    }
+    return JSON.stringify(out);
   }
 
   /** Inverse of `serializeExtensionFields`. Tolerant of malformed JSON. */
@@ -903,21 +940,20 @@ export class SQLiteStorage implements IGraphStorage {
   private loadCache(): { entities: number; relations: number } {
     if (!this.db) throw new Error('Database not initialized');
 
-    const entities: Entity[] = [];
-    const relations: Relation[] = [];
-
     // Load entities
-    const entityRows = this.db.prepare(`SELECT * FROM entities`).all() as EntityRow[];
-    for (const row of entityRows) {
-      const entity = this.rowToEntity(row);
-      entities.push(entity);
+    const entityRows = this.prepareCached(this.db, `SELECT * FROM entities`).all() as EntityRow[];
+    const entities = new Array<Entity>(entityRows.length);
+    for (let i = 0; i < entityRows.length; i++) {
+      const entity = this.rowToEntity(entityRows[i]!);
+      entities[i] = entity;
       this.updateLowercaseCache(entity);
     }
 
     // Load relations
-    const relationRows = this.db.prepare(`SELECT * FROM relations`).all() as RelationRow[];
-    for (const row of relationRows) {
-      relations.push(this.rowToRelation(row));
+    const relationRows = this.prepareCached(this.db, `SELECT * FROM relations`).all() as RelationRow[];
+    const relations = new Array<Relation>(relationRows.length);
+    for (let i = 0; i < relationRows.length; i++) {
+      relations[i] = this.rowToRelation(relationRows[i]!);
     }
 
     this.cache = { entities, relations };
@@ -982,11 +1018,21 @@ export class SQLiteStorage implements IGraphStorage {
     // extension fields. contentHash has its own indexed column; everything
     // else round-trips through the agentMetadata JSON blob.
     if (row.contentHash != null) entity.contentHash = row.contentHash;
-    const ext = this.parseExtensionFields(row.agentMetadata ?? null);
-    // JSON.parse makes `constructor` and `prototype` safe own keys, and
-    // setOwnValue keeps an own `__proto__` key as data.
-    const target = entity as unknown as Record<string, unknown>;
-    for (const [key, value] of Object.entries(ext)) setOwnValue(target, key, value);
+    if (row.agentMetadata) {
+      const ext = this.parseExtensionFields(row.agentMetadata);
+      // JSON.parse makes `constructor` and `prototype` safe own keys, and
+      // setOwnValue keeps an own `__proto__` key as data.
+      const target = entity as unknown as Record<string, unknown>;
+      const keys = Object.keys(ext);
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i]!;
+        if (key === '__proto__') {
+          setOwnValue(target, key, ext[key]);
+        } else {
+          target[key] = ext[key];
+        }
+      }
+    }
 
     return entity;
   }
@@ -1098,6 +1144,16 @@ export class SQLiteStorage implements IGraphStorage {
       this.db.pragma('foreign_keys = OFF');
 
       try {
+        const fallbackTimestamp = new Date().toISOString();
+        const entityStmt = this.prepareCached(this.db, `
+          INSERT INTO entities (name, id, entityType, observations, tags, importance, parentId, createdAt, lastModified, projectId, version, parentEntityName, rootEntityName, isLatest, supersededBy, contentHash, agentMetadata)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+        const relationStmt = this.prepareCached(this.db, `
+          INSERT INTO relations (fromEntity, toEntity, relationType, createdAt, lastModified, weight, confidence, properties, metadata)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+
         // Use transaction for atomicity
         const transaction = this.db.transaction(() => {
           // Clear existing data
@@ -1105,12 +1161,9 @@ export class SQLiteStorage implements IGraphStorage {
           this.db!.exec('DELETE FROM entities');
 
           // Insert all entities
-          const entityStmt = this.db!.prepare(`
-            INSERT INTO entities (name, id, entityType, observations, tags, importance, parentId, createdAt, lastModified, projectId, version, parentEntityName, rootEntityName, isLatest, supersededBy, contentHash, agentMetadata)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `);
-
-          for (const entity of graph.entities) {
+          const entities = graph.entities;
+          for (let i = 0; i < entities.length; i++) {
+            const entity = entities[i]!;
             entityStmt.run(
               entity.name,
               entity.id ?? null,
@@ -1119,8 +1172,8 @@ export class SQLiteStorage implements IGraphStorage {
               entity.tags ? JSON.stringify(entity.tags) : null,
               entity.importance ?? null,
               entity.parentId ?? null,
-              entity.createdAt || new Date().toISOString(),
-              entity.lastModified || new Date().toISOString(),
+              entity.createdAt || fallbackTimestamp,
+              entity.lastModified || fallbackTimestamp,
               entity.projectId ?? null,
               entity.version ?? 1,
               entity.parentEntityName ?? null,
@@ -1133,18 +1186,15 @@ export class SQLiteStorage implements IGraphStorage {
           }
 
           // Insert all relations (Phase 1 Sprint 5: with metadata)
-          const relationStmt = this.db!.prepare(`
-            INSERT INTO relations (fromEntity, toEntity, relationType, createdAt, lastModified, weight, confidence, properties, metadata)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `);
-
-          for (const relation of graph.relations) {
+          const relations = graph.relations;
+          for (let i = 0; i < relations.length; i++) {
+            const relation = relations[i]!;
             relationStmt.run(
               relation.from,
               relation.to,
               relation.relationType,
-              relation.createdAt || new Date().toISOString(),
-              relation.lastModified || new Date().toISOString(),
+              relation.createdAt || fallbackTimestamp,
+              relation.lastModified || fallbackTimestamp,
               relation.weight ?? null,
               relation.confidence ?? null,
               relation.properties ? JSON.stringify(relation.properties) : null,
@@ -1208,27 +1258,20 @@ export class SQLiteStorage implements IGraphStorage {
       `;
 
   /**
-   * Bind values for the entity fields that the INSERT and the UPDATE write
-   * before their timestamps: id, type, observations, tags, importance, parent.
+   * Run the entity upsert row write (no cache side effects).
    */
-  private entityLeadingBinds(entity: Entity): Array<string | number | null> {
-    return [
+  private runEntityUpsert(entity: Entity): void {
+    const now = !entity.createdAt || !entity.lastModified ? new Date().toISOString() : '';
+    this.prepareCached(this.db!, SQLiteStorage.UPSERT_ENTITY_SQL).run(
+      entity.name,
       entity.id ?? null,
       entity.entityType,
       JSON.stringify(entity.observations),
       entity.tags ? JSON.stringify(entity.tags) : null,
       entity.importance ?? null,
       entity.parentId ?? null,
-    ];
-  }
-
-  /**
-   * Bind values for the entity fields that the INSERT and the UPDATE write
-   * after their timestamps: project, version chain, content hash, and the
-   * metadata blob.
-   */
-  private entityTrailingBinds(entity: Entity): Array<string | number | null> {
-    return [
+      entity.createdAt || now,
+      entity.lastModified || now,
       entity.projectId ?? null,
       entity.version ?? 1,
       entity.parentEntityName ?? null,
@@ -1237,19 +1280,6 @@ export class SQLiteStorage implements IGraphStorage {
       entity.supersededBy ?? null,
       entity.contentHash ?? null,
       this.serializeExtensionFields(entity),
-    ];
-  }
-
-  /**
-   * Run the entity upsert row write (no cache side effects).
-   */
-  private runEntityUpsert(entity: Entity): void {
-    this.prepareCached(this.db!, SQLiteStorage.UPSERT_ENTITY_SQL).run(
-      entity.name,
-      ...this.entityLeadingBinds(entity),
-      entity.createdAt || new Date().toISOString(),
-      entity.lastModified || new Date().toISOString(),
-      ...this.entityTrailingBinds(entity),
     );
   }
 
@@ -1330,12 +1360,13 @@ export class SQLiteStorage implements IGraphStorage {
    * Run the relation upsert row write (no cache side effects).
    */
   private runRelationUpsert(relation: Relation): void {
+    const now = !relation.createdAt || !relation.lastModified ? new Date().toISOString() : '';
     this.prepareCached(this.db!, SQLiteStorage.UPSERT_RELATION_SQL).run(
       relation.from,
       relation.to,
       relation.relationType,
-      relation.createdAt || new Date().toISOString(),
-      relation.lastModified || new Date().toISOString(),
+      relation.createdAt || now,
+      relation.lastModified || now,
       relation.weight ?? null,
       relation.confidence ?? null,
       relation.properties ? JSON.stringify(relation.properties) : null,
@@ -1518,9 +1549,21 @@ export class SQLiteStorage implements IGraphStorage {
    */
   private runEntityUpdateRow(entity: Entity, entityName: string): void {
     this.prepareCached(this.db!, SQLiteStorage.UPDATE_ENTITY_SQL).run(
-      ...this.entityLeadingBinds(entity),
+      entity.id ?? null,
+      entity.entityType,
+      JSON.stringify(entity.observations),
+      entity.tags ? JSON.stringify(entity.tags) : null,
+      entity.importance ?? null,
+      entity.parentId ?? null,
       entity.lastModified,
-      ...this.entityTrailingBinds(entity),
+      entity.projectId ?? null,
+      entity.version ?? 1,
+      entity.parentEntityName ?? null,
+      entity.rootEntityName ?? null,
+      entity.isLatest === false ? 0 : 1,
+      entity.supersededBy ?? null,
+      entity.contentHash ?? null,
+      this.serializeExtensionFields(entity),
       entityName,
     );
   }
@@ -1678,17 +1721,17 @@ export class SQLiteStorage implements IGraphStorage {
           this.db,
           'DELETE FROM entities WHERE name = ?',
         );
+        const deleteEmbeddingsStmt = hasEmbeddings
+          ? this.prepareCached(this.db, 'DELETE FROM embeddings WHERE entityName = ?')
+          : null;
         const tx = this.db.transaction(() => {
           for (const name of nameSet) {
             deleteRelationsStmt.run(name, name);
             deleteEntityStmt.run(name);
-            if (hasEmbeddings) {
+            if (deleteEmbeddingsStmt) {
               // FK cascade is disabled while foreign_keys = OFF, so clean
               // embeddings explicitly.
-              this.prepareCached(
-                this.db!,
-                'DELETE FROM embeddings WHERE entityName = ?',
-              ).run(name);
+              deleteEmbeddingsStmt.run(name);
             }
           }
         });
@@ -1873,23 +1916,24 @@ export class SQLiteStorage implements IGraphStorage {
       // is a no-op inside one).
       this.db.pragma('foreign_keys = OFF');
       try {
-        const tx = this.db.transaction(() => {
-          this.db!.prepare('UPDATE entities SET name = ?, lastModified = ? WHERE name = ?')
+        const db = this.db;
+        const tx = db.transaction(() => {
+          this.prepareCached(db, 'UPDATE entities SET name = ?, lastModified = ? WHERE name = ?')
             .run(newName, timestamp, oldName);
-          this.db!.prepare('UPDATE relations SET fromEntity = ? WHERE fromEntity = ?')
+          this.prepareCached(db, 'UPDATE relations SET fromEntity = ? WHERE fromEntity = ?')
             .run(newName, oldName);
-          this.db!.prepare('UPDATE relations SET toEntity = ? WHERE toEntity = ?')
+          this.prepareCached(db, 'UPDATE relations SET toEntity = ? WHERE toEntity = ?')
             .run(newName, oldName);
-          this.db!.prepare('UPDATE entities SET parentId = ? WHERE parentId = ?')
+          this.prepareCached(db, 'UPDATE entities SET parentId = ? WHERE parentId = ?')
             .run(newName, oldName);
-          this.db!.prepare('UPDATE entities SET parentEntityName = ? WHERE parentEntityName = ?')
+          this.prepareCached(db, 'UPDATE entities SET parentEntityName = ? WHERE parentEntityName = ?')
             .run(newName, oldName);
-          this.db!.prepare('UPDATE entities SET rootEntityName = ? WHERE rootEntityName = ?')
+          this.prepareCached(db, 'UPDATE entities SET rootEntityName = ? WHERE rootEntityName = ?')
             .run(newName, oldName);
-          this.db!.prepare('UPDATE entities SET supersededBy = ? WHERE supersededBy = ?')
+          this.prepareCached(db, 'UPDATE entities SET supersededBy = ? WHERE supersededBy = ?')
             .run(newName, oldName);
           if (hasEmbeddings) {
-            this.db!.prepare('UPDATE embeddings SET entityName = ? WHERE entityName = ?')
+            this.prepareCached(db, 'UPDATE embeddings SET entityName = ? WHERE entityName = ?')
               .run(newName, oldName);
           }
         });

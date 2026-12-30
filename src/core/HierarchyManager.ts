@@ -7,16 +7,33 @@
  * @module core/HierarchyManager
  */
 
-import type { Entity, KnowledgeGraph, ReadonlyKnowledgeGraph } from '../types/index.js';
+import type { Entity, KnowledgeGraph, ReadonlyKnowledgeGraph, Relation } from '../types/index.js';
 import type { GraphStorage } from './GraphStorage.js';
 import { EntityNotFoundError, CycleDetectedError } from '../utils/errors.js';
-import { borrowGraphView, deepCopyPlain } from '../utils/graphCopy.js';
+import { deepCopyPlain, frozenCopy, isReadViewGuardEnabled } from '../utils/graphCopy.js';
+import { needsLoad } from './storageCapabilities.js';
 
 /**
  * Manages hierarchical relationships between entities.
  */
 export class HierarchyManager {
   constructor(private storage: GraphStorage) {}
+
+  /** Ensure storage indexes are populated without copying/freezing the whole graph. */
+  private async ensureStorageLoaded(): Promise<void> {
+    if (needsLoad(this.storage)) {
+      await this.storage.ensureLoaded();
+    }
+  }
+
+  /** Return a read-only graph view without deep-copying when `cachedGraph` is available. */
+  private async loadReadOnlyGraph(): Promise<{ graph: ReadonlyKnowledgeGraph; fromCache: boolean }> {
+    await this.ensureStorageLoaded();
+    if (this.storage.cachedGraph) {
+      return { graph: this.storage.cachedGraph, fromCache: true };
+    }
+    return { graph: await this.storage.loadGraph(), fromCache: false };
+  }
 
   /**
    * Set the parent of an entity.
@@ -32,29 +49,26 @@ export class HierarchyManager {
    * @throws CycleDetectedError If setting parent would create a cycle
    */
   async setEntityParent(entityName: string, parentName: string | null): Promise<Entity> {
-    // Use read-only graph for validation checks
-    const readGraph = await this.storage.loadGraph();
-    const entityExists = readGraph.entities.find(e => e.name === entityName);
-
-    if (!entityExists) {
+    // O(1) NameIndex validation without deep-copying the full graph.
+    await this.ensureStorageLoaded();
+    if (!this.storage.hasEntity(entityName)) {
       throw new EntityNotFoundError(entityName);
     }
 
     // If setting a parent, validate it exists and doesn't create a cycle
     if (parentName !== null) {
-      const parent = readGraph.entities.find(e => e.name === parentName);
-      if (!parent) {
+      if (!this.storage.hasEntity(parentName)) {
         throw new EntityNotFoundError(parentName);
       }
 
-      // Check for cycles
-      if (this.wouldCreateCycle(readGraph, entityName, parentName)) {
+      // Check for cycles in O(depth) via NameIndex
+      if (this.wouldCreateCycle(entityName, parentName)) {
         throw new CycleDetectedError(entityName, parentName);
       }
     }
 
     // OPT-7: single-entity delta write instead of deep-copying and rewriting
-    // the whole graph. Validation above already ran against the read view.
+    // the whole graph. Validation above already ran against the NameIndex.
     const updated = await this.storage.updateEntity(entityName, {
       parentId: parentName || undefined,
     });
@@ -69,19 +83,13 @@ export class HierarchyManager {
 
   /**
    * Check if setting a parent would create a cycle in the hierarchy.
+   * Walks ancestor pointers in O(depth) via the storage NameIndex.
    *
-   * @param graph - Knowledge graph
    * @param entityName - Entity to set parent for
    * @param parentName - Proposed parent
    * @returns True if cycle would be created
    */
-  private wouldCreateCycle(
-    graph: ReadonlyKnowledgeGraph,
-    entityName: string,
-    parentName: string
-  ): boolean {
-    const byName = this.indexByName(graph);
-
+  private wouldCreateCycle(entityName: string, parentName: string): boolean {
     const visited = new Set<string>();
     let current: string | undefined = parentName;
 
@@ -94,23 +102,11 @@ export class HierarchyManager {
       }
       visited.add(current);
 
-      const currentEntity = byName.get(current);
+      const currentEntity = this.storage.getEntityByName(current);
       current = currentEntity?.parentId;
     }
 
     return false;
-  }
-
-  /**
-   * Index a graph's entities by name for O(1) lookup during chain/tree
-   * walks — turns an O(depth*n) walk into O(depth).
-   */
-  private indexByName(graph: ReadonlyKnowledgeGraph): Map<string, Entity> {
-    const byName = new Map<string, Entity>();
-    for (const e of graph.entities) {
-      byName.set(e.name, e);
-    }
-    return byName;
   }
 
   /**
@@ -121,15 +117,22 @@ export class HierarchyManager {
    * @throws EntityNotFoundError If entity not found
    */
   async getChildren(entityName: string): Promise<Entity[]> {
-    const graph = await this.storage.loadGraph();
+    const { graph, fromCache } = await this.loadReadOnlyGraph();
 
-    // Verify entity exists (O(1) NameIndex)
-    await this.storage.ensureLoaded();
     if (!this.storage.hasEntity(entityName)) {
       throw new EntityNotFoundError(entityName);
     }
 
-    return graph.entities.filter(e => e.parentId === entityName);
+    const wrap = fromCache && isReadViewGuardEnabled();
+    const children: Entity[] = [];
+    const entities = graph.entities;
+    for (let i = 0; i < entities.length; i++) {
+      const e = entities[i];
+      if (e.parentId === entityName) {
+        children.push(wrap ? frozenCopy(e) : e);
+      }
+    }
+    return children;
   }
 
   /**
@@ -141,7 +144,7 @@ export class HierarchyManager {
    */
   async getParent(entityName: string): Promise<Entity | null> {
     // OPT-6: O(1) NameIndex lookups instead of linear scans.
-    await this.storage.ensureLoaded();
+    await this.ensureStorageLoaded();
     const live = this.storage.getEntityByName(entityName);
 
     if (!live) {
@@ -153,7 +156,8 @@ export class HierarchyManager {
     }
 
     const parent = this.storage.getEntityByName(live.parentId);
-    return parent ? borrowGraphView(parent) : null;
+    if (!parent) return null;
+    return isReadViewGuardEnabled() ? frozenCopy(parent) : parent;
   }
 
   /**
@@ -164,26 +168,77 @@ export class HierarchyManager {
    * @throws EntityNotFoundError If entity not found
    */
   async getAncestors(entityName: string): Promise<Entity[]> {
-    const graph = await this.storage.loadGraph();
-    const ancestors: Entity[] = [];
-    const byName = this.indexByName(graph);
-
-    let current = byName.get(entityName);
+    await this.ensureStorageLoaded();
+    let current = this.storage.getEntityByName(entityName);
     if (!current) {
       throw new EntityNotFoundError(entityName);
     }
 
+    const ancestors: Entity[] = [];
+    const guard = isReadViewGuardEnabled();
     const visited = new Set<string>();
     while (current.parentId) {
       if (visited.has(current.parentId)) break; // cycle detection
       visited.add(current.parentId);
-      const parent = byName.get(current.parentId);
+      const parent = this.storage.getEntityByName(current.parentId);
       if (!parent) break;
-      ancestors.push(parent);
+      ancestors.push(guard ? frozenCopy(parent) : parent);
       current = parent;
     }
 
     return ancestors;
+  }
+
+  /**
+   * Collect all descendants of `entityName` from a loaded graph using BFS.
+   * Uses an index-based queue (O(k) instead of O(k²) `Array.shift()`).
+   */
+  private collectDescendants(
+    graph: ReadonlyKnowledgeGraph,
+    entityName: string,
+    wrap: boolean
+  ): Entity[] {
+    const childrenByParent = new Map<string, Entity[]>();
+    let exists = false;
+    const entities = graph.entities;
+    for (let i = 0; i < entities.length; i++) {
+      const e = entities[i];
+      if (e.name === entityName) exists = true;
+      if (e.parentId !== undefined) {
+        const bucket = childrenByParent.get(e.parentId);
+        if (bucket !== undefined) {
+          bucket.push(e);
+        } else {
+          childrenByParent.set(e.parentId, [e]);
+        }
+      }
+    }
+
+    if (!exists) {
+      throw new EntityNotFoundError(entityName);
+    }
+
+    const descendants: Entity[] = [];
+    // The root is seeded, so a parent cycle back to the root is never listed.
+    const visited = new Set<string>([entityName]);
+    const queue: string[] = [entityName];
+    let queueHead = 0;
+
+    while (queueHead < queue.length) {
+      const current = queue[queueHead++];
+      const children = childrenByParent.get(current);
+      if (children === undefined) continue;
+
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i];
+        if (visited.has(child.name)) continue;
+        visited.add(child.name);
+        descendants.push(wrap ? frozenCopy(child) : child);
+        queue.push(child.name);
+      }
+    }
+
+    return descendants;
   }
 
   /**
@@ -196,48 +251,9 @@ export class HierarchyManager {
    * @throws EntityNotFoundError If entity not found
    */
   async getDescendants(entityName: string): Promise<Entity[]> {
-    const graph = await this.storage.loadGraph();
-
-    // Index children by parentId once so each BFS step is O(1) lookup instead
-    // of an O(n) filter. Insertion order matches graph.entities iteration
-    // order, so child arrays are identical to the original .filter() result.
-    const childrenByParent = new Map<string, Entity[]>();
-    let exists = false;
-    for (const e of graph.entities) {
-      if (e.name === entityName) exists = true;
-      if (e.parentId !== undefined) {
-        const bucket = childrenByParent.get(e.parentId);
-        if (bucket) {
-          bucket.push(e);
-        } else {
-          childrenByParent.set(e.parentId, [e]);
-        }
-      }
-    }
-
-    // Verify entity exists
-    if (!exists) {
-      throw new EntityNotFoundError(entityName);
-    }
-
-    const descendants: Entity[] = [];
-    // The root is seeded, so a parent cycle back to the root is never listed.
-    const visited = new Set<string>([entityName]);
-    const toProcess = [entityName];
-
-    while (toProcess.length > 0) {
-      const current = toProcess.shift()!;
-      const children = childrenByParent.get(current) ?? [];
-
-      for (const child of children) {
-        if (visited.has(child.name)) continue;
-        visited.add(child.name);
-        descendants.push(child);
-        toProcess.push(child.name);
-      }
-    }
-
-    return descendants;
+    const { graph, fromCache } = await this.loadReadOnlyGraph();
+    const wrap = fromCache && isReadViewGuardEnabled();
+    return this.collectDescendants(graph, entityName, wrap);
   }
 
   /**
@@ -250,23 +266,45 @@ export class HierarchyManager {
    * @throws EntityNotFoundError If entity not found
    */
   async getSubtree(entityName: string): Promise<KnowledgeGraph> {
-    const graph = await this.storage.loadGraph();
-    await this.storage.ensureLoaded();
+    const { graph, fromCache } = await this.loadReadOnlyGraph();
     const live = this.storage.getEntityByName(entityName);
 
     if (!live) {
       throw new EntityNotFoundError(entityName);
     }
-    const entity = borrowGraphView(live);
+    const guard = isReadViewGuardEnabled();
+    const wrap = fromCache && guard;
+    const entity = guard ? frozenCopy(live) : live;
 
-    const descendants = await this.getDescendants(entityName);
+    const descendants = this.collectDescendants(graph, entityName, wrap);
     const subtreeEntities = [entity, ...descendants];
-    const subtreeEntityNames = new Set(subtreeEntities.map(e => e.name));
+    const subtreeEntityNames = new Set<string>();
+    for (let i = 0; i < subtreeEntities.length; i++) {
+      subtreeEntityNames.add(subtreeEntities[i].name);
+    }
 
-    // Include relations between entities in the subtree
-    const subtreeRelations = graph.relations.filter(
-      r => subtreeEntityNames.has(r.from) && subtreeEntityNames.has(r.to)
-    );
+    // Include relations between entities in the subtree using the adjacency
+    // index when available (avoids scanning unrelated graph relations).
+    const subtreeRelations: Relation[] = [];
+    if (typeof this.storage.getRelationsFrom === 'function') {
+      for (let i = 0; i < subtreeEntities.length; i++) {
+        const outgoing = this.storage.getRelationsFrom(subtreeEntities[i].name);
+        for (let j = 0; j < outgoing.length; j++) {
+          const r = outgoing[j];
+          if (subtreeEntityNames.has(r.to)) {
+            subtreeRelations.push(wrap ? frozenCopy(r) : r);
+          }
+        }
+      }
+    } else {
+      const relations = graph.relations;
+      for (let i = 0; i < relations.length; i++) {
+        const r = relations[i];
+        if (subtreeEntityNames.has(r.from) && subtreeEntityNames.has(r.to)) {
+          subtreeRelations.push(wrap ? frozenCopy(r) : r);
+        }
+      }
+    }
 
     return {
       entities: subtreeEntities,
@@ -280,8 +318,17 @@ export class HierarchyManager {
    * @returns Array of root entities
    */
   async getRootEntities(): Promise<Entity[]> {
-    const graph = await this.storage.loadGraph();
-    return graph.entities.filter(e => !e.parentId);
+    const { graph, fromCache } = await this.loadReadOnlyGraph();
+    const wrap = fromCache && isReadViewGuardEnabled();
+    const roots: Entity[] = [];
+    const entities = graph.entities;
+    for (let i = 0; i < entities.length; i++) {
+      const e = entities[i];
+      if (!e.parentId) {
+        roots.push(wrap ? frozenCopy(e) : e);
+      }
+    }
+    return roots;
   }
 
   /**
@@ -294,8 +341,23 @@ export class HierarchyManager {
    * @throws EntityNotFoundError If entity not found
    */
   async getEntityDepth(entityName: string): Promise<number> {
-    const ancestors = await this.getAncestors(entityName);
-    return ancestors.length;
+    await this.ensureStorageLoaded();
+    let current = this.storage.getEntityByName(entityName);
+    if (!current) {
+      throw new EntityNotFoundError(entityName);
+    }
+
+    let depth = 0;
+    const visited = new Set<string>();
+    while (current.parentId) {
+      if (visited.has(current.parentId)) break;
+      visited.add(current.parentId);
+      const parent = this.storage.getEntityByName(current.parentId);
+      if (!parent) break;
+      depth++;
+      current = parent;
+    }
+    return depth;
   }
 
   /**

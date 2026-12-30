@@ -868,6 +868,28 @@ describe('ObservationIndex', () => {
     });
   });
 
+  describe('tokenization parity', () => {
+    it('indexes ASCII uppercase, digits, trailing tokens, and rare Unicode fold characters identically', () => {
+      const inputs = ['Alpha99 BETA-2 x', 'alpha99 repeated', 'Kelv\u212An \u017Fa\u0130nt'];
+      index.add('E1', inputs);
+
+      const expected = new Set(
+        inputs.flatMap((t) =>
+          t
+            .toLowerCase()
+            .split(/[^a-z0-9]+/)
+            .filter((w) => w.length >= 2),
+        ),
+      );
+      expect(index.getStats().wordCount).toBe(expected.size);
+      for (const word of expected) {
+        expect(index.getEntitiesWithWord(word).has('E1'), word).toBe(true);
+      }
+      expect(index.getEntitiesWithWord('x').size).toBe(0);
+      expect(index.getEntitiesWithWord('2').size).toBe(0);
+    });
+  });
+
   describe('performance', () => {
     it('should handle large number of entities efficiently', () => {
       const startTime = Date.now();

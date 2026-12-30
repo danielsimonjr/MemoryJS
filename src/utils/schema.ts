@@ -50,6 +50,7 @@ export interface SchemaIssue {
 class ZodErrorBase<T = unknown> extends Error {
   /** Every issue produced by the failed parse, in emission order. */
   readonly issues: SchemaIssue[];
+  private _message: string | undefined;
 
   /**
    * Build an error from a list of issues.
@@ -57,10 +58,22 @@ class ZodErrorBase<T = unknown> extends Error {
    * @param issues - Issues to report.
    */
   constructor(issues: SchemaIssue[]) {
-    super(JSON.stringify(issues, null, 2));
+    super();
     this.name = 'ZodError';
     this.issues = issues;
     void (0 as unknown as T);
+  }
+
+  /** Lazily formats `issues` as pretty JSON on first read (matches ZodError.message). */
+  override get message(): string {
+    if (this._message === undefined) {
+      this._message = JSON.stringify(this.issues, null, 2);
+    }
+    return this._message;
+  }
+
+  override set message(value: string) {
+    this._message = value;
   }
 }
 
@@ -108,12 +121,16 @@ const FORMAT_DICTIONARY: Record<string, string> = {
 const DATE_SOURCE =
   '(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))';
 const DATETIME_SOURCE = `^${DATE_SOURCE}T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$`;
+const DATETIME_REGEX = new RegExp(DATETIME_SOURCE);
+const DATETIME_PATTERN_STRING = DATETIME_REGEX.toString();
 const NUMBER_MAX_SAFE = Number.MAX_SAFE_INTEGER;
 const NUMBER_MIN_SAFE = Number.MIN_SAFE_INTEGER;
 /** Numeric-string object keys retried as numbers for record key schemas, matching Zod 4.6.7. */
 const NUMERIC_KEY_PATTERN = /^-?\d+(?:\.\d+)?$/;
 /** Integer-string propertyNames pattern Zod emits for `z.number().int()` record keys. */
 const INTEGER_KEY_PATTERN = /^-?\d+$/;
+/** Sentinel returned by `_fast()` when validation fails and must fall back to full issue reporting. */
+const INVALID = Symbol('invalid');
 
 /** `String()` rendering Zod uses inside messages. */
 function stringifyPrimitive(value: unknown): string {
@@ -151,9 +168,42 @@ function typeName(type: string | undefined, input?: unknown): string {
 
 /** Number of Unicode code points, which is how Zod measures string length. */
 function codePointLength(value: string): number {
-  let count = 0;
-  for (const _ of value) count++;
+  const len = value.length;
+  let count = len;
+  for (let i = 0; i < len; i++) {
+    const code = value.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff && i + 1 < len) {
+      const next = value.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        count--;
+        i++;
+      }
+    }
+  }
   return count;
+}
+
+/** O(1) UTF-16 bound check for string minimum code-point length. */
+function stringMeetsMin(value: string, min: number): boolean {
+  const len = value.length;
+  if (len < min) return false;
+  if (min <= 1 || len >= min * 2) return true;
+  return codePointLength(value) >= min;
+}
+
+/** O(1) UTF-16 bound check for string maximum code-point length. */
+function stringMeetsMax(value: string, max: number): boolean {
+  const len = value.length;
+  if (len <= max) return true;
+  if (len > max * 2) return false;
+  return codePointLength(value) <= max;
+}
+
+/** O(1) UTF-16 bound check for exact string code-point length. */
+function stringMeetsExact(value: string, exact: number): boolean {
+  const len = value.length;
+  if (len < exact || len > exact * 2) return false;
+  return codePointLength(value) === exact;
 }
 
 /** Zod's `isObject`: any non-null, non-array object. */
@@ -193,12 +243,19 @@ function aborted(payload: Payload, start = 0): boolean {
 
 /** Zod's `explicitlyAborted`: any issue so far with `continue === false`. */
 function explicitlyAborted(payload: Payload): boolean {
-  return payload.issues.some((entry) => entry.continues === false);
+  const issues = payload.issues;
+  for (let i = 0; i < issues.length; i++) {
+    if (issues[i]!.continues === false) return true;
+  }
+  return false;
 }
 
-/** Prefix every issue path with one segment, as Zod's `prefixIssues` does. */
-function prefixIssues(issues: readonly InternalIssue[], segment: PropertyKey): InternalIssue[] {
-  return issues.map((entry) => ({ issue: { ...entry.issue, path: [segment, ...entry.issue.path] }, continues: entry.continues }));
+/** Push child issues onto `target`, prefixing each issue path with `segment` in place. */
+function pushPrefixedIssues(target: InternalIssue[], issues: readonly InternalIssue[], segment: PropertyKey): void {
+  for (let i = 0; i < issues.length; i++) {
+    const entry = issues[i]!;
+    target.push({ issue: { ...entry.issue, path: [segment, ...entry.issue.path] }, continues: entry.continues });
+  }
 }
 
 /** Message for a size issue, matching Zod's English locale. */
@@ -311,17 +368,32 @@ function applyCheck(check: CheckDef, payload: Payload): void {
     case 'maxLength':
     case 'length': {
       if (!hasLength(value)) return;
-      const measured = typeof value === 'string' ? codePointLength(value) : (value as { length: number }).length;
-      const origin = typeof value === 'string' ? 'string' : 'array';
-      const tooBig =
-        check.kind === 'length'
-          ? measured !== check.value && measured > check.value
-          : check.kind === 'maxLength' && measured > check.value;
-      const tooSmall =
-        check.kind === 'length'
-          ? measured !== check.value && measured < check.value
-          : check.kind === 'minLength' && measured < check.value;
-      if (!tooBig && !tooSmall) return;
+      const isStr = typeof value === 'string';
+      let tooBig = false;
+      if (isStr) {
+        if (check.kind === 'minLength') {
+          if (stringMeetsMin(value, check.value)) return;
+        } else if (check.kind === 'maxLength') {
+          if (stringMeetsMax(value, check.value)) return;
+          tooBig = true;
+        } else {
+          const measured = codePointLength(value);
+          if (measured === check.value) return;
+          tooBig = measured > check.value;
+        }
+      } else {
+        const measured = (value as { length: number }).length;
+        if (check.kind === 'minLength') {
+          if (measured >= check.value) return;
+        } else if (check.kind === 'maxLength') {
+          if (measured <= check.value) return;
+          tooBig = true;
+        } else {
+          if (measured === check.value) return;
+          tooBig = measured > check.value;
+        }
+      }
+      const origin = isStr ? 'string' : 'array';
       const issue = makeIssue({
         code: tooBig ? 'too_big' : 'too_small',
         origin,
@@ -351,13 +423,12 @@ function applyCheck(check: CheckDef, payload: Payload): void {
       return;
     }
     case 'datetime': {
-      const pattern = new RegExp(DATETIME_SOURCE);
-      if (pattern.test(value as string)) return;
+      if (DATETIME_REGEX.test(value as string)) return;
       const issue = makeIssue({
         code: 'invalid_format',
         origin: 'string',
         format: 'datetime',
-        pattern: pattern.toString(),
+        pattern: DATETIME_PATTERN_STRING,
         input: value,
         message: check.message ?? '',
       });
@@ -442,15 +513,82 @@ function applyCheck(check: CheckDef, payload: Payload): void {
 /** Run a schema's checks in order, honouring Zod's abort rules. */
 function runChecks(payload: Payload, checks: readonly CheckDef[] | undefined): void {
   if (!checks || checks.length === 0) return;
-  for (const check of checks) {
+  for (let i = 0; i < checks.length; i++) {
+    const check = checks[i]!;
     if (isSizeCheck(check)) {
-      if (explicitlyAborted(payload)) continue;
+      if (payload.issues.length > 0 && explicitlyAborted(payload)) continue;
       if (!hasLength(payload.value)) continue;
-    } else if (aborted(payload)) {
+    } else if (payload.issues.length > 0 && aborted(payload)) {
       continue;
     }
     applyCheck(check, payload);
   }
+}
+
+/**
+ * Fast-path check runner for valid inputs: applies transforms and validates
+ * checks without allocating payloads or issues, returning `INVALID` on failure.
+ */
+function runFastChecks(value: unknown, checks: readonly CheckDef[]): unknown {
+  let current = value;
+  for (let i = 0; i < checks.length; i++) {
+    const check = checks[i]!;
+    switch (check.kind) {
+      case 'minLength':
+        if (typeof current === 'string') {
+          if (!stringMeetsMin(current, check.value)) return INVALID;
+        } else if (hasLength(current)) {
+          if ((current as { length: number }).length < check.value) return INVALID;
+        }
+        break;
+      case 'maxLength':
+        if (typeof current === 'string') {
+          if (!stringMeetsMax(current, check.value)) return INVALID;
+        } else if (hasLength(current)) {
+          if ((current as { length: number }).length > check.value) return INVALID;
+        }
+        break;
+      case 'length':
+        if (typeof current === 'string') {
+          if (!stringMeetsExact(current, check.value)) return INVALID;
+        } else if (hasLength(current)) {
+          if ((current as { length: number }).length !== check.value) return INVALID;
+        }
+        break;
+      case 'regex':
+        check.pattern.lastIndex = 0;
+        if (!check.pattern.test(current as string)) return INVALID;
+        break;
+      case 'datetime':
+        if (!DATETIME_REGEX.test(current as string)) return INVALID;
+        break;
+      case 'trim':
+        current = (current as string).trim();
+        break;
+      case 'lowercase':
+        current = (current as string).toLowerCase();
+        break;
+      case 'int':
+        if (!Number.isSafeInteger(current)) return INVALID;
+        break;
+      case 'gt':
+        if (!((current as number) > check.value)) return INVALID;
+        break;
+      case 'gte':
+        if (!((current as number) >= check.value)) return INVALID;
+        break;
+      case 'lt':
+        if (!((current as number) < check.value)) return INVALID;
+        break;
+      case 'lte':
+        if (!((current as number) <= check.value)) return INVALID;
+        break;
+      case 'refine':
+        if (!check.fn(current)) return INVALID;
+        break;
+    }
+  }
+  return current;
 }
 
 /** Leading upper-bound checks, paired with the bound, mirroring Zod's `sizeCaps`. */
@@ -559,6 +697,10 @@ export abstract class BaseSchema<Out = unknown, In = unknown> {
 
   /** Parse a value, returning a result object instead of throwing. */
   safeParse(data: unknown): SafeParseResult<Out> {
+    const fast = this._fast(data);
+    if (fast !== INVALID) {
+      return { success: true, data: fast as Out };
+    }
     const payload: Payload = { value: data, issues: [] };
     this._parse(payload);
     runChecks(payload, this.checks);
@@ -633,6 +775,15 @@ export abstract class BaseSchema<Out = unknown, In = unknown> {
     this._parse(payload);
     runChecks(payload, this.checks);
   }
+
+  /**
+   * Zero-allocation fast path for valid inputs. Returns the parsed value on
+   * success, or {@link INVALID} when validation fails (caller falls back to
+   * `_run` for exact Zod-compatible issue reporting).
+   */
+  _fast(_value: unknown): unknown {
+    return INVALID;
+  }
 }
 
 /** Zod-compatible alias for the schema type. */
@@ -685,6 +836,46 @@ export class StringSchema extends BaseSchema<string> {
     if (typeof payload.value === 'string') return;
     failInvalidType(payload, 'string');
   }
+
+  override _fast(value: unknown): unknown {
+    if (typeof value !== 'string') return INVALID;
+    const checks = this.checks;
+    if (checks.length === 0) return value;
+    let current = value;
+    for (let i = 0; i < checks.length; i++) {
+      const check = checks[i]!;
+      switch (check.kind) {
+        case 'minLength':
+          if (!stringMeetsMin(current, check.value)) return INVALID;
+          break;
+        case 'maxLength':
+          if (!stringMeetsMax(current, check.value)) return INVALID;
+          break;
+        case 'length':
+          if (!stringMeetsExact(current, check.value)) return INVALID;
+          break;
+        case 'trim':
+          current = current.trim();
+          break;
+        case 'lowercase':
+          current = current.toLowerCase();
+          break;
+        case 'datetime':
+          if (!DATETIME_REGEX.test(current)) return INVALID;
+          break;
+        case 'regex':
+          check.pattern.lastIndex = 0;
+          if (!check.pattern.test(current)) return INVALID;
+          break;
+        case 'refine':
+          if (!check.fn(current)) return INVALID;
+          break;
+        default:
+          return INVALID;
+      }
+    }
+    return current;
+  }
 }
 
 /** A number schema. */
@@ -726,6 +917,38 @@ export class NumberSchema extends BaseSchema<number> {
       typeof value === 'number' ? (Number.isNaN(value) ? 'NaN' : Number.isFinite(value) ? undefined : String(value)) : undefined;
     failInvalidType(payload, 'number', received);
   }
+
+  override _fast(value: unknown): unknown {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return INVALID;
+    const checks = this.checks;
+    if (checks.length === 0) return value;
+    for (let i = 0; i < checks.length; i++) {
+      const check = checks[i]!;
+      switch (check.kind) {
+        case 'int':
+          if (!Number.isSafeInteger(value)) return INVALID;
+          break;
+        case 'gte':
+          if (!(value >= check.value)) return INVALID;
+          break;
+        case 'lte':
+          if (!(value <= check.value)) return INVALID;
+          break;
+        case 'gt':
+          if (!(value > check.value)) return INVALID;
+          break;
+        case 'lt':
+          if (!(value < check.value)) return INVALID;
+          break;
+        case 'refine':
+          if (!check.fn(value)) return INVALID;
+          break;
+        default:
+          return INVALID;
+      }
+    }
+    return value;
+  }
 }
 
 /** A boolean schema. */
@@ -738,6 +961,11 @@ export class BooleanSchema extends BaseSchema<boolean> {
   protected _parse(payload: Payload): void {
     if (typeof payload.value === 'boolean') return;
     failInvalidType(payload, 'boolean');
+  }
+
+  override _fast(value: unknown): unknown {
+    if (typeof value !== 'boolean') return INVALID;
+    return this.checks.length === 0 ? value : runFastChecks(value, this.checks);
   }
 }
 
@@ -754,6 +982,11 @@ export class NullSchema extends BaseSchema<null> {
     issue.message = invalidTypeMessage(issue);
     pushIssue(payload, issue, undefined);
   }
+
+  override _fast(value: unknown): unknown {
+    if (value !== null) return INVALID;
+    return this.checks.length === 0 ? null : runFastChecks(null, this.checks);
+  }
 }
 
 /** A schema accepting any value. */
@@ -766,41 +999,78 @@ export class UnknownSchema extends BaseSchema<unknown> {
   protected _parse(): void {
     // Any value, including `undefined`, passes.
   }
+
+  override _fast(value: unknown): unknown {
+    return this.checks.length === 0 ? value : runFastChecks(value, this.checks);
+  }
 }
 
 /** A schema accepting one of a fixed set of literal values. */
 export class LiteralSchema<V extends string | number | boolean | null> extends BaseSchema<V> {
+  private readonly _values: readonly unknown[];
+  private readonly _single: unknown;
+  private readonly _isSingle: boolean;
+
   /** Create a literal schema. */
   constructor(def: Def = { kind: 'literal', values: [] }, checks: readonly CheckDef[] = []) {
     super(def, checks);
+    const values = (def as { values: readonly unknown[] }).values;
+    this._values = values;
+    this._isSingle = values.length === 1;
+    this._single = this._isSingle ? values[0] : undefined;
   }
 
   protected _parse(payload: Payload): void {
-    const values = (this.def as { values: readonly unknown[] }).values;
-    if (values.some((value) => value === payload.value)) return;
+    const values = this._values;
+    if (this._isSingle ? payload.value === this._single : values.includes(payload.value)) return;
     failInvalidValue(payload, values);
+  }
+
+  override _fast(value: unknown): unknown {
+    if (this._isSingle ? value !== this._single : !this._values.includes(value)) return INVALID;
+    return this.checks.length === 0 ? value : runFastChecks(value, this.checks);
   }
 }
 
 /** A schema accepting one of a fixed set of strings. */
 export class EnumSchema<V extends readonly [string, ...string[]]> extends BaseSchema<V[number]> {
+  private readonly _values: readonly string[];
+  private _valueSet: ReadonlySet<unknown> | undefined;
+
   /** Create an enum schema. */
   constructor(def: Def = { kind: 'enum', values: [] }, checks: readonly CheckDef[] = []) {
     super(def, checks);
+    this._values = (def as { values: readonly string[] }).values;
+  }
+
+  private _has(value: unknown): boolean {
+    if (typeof value !== 'string') return false;
+    if (this._values.length <= 4) return this._values.includes(value);
+    if (!this._valueSet) this._valueSet = new Set(this._values);
+    return this._valueSet.has(value);
   }
 
   protected _parse(payload: Payload): void {
-    const values = (this.def as { values: readonly string[] }).values;
-    if (values.includes(payload.value as string)) return;
-    failInvalidValue(payload, values);
+    if (this._has(payload.value)) return;
+    failInvalidValue(payload, this._values);
+  }
+
+  override _fast(value: unknown): unknown {
+    if (!this._has(value)) return INVALID;
+    return this.checks.length === 0 ? value : runFastChecks(value, this.checks);
   }
 }
 
 /** An array schema. */
 export class ArraySchema<E extends AnySchema> extends BaseSchema<E['__out'][]> {
+  private readonly _element: AnySchema;
+  private _caps: Array<[number, CheckDef]> | undefined;
+  private _minCap: number | undefined;
+
   /** Create an array schema. */
   constructor(def: Def = { kind: 'array', element: undefined as unknown as AnySchema }, checks: readonly CheckDef[] = []) {
     super(def, checks);
+    this._element = (def as { element: AnySchema }).element;
   }
 
   /** Require at least `value` items. */
@@ -813,6 +1083,37 @@ export class ArraySchema<E extends AnySchema> extends BaseSchema<E['__out'][]> {
     return this._withChecks([...this.checks, { kind: 'maxLength', value, message: messageOf(params) }]);
   }
 
+  private _ensureCaps(): Array<[number, CheckDef]> {
+    if (this._caps === undefined) {
+      this._caps = sizeCaps(this.checks);
+      let cap = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < this._caps.length; i++) {
+        const m = this._caps[i]![0];
+        if (m < cap) cap = m;
+      }
+      this._minCap = cap;
+    }
+    return this._caps;
+  }
+
+  override _fast(value: unknown): unknown {
+    if (!Array.isArray(value)) return INVALID;
+    const len = value.length;
+    const checks = this.checks;
+    if (checks.length > 0) {
+      this._ensureCaps();
+      if (len > this._minCap!) return INVALID;
+    }
+    const elem = this._element;
+    const out = new Array<unknown>(len);
+    for (let i = 0; i < len; i++) {
+      const parsed = elem._fast(value[i]);
+      if (parsed === INVALID) return INVALID;
+      out[i] = parsed;
+    }
+    return checks.length === 0 ? out : runFastChecks(out, checks);
+  }
+
   protected _parse(payload: Payload): void {
     const input = payload.value;
     if (!Array.isArray(input)) {
@@ -821,51 +1122,71 @@ export class ArraySchema<E extends AnySchema> extends BaseSchema<E['__out'][]> {
       pushIssue(payload, issue, undefined);
       return;
     }
-    const caps = sizeCaps(this.checks);
-    if (caps.length > 0) {
-      const cap = Math.min(...caps.map(([max]) => max));
-      if (input.length > cap) {
-        for (const [max, check] of caps) {
-          if (input.length > max) {
-            const issue = makeIssue({
-              code: 'too_big',
-              origin: 'array',
-              maximum: max,
-              inclusive: true,
-              input,
-              message: (check as { message?: string }).message ?? '',
-            });
-            if ((check as { message?: string }).message === undefined) issue.message = sizeMessage('too_big', issue);
-            pushIssue(payload, issue, false);
-            return;
-          }
+    const caps = this._ensureCaps();
+    if (caps.length > 0 && input.length > this._minCap!) {
+      for (let i = 0; i < caps.length; i++) {
+        const [max, check] = caps[i]!;
+        if (input.length > max) {
+          const issue = makeIssue({
+            code: 'too_big',
+            origin: 'array',
+            maximum: max,
+            inclusive: true,
+            input,
+            message: (check as { message?: string }).message ?? '',
+          });
+          if ((check as { message?: string }).message === undefined) issue.message = sizeMessage('too_big', issue);
+          pushIssue(payload, issue, false);
+          return;
         }
       }
     }
-    const element = (this.def as { element: AnySchema }).element;
-    const out: unknown[] = [];
-    const collected: InternalIssue[] = [];
-    for (let index = 0; index < input.length; index++) {
+    const element = this._element;
+    const len = input.length;
+    const out = new Array<unknown>(len);
+    for (let index = 0; index < len; index++) {
+      const fast = element._fast(input[index]);
+      if (fast !== INVALID) {
+        out[index] = fast;
+        continue;
+      }
       const child: Payload = { value: input[index], issues: [] };
       element._run(child);
-      collected.push(...prefixIssues(child.issues, index));
+      if (child.issues.length > 0) {
+        pushPrefixedIssues(payload.issues, child.issues, index);
+      }
       out[index] = child.value;
     }
-    payload.issues.push(...collected);
     payload.value = out;
   }
 }
 
 /** A fixed-length tuple schema. */
 export class TupleSchema<T extends readonly AnySchema[]> extends BaseSchema<{ -readonly [K in keyof T]: T[K]['__out'] }> {
+  private readonly _items: readonly AnySchema[];
+
   /** Create a tuple schema. */
   constructor(def: Def = { kind: 'tuple', items: [] }, checks: readonly CheckDef[] = []) {
     super(def, checks);
+    this._items = (def as { items: readonly AnySchema[] }).items;
+  }
+
+  override _fast(value: unknown): unknown {
+    if (!Array.isArray(value)) return INVALID;
+    const items = this._items;
+    if (value.length !== items.length) return INVALID;
+    const out = new Array<unknown>(items.length);
+    for (let i = 0; i < items.length; i++) {
+      const parsed = items[i]!._fast(value[i]);
+      if (parsed === INVALID) return INVALID;
+      out[i] = parsed;
+    }
+    return this.checks.length === 0 ? out : runFastChecks(out, this.checks);
   }
 
   protected _parse(payload: Payload): void {
     const input = payload.value;
-    const items = (this.def as { items: readonly AnySchema[] }).items;
+    const items = this._items;
     if (!Array.isArray(input)) {
       const issue = makeIssue({ code: 'invalid_type', expected: 'tuple', input, message: '' });
       issue.message = invalidTypeMessage(issue);
@@ -897,19 +1218,45 @@ export class TupleSchema<T extends readonly AnySchema[]> extends BaseSchema<{ -r
       issue.message = sizeMessage('too_big', issue);
       pushIssue(payload, issue, true);
     }
-    const out: unknown[] = [];
+    const out = new Array<unknown>(items.length);
     for (let index = 0; index < items.length; index++) {
       const child: Payload = { value: input[index], issues: [] };
       items[index]!._run(child);
-      payload.issues.push(...prefixIssues(child.issues, index));
+      if (child.issues.length > 0) {
+        pushPrefixedIssues(payload.issues, child.issues, index);
+      }
       out[index] = child.value;
     }
     payload.value = out;
   }
 }
 
+/** Precompiled field descriptor for {@link ObjectSchema}. */
+interface CompiledObjectField {
+  key: string;
+  order: number;
+  schema: AnySchema;
+  /** Unwrapped inner schema when `schema` is a plain `OptionalSchema` with no checks or default. */
+  directSchema: AnySchema;
+  optin: 'optional' | 'defaulted' | undefined;
+  isOptionalOut: boolean;
+  skipWhenAbsent: boolean;
+}
+
+/** Precompiled metadata for {@link ObjectSchema}, built lazily on first parse. */
+interface CompiledObjectShape {
+  fields: readonly CompiledObjectField[];
+  requiredFields: readonly CompiledObjectField[];
+  fieldMap: Record<string, CompiledObjectField | undefined>;
+  mode: Mode;
+  /** True when the schema has many optional fields so iterating `input` is faster than iterating `shape`. */
+  isLargeSparse: boolean;
+}
+
 /** An object schema. */
 export class ObjectSchema<S extends SchemaShape = SchemaShape> extends BaseSchema<ObjectOutput<S>> {
+  private _compiled: CompiledObjectShape | undefined;
+
   /** Create an object schema. */
   constructor(def: Def = { kind: 'object', shape: {}, mode: 'strip' }, checks: readonly CheckDef[] = []) {
     super(def, checks);
@@ -945,56 +1292,296 @@ export class ObjectSchema<S extends SchemaShape = SchemaShape> extends BaseSchem
     return new ctor(def, checks);
   }
 
+  private _getCompiled(): CompiledObjectShape {
+    if (this._compiled) return this._compiled;
+    const { shape, mode } = this.def as { shape: SchemaShape; mode: Mode };
+    const keys = Object.keys(shape);
+    const fields: CompiledObjectField[] = [];
+    const requiredFields: CompiledObjectField[] = [];
+    const fieldMap = Object.create(null) as Record<string, CompiledObjectField | undefined>;
+    let hasObjectProtoKeys = false;
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i]!;
+      if (key === '__proto__') continue;
+      if (key in Object.prototype) hasObjectProtoKeys = true;
+      const schema = shape[key]!;
+      const optin = schema.optin;
+      const isOptionalOut = schema.optout === 'optional';
+      const skipWhenAbsent = isOptionalOut && optin === 'optional';
+      let directSchema = schema;
+      if (schema.def.kind === 'optional' && schema.checks.length === 0) {
+        const inner = schema.def.innerType;
+        if (inner.optin !== 'defaulted') directSchema = inner;
+      }
+      const compiledField: CompiledObjectField = {
+        key,
+        order: fields.length,
+        schema,
+        directSchema,
+        optin,
+        isOptionalOut,
+        skipWhenAbsent,
+      };
+      fields.push(compiledField);
+      fieldMap[key] = compiledField;
+      if (!skipWhenAbsent) requiredFields.push(compiledField);
+    }
+    this._compiled = {
+      fields,
+      requiredFields,
+      fieldMap,
+      mode,
+      isLargeSparse: fields.length >= 16 && requiredFields.length * 2 < fields.length && !hasObjectProtoKeys,
+    };
+    return this._compiled;
+  }
+
+  override _fast(value: unknown): unknown {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return INVALID;
+    const input = value as Record<string, unknown>;
+    const compiled = this._getCompiled();
+    const { fields, fieldMap, mode } = compiled;
+    const out: Record<string, unknown> = {};
+
+    if (compiled.isLargeSparse) {
+      const proto = Object.getPrototypeOf(input);
+      if (proto === Object.prototype || proto === null) {
+        const required = compiled.requiredFields;
+        const presentOptional: CompiledObjectField[] = [];
+        let passthroughKeys: string[] | undefined;
+        for (const key in input) {
+          const f = fieldMap[key];
+          if (f === undefined) {
+            if (mode === 'strict') return INVALID;
+            if (mode === 'passthrough' && key !== '__proto__') {
+              if (!passthroughKeys) passthroughKeys = [key];
+              else passthroughKeys.push(key);
+            }
+          } else if (f.skipWhenAbsent) {
+            presentOptional.push(f);
+          }
+        }
+        // Sort presentOptional by shape order (insertion sort: typically 1-8 items).
+        for (let i = 1; i < presentOptional.length; i++) {
+          const cur = presentOptional[i]!;
+          let j = i - 1;
+          while (j >= 0 && presentOptional[j]!.order > cur.order) {
+            presentOptional[j + 1] = presentOptional[j]!;
+            j--;
+          }
+          presentOptional[j + 1] = cur;
+        }
+        // Merge-walk requiredFields and presentOptional in exact shape order.
+        let ri = 0;
+        let oi = 0;
+        const rLen = required.length;
+        const oLen = presentOptional.length;
+        while (ri < rLen || oi < oLen) {
+          let f: CompiledObjectField;
+          let knownPresent: boolean;
+          if (ri < rLen && (oi >= oLen || required[ri]!.order < presentOptional[oi]!.order)) {
+            f = required[ri++]!;
+            knownPresent = false;
+          } else {
+            f = presentOptional[oi++]!;
+            knownPresent = true;
+          }
+          const raw = input[f.key];
+          if (raw !== undefined) {
+            const parsed = f.directSchema._fast(raw);
+            if (parsed === INVALID) return INVALID;
+            out[f.key] = parsed;
+          } else {
+            const isPresent = knownPresent || f.key in input;
+            if (!isPresent && f.optin === undefined) return INVALID;
+            const parsed = f.schema._fast(undefined);
+            if (parsed === INVALID) return INVALID;
+            if (parsed !== undefined || isPresent || (f.optin === 'defaulted' && !f.isOptionalOut)) {
+              out[f.key] = parsed;
+            }
+          }
+        }
+        if (passthroughKeys) {
+          for (let i = 0; i < passthroughKeys.length; i++) {
+            const key = passthroughKeys[i]!;
+            const extra = input[key];
+            if (extra !== undefined) out[key] = extra;
+          }
+        }
+        return this.checks.length === 0 ? out : runFastChecks(out, this.checks);
+      }
+    }
+
+    const len = fields.length;
+    for (let i = 0; i < len; i++) {
+      const f = fields[i]!;
+      const raw = input[f.key];
+      if (raw !== undefined) {
+        const parsed = f.directSchema._fast(raw);
+        if (parsed === INVALID) return INVALID;
+        out[f.key] = parsed;
+      } else {
+        const isPresent = f.key in input;
+        if (!isPresent) {
+          if (f.skipWhenAbsent) continue;
+          if (f.optin === undefined) return INVALID;
+        }
+        const parsed = f.schema._fast(undefined);
+        if (parsed === INVALID) return INVALID;
+        if (parsed !== undefined || isPresent || (f.optin === 'defaulted' && !f.isOptionalOut)) {
+          out[f.key] = parsed;
+        }
+      }
+    }
+    if (mode === 'strict') {
+      for (const key in input) {
+        if (fieldMap[key] === undefined) return INVALID;
+      }
+    } else if (mode === 'passthrough') {
+      for (const key in input) {
+        if (fieldMap[key] === undefined && key !== '__proto__') {
+          const extra = input[key];
+          if (extra !== undefined) out[key] = extra;
+        }
+      }
+    }
+    return this.checks.length === 0 ? out : runFastChecks(out, this.checks);
+  }
+
+  private _parseFieldInto(
+    f: CompiledObjectField,
+    input: Record<string, unknown>,
+    knownPresent: boolean,
+    out: Record<string, unknown>,
+    payload: Payload,
+  ): void {
+    const key = f.key;
+    const raw = input[key];
+    const isPresent = knownPresent || raw !== undefined || key in input;
+    if (!isPresent && f.skipWhenAbsent) return;
+    if (raw !== undefined) {
+      const fast = f.directSchema._fast(raw);
+      if (fast !== INVALID) {
+        out[key] = fast;
+        return;
+      }
+    }
+    const child: Payload = { value: raw, issues: [] };
+    f.schema._run(child);
+    if (child.issues.length > 0) {
+      if (f.optin !== undefined && f.isOptionalOut && !isPresent) return;
+      pushPrefixedIssues(payload.issues, child.issues, key);
+    }
+    if (!isPresent && f.optin === undefined) {
+      if (child.issues.length === 0) {
+        pushIssue(
+          payload,
+          makeIssue({
+            code: 'invalid_type',
+            expected: 'nonoptional',
+            path: [key],
+            input: undefined,
+            message: 'Invalid input: expected nonoptional, received undefined',
+          }),
+          undefined,
+        );
+      }
+      return;
+    }
+    if (child.value === undefined) {
+      if (isPresent || (f.optin === 'defaulted' && !f.isOptionalOut)) out[key] = undefined;
+    } else {
+      out[key] = child.value;
+    }
+  }
+
   protected _parse(payload: Payload): void {
     const input = payload.value;
-    const { shape, mode } = this.def as { shape: SchemaShape; mode: Mode };
     if (!isObjectValue(input)) {
       const issue = makeIssue({ code: 'invalid_type', expected: 'object', input, message: '' });
       issue.message = invalidTypeMessage(issue);
       pushIssue(payload, issue, undefined);
       return;
     }
+    const compiled = this._getCompiled();
+    const { fields, fieldMap, mode } = compiled;
     const out: Record<string, unknown> = {};
-    for (const key of Object.keys(shape)) {
-      if (key === '__proto__') continue;
-      const inner = shape[key]!;
-      const isPresent = key in input;
-      const isOptionalOut = inner.optout === 'optional';
-      if (!isPresent && isOptionalOut && inner.optin === 'optional') continue;
-      const child: Payload = { value: input[key], issues: [] };
-      inner._run(child);
-      if (child.issues.length > 0) {
-        if (inner.optin !== undefined && isOptionalOut && !isPresent) continue;
-        payload.issues.push(...prefixIssues(child.issues, key));
-      }
-      if (!isPresent && inner.optin === undefined) {
-        if (child.issues.length === 0) {
-          pushIssue(payload, makeIssue({ code: 'invalid_type', expected: 'nonoptional', path: [key], input: undefined, message: 'Invalid input: expected nonoptional, received undefined' }), undefined);
+
+    if (compiled.isLargeSparse) {
+      const proto = Object.getPrototypeOf(input);
+      if (proto === Object.prototype || proto === null) {
+        const required = compiled.requiredFields;
+        const presentOptional: CompiledObjectField[] = [];
+        let unrecognized: string[] | undefined;
+        let passthroughKeys: string[] | undefined;
+        for (const key in input) {
+          const f = fieldMap[key];
+          if (f === undefined) {
+            if (mode === 'strict') {
+              (unrecognized ??= []).push(key);
+            } else if (mode === 'passthrough' && key !== '__proto__') {
+              (passthroughKeys ??= []).push(key);
+            }
+          } else if (f.skipWhenAbsent) {
+            presentOptional.push(f);
+          }
         }
-        continue;
-      }
-      if (child.value === undefined) {
-        if (isPresent || (inner.optin === 'defaulted' && !isOptionalOut)) out[key] = undefined;
-      } else {
-        out[key] = child.value;
+        for (let i = 1; i < presentOptional.length; i++) {
+          const cur = presentOptional[i]!;
+          let j = i - 1;
+          while (j >= 0 && presentOptional[j]!.order > cur.order) {
+            presentOptional[j + 1] = presentOptional[j]!;
+            j--;
+          }
+          presentOptional[j + 1] = cur;
+        }
+        let ri = 0;
+        let oi = 0;
+        const rLen = required.length;
+        const oLen = presentOptional.length;
+        while (ri < rLen || oi < oLen) {
+          if (ri < rLen && (oi >= oLen || required[ri]!.order < presentOptional[oi]!.order)) {
+            this._parseFieldInto(required[ri++]!, input, false, out, payload);
+          } else {
+            this._parseFieldInto(presentOptional[oi++]!, input, true, out, payload);
+          }
+        }
+        if (passthroughKeys) {
+          for (let i = 0; i < passthroughKeys.length; i++) {
+            const key = passthroughKeys[i]!;
+            const value = input[key];
+            if (value !== undefined) out[key] = value;
+          }
+        }
+        if (unrecognized && unrecognized.length > 0) {
+          const issue = makeIssue({ code: 'unrecognized_keys', keys: unrecognized, input, message: '' });
+          issue.message = defaultMessage(issue);
+          pushIssue(payload, issue, true);
+        }
+        payload.value = out;
+        return;
       }
     }
+
+    for (let i = 0; i < fields.length; i++) {
+      this._parseFieldInto(fields[i]!, input, false, out, payload);
+    }
     if (mode === 'strict' || mode === 'passthrough') {
-      const unrecognized: string[] = [];
+      let unrecognized: string[] | undefined;
       for (const key in input) {
-        if (Object.prototype.hasOwnProperty.call(shape, key) && shape[key] !== undefined) continue;
+        if (fieldMap[key] !== undefined) continue;
         if (key === '__proto__') {
-          if (mode === 'strict') unrecognized.push(key);
+          if (mode === 'strict') (unrecognized ??= []).push(key);
           continue;
         }
         if (mode === 'strict') {
-          unrecognized.push(key);
+          (unrecognized ??= []).push(key);
           continue;
         }
         const value = (input as Record<string, unknown>)[key];
         if (value !== undefined) out[key] = value;
       }
-      if (unrecognized.length > 0) {
+      if (unrecognized && unrecognized.length > 0) {
         const issue = makeIssue({ code: 'unrecognized_keys', keys: unrecognized, input, message: '' });
         issue.message = defaultMessage(issue);
         pushIssue(payload, issue, true);
@@ -1105,12 +1692,37 @@ function parseRecordKey(keyType: AnySchema, key: PropertyKey): Payload {
 
 /** A record schema with a dynamic key set. */
 export class RecordSchema<V extends AnySchema> extends BaseSchema<Record<string, V['__out']>> {
+  private _fixedKeys: readonly (string | number)[] | null | undefined;
+
   /** Create a record schema. */
   constructor(
     def: Def = { kind: 'record', keyType: undefined as unknown as AnySchema, valueType: undefined as unknown as AnySchema },
     checks: readonly CheckDef[] = [],
   ) {
     super(def, checks);
+  }
+
+  override _fast(value: unknown): unknown {
+    if (!isPlainObjectValue(value)) return INVALID;
+    const { keyType, valueType } = this.def as { keyType: AnySchema; valueType: AnySchema };
+    if (this._fixedKeys === undefined) {
+      this._fixedKeys = recordKeyValues(keyType) ?? null;
+    }
+    if (this._fixedKeys !== null) return INVALID;
+    const out: Record<string, unknown> = {};
+    const keys = Reflect.ownKeys(value);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i]!;
+      if (key === '__proto__') continue;
+      if (!Object.prototype.propertyIsEnumerable.call(value, key)) continue;
+      const outKey = keyType._fast(key);
+      if (outKey === INVALID) return INVALID;
+      if (outKey === '__proto__') continue;
+      const outVal = valueType._fast((value as Record<PropertyKey, unknown>)[key]);
+      if (outVal === INVALID) return INVALID;
+      out[String(outKey)] = outVal;
+    }
+    return this.checks.length === 0 ? out : runFastChecks(out, this.checks);
   }
 
   protected _parse(payload: Payload): void {
@@ -1150,7 +1762,7 @@ export class RecordSchema<V extends AnySchema> extends BaseSchema<Record<string,
         const valueChild: Payload = { value: (input as Record<PropertyKey, unknown>)[key], issues: [] };
         valueType._run(valueChild);
         if (valueChild.issues.length > 0) {
-          payload.issues.push(...prefixIssues(valueChild.issues, key));
+          pushPrefixedIssues(payload.issues, valueChild.issues, key);
         }
         out[String(outKey)] = valueChild.value;
       }
@@ -1189,7 +1801,9 @@ export class RecordSchema<V extends AnySchema> extends BaseSchema<Record<string,
       if (outKey === '__proto__') continue;
       const valueChild: Payload = { value: (input as Record<PropertyKey, unknown>)[key], issues: [] };
       valueType._run(valueChild);
-      payload.issues.push(...prefixIssues(valueChild.issues, outKey as PropertyKey));
+      if (valueChild.issues.length > 0) {
+        pushPrefixedIssues(payload.issues, valueChild.issues, outKey as PropertyKey);
+      }
       out[String(outKey)] = valueChild.value;
     }
     payload.value = out;
@@ -1201,6 +1815,17 @@ export class UnionSchema<O extends readonly AnySchema[]> extends BaseSchema<O[nu
   /** Create a union schema. */
   constructor(def: Def = { kind: 'union', options: [] }, checks: readonly CheckDef[] = []) {
     super(def, checks);
+  }
+
+  override _fast(value: unknown): unknown {
+    const options = (this.def as { options: readonly AnySchema[] }).options;
+    for (let i = 0; i < options.length; i++) {
+      const parsed = options[i]!._fast(value);
+      if (parsed !== INVALID) {
+        return this.checks.length === 0 ? parsed : runFastChecks(parsed, this.checks);
+      }
+    }
+    return INVALID;
   }
 
   protected _parse(payload: Payload): void {
@@ -1249,6 +1874,17 @@ export class DiscriminatedUnionSchema<O extends readonly AnySchema[]> extends Ba
         throw new Error(`Invalid discriminated union option at index "${index}"`);
       }
     });
+  }
+
+  override _fast(value: unknown): unknown {
+    if (!isObjectValue(value)) return INVALID;
+    const { discriminator, options } = this.def as { discriminator: string; options: readonly AnySchema[] };
+    const map = this._discriminatorMap(discriminator, options);
+    const option = map.get(value[discriminator]);
+    if (!option) return INVALID;
+    const parsed = option._fast(value);
+    if (parsed === INVALID) return INVALID;
+    return this.checks.length === 0 ? parsed : runFastChecks(parsed, this.checks);
   }
 
   protected _parse(payload: Payload): void {
@@ -1316,22 +1952,34 @@ function buildDiscriminatorMap(discriminator: string, options: readonly AnySchem
 
 /** An optional wrapper. */
 export class OptionalSchema<I extends AnySchema> extends BaseSchema<I['__out'] | undefined> {
+  private readonly _inner: AnySchema;
+
   /** Create an optional wrapper. */
   constructor(def: Def = { kind: 'optional', innerType: undefined as unknown as AnySchema }, checks: readonly CheckDef[] = []) {
     super(def, checks);
+    this._inner = (def as { innerType: AnySchema }).innerType;
   }
 
   override get optin(): 'optional' | 'defaulted' {
-    const inner = (this.def as { innerType: AnySchema }).innerType;
-    return inner.optin === 'defaulted' ? 'defaulted' : 'optional';
+    return this._inner.optin === 'defaulted' ? 'defaulted' : 'optional';
   }
 
   override get optout(): 'optional' {
     return 'optional';
   }
 
+  override _fast(value: unknown): unknown {
+    if (value === undefined) {
+      if (this._inner.optin === 'defaulted') return INVALID;
+      return this.checks.length === 0 ? undefined : runFastChecks(undefined, this.checks);
+    }
+    const parsed = this._inner._fast(value);
+    if (parsed === INVALID) return INVALID;
+    return this.checks.length === 0 ? parsed : runFastChecks(parsed, this.checks);
+  }
+
   protected _parse(payload: Payload): void {
-    const inner = (this.def as { innerType: AnySchema }).innerType;
+    const inner = this._inner;
     if (payload.value === undefined) {
       if (inner.optin !== 'defaulted') {
         payload.value = undefined;
@@ -1348,47 +1996,78 @@ export class OptionalSchema<I extends AnySchema> extends BaseSchema<I['__out'] |
 
 /** A nullable wrapper. */
 export class NullableSchema<I extends AnySchema> extends BaseSchema<I['__out'] | null> {
+  private readonly _inner: AnySchema;
+
   /** Create a nullable wrapper. */
   constructor(def: Def = { kind: 'nullable', innerType: undefined as unknown as AnySchema }, checks: readonly CheckDef[] = []) {
     super(def, checks);
+    this._inner = (def as { innerType: AnySchema }).innerType;
   }
 
   override get optin(): 'optional' | 'defaulted' | undefined {
-    return (this.def as { innerType: AnySchema }).innerType.optin;
+    return this._inner.optin;
   }
 
   override get optout(): 'optional' | undefined {
-    return (this.def as { innerType: AnySchema }).innerType.optout;
+    return this._inner.optout;
+  }
+
+  override _fast(value: unknown): unknown {
+    if (value === null) {
+      return this.checks.length === 0 ? null : runFastChecks(null, this.checks);
+    }
+    const parsed = this._inner._fast(value);
+    if (parsed === INVALID) return INVALID;
+    return this.checks.length === 0 ? parsed : runFastChecks(parsed, this.checks);
   }
 
   protected _parse(payload: Payload): void {
     if (payload.value === null) return;
-    (this.def as { innerType: AnySchema }).innerType._run(payload);
+    this._inner._run(payload);
   }
 }
 
 /** A default wrapper. */
 export class DefaultSchema<I extends AnySchema> extends BaseSchema<I['__out']> {
+  private readonly _inner: AnySchema;
+  private readonly _defaultValue: unknown;
+  private readonly _isFnDefault: boolean;
+
   /** Create a default wrapper. */
   constructor(
     def: Def = { kind: 'default', innerType: undefined as unknown as AnySchema, defaultValue: undefined },
     checks: readonly CheckDef[] = [],
   ) {
     super(def, checks);
+    const d = def as { innerType: AnySchema; defaultValue: unknown };
+    this._inner = d.innerType;
+    this._defaultValue = d.defaultValue;
+    this._isFnDefault = typeof d.defaultValue === 'function';
   }
 
   override get optin(): 'defaulted' {
     return 'defaulted';
   }
 
+  override _fast(value: unknown): unknown {
+    if (value === undefined) {
+      if (this._isFnDefault) return INVALID;
+      return this.checks.length === 0 ? this._defaultValue : runFastChecks(this._defaultValue, this.checks);
+    }
+    const parsed = this._inner._fast(value);
+    if (parsed === INVALID) return INVALID;
+    const resolved = parsed === undefined ? (this._isFnDefault ? INVALID : this._defaultValue) : parsed;
+    if (resolved === INVALID) return INVALID;
+    return this.checks.length === 0 ? resolved : runFastChecks(resolved, this.checks);
+  }
+
   protected _parse(payload: Payload): void {
-    const { innerType, defaultValue } = this.def as { innerType: AnySchema; defaultValue: unknown };
-    const resolve = (): unknown => (typeof defaultValue === 'function' ? (defaultValue as () => unknown)() : defaultValue);
+    const resolve = (): unknown => (this._isFnDefault ? (this._defaultValue as () => unknown)() : this._defaultValue);
     if (payload.value === undefined) {
       payload.value = resolve();
       return;
     }
-    innerType._run(payload);
+    this._inner._run(payload);
     if (payload.value === undefined) payload.value = resolve();
   }
 }

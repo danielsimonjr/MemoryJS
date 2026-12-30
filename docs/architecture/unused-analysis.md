@@ -389,7 +389,7 @@ support exports that ARE used, so they cannot be deleted in isolation.
 
 ### `src/search/SearchFilterChain.ts`
 
-- `SearchFilterVersionContext` (interface) — 1 in-file ref
+- `SearchFilterVersionContext` (interface) — 3 in-file refs
 
 ### `src/search/SearchManager.ts`
 
@@ -468,26 +468,26 @@ support exports that ARE used, so they cannot be deleted in isolation.
 - `EnumSchema` (class) — 2 in-file refs
 - `ArraySchema` (class) — 2 in-file refs
 - `TupleSchema` (class) — 2 in-file refs
-- `ObjectSchema` (class) — 2 in-file refs
+- `ObjectSchema` (class) — 4 in-file refs
 - `RecordSchema` (class) — 2 in-file refs
 - `UnionSchema` (class) — 2 in-file refs
 - `DiscriminatedUnionSchema` (class) — 2 in-file refs
-- `OptionalSchema` (class) — 2 in-file refs
+- `OptionalSchema` (class) — 3 in-file refs
 - `NullableSchema` (class) — 2 in-file refs
 - `DefaultSchema` (class) — 2 in-file refs
 - `SchemaIssue` (interface) — 11 in-file refs
 - `ToJSONSchemaParams` (interface) — 1 in-file ref
 - `IssuePath` (type) — 1 in-file ref
-- `ZodError` (type) — 2 in-file refs
+- `ZodError` (type) — 3 in-file refs
 - `SafeParseResult` (type) — 1 in-file ref
 - `MessageParams` (type) — 13 in-file refs
 - `RefineParams` (type) — 2 in-file refs
 - `SchemaShape` (type) — 12 in-file refs
-- `AnySchema` (type) — 60 in-file refs
+- `AnySchema` (type) — 68 in-file refs
 - `ObjectOutput` (type) — 1 in-file ref
 - `infer` (type) — 6 in-file refs
 - `output` (type) — 11 in-file refs
-- `input` (type) — 80 in-file refs
+- `input` (type) — 101 in-file refs
 - `ZodType` (type) — 1 in-file ref
 
 ### `src/utils/searchCache.ts`

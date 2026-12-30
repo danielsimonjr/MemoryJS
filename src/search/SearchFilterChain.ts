@@ -14,38 +14,47 @@ import {
   normalizeTags,
   hasMatchingTag,
   filterByImportance as filterEntitiesByImportance,
-  entityPassesFilters as passesCommonFilters,
   validatePagination,
   applyPagination,
   type ValidatedPagination,
 } from '../utils/index.js';
 
 /**
- * Returns the bound when it parses as a date. Returns undefined for an
- * empty or unparseable bound, so that the bound does not filter.
+ * Parse a date bound string to epoch milliseconds once per search.
+ * Returns undefined for an empty or unparseable bound so that the bound does not filter.
  */
-function parseableBound(bound: string | undefined): string | undefined {
-  return bound && !isNaN(new Date(bound).getTime()) ? bound : undefined;
+function parseableBoundMs(bound: string | undefined): number | undefined {
+  if (!bound) return undefined;
+  const ms = Date.parse(bound);
+  return Number.isNaN(ms) ? undefined : ms;
 }
 
 /** Shared empty result for {@link SearchFilterChain.publishedAncestorsOfDraftHeads}. Read-only. */
 const NO_VISIBLE_SUPERSEDED: ReadonlySet<string> = new Set<string>();
 
+/** Shared default allowed-status list to avoid allocating `[DEFAULT_ENTITY_STATUS]` per search. */
+const DEFAULT_ALLOWED_STATUSES: ReadonlyArray<EntityStatus> = [DEFAULT_ENTITY_STATUS];
+
 /**
  * Per-search filter state that does not depend on the entity being tested.
- * Built once per `applyFilters` call so the per-entity loop does no parsing.
+ * Built once per `applyFilters` / `filterAndPaginateMatching` call so the
+ * per-entity loop performs zero date-bound parsing and zero object allocations.
  */
 interface ResolvedFilters {
   filters: SearchFilters;
   normalizedSearchTags: string[] | undefined;
+  /** Set lookup used when filtering against more than 3 tags. */
+  normalizedSearchTagSet: Set<string> | undefined;
   /** Raw truthiness of the created bounds, as the entity-level date check uses it. */
   hasCreatedBound: boolean;
   /** Raw truthiness of the modified bounds. */
   hasModifiedBound: boolean;
-  createdAfter: string | undefined;
-  createdBefore: string | undefined;
-  modifiedAfter: string | undefined;
-  modifiedBefore: string | undefined;
+  createdAfterMs: number | undefined;
+  createdBeforeMs: number | undefined;
+  modifiedAfterMs: number | undefined;
+  modifiedBeforeMs: number | undefined;
+  /** Single allowed lifecycle status fast path (e.g., default `['published']`). */
+  singleAllowedStatus: EntityStatus | undefined;
   allowedStatuses: ReadonlyArray<EntityStatus>;
 }
 
@@ -171,32 +180,147 @@ export class SearchFilterChain {
       filters,
       filters.tags?.length ? normalizeTags(filters.tags) : undefined,
     );
-    const visibleSupersededNames =
-      versionContext?.visibleSupersededNames ??
-      this.publishedAncestorsOfDraftHeads(entities);
-    return entities.filter(entity =>
-      this.entityPassesResolved(entity, resolved, visibleSupersededNames)
+    let visibleSupersededNames = versionContext?.visibleSupersededNames;
+    const includeSuperseded = filters.includeSuperseded;
+    const out: Entity[] = [];
+    for (let i = 0; i < entities.length; i++) {
+      const entity = entities[i];
+      if (!this.entityPassesNonVersionFilters(entity, resolved)) continue;
+      if (!includeSuperseded && entity.isLatest === false) {
+        if (visibleSupersededNames === undefined) {
+          visibleSupersededNames = this.publishedAncestorsOfDraftHeads(entities);
+        }
+        if (!visibleSupersededNames.has(entity.name)) continue;
+      }
+      out.push(entity);
+    }
+    return out;
+  }
+
+  /**
+   * Create a reusable per-entity predicate with pre-resolved filter state and
+   * lazy draft-head ancestor resolution. Ideal when scoring a selective subset
+   * of candidate entities (e.g., from an inverted posting list) without
+   * pre-filtering the entire corpus.
+   *
+   * @param filters - Metadata filter criteria to pre-resolve
+   * @param corpusEntities - Full corpus used lazily if a superseded entity is tested
+   * @param versionContext - Optional precomputed superseded-name visibility set
+   * @returns Predicate returning true if an entity passes all filters
+   */
+  static createMatcher(
+    filters: SearchFilters,
+    corpusEntities?: readonly Entity[],
+    versionContext?: SearchFilterVersionContext,
+  ): (entity: Entity) => boolean {
+    const resolved = this.resolveFilters(
+      filters,
+      filters.tags?.length ? normalizeTags(filters.tags) : undefined,
     );
+    let visibleSupersededNames = versionContext?.visibleSupersededNames;
+    const includeSuperseded = filters.includeSuperseded;
+
+    return (entity: Entity): boolean => {
+      if (!this.entityPassesNonVersionFilters(entity, resolved)) {
+        return false;
+      }
+      if (!includeSuperseded && entity.isLatest === false) {
+        if (visibleSupersededNames === undefined) {
+          visibleSupersededNames = corpusEntities
+            ? this.publishedAncestorsOfDraftHeads(corpusEntities)
+            : NO_VISIBLE_SUPERSEDED;
+        }
+        if (!visibleSupersededNames.has(entity.name)) {
+          return false;
+        }
+      }
+      return true;
+    };
+  }
+
+  /**
+   * Filter and paginate entities in a single pass with an optional extra
+   * predicate and early termination once the requested page window is filled.
+   *
+   * Evaluates cheap metadata filters before `extraPredicate`, and computes
+   * draft-head published ancestors lazily only when a matching superseded
+   * entity is encountered.
+   *
+   * @param entities - Full corpus of entities to scan in order
+   * @param filters - Metadata filter criteria to apply
+   * @param pagination - Validated pagination window
+   * @param extraPredicate - Optional search-specific predicate (e.g., text or date match)
+   * @param versionContext - Optional precomputed superseded-name visibility set
+   * @returns Paginated matching entities in corpus order
+   */
+  static filterAndPaginateMatching(
+    entities: readonly Entity[],
+    filters: SearchFilters,
+    pagination: ValidatedPagination,
+    extraPredicate?: (entity: Entity) => boolean,
+    versionContext?: SearchFilterVersionContext,
+  ): Entity[] {
+    const start = Math.trunc(pagination.offset);
+    const end = Math.trunc(pagination.offset + pagination.limit);
+    if (!(end > start) || entities.length === 0) {
+      return [];
+    }
+
+    const resolved = this.resolveFilters(
+      filters,
+      filters.tags?.length ? normalizeTags(filters.tags) : undefined,
+    );
+    let visibleSupersededNames = versionContext?.visibleSupersededNames;
+    const includeSuperseded = filters.includeSuperseded;
+    const page: Entity[] = [];
+    let matched = 0;
+
+    for (let i = 0; i < entities.length; i++) {
+      const entity = entities[i];
+      if (!this.entityPassesNonVersionFilters(entity, resolved)) continue;
+      if (extraPredicate && !extraPredicate(entity)) continue;
+      if (!includeSuperseded && entity.isLatest === false) {
+        if (visibleSupersededNames === undefined) {
+          visibleSupersededNames = this.publishedAncestorsOfDraftHeads(entities);
+        }
+        if (!visibleSupersededNames.has(entity.name)) continue;
+      }
+      if (matched >= start) {
+        page.push(entity);
+      }
+      matched++;
+      if (matched >= end) {
+        break;
+      }
+    }
+
+    return page;
   }
 
   /**
    * Computes the entity-independent parts of a filter set once: normalized
-   * tags, parsed date bounds and the allowed lifecycle statuses.
+   * tags, parsed date bounds in epoch ms, and the allowed lifecycle statuses.
    */
   private static resolveFilters(
     filters: SearchFilters,
     normalizedSearchTags: string[] | undefined,
   ): ResolvedFilters {
+    const allowedStatuses = filters.lifecycleStatus ?? DEFAULT_ALLOWED_STATUSES;
     return {
       filters,
       normalizedSearchTags,
+      normalizedSearchTagSet:
+        normalizedSearchTags && normalizedSearchTags.length > 3
+          ? new Set(normalizedSearchTags)
+          : undefined,
       hasCreatedBound: !!(filters.createdAfter || filters.createdBefore),
       hasModifiedBound: !!(filters.modifiedAfter || filters.modifiedBefore),
-      createdAfter: parseableBound(filters.createdAfter),
-      createdBefore: parseableBound(filters.createdBefore),
-      modifiedAfter: parseableBound(filters.modifiedAfter),
-      modifiedBefore: parseableBound(filters.modifiedBefore),
-      allowedStatuses: filters.lifecycleStatus ?? [DEFAULT_ENTITY_STATUS],
+      createdAfterMs: parseableBoundMs(filters.createdAfter),
+      createdBeforeMs: parseableBoundMs(filters.createdBefore),
+      modifiedAfterMs: parseableBoundMs(filters.modifiedAfter),
+      modifiedBeforeMs: parseableBoundMs(filters.modifiedBefore),
+      singleAllowedStatus: allowedStatuses.length === 1 ? allowedStatuses[0] : undefined,
+      allowedStatuses,
     };
   }
 
@@ -207,6 +331,7 @@ export class SearchFilterChain {
    * @param entity - Entity to check
    * @param filters - Filter criteria
    * @param normalizedSearchTags - Pre-normalized search tags (for efficiency)
+   * @param visibleSupersededNames - Optional set of superseded entity names still visible
    * @returns true if entity passes all filters
    */
   static entityPassesFilters(
@@ -223,23 +348,73 @@ export class SearchFilterChain {
   }
 
   /**
-   * Per-entity predicate over pre-resolved filter state. Same checks, in the
-   * same order, as the public {@link SearchFilterChain.entityPassesFilters}.
+   * Per-entity predicate for all filters except superseded-version visibility.
+   * Performs zero per-entity heap allocations on the hot path.
    */
-  private static entityPassesResolved(
+  private static entityPassesNonVersionFilters(
     entity: Entity,
     resolved: ResolvedFilters,
-    visibleSupersededNames?: ReadonlySet<string>,
   ): boolean {
     const { filters, normalizedSearchTags } = resolved;
 
-    // Tag filter - check if entity has any matching tag
-    if (normalizedSearchTags && normalizedSearchTags.length > 0) {
-      if (!entity.tags || entity.tags.length === 0) {
+    // Lifecycle-status filter (cheap scalar check; defaults to 'published').
+    const effective = entity.lifecycleStatus ?? DEFAULT_ENTITY_STATUS;
+    if (resolved.singleAllowedStatus !== undefined) {
+      if (effective !== resolved.singleAllowedStatus) {
         return false;
       }
-      const entityTags = normalizeTags(entity.tags);
-      const hasMatch = normalizedSearchTags.some(tag => entityTags.includes(tag));
+    } else if (!resolved.allowedStatuses.includes(effective)) {
+      return false;
+    }
+
+    // Entity type filter (exact match).
+    if (filters.entityType && entity.entityType !== filters.entityType) {
+      return false;
+    }
+
+    // Project scope filter.
+    if (filters.projectId !== undefined && entity.projectId !== filters.projectId) {
+      return false;
+    }
+
+    // Importance range filter.
+    if (filters.minImportance !== undefined) {
+      if (entity.importance === undefined || entity.importance < filters.minImportance) {
+        return false;
+      }
+    }
+    if (filters.maxImportance !== undefined) {
+      if (entity.importance === undefined || entity.importance > filters.maxImportance) {
+        return false;
+      }
+    }
+
+    // Tag filter - check if entity has any matching tag without allocating an array.
+    if (normalizedSearchTags && normalizedSearchTags.length > 0) {
+      const entityTags = entity.tags;
+      if (!entityTags || entityTags.length === 0) {
+        return false;
+      }
+      let hasMatch = false;
+      const tagSet = resolved.normalizedSearchTagSet;
+      if (tagSet) {
+        for (let i = 0; i < entityTags.length; i++) {
+          if (tagSet.has(entityTags[i].toLowerCase())) {
+            hasMatch = true;
+            break;
+          }
+        }
+      } else {
+        outer: for (let i = 0; i < entityTags.length; i++) {
+          const lower = entityTags[i].toLowerCase();
+          for (let j = 0; j < normalizedSearchTags.length; j++) {
+            if (lower === normalizedSearchTags[j]) {
+              hasMatch = true;
+              break outer;
+            }
+          }
+        }
+      }
       if (!hasMatch) {
         return false;
       }
@@ -248,47 +423,58 @@ export class SearchFilterChain {
     // A date bound that is set but unparseable is ignored. An entity with no
     // date, or with an unparseable date, fails when any bound is set.
     if (resolved.hasCreatedBound) {
-      if (!entity.createdAt || isNaN(new Date(entity.createdAt).getTime())) {
+      if (!entity.createdAt) {
+        return false;
+      }
+      const createdMs = Date.parse(entity.createdAt);
+      if (Number.isNaN(createdMs)) {
+        return false;
+      }
+      if (resolved.createdAfterMs !== undefined && createdMs < resolved.createdAfterMs) {
+        return false;
+      }
+      if (resolved.createdBeforeMs !== undefined && createdMs > resolved.createdBeforeMs) {
         return false;
       }
     }
+
     if (resolved.hasModifiedBound) {
-      if (!entity.lastModified || isNaN(new Date(entity.lastModified).getTime())) {
+      if (!entity.lastModified) {
+        return false;
+      }
+      const modifiedMs = Date.parse(entity.lastModified);
+      if (Number.isNaN(modifiedMs)) {
+        return false;
+      }
+      if (resolved.modifiedAfterMs !== undefined && modifiedMs < resolved.modifiedAfterMs) {
+        return false;
+      }
+      if (resolved.modifiedBeforeMs !== undefined && modifiedMs > resolved.modifiedBeforeMs) {
         return false;
       }
     }
 
-    // Importance, entity type and date ranges
-    if (!passesCommonFilters(entity, {
-      minImportance: filters.minImportance,
-      maxImportance: filters.maxImportance,
-      entityType: filters.entityType,
-      createdAfter: resolved.createdAfter,
-      createdBefore: resolved.createdBefore,
-      modifiedAfter: resolved.modifiedAfter,
-      modifiedBefore: resolved.modifiedBefore,
-    })) {
-      return false;
-    }
+    return true;
+  }
 
-    // Project scope filter
-    if (filters.projectId !== undefined && entity.projectId !== filters.projectId) {
+  /**
+   * Per-entity predicate over pre-resolved filter state. Same checks as the
+   * public {@link SearchFilterChain.entityPassesFilters}.
+   */
+  private static entityPassesResolved(
+    entity: Entity,
+    resolved: ResolvedFilters,
+    visibleSupersededNames?: ReadonlySet<string>,
+  ): boolean {
+    if (!this.entityPassesNonVersionFilters(entity, resolved)) {
       return false;
     }
 
     // Versioning filter: exclude superseded entities by default
-    if (!filters.includeSuperseded && entity.isLatest === false) {
+    if (!resolved.filters.includeSuperseded && entity.isLatest === false) {
       if (!visibleSupersededNames?.has(entity.name)) {
         return false;
       }
-    }
-
-    // Lifecycle-status filter: defaults to the entity-state-machine
-    // default status only. Entities created before lifecycleStatus
-    // existed (undefined) take the same default for back-compat.
-    const effective = entity.lifecycleStatus ?? DEFAULT_ENTITY_STATUS;
-    if (!resolved.allowedStatuses.includes(effective)) {
-      return false;
     }
 
     return true;
@@ -356,9 +542,8 @@ export class SearchFilterChain {
     offset: number = 0,
     limit?: number
   ): Entity[] {
-    const filtered = this.applyFilters(entities, filters);
     const pagination = this.validatePagination(offset, limit);
-    return this.paginate(filtered, pagination);
+    return this.filterAndPaginateMatching(entities, filters, pagination);
   }
 
   /**

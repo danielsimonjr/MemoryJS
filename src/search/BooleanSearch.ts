@@ -6,14 +6,15 @@
  * @module search/BooleanSearch
  */
 
-import type { BooleanQueryNode, Entity, KnowledgeGraph } from '../types/index.js';
+import { borrowGraphView } from '../utils/graphCopy.js';
+import type { BooleanQueryNode, Entity, KnowledgeGraph, LowercaseData } from '../types/index.js';
 import type { GraphStorage } from '../core/GraphStorage.js';
 import type { CachePressureCoordinator } from '../utils/CachePressureCoordinator.js';
 import { SEARCH_LIMITS, QUERY_LIMITS } from '../utils/constants.js';
 import { ValidationError } from '../utils/errors.js';
-import { cleanupExpiredEntries } from '../utils/searchCache.js';
+import { cleanupExpiredEntries, getGraphGenerations } from '../utils/searchCache.js';
 import { SearchFilterChain, type SearchFilters } from './SearchFilterChain.js';
-import { inducedSubgraph } from './inducedSubgraph.js';
+import { collectInducedRelations, inducedSubgraph } from './inducedSubgraph.js';
 
 /**
  * Phase 4 Sprint 4: Cache entry for Boolean search AST and results.
@@ -25,6 +26,8 @@ interface BooleanCacheEntry {
   entityNames: string[];
   /** Entity count when cache was created (for invalidation) */
   entityCount: number;
+  /** Storage mutation generation; count alone misses same-size updates. */
+  entityGeneration?: number;
   /** Timestamp when cached */
   timestamp: number;
 }
@@ -43,6 +46,9 @@ const RESULT_CACHE_MAX_SIZE = 100;
  * Phase 4 Sprint 4: Cache TTL in milliseconds (5 minutes).
  */
 const BOOLEAN_CACHE_TTL_MS = 5 * 60 * 1000;
+
+/** Pattern matching regex/wildcard characters that disqualify simple word-index lookups. */
+const SPECIAL_TERM_CHARS_RE = /[.*+?^${}()|\\[\]]/;
 
 /**
  * Performs boolean search with query parsing and AST evaluation.
@@ -70,7 +76,8 @@ export class BooleanSearch {
   }
 
   /**
-   * Phase 4 Sprint 4: Generate cache key for boolean search.
+   * Phase 4 Sprint 4: Generate cache key for boolean search without mutating
+   * caller-provided tag arrays.
    */
   private generateCacheKey(
     query: string,
@@ -83,13 +90,31 @@ export class BooleanSearch {
   ): string {
     return JSON.stringify({
       q: query,
-      tags: tags?.sort().join(',') ?? '',
+      tags: tags && tags.length > 0 ? [...tags].sort() : [],
       min: minImportance,
       max: maxImportance,
       off: offset,
       lim: limit,
       pid: projectId,
     });
+  }
+
+  /**
+   * Access the loaded entity list without triggering a full-graph deep-copy
+   * and freeze on real storage backends, while falling back to `loadGraph()`
+   * for minimal storage doubles.
+   */
+  private async readEntities(): Promise<{ entities: readonly Entity[]; fromLiveCache: boolean }> {
+    const storage = this.storage;
+    if (typeof storage.ensureLoaded === 'function') {
+      await storage.ensureLoaded();
+      const cached = storage.cachedGraph;
+      if (cached) {
+        return { entities: cached.entities, fromLiveCache: true };
+      }
+    }
+    const graph = await storage.loadGraph();
+    return { entities: graph.entities, fromLiveCache: false };
   }
 
   /**
@@ -136,7 +161,7 @@ export class BooleanSearch {
   }
 
   /**
-   * Phase 4 Sprint 4: Get or parse AST for a query.
+   * Phase 4 Sprint 4: Get or parse AST for a query (validating complexity on parse).
    */
   private getOrParseAST(query: string): BooleanQueryNode {
     // Check AST cache
@@ -145,8 +170,9 @@ export class BooleanSearch {
       return cached;
     }
 
-    // Parse and cache
+    // Parse and validate complexity once per unique query
     const ast = this.parseBooleanQuery(query);
+    this.validateQueryComplexity(ast);
 
     // Enforce cache size limit
     if (this.astCache.size >= AST_CACHE_MAX_SIZE) {
@@ -177,6 +203,7 @@ export class BooleanSearch {
    * @param maxImportance - Optional maximum importance
    * @param offset - Number of results to skip (default: 0)
    * @param limit - Maximum number of results (default: 50, max: 200)
+   * @param projectId - Optional project scope filter
    * @returns Filtered knowledge graph matching the boolean query with pagination applied
    */
   async booleanSearch(
@@ -196,19 +223,21 @@ export class BooleanSearch {
       );
     }
 
-    const graph = await this.storage.loadGraph();
+    const { entities, fromLiveCache } = await this.readEntities();
+    const entityGeneration = getGraphGenerations(this.storage).entity;
 
-    // Phase 4 Sprint 4: Check result cache
+    // Phase 4 Sprint 4: Check result cache (O(k) lookup via getEntityByName)
     const cacheKey = this.generateCacheKey(query, tags, minImportance, maxImportance, offset, limit, projectId);
     const cached = this.resultCache.get(cacheKey);
 
-    if (cached && cached.entityCount === graph.entities.length) {
+    if (
+      cached &&
+      cached.entityCount === entities.length &&
+      (cached.entityGeneration === undefined || cached.entityGeneration === entityGeneration)
+    ) {
       const now = Date.now();
       if (now - cached.timestamp < BOOLEAN_CACHE_TTL_MS) {
-        // Return cached results
-        const cachedNameSet = new Set(cached.entityNames);
-        const cachedEntities = graph.entities.filter(e => cachedNameSet.has(e.name));
-        return inducedSubgraph(this.storage, cachedEntities) as { entities: Entity[]; relations: KnowledgeGraph['relations'] };
+        return this.resolveCachedNames(cached.entityNames, entities, fromLiveCache);
       }
     }
 
@@ -217,35 +246,37 @@ export class BooleanSearch {
     try {
       queryAst = this.getOrParseAST(query);
     } catch (error) {
+      if (error instanceof ValidationError) {
+        throw error;
+      }
       throw new Error(
         `Failed to parse boolean query: ${error instanceof Error ? error.message : String(error)}`
       );
     }
 
-    // Validate query complexity
-    this.validateQueryComplexity(queryAst);
+    // Pre-fetch observation word-index sets once per query instead of per entity.
+    const obsWordCandidates = this.collectObservationWordSets(queryAst);
 
-    // First filter by boolean query evaluation (search-specific)
-    const booleanMatched = graph.entities.filter(e =>
-      this.evaluateBooleanQuery(queryAst, e)
+    // Single-pass fused filter + boolean evaluation + early-stop pagination.
+    const filters: SearchFilters = { tags, minImportance, maxImportance, projectId };
+    const pagination = SearchFilterChain.validatePagination(offset, limit);
+    const paginatedEntities = SearchFilterChain.filterAndPaginateMatching(
+      entities,
+      filters,
+      pagination,
+      (e) => this.evaluateBooleanQuery(queryAst, e, this.storage.getLowercased?.(e.name), obsWordCandidates),
     );
 
-    // Apply tag and importance filters using SearchFilterChain
-    const filters: SearchFilters = { tags, minImportance, maxImportance, projectId };
-    const versionContext = {
-      visibleSupersededNames: SearchFilterChain.publishedAncestorsOfDraftHeads(graph.entities),
-    };
-    const filteredEntities = SearchFilterChain.applyFilters(booleanMatched, filters, versionContext);
-
-    // Apply pagination using SearchFilterChain
-    const pagination = SearchFilterChain.validatePagination(offset, limit);
-    const paginatedEntities = SearchFilterChain.paginate(filteredEntities, pagination);
-
     // Phase 4 Sprint 4: Cache the results
+    const matchedNames = new Array<string>(paginatedEntities.length);
+    for (let i = 0; i < paginatedEntities.length; i++) {
+      matchedNames[i] = paginatedEntities[i].name;
+    }
     this.resultCache.set(cacheKey, {
       ast: queryAst,
-      entityNames: paginatedEntities.map(e => e.name),
-      entityCount: graph.entities.length,
+      entityNames: matchedNames,
+      entityCount: entities.length,
+      entityGeneration,
       timestamp: Date.now(),
     });
     this.cachePressure?.evictIfOverBudget();
@@ -255,7 +286,90 @@ export class BooleanSearch {
       this.cleanupResultCache();
     }
 
-    return inducedSubgraph(this.storage, paginatedEntities) as { entities: Entity[]; relations: KnowledgeGraph['relations'] };
+    if (paginatedEntities.length === 0) {
+      return { entities: [], relations: [] };
+    }
+
+    const outputEntities = fromLiveCache
+      ? paginatedEntities.map(e => borrowGraphView(e))
+      : paginatedEntities;
+    return {
+      entities: outputEntities,
+      relations: collectInducedRelations(this.storage, new Set(matchedNames)),
+    };
+  }
+
+  /**
+   * Resolve cached entity names in O(k) via `getEntityByName` when available,
+   * preserving graph order and read-view freeze guarantees.
+   */
+  private resolveCachedNames(
+    entityNames: string[],
+    entities: readonly Entity[],
+    fromLiveCache: boolean,
+  ): KnowledgeGraph {
+    if (entityNames.length === 0) {
+      return { entities: [], relations: [] };
+    }
+
+    if (typeof this.storage.getEntityByName === 'function') {
+      const resolved: Entity[] = [];
+      const nameSet = new Set<string>();
+      for (let i = 0; i < entityNames.length; i++) {
+        const name = entityNames[i];
+        const entity = this.storage.getEntityByName(name);
+        if (entity) {
+          resolved.push(fromLiveCache ? borrowGraphView(entity) : entity);
+          nameSet.add(name);
+        }
+      }
+      if (resolved.length === 0) {
+        return { entities: [], relations: [] };
+      }
+      return {
+        entities: resolved,
+        relations: collectInducedRelations(this.storage, nameSet),
+      };
+    }
+
+    const cachedNameSet = new Set(entityNames);
+    const cachedEntities = entities.filter(e => cachedNameSet.has(e.name));
+    return inducedSubgraph(this.storage, cachedEntities);
+  }
+
+  /**
+   * Pre-fetch observation word-index candidate sets for simple `observation:`
+   * terms once per query instead of invoking the storage index on every entity.
+   */
+  private collectObservationWordSets(
+    node: BooleanQueryNode,
+    out?: Map<string, Set<string>>,
+  ): Map<string, Set<string>> | undefined {
+    if (typeof this.storage.getEntitiesByObservationWord !== 'function') {
+      return out;
+    }
+    switch (node.type) {
+      case 'AND':
+      case 'OR':
+        for (let i = 0; i < node.children.length; i++) {
+          out = this.collectObservationWordSets(node.children[i], out);
+        }
+        return out;
+      case 'NOT':
+        return this.collectObservationWordSets(node.child, out);
+      case 'TERM':
+        if (
+          (node.field === 'observation' || node.field === 'observations') &&
+          !node.value.includes(' ') &&
+          this.isSimpleTerm(node.value)
+        ) {
+          if (!out) out = new Map<string, Set<string>>();
+          if (!out.has(node.value)) {
+            out.set(node.value, this.storage.getEntitiesByObservationWord(node.value));
+          }
+        }
+        return out;
+    }
   }
 
   /**
@@ -409,23 +523,41 @@ export class BooleanSearch {
   }
 
   /**
-   * Evaluate a boolean query AST against an entity.
+   * Evaluate a boolean query AST against an entity using pre-fetched lowercase
+   * data and observation-word sets with zero per-entity closure allocations.
    */
-  private evaluateBooleanQuery(node: BooleanQueryNode, entity: Entity): boolean {
+  private evaluateBooleanQuery(
+    node: BooleanQueryNode,
+    entity: Entity,
+    lowercased: LowercaseData | undefined,
+    obsWordCandidates: Map<string, Set<string>> | undefined,
+  ): boolean {
     switch (node.type) {
-      case 'AND':
-        return node.children.every(child => this.evaluateBooleanQuery(child, entity));
+      case 'AND': {
+        const children = node.children;
+        for (let i = 0; i < children.length; i++) {
+          if (!this.evaluateBooleanQuery(children[i], entity, lowercased, obsWordCandidates)) {
+            return false;
+          }
+        }
+        return true;
+      }
 
-      case 'OR':
-        return node.children.some(child => this.evaluateBooleanQuery(child, entity));
+      case 'OR': {
+        const children = node.children;
+        for (let i = 0; i < children.length; i++) {
+          if (this.evaluateBooleanQuery(children[i], entity, lowercased, obsWordCandidates)) {
+            return true;
+          }
+        }
+        return false;
+      }
 
       case 'NOT':
-        return !this.evaluateBooleanQuery(node.child, entity);
+        return !this.evaluateBooleanQuery(node.child, entity, lowercased, obsWordCandidates);
 
       case 'TERM': {
         const value = node.value;
-        // OPTIMIZED: Use pre-computed lowercase cache
-        const lowercased = this.storage.getLowercased(entity.name);
 
         // Field-specific search
         if (node.field) {
@@ -436,28 +568,42 @@ export class BooleanSearch {
             case 'entitytype':
               return lowercased ? lowercased.entityType.includes(value) : entity.entityType.toLowerCase().includes(value);
             case 'observation':
-            case 'observations':
-              // OPTIMIZED: Use observation index for simple single-word terms (O(1) vs O(n))
-              // The index only matches complete words, not substrings, so we can only
-              // use it as a quick positive check. If not found in index, fall through
-              // to substring matching for compatibility.
-              if (this.isSimpleTerm(value) && !value.includes(' ')) {
-                const candidateNames = this.storage.getEntitiesByObservationWord(value);
-                if (candidateNames.has(entity.name)) {
-                  return true; // O(1) positive match
-                }
-                // Not found in index - entity doesn't have this complete word,
-                // but might contain it as substring - fall through to check
+            case 'observations': {
+              // O(1) positive check from pre-fetched observation word index.
+              const candidates = obsWordCandidates?.get(value);
+              if (candidates?.has(entity.name)) {
+                return true;
               }
-              // Linear scan for substring matches, phrases, and patterns
-              return lowercased
-                ? lowercased.observations.some(obs => obs.includes(value))
-                : entity.observations.some(obs => obs.toLowerCase().includes(value));
+              // Fall through to substring check for partial words / phrases.
+              if (lowercased) {
+                const obs = lowercased.observations;
+                for (let i = 0; i < obs.length; i++) {
+                  if (obs[i].includes(value)) return true;
+                }
+                return false;
+              }
+              const obs = entity.observations;
+              for (let i = 0; i < obs.length; i++) {
+                if (obs[i].toLowerCase().includes(value)) return true;
+              }
+              return false;
+            }
             case 'tag':
-            case 'tags':
-              return lowercased
-                ? lowercased.tags.some(tag => tag.includes(value))
-                : (entity.tags?.some(tag => tag.toLowerCase().includes(value)) || false);
+            case 'tags': {
+              if (lowercased) {
+                const tags = lowercased.tags;
+                for (let i = 0; i < tags.length; i++) {
+                  if (tags[i].includes(value)) return true;
+                }
+                return false;
+              }
+              const tags = entity.tags;
+              if (!tags) return false;
+              for (let i = 0; i < tags.length; i++) {
+                if (tags[i].toLowerCase().includes(value)) return true;
+              }
+              return false;
+            }
             default:
               // Unknown field, search all text fields
               return this.entityMatchesTerm(entity, value, lowercased);
@@ -475,32 +621,48 @@ export class BooleanSearch {
    * Simple terms can use the O(1) observation index.
    */
   private isSimpleTerm(term: string): boolean {
-    const specialChars = /[.*+?^${}()|\\[\]]/;
-    return !specialChars.test(term);
+    return !SPECIAL_TERM_CHARS_RE.test(term);
   }
 
   /**
    * Check if entity matches a search term in any text field.
-   * OPTIMIZED: Uses pre-computed lowercase data when available.
+   * Uses pre-computed lowercase data when available with zero closure allocations.
    */
-  private entityMatchesTerm(entity: Entity, term: string, lowercased?: ReturnType<typeof this.storage.getLowercased>): boolean {
+  private entityMatchesTerm(entity: Entity, term: string, lowercased?: LowercaseData): boolean {
     if (lowercased) {
-      return (
-        lowercased.name.includes(term) ||
-        lowercased.entityType.includes(term) ||
-        lowercased.observations.some(obs => obs.includes(term)) ||
-        lowercased.tags.some(tag => tag.includes(term))
-      );
+      if (lowercased.name.includes(term) || lowercased.entityType.includes(term)) {
+        return true;
+      }
+      const obs = lowercased.observations;
+      for (let i = 0; i < obs.length; i++) {
+        if (obs[i].includes(term)) return true;
+      }
+      const tags = lowercased.tags;
+      for (let i = 0; i < tags.length; i++) {
+        if (tags[i].includes(term)) return true;
+      }
+      return false;
     }
 
     // Fallback for entities not in cache
     const termLower = term.toLowerCase();
-    return (
+    if (
       entity.name.toLowerCase().includes(termLower) ||
-      entity.entityType.toLowerCase().includes(termLower) ||
-      entity.observations.some(obs => obs.toLowerCase().includes(termLower)) ||
-      (entity.tags?.some(tag => tag.toLowerCase().includes(termLower)) || false)
-    );
+      entity.entityType.toLowerCase().includes(termLower)
+    ) {
+      return true;
+    }
+    const obs = entity.observations;
+    for (let i = 0; i < obs.length; i++) {
+      if (obs[i].toLowerCase().includes(termLower)) return true;
+    }
+    const tags = entity.tags;
+    if (tags) {
+      for (let i = 0; i < tags.length; i++) {
+        if (tags[i].toLowerCase().includes(termLower)) return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -543,21 +705,23 @@ export class BooleanSearch {
   ): { terms: number; operators: number; maxDepth: number } {
     switch (node.type) {
       case 'AND':
-      case 'OR':
+      case 'OR': {
         const childResults = node.children.map(child => this.calculateQueryComplexity(child, depth + 1));
         return {
           terms: childResults.reduce((sum, r) => sum + r.terms, 0),
           operators: childResults.reduce((sum, r) => sum + r.operators, 1), // +1 for current operator
           maxDepth: Math.max(depth, ...childResults.map(r => r.maxDepth)),
         };
+      }
 
-      case 'NOT':
+      case 'NOT': {
         const notResult = this.calculateQueryComplexity(node.child, depth + 1);
         return {
           terms: notResult.terms,
           operators: notResult.operators + 1,
           maxDepth: Math.max(depth, notResult.maxDepth),
         };
+      }
 
       case 'TERM':
         return {

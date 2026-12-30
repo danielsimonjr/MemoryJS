@@ -104,13 +104,32 @@ function resolveSegmentStorage(memoryFilePath: string): FileSegmentStorage | nul
   return new FileSegmentStorage(rootDir, new FnvSegmentRouter(count));
 }
 
+const OPTIONAL_PERSISTED_ENTITY_FIELD_SET = new Set(OPTIONAL_PERSISTED_ENTITY_FIELDS);
+
 function copyOptionalPersistedFields(
   src: Partial<Record<string, unknown>>,
   dst: Record<string, unknown>,
 ): void {
-  for (const field of OPTIONAL_PERSISTED_ENTITY_FIELDS) {
+  // Count defined optional fields actually present on `src` so ordinary entities
+  // (0-2 optional fields, usually just `id` at index 0) exit early without
+  // scanning all 64 OPTIONAL_PERSISTED_ENTITY_FIELDS, while preserving exact
+  // canonical key order on disk for every entity.
+  let remaining = 0;
+  const keys = Object.keys(src);
+  for (let i = 0; i < keys.length; i++) {
+    const key = keys[i]!;
+    if (OPTIONAL_PERSISTED_ENTITY_FIELD_SET.has(key) && src[key] !== undefined) {
+      remaining++;
+    }
+  }
+  if (remaining === 0) return;
+  for (let i = 0; i < OPTIONAL_PERSISTED_ENTITY_FIELDS.length; i++) {
+    const field = OPTIONAL_PERSISTED_ENTITY_FIELDS[i]!;
     const v = src[field];
-    if (v !== undefined) dst[field] = v;
+    if (v !== undefined) {
+      dst[field] = v;
+      if (--remaining === 0) return;
+    }
   }
 }
 
@@ -166,12 +185,40 @@ interface AppendDescriptor<T> {
   routeAll(owner: GraphStorage, items: readonly T[]): number[];
   /** JSONL lines of the items, in item order. */
   serializeAll(items: readonly T[]): string[];
-  /** Upserts one item into the cache and indexes. */
-  upsert(owner: GraphStorage, item: T): void;
+  /** Upserts one item into the cache and indexes, returning the live cache object. */
+  upsert(owner: GraphStorage, item: T): T;
   /** Bumps the generation counter of the item kind. */
   bumpGeneration(owner: GraphStorage): void;
   /** Emits the created event of one item. */
   emit(owner: GraphStorage, item: T): void;
+}
+
+/** Maximum plain-object nesting depth allowed in a parsed JSONL record. */
+const MAX_JSONL_NESTING_DEPTH = 256;
+
+/**
+ * Check whether a freshly `JSON.parse()`d plain object tree contains any
+ * prototype-pollution keys (`__proto__`, `constructor`, `prototype`) while
+ * bounding nesting depth. Returns `true` if a dangerous key was found (caller
+ * falls back to `sanitizeObject`), or `false` when the parsed object can be
+ * kept directly without allocating a clone.
+ */
+function hasDangerousKeys(obj: Record<string, unknown>, depth = 0): boolean {
+  if (depth > MAX_JSONL_NESTING_DEPTH) {
+    throw new RangeError('Maximum JSONL object nesting depth exceeded');
+  }
+  for (const key in obj) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      return true;
+    }
+    const value = obj[key];
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      if (hasDangerousKeys(value as Record<string, unknown>, depth + 1)) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 /** A JSONL line that failed to parse or to sanitize. `cause` is the error message. */
@@ -229,6 +276,14 @@ export class GraphStorage implements IGraphStorage {
 
   /** Write calls that have started and have not queued for the write lock yet (they wait for the first load). */
   #entering = 0;
+
+  /**
+   * Number of superseded, duplicate, malformed, or unknown-type lines currently
+   * present in the single-file JSONL on disk. When zero, the on-disk file already
+   * holds exactly one clean line per live entity/relation, so compaction does not
+   * need to rewrite the file.
+   */
+  #staleLines = 0;
 
   /** Resolvers of the `close()` calls that wait for `#entering` to reach 0. */
   #enteringWaiters: Array<() => void> = [];
@@ -641,24 +696,46 @@ export class GraphStorage implements IGraphStorage {
    * append-only updates.
    */
   private commitJsonlText(data: string): void {
-    const lines = data.split('\n');
     const entityMap = new Map<string, Entity>();
     const relationMap = new Map<string, Relation>();
+    let nonEmptyLines = 0;
     let malformedCount = 0;
     let firstMalformed: { lineNumber: number; cause: string } | null = null;
-    for (let index = 0; index < lines.length; index++) {
-      const line = lines[index];
-      if (line.trim() === '') continue;
-      const rec = this.parseJsonlLine(line);
-      if (rec instanceof MalformedJsonlLine) {
-        malformedCount++;
-        if (firstMalformed === null) firstMalformed = { lineNumber: index + 1, cause: rec.cause };
-        continue;
+    const len = data.length;
+    let lineStart = 0;
+    let lineNumber = 0;
+    while (lineStart <= len) {
+      let lineEnd = data.indexOf('\n', lineStart);
+      if (lineEnd === -1) lineEnd = len;
+      lineNumber++;
+      let contentEnd = lineEnd;
+      if (contentEnd > lineStart && data.charCodeAt(contentEnd - 1) === 13) {
+        contentEnd--;
       }
-      if (rec === null) continue;
-      this.ingestRecord(rec, entityMap, relationMap);
+      const nextStart = lineEnd + 1;
+      if (contentEnd > lineStart) {
+        let trimmed: string;
+        if (data.charCodeAt(lineStart) === 123 && data.charCodeAt(contentEnd - 1) === 125) {
+          trimmed = data.slice(lineStart, contentEnd);
+        } else {
+          trimmed = data.slice(lineStart, contentEnd).trim();
+        }
+        if (trimmed.length > 0) {
+          nonEmptyLines++;
+          const rec = this.parseJsonlLine(trimmed);
+          if (rec instanceof MalformedJsonlLine) {
+            malformedCount++;
+            if (firstMalformed === null) firstMalformed = { lineNumber, cause: rec.cause };
+          } else if (rec !== null) {
+            this.ingestRecord(rec, entityMap, relationMap);
+          }
+        }
+      }
+      lineStart = nextStart;
+      if (lineEnd === len) break;
     }
     if (this.commitLoadedGraph(entityMap, relationMap, malformedCount)) {
+      this.#staleLines = Math.max(0, nonEmptyLines - (entityMap.size + relationMap.size));
       this.logFirstMalformed(firstMalformed);
     }
   }
@@ -670,6 +747,7 @@ export class GraphStorage implements IGraphStorage {
   private commitEmptyGraph(): void {
     if (this.cache !== null) return;
     this.cache = { entities: [], relations: [] };
+    this.#staleLines = 0;
     this.clearIndexes();
     this.eventEmitter.emitGraphLoaded(0, 0);
   }
@@ -692,6 +770,7 @@ export class GraphStorage implements IGraphStorage {
       throw error;
     }
     this.cache = graph;
+    this.#staleLines = 0;
     this.eventEmitter.emitGraphLoaded(graph.entities.length, graph.relations.length);
   }
 
@@ -791,6 +870,7 @@ export class GraphStorage implements IGraphStorage {
     try {
       const entityMap = new Map<string, Entity>();
       const relationMap = new Map<string, Relation>();
+      let nonEmptyLines = 0;
       let malformedCount = 0;
       let lineNumber = 0;
       let firstMalformed: { lineNumber: number; cause: string } | null = null;
@@ -799,6 +879,7 @@ export class GraphStorage implements IGraphStorage {
         lineNumber++;
         const line = lineBuf.toString('utf-8').trim();
         if (line === '') continue;
+        nonEmptyLines++;
         const rec = this.parseJsonlLine(line);
         if (rec instanceof MalformedJsonlLine) {
           malformedCount++;
@@ -810,6 +891,7 @@ export class GraphStorage implements IGraphStorage {
       }
 
       if (this.commitLoadedGraph(entityMap, relationMap, malformedCount)) {
+        this.#staleLines = Math.max(0, nonEmptyLines - (entityMap.size + relationMap.size));
         this.logFirstMalformed(firstMalformed);
       }
     } finally {
@@ -840,11 +922,24 @@ export class GraphStorage implements IGraphStorage {
    */
   private parseJsonlLine(line: string): Record<string, unknown> | MalformedJsonlLine | null {
     try {
-      const parsed: unknown = JSON.parse(line.trim());
+      const len = line.length;
+      let input = line;
+      if (len > 0) {
+        const first = line.charCodeAt(0);
+        const last = line.charCodeAt(len - 1);
+        if (first !== 123 || last !== 125) {
+          // Only allocate a trimmed string when edges aren't already `{...}`.
+          input = line.trim();
+        }
+      }
+      const parsed: unknown = JSON.parse(input);
       if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
         return null;
       }
-      return sanitizeObject(parsed as Record<string, unknown>) as Record<string, unknown>;
+      const record = parsed as Record<string, unknown>;
+      return hasDangerousKeys(record)
+        ? (sanitizeObject(record) as Record<string, unknown>)
+        : record;
     } catch (error) {
       return new MalformedJsonlLine(error instanceof Error ? error.message : String(error));
     }
@@ -1129,7 +1224,7 @@ export class GraphStorage implements IGraphStorage {
     await this.appendLines(lines);
 
     for (const item of items) {
-      d.upsert(this, item);
+      if (d.upsert(this, item) !== item) this.#staleLines++;
     }
 
     this.pendingAppends += items.length;
@@ -1169,9 +1264,26 @@ export class GraphStorage implements IGraphStorage {
       return;
     }
 
-    // Rewrite file with current cache (removes duplicates/updates)
-    await this.saveGraphInternal(this.cache);
+    if (this.segmentStorage !== null) {
+      await this.saveGraphInternal(this.cache);
+      this.pendingAppends = 0;
+      return;
+    }
+
+    // When every appended line since the last clean file was a distinct new
+    // record, the on-disk JSONL file already holds zero duplicate/stale lines.
+    // Skip the full rewrite and simply reset the pending counter.
+    if (this.#staleLines === 0) {
+      this.pendingAppends = 0;
+      return;
+    }
+
+    // Rewrite file with current cache to remove superseded/duplicate lines.
+    // The cache and all in-memory indexes are already consistent with the
+    // rewritten file, so avoid redundant index rebuilds and cache clears.
+    await this.writeGraphFile(this.cache);
     this.pendingAppends = 0;
+    this.#staleLines = 0;
   }
 
   /**
@@ -1210,6 +1322,7 @@ export class GraphStorage implements IGraphStorage {
 
     // Reset pending appends since file is now clean
     this.pendingAppends = 0;
+    this.#staleLines = 0;
 
     // Clear all search caches since graph data has changed (full clear is
     // retained for true full-graph writes; delta ops use generation bumps)
@@ -1226,10 +1339,17 @@ export class GraphStorage implements IGraphStorage {
    * write helper — no cache/index/event side effects (callers own those).
    */
   private async writeGraphFile(graph: KnowledgeGraph): Promise<void> {
-    const lines = [
-      ...graph.entities.map(serializeEntityLine),
-      ...graph.relations.map(serializeRelationLine),
-    ];
+    const entities = graph.entities;
+    const relations = graph.relations;
+    const eLen = entities.length;
+    const rLen = relations.length;
+    const lines = new Array<string>(eLen + rLen);
+    for (let i = 0; i < eLen; i++) {
+      lines[i] = serializeEntityLine(entities[i]!);
+    }
+    for (let i = 0; i < rLen; i++) {
+      lines[eLen + i] = serializeRelationLine(relations[i]!);
+    }
     await this.durableWriteFile(lines.join('\n'));
   }
 
@@ -1351,6 +1471,7 @@ export class GraphStorage implements IGraphStorage {
       }
 
       this.pendingAppends++;
+      this.#staleLines++;
 
       // S6: lazily invalidate entity-dependent search caches
       bumpEntityGeneration(this);
@@ -1478,6 +1599,7 @@ export class GraphStorage implements IGraphStorage {
       }
 
       this.pendingAppends += prepared.length;
+      this.#staleLines += prepared.length;
       bumpEntityGeneration(this);
 
       for (const p of prepared) {
@@ -1592,6 +1714,7 @@ export class GraphStorage implements IGraphStorage {
         applyCacheDeletion();
         // The rewrite doubles as a compaction.
         this.pendingAppends = 0;
+        this.#staleLines = 0;
       }
 
       if (deletedEntities.length > 0) bumpEntityGeneration(this);
@@ -1717,6 +1840,7 @@ export class GraphStorage implements IGraphStorage {
           this.relationKeyMap.delete(relationKeyOf(r));
         }
         this.pendingAppends = 0;
+        this.#staleLines = 0;
       } else {
         // Timestamp-only bump: append updated entity lines (O(touched)).
         const lines = touchedEntities.map(entity =>
@@ -1727,6 +1851,7 @@ export class GraphStorage implements IGraphStorage {
           entity.lastModified = timestamp;
         }
         this.pendingAppends += touchedEntities.length;
+        this.#staleLines += touchedEntities.length;
       }
 
       if (deletedRelations.length > 0) bumpRelationGeneration(this);
@@ -1841,6 +1966,7 @@ export class GraphStorage implements IGraphStorage {
   clearCache(): void {
     this.cache = null;
     this.segmentDirKnownEmpty = false;
+    this.#staleLines = 0;
     this.clearIndexes();
   }
 

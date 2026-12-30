@@ -769,10 +769,21 @@ export interface SafeParseSchema<T> {
  * @returns Array of formatted error messages
  */
 export function formatZodErrors(error: SafeParseFailure): string[] {
-  return error.issues.map(issue => {
-    const path = issue.path.length > 0 ? `${issue.path.map(String).join('.')}: ` : '';
-    return `${path}${issue.message}`;
-  });
+  const issues = error.issues;
+  const out = new Array<string>(issues.length);
+  for (let i = 0; i < issues.length; i++) {
+    const issue = issues[i]!;
+    const p = issue.path;
+    const pLen = p.length;
+    if (pLen === 0) {
+      out[i] = issue.message;
+    } else if (pLen === 1) {
+      out[i] = `${String(p[0])}: ${issue.message}`;
+    } else {
+      out[i] = `${p.map(String).join('.')}: ${issue.message}`;
+    }
+  }
+  return out;
 }
 
 /**
@@ -860,7 +871,9 @@ export function validateArrayWithSchema<T>(
       validated.push(result.data);
     } else {
       const itemErrors = formatZodErrors(result.error);
-      errors.push(...itemErrors.map(e => `[${i}] ${e}`));
+      for (let j = 0; j < itemErrors.length; j++) {
+        errors.push(`[${i}] ${itemErrors[j]!}`);
+      }
     }
   }
 
@@ -928,12 +941,14 @@ export function validateImportance(importance: number): boolean {
     && importance <= IMPORTANCE_RANGE.MAX;
 }
 
+/** Tag array validation schema hoisted to module scope so `validateTags` avoids per-call schema allocation. */
+const tagsValidationSchema = z.array(
+  z.string().refine(s => s.trim().length > 0, { message: 'Tag must be a non-empty string' })
+);
+
 /** Validate an array of tags. */
 export function validateTags(tags: unknown): ValidationResult {
-  const schema = z.array(z.string().refine(s => s.trim().length > 0, { message: 'Tag must be a non-empty string' }));
-  const result = schema.safeParse(tags);
-  if (result.success) return { valid: true, errors: [] };
-  return { valid: false, errors: formatZodErrors(result.error) };
+  return runSchemaValidation(tagsValidationSchema, tags);
 }
 
 /** Stringify a non-string value for an error message without `[object Object]`. */

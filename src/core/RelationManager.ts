@@ -13,7 +13,7 @@ import type { GraphStorage } from './GraphStorage.js';
 import { ValidationError, RelationNotFoundError } from '../utils/errors.js';
 import { BatchCreateRelationsSchema, DeleteRelationsSchema } from '../utils/index.js';
 import { GRAPH_LIMITS } from '../utils/constants.js';
-import { appendRelationsWithFallback } from './storageCapabilities.js';
+import { appendRelationsWithFallback, needsLoad } from './storageCapabilities.js';
 import {
   fireGovernanceAudits,
   preflightGovernanceUpdate,
@@ -320,7 +320,7 @@ export class RelationManager {
    */
   async getRelations(entityName: string): Promise<Relation[]> {
     // OPTIMIZED: Uses RelationIndex for O(1) lookup instead of O(n) array scan
-    await this.storage.ensureLoaded();
+    if (needsLoad(this.storage)) await this.storage.ensureLoaded();
     return this.storage.getRelationsFor(entityName);
   }
 
@@ -357,8 +357,12 @@ export class RelationManager {
   ): Promise<void> {
     const release = await this.storage.graphMutex.acquire();
     try {
-      const graph = await this.storage.loadGraph();
-      const match = graph.relations.find(
+      const graph = this.storage.cachedGraph ?? await this.storage.loadGraph();
+      const candidates =
+        typeof this.storage.getRelationsFrom === 'function'
+          ? this.storage.getRelationsFrom(from)
+          : graph.relations;
+      const match = candidates.find(
         r =>
           r.from === from &&
           r.relationType === relationType &&
@@ -421,21 +425,29 @@ export class RelationManager {
       throw new ValidationError(`asOf must be an ISO 8601 date string, got: '${asOf}'`, []);
     }
     const direction = options?.direction ?? 'both';
-    const graph = await this.storage.loadGraph();
-    return graph.relations.filter(r => {
-      const matchesDirection =
-        direction === 'both'
-          ? r.from === entityName || r.to === entityName
-          : direction === 'outgoing'
-            ? r.from === entityName
-            : r.to === entityName;
-      if (!matchesDirection) return false;
+    const graph = this.storage.cachedGraph ?? await this.storage.loadGraph();
+    const candidates =
+      direction === 'outgoing'
+        ? (typeof this.storage.getRelationsFrom === 'function'
+            ? this.storage.getRelationsFrom(entityName)
+            : graph.relations.filter(r => r.from === entityName))
+        : direction === 'incoming'
+          ? (typeof this.storage.getRelationsTo === 'function'
+              ? this.storage.getRelationsTo(entityName)
+              : graph.relations.filter(r => r.to === entityName))
+          : this.storage.getRelationsInGraphOrder?.(entityName)
+            ?? graph.relations.filter(r => r.from === entityName || r.to === entityName);
+
+    const out: Relation[] = [];
+    for (let i = 0; i < candidates.length; i++) {
+      const r = candidates[i]!;
       const vf = r.properties?.validFrom;
       const vu = r.properties?.validUntil;
-      if (vf && vf > asOf) return false;
-      if (vu && vu < asOf) return false;
-      return true;
-    });
+      if (vf && vf > asOf) continue;
+      if (vu && vu < asOf) continue;
+      out.push(borrowGraphView(r));
+    }
+    return out;
   }
 
   /**

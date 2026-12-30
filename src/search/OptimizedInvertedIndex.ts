@@ -5,11 +5,21 @@
  * for fast multi-term intersection queries.
  *
  * Phase 12 Sprint 3: Search Algorithm Optimization
+ * Track B Optimization: Sorted binary-search temp lists, dense ID->entity lookup,
+ * galloping + two-pointer intersection over reusable ping-pong buffers,
+ * generation-stamped union, and optional resident WebAssembly linear-memory
+ * posting slabs above crossover with transparent JS fallback.
  *
  * @module search/OptimizedInvertedIndex
  */
 
 import type { IIndexHealth, IndexHealthSnapshot } from '../utils/IIndexHealth.js';
+import {
+  intersectSortedJsInto,
+  isPostingWasmEnabled,
+  PostingWasmSlab,
+  type PostingRange,
+} from '../utils/wasm/postingOpsKernel.js';
 
 /**
  * Statistics about memory usage.
@@ -39,6 +49,40 @@ export interface PostingListResult {
   docIds: Uint32Array;
 }
 
+/** Binary search for `target` in strictly ascending `list`; returns index or -1. */
+function binarySearchExact(list: number[], target: number): number {
+  let lo = 0;
+  let hi = list.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    const v = list[mid];
+    if (v === target) return mid;
+    if (v < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return -1;
+}
+
+/** Insert `docId` into strictly ascending `list` without duplicates (O(1) on append). */
+function insertSortedUnique(list: number[], docId: number): void {
+  const len = list.length;
+  if (len === 0 || docId > list[len - 1]) {
+    list.push(docId);
+    return;
+  }
+  if (docId === list[len - 1]) return;
+  let lo = 0;
+  let hi = len - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    const v = list[mid];
+    if (v === docId) return;
+    if (v < docId) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  list.splice(lo, 0, docId);
+}
+
 /**
  * Optimized Inverted Index using integer document IDs.
  *
@@ -48,9 +92,10 @@ export interface PostingListResult {
  * 3. Maintains sorted posting lists for efficient intersection
  *
  * Performance Optimizations:
- * 1. Sorted array intersection is O(n+m) where n,m are posting list lengths
- * 2. Early termination when one list is exhausted
- * 3. Binary search available for unbalanced list sizes
+ * 1. Maintains sorted order incrementally via O(log n) binary search on re-index/remove
+ * 2. Adaptive two-pointer merge + galloping search over reusable ping-pong Uint32Array buffers
+ * 3. Resident WebAssembly linear-memory posting slab above crossover with automatic JS fallback
+ * 4. Generation-stamped union avoiding Set<number> hashing allocations
  *
  * @example
  * ```typescript
@@ -67,8 +112,8 @@ export class OptimizedInvertedIndex implements IIndexHealth {
   /** Map from entity name to integer ID */
   private entityToId: Map<string, number> = new Map();
 
-  /** Map from integer ID to entity name */
-  private idToEntity: Map<number, string> = new Map();
+  /** Dense array mapping integer ID -> entity name (undefined when removed) */
+  private idToEntity: Array<string | undefined> = [];
 
   /** Next available ID */
   private nextId: number = 0;
@@ -76,7 +121,10 @@ export class OptimizedInvertedIndex implements IIndexHealth {
   /** Inverted index: term -> sorted array of document IDs */
   private postingLists: Map<string, Uint32Array> = new Map();
 
-  /** Temporary posting lists (before finalization) */
+  /** Resident WASM linear-memory slab when finalized above crossover */
+  private wasmSlab: PostingWasmSlab | null = null;
+
+  /** Temporary posting lists (strictly sorted before finalization) */
   private tempPostingLists: Map<string, number[]> = new Map();
 
   /** Reverse index: document ID -> set of terms it contains (for O(terms) removal) */
@@ -84,6 +132,14 @@ export class OptimizedInvertedIndex implements IIndexHealth {
 
   /** Whether the index is finalized (posting lists converted to Uint32Array) */
   private finalized: boolean = false;
+
+  /** Reusable ping-pong scratch buffers for JS multi-way intersections */
+  private scratchA: Uint32Array = new Uint32Array(0);
+  private scratchB: Uint32Array = new Uint32Array(0);
+
+  /** Generation-stamped seen array for allocation-free union() */
+  private unionSeen: Uint32Array = new Uint32Array(0);
+  private unionStamp: number = 0;
 
   /**
    * Add a document to the index.
@@ -103,18 +159,18 @@ export class OptimizedInvertedIndex implements IIndexHealth {
     if (docId === undefined) {
       docId = this.nextId++;
       this.entityToId.set(entityName, docId);
-      this.idToEntity.set(docId, entityName);
+      this.idToEntity[docId] = entityName;
     }
 
     // Remove old terms before re-indexing to prevent stale posting list entries.
-    // Use the reverse index so only the terms this doc actually had are touched.
+    // Binary search keeps removal O(log |posting|) since temp lists stay sorted.
     if (isReindex) {
       const oldTerms = this.docToTerms.get(docId);
       if (oldTerms) {
         for (const term of oldTerms) {
           const postingList = this.tempPostingLists.get(term);
           if (!postingList) continue;
-          const idx = postingList.indexOf(docId);
+          const idx = binarySearchExact(postingList, docId);
           if (idx !== -1) {
             postingList.splice(idx, 1);
             if (postingList.length === 0) {
@@ -125,21 +181,19 @@ export class OptimizedInvertedIndex implements IIndexHealth {
       }
     }
 
-    // Add unique terms to posting lists
+    // Add unique terms to sorted posting lists
     const seenTerms = new Set<string>();
-    for (const term of terms) {
+    for (let i = 0; i < terms.length; i++) {
+      const term = terms[i];
       if (seenTerms.has(term)) continue;
       seenTerms.add(term);
 
       let postingList = this.tempPostingLists.get(term);
       if (!postingList) {
-        postingList = [];
+        postingList = [docId];
         this.tempPostingLists.set(term, postingList);
-      }
-
-      // Only add if not already present (maintains sorted order if added in order)
-      if (postingList.length === 0 || postingList[postingList.length - 1] !== docId) {
-        postingList.push(docId);
+      } else {
+        insertSortedUnique(postingList, docId);
       }
     }
 
@@ -164,13 +218,13 @@ export class OptimizedInvertedIndex implements IIndexHealth {
       this.unfinalize();
     }
 
-    // Remove from posting lists — only the terms this doc actually contained
+    // Remove from posting lists via O(log n) binary search
     const docTerms = this.docToTerms.get(docId);
     if (docTerms) {
       for (const term of docTerms) {
         const postingList = this.tempPostingLists.get(term);
         if (!postingList) continue;
-        const idx = postingList.indexOf(docId);
+        const idx = binarySearchExact(postingList, docId);
         if (idx !== -1) {
           postingList.splice(idx, 1);
           if (postingList.length === 0) {
@@ -183,7 +237,7 @@ export class OptimizedInvertedIndex implements IIndexHealth {
 
     // Remove ID mappings
     this.entityToId.delete(entityName);
-    this.idToEntity.delete(docId);
+    this.idToEntity[docId] = undefined;
 
     return true;
   }
@@ -192,19 +246,47 @@ export class OptimizedInvertedIndex implements IIndexHealth {
    * Finalize the index by converting posting lists to Uint32Array.
    *
    * This should be called after bulk indexing for optimal memory usage.
+   * Above the WASM crossover threshold, packs posting lists contiguously into
+   * resident WebAssembly linear memory with zero-copy `Uint32Array` views.
    * The index can still be updated after finalization, but it will
    * temporarily use more memory during updates.
    */
   finalize(): void {
     if (this.finalized) return;
 
-    // Convert temp posting lists to Uint32Array and sort
     this.postingLists.clear();
-    for (const [term, list] of this.tempPostingLists) {
-      // Sort and convert to Uint32Array
-      list.sort((a, b) => a - b);
-      const arr = new Uint32Array(list);
-      this.postingLists.set(term, arr);
+    this.wasmSlab = null;
+
+    let totalPostings = 0;
+    let maxPostingLen = 0;
+    for (const list of this.tempPostingLists.values()) {
+      const len = list.length;
+      totalPostings += len;
+      if (len > maxPostingLen) maxPostingLen = len;
+    }
+
+    const slab = PostingWasmSlab.tryCreate(
+      this.tempPostingLists,
+      totalPostings,
+      maxPostingLen,
+      this.postingLists,
+    );
+
+    if (slab) {
+      this.wasmSlab = slab;
+    } else if (totalPostings > 0) {
+      // Pack into a single contiguous JS Uint32Array buffer to avoid per-term buffer overhead.
+      const backing = new Uint32Array(totalPostings);
+      let offset = 0;
+      for (const [term, list] of this.tempPostingLists) {
+        const len = list.length;
+        const view = backing.subarray(offset, offset + len);
+        for (let i = 0; i < len; i++) {
+          view[i] = list[i];
+        }
+        this.postingLists.set(term, view);
+        offset += len;
+      }
     }
 
     // Clear temp posting lists to save memory
@@ -218,13 +300,16 @@ export class OptimizedInvertedIndex implements IIndexHealth {
   private unfinalize(): void {
     if (!this.finalized) return;
 
-    // Convert Uint32Array back to regular arrays
+    // Convert sorted Uint32Array views back to regular sorted arrays
     this.tempPostingLists.clear();
     for (const [term, arr] of this.postingLists) {
-      this.tempPostingLists.set(term, Array.from(arr));
+      const copy = new Array<number>(arr.length);
+      for (let i = 0; i < arr.length; i++) copy[i] = arr[i];
+      this.tempPostingLists.set(term, copy);
     }
 
     this.postingLists.clear();
+    this.wasmSlab = null;
     this.finalized = false;
   }
 
@@ -242,9 +327,8 @@ export class OptimizedInvertedIndex implements IIndexHealth {
     } else {
       const list = this.tempPostingLists.get(term);
       if (!list) return undefined;
-      // Sort and return as Uint32Array
-      const sorted = list.slice().sort((a, b) => a - b);
-      return { term, docIds: new Uint32Array(sorted) };
+      // Temp lists are maintained strictly sorted
+      return { term, docIds: Uint32Array.from(list) };
     }
   }
 
@@ -257,7 +341,8 @@ export class OptimizedInvertedIndex implements IIndexHealth {
    * @returns Array of entity names containing all terms
    */
   intersect(terms: string[]): string[] {
-    if (terms.length === 0) {
+    const termCount = terms.length;
+    if (termCount === 0) {
       return [];
     }
 
@@ -266,31 +351,54 @@ export class OptimizedInvertedIndex implements IIndexHealth {
       this.finalize();
     }
 
-    // Get posting lists for all terms
-    const postingLists: Uint32Array[] = [];
-    for (const term of terms) {
-      const list = this.postingLists.get(term);
+    // Single-term fast path
+    if (termCount === 1) {
+      const list = this.postingLists.get(terms[0]);
+      if (!list || list.length === 0) return [];
+      return this.materializeIds(list, list.length);
+    }
+
+    // Resident WASM path (zero-copy multi-way merge / galloping intersection)
+    if (this.wasmSlab !== null && isPostingWasmEnabled()) {
+      const ranges = new Array<PostingRange>(termCount);
+      for (let i = 0; i < termCount; i++) {
+        const r = this.wasmSlab.getRange(terms[i]);
+        if (!r || r.length === 0) return [];
+        ranges[i] = r;
+      }
+      const { view, length } = this.wasmSlab.intersectMany(ranges);
+      if (length === 0) return [];
+      return this.materializeIds(view, length);
+    }
+
+    // Optimized JS path: smallest-first adaptive two-pointer / galloping over reusable ping-pong buffers
+    const lists = new Array<Uint32Array>(termCount);
+    for (let i = 0; i < termCount; i++) {
+      const list = this.postingLists.get(terms[i]);
       if (!list || list.length === 0) {
-        // If any term has no posting list, intersection is empty
         return [];
       }
-      postingLists.push(list);
+      lists[i] = list;
     }
 
-    // Sort by length (smallest first for early termination)
-    postingLists.sort((a, b) => a.length - b.length);
+    lists.sort((a, b) => a.length - b.length);
+    this.ensureScratch(lists[0].length);
 
-    // Perform multi-way sorted intersection
-    let result = postingLists[0];
-    for (let i = 1; i < postingLists.length; i++) {
-      result = this.intersectTwo(result, postingLists[i]);
-      if (result.length === 0) {
+    let cur = lists[0];
+    let curLen = cur.length;
+    let out = this.scratchA;
+
+    for (let i = 1; i < lists.length; i++) {
+      const next = lists[i];
+      curLen = intersectSortedJsInto(cur, curLen, next, next.length, out);
+      if (curLen === 0) {
         return [];
       }
+      cur = out;
+      out = out === this.scratchA ? this.scratchB : this.scratchA;
     }
 
-    // Convert IDs back to entity names
-    return Array.from(result).map(id => this.idToEntity.get(id)!);
+    return this.materializeIds(cur, curLen);
   }
 
   /**
@@ -311,19 +419,59 @@ export class OptimizedInvertedIndex implements IIndexHealth {
       this.finalize();
     }
 
-    // Collect all unique document IDs
+    if (terms.length === 1) {
+      const list = this.postingLists.get(terms[0]);
+      if (!list || list.length === 0) return [];
+      return this.materializeIds(list, list.length);
+    }
+
+    const idSpace = this.nextId;
+    if (idSpace <= 2_000_000) {
+      if (this.unionSeen.length < idSpace) {
+        let cap = Math.max(64, this.unionSeen.length);
+        while (cap < idSpace) cap *= 2;
+        this.unionSeen = new Uint32Array(cap);
+        this.unionStamp = 0;
+      }
+      if (this.unionStamp === 0xffffffff) {
+        this.unionSeen.fill(0);
+        this.unionStamp = 0;
+      }
+      const stamp = ++this.unionStamp;
+      const seen = this.unionSeen;
+      const idToEntity = this.idToEntity;
+      const out: string[] = [];
+
+      for (let t = 0; t < terms.length; t++) {
+        const list = this.postingLists.get(terms[t]);
+        if (!list) continue;
+        for (let i = 0; i < list.length; i++) {
+          const id = list[i];
+          if (seen[id] !== stamp) {
+            seen[id] = stamp;
+            out.push(idToEntity[id]!);
+          }
+        }
+      }
+      return out;
+    }
+
+    // Fallback for extremely sparse/large ID spaces
     const allIds = new Set<number>();
-    for (const term of terms) {
-      const list = this.postingLists.get(term);
+    for (let t = 0; t < terms.length; t++) {
+      const list = this.postingLists.get(terms[t]);
       if (list) {
-        for (const id of list) {
-          allIds.add(id);
+        for (let i = 0; i < list.length; i++) {
+          allIds.add(list[i]);
         }
       }
     }
-
-    // Convert IDs back to entity names
-    return Array.from(allIds).map(id => this.idToEntity.get(id)!);
+    const res = new Array<string>(allIds.size);
+    let idx = 0;
+    for (const id of allIds) {
+      res[idx++] = this.idToEntity[id]!;
+    }
+    return res;
   }
 
   /**
@@ -336,37 +484,33 @@ export class OptimizedInvertedIndex implements IIndexHealth {
     if (!this.finalized) {
       const list = this.tempPostingLists.get(term);
       if (!list) return [];
-      return list.map(id => this.idToEntity.get(id)!);
+      const res = new Array<string>(list.length);
+      for (let i = 0; i < list.length; i++) {
+        res[i] = this.idToEntity[list[i]]!;
+      }
+      return res;
     }
 
     const list = this.postingLists.get(term);
     if (!list) return [];
-    return Array.from(list).map(id => this.idToEntity.get(id)!);
+    return this.materializeIds(list, list.length);
   }
 
-  /**
-   * Intersect two sorted Uint32Arrays.
-   *
-   * Uses merge-style intersection which is O(n+m).
-   */
-  private intersectTwo(a: Uint32Array, b: Uint32Array): Uint32Array {
-    const result: number[] = [];
-    let i = 0;
-    let j = 0;
+  private ensureScratch(minLen: number): void {
+    if (this.scratchA.length >= minLen) return;
+    let cap = Math.max(64, this.scratchA.length);
+    while (cap < minLen) cap *= 2;
+    this.scratchA = new Uint32Array(cap);
+    this.scratchB = new Uint32Array(cap);
+  }
 
-    while (i < a.length && j < b.length) {
-      if (a[i] === b[j]) {
-        result.push(a[i]);
-        i++;
-        j++;
-      } else if (a[i] < b[j]) {
-        i++;
-      } else {
-        j++;
-      }
+  private materializeIds(ids: Uint32Array, length: number): string[] {
+    const idToEntity = this.idToEntity;
+    const out = new Array<string>(length);
+    for (let i = 0; i < length; i++) {
+      out[i] = idToEntity[ids[i]]!;
     }
-
-    return new Uint32Array(result);
+    return out;
   }
 
   /**
@@ -393,10 +537,11 @@ export class OptimizedInvertedIndex implements IIndexHealth {
 
     // Estimate ID map overhead
     // Map has ~100 bytes overhead + ~50 bytes per entry for string keys
+    const docCount = this.entityToId.size;
     const idMapBytes =
       100 +
-      this.entityToId.size * 50 +
-      this.idToEntity.size * 8; // number key is ~8 bytes
+      docCount * 50 +
+      docCount * 8; // number key is ~8 bytes
 
     // Estimate term index overhead
     // ~50 bytes per term entry (key + pointer)
@@ -408,7 +553,7 @@ export class OptimizedInvertedIndex implements IIndexHealth {
       termIndexBytes,
       totalBytes: postingListBytes + idMapBytes + termIndexBytes,
       termCount,
-      documentCount: this.entityToId.size,
+      documentCount: docCount,
     };
   }
 
@@ -417,8 +562,9 @@ export class OptimizedInvertedIndex implements IIndexHealth {
    */
   clear(): void {
     this.entityToId.clear();
-    this.idToEntity.clear();
+    this.idToEntity = [];
     this.postingLists.clear();
+    this.wasmSlab = null;
     this.tempPostingLists.clear();
     this.docToTerms.clear();
     this.nextId = 0;

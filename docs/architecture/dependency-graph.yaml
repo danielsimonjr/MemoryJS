@@ -1,8 +1,8 @@
 metadata:
   name: "@danielsimonjr/memoryjs"
-  totalFiles: 443
+  totalFiles: 447
   totalModules: 12
-  totalExports: 3225
+  totalExports: 3241
 entryPoints:
   - file: src/cli/index.ts
     type: bin
@@ -12177,8 +12177,8 @@ modules:
       internalDependencies:
         - file: ../types/index.js
           imports:
-            - Entity
             - Relation
+            - ReadonlyKnowledgeGraph
             - TraversalOptions
             - TraversalResult
             - PathResult
@@ -12208,9 +12208,9 @@ modules:
         - file: ../utils/relationHelpers.js
           imports:
             - walkParents
-        - file: ../utils/definedOnly.js
+        - file: ./storageCapabilities.js
           imports:
-            - definedOnly
+            - needsLoad
       exports:
         - DEFAULT_ALL_PATHS_MAX_PATHS
         - DEFAULT_ALL_PATHS_MAX_EXPANSIONS
@@ -12236,6 +12236,7 @@ modules:
             - Entity
             - KnowledgeGraph
             - ReadonlyKnowledgeGraph
+            - Relation
           typeOnly: true
         - file: ./GraphStorage.js
           imports:
@@ -12247,8 +12248,12 @@ modules:
             - CycleDetectedError
         - file: ../utils/graphCopy.js
           imports:
-            - borrowGraphView
             - deepCopyPlain
+            - frozenCopy
+            - isReadViewGuardEnabled
+        - file: ./storageCapabilities.js
+          imports:
+            - needsLoad
       exports:
         - HierarchyManager
       classes:
@@ -12598,6 +12603,7 @@ modules:
         - file: ./storageCapabilities.js
           imports:
             - appendRelationsWithFallback
+            - needsLoad
         - file: ./EntityManager.js
           imports:
             - fireGovernanceAudits
@@ -12771,6 +12777,9 @@ modules:
         - file: ./storageCapabilities.js
           imports:
             - hasWriteLock
+        - file: ./storageCache.js
+          imports:
+            - relationKeyOf
         - file: ./persistedEntityFields.js
           imports:
             - PROSPECTIVE_STATE_FIELDS
@@ -14571,7 +14580,6 @@ modules:
             - createProgressReporter
             - createProgress
             - validateFilePath
-            - sanitizeObject
             - formatZodErrors
         - file: ../utils/entityUtils.js
           imports:
@@ -16016,9 +16024,6 @@ modules:
         - file: ../utils/graphCopy.js
           imports:
             - borrowGraphView
-        - file: ../utils/searchAlgorithms.js
-          imports:
-            - tokenize
         - file: ./ftsCandidates.js
           imports:
             - getFtsCandidateNames
@@ -16043,9 +16048,11 @@ modules:
       internalDependencies:
         - file: ../utils/graphCopy.js
           imports:
+            - borrowGraphView
             - deepCopyPlain
         - file: ../types/index.js
           imports:
+            - Entity
             - KnowledgeGraph
           typeOnly: true
         - file: ../core/GraphStorage.js
@@ -16058,7 +16065,6 @@ modules:
           typeOnly: true
         - file: ../utils/index.js
           imports:
-            - isWithinDateRange
             - SEARCH_LIMITS
             - searchCaches
         - file: ../utils/searchCache.js
@@ -16114,11 +16120,15 @@ modules:
       externalDependencies: []
       nodeDependencies: []
       internalDependencies:
+        - file: ../utils/graphCopy.js
+          imports:
+            - borrowGraphView
         - file: ../types/index.js
           imports:
             - BooleanQueryNode
             - Entity
             - KnowledgeGraph
+            - LowercaseData
           typeOnly: true
         - file: ../core/GraphStorage.js
           imports:
@@ -16138,12 +16148,14 @@ modules:
         - file: ../utils/searchCache.js
           imports:
             - cleanupExpiredEntries
+            - getGraphGenerations
         - file: ./SearchFilterChain.js
           imports:
             - SearchFilterChain
             - SearchFilters
         - file: ./inducedSubgraph.js
           imports:
+            - collectInducedRelations
             - inducedSubgraph
       exports:
         - BooleanSearch
@@ -16289,6 +16301,9 @@ modules:
           imports:
             - existsSync
       internalDependencies:
+        - file: ../utils/graphCopy.js
+          imports:
+            - borrowGraphView
         - file: ../types/index.js
           imports:
             - Entity
@@ -16456,6 +16471,9 @@ modules:
           imports:
             - EvidencePathBuilder
             - EvidenceAnchor
+        - file: ../utils/boundedTopK.js
+          imports:
+            - BoundedTopK
         - file: ../utils/textSimilarity.js
           imports:
             - jaccard
@@ -16571,9 +16589,6 @@ modules:
             - IVectorStore
             - VectorSearchResult
           typeOnly: true
-        - file: ../utils/textSimilarity.js
-          imports:
-            - cosineSimilarity
         - file: ../utils/boundedTopK.js
           imports:
             - BoundedTopK
@@ -16616,10 +16631,7 @@ modules:
       description: N-gram Index
       externalDependencies: []
       nodeDependencies: []
-      internalDependencies:
-        - file: ../utils/postingIndex.js
-          imports:
-            - removeIdFromPostings
+      internalDependencies: []
       exports:
         - NGramIndex
       classes:
@@ -16636,6 +16648,12 @@ modules:
             - IIndexHealth
             - IndexHealthSnapshot
           typeOnly: true
+        - file: ../utils/wasm/postingOpsKernel.js
+          imports:
+            - intersectSortedJsInto
+            - isPostingWasmEnabled
+            - PostingWasmSlab
+            - PostingRange
       exports:
         - OptimizedInvertedIndex
       classes:
@@ -16725,7 +16743,15 @@ modules:
       description: Quantized Vector Store
       externalDependencies: []
       nodeDependencies: []
-      internalDependencies: []
+      internalDependencies:
+        - file: ../utils/wasm/vectorSimKernel.js
+          imports:
+            - Float32VectorSlab
+            - isVectorWasmEnabled
+            - selectTopKSlots
+            - Uint8QuantizedSlab
+            - VECTOR_WASM_MIN_DIM
+            - VECTOR_WASM_MIN_ELEMENTS
       exports:
         - QuantizedVectorStore
       classes:
@@ -16887,6 +16913,9 @@ modules:
         - file: ../utils/boundedTopK.js
           imports:
             - BoundedTopK
+        - file: ../utils/graphCopy.js
+          imports:
+            - borrowGraphView
         - file: ../types/index.js
           imports:
             - DocumentVector
@@ -16907,8 +16936,6 @@ modules:
           typeOnly: true
         - file: ../utils/index.js
           imports:
-            - calculateTFFromTokens
-            - calculateIDFFromTokenSets
             - tokenize
         - file: ../utils/constants.js
           imports:
@@ -17016,7 +17043,6 @@ modules:
             - normalizeTags
             - hasMatchingTag
             - filterByImportance
-            - entityPassesFilters
             - validatePagination
             - applyPagination
             - ValidatedPagination
@@ -17322,9 +17348,13 @@ modules:
             - IVectorStore
             - VectorSearchResult
           typeOnly: true
-        - file: ../utils/textSimilarity.js
+        - file: ../utils/wasm/vectorSimKernel.js
           imports:
-            - cosineSimilarity
+            - Float32VectorSlab
+            - isVectorWasmEnabled
+            - selectTopKSlots
+            - VECTOR_WASM_MIN_DIM
+            - VECTOR_WASM_MIN_ELEMENTS
         - file: ../utils/textSimilarity.js
           imports:
             - cosineSimilarity
@@ -22673,6 +22703,78 @@ modules:
         - assertVisibilityWindow
       constants:
         - VISIBILITY_WINDOW_DATE_MESSAGE
+    src/utils/wasm/postingOpsBinary.ts:
+      description: Generated by bun run build:wasm from tools/assembly/postingOps.ts.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - postingOpsBinary
+      constants:
+        - postingOpsBinary
+    src/utils/wasm/postingOpsKernel.ts:
+      description: WebAssembly Resident Posting-List Intersection Slab
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: ./postingOpsBinary.js
+          imports:
+            - postingOpsBinary
+      exports:
+        - POSTING_WASM_MIN_TOTAL
+        - isPostingWasmAvailable
+        - isPostingWasmEnabled
+        - setPostingWasmEnabled
+        - intersectSortedJsInto
+        - PostingWasmSlab
+      classes:
+        - PostingWasmSlab
+      interfaces:
+        - PostingRange
+      functions:
+        - isPostingWasmAvailable
+        - isPostingWasmEnabled
+        - setPostingWasmEnabled
+        - intersectSortedJsInto
+      constants:
+        - POSTING_WASM_MIN_TOTAL
+    src/utils/wasm/vectorSimBinary.ts:
+      description: Generated by bun run build:wasm from tools/assembly/vectorSim.ts.
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies: []
+      exports:
+        - vectorSimBinary
+      constants:
+        - vectorSimBinary
+    src/utils/wasm/vectorSimKernel.ts:
+      description: WebAssembly SIMD Vector Similarity Kernels & Linear-Memory Slabs
+      externalDependencies: []
+      nodeDependencies: []
+      internalDependencies:
+        - file: ./vectorSimBinary.js
+          imports:
+            - vectorSimBinary
+      exports:
+        - VECTOR_WASM_MIN_DIM
+        - VECTOR_WASM_MIN_ELEMENTS
+        - isVectorWasmAvailable
+        - isVectorWasmEnabled
+        - setVectorWasmEnabled
+        - selectTopKSlots
+        - Float32VectorSlab
+        - Uint8QuantizedSlab
+      classes:
+        - Float32VectorSlab
+        - Uint8QuantizedSlab
+      functions:
+        - isVectorWasmAvailable
+        - isVectorWasmEnabled
+        - setVectorWasmEnabled
+        - selectTopKSlots
+      constants:
+        - VECTOR_WASM_MIN_DIM
+        - VECTOR_WASM_MIN_ELEMENTS
   workers:
     src/workers/levenshteinWorker.ts:
       description: Levenshtein Worker
@@ -23204,6 +23306,10 @@ dependencyGraph:
         - src/utils/validation.ts
         - src/utils/validators.ts
         - src/utils/visibilityWindow.ts
+        - src/utils/wasm/postingOpsBinary.ts
+        - src/utils/wasm/postingOpsKernel.ts
+        - src/utils/wasm/vectorSimBinary.ts
+        - src/utils/wasm/vectorSimKernel.ts
     - name: Workers
       files:
         - src/workers/levenshteinWorker.ts
@@ -23213,27 +23319,27 @@ reachability:
     - src/index.ts
     - src/sqlite.ts
     - src/workers/levenshteinWorker.ts
-  reachableCount: 443
+  reachableCount: 447
   dormantCount: 0
   orphaned: []
   testOnly: []
 statistics:
-  totalTypeScriptFiles: 443
+  totalTypeScriptFiles: 447
   totalModules: 12
-  totalLinesOfCode: 141561
-  totalExports: 3225
-  totalClasses: 312
-  totalInterfaces: 890
-  totalFunctions: 798
-  totalTypeGuards: 57
+  totalLinesOfCode: 148580
+  totalExports: 3241
+  totalClasses: 315
+  totalInterfaces: 891
+  totalFunctions: 806
+  totalTypeGuards: 61
   totalEnums: 4
-  totalConstants: 238
+  totalConstants: 243
   totalReExports: 1871
   totalTypeOnlyImports: 827
   runtimeCircularDeps: 0
   typeOnlyCircularDeps: 9
   entryRoots: 4
-  reachableFiles: 443
+  reachableFiles: 447
   dormantFiles: 0
   orphanedFiles: 0
   testOnlyFiles: 0

@@ -15,7 +15,7 @@ import { visibilityWindowError } from '../utils/visibilityWindow.js';
 import { FileOperationError } from '../utils/errors.js';
 import {
   compress, COMPRESSION_CONFIG, STREAMING_CONFIG, checkCancellation, createProgressReporter, createProgress,
-  validateFilePath, sanitizeObject, formatZodErrors,
+  validateFilePath, formatZodErrors,
 } from '../utils/index.js';
 import { escapeRegExp, unescapeCsvFormula } from '../utils/entityUtils.js';
 import { StreamingExporter, type StreamResult } from './StreamingExporter.js';
@@ -171,6 +171,9 @@ export function readGraphMlDataValue(xml: string, key: string): string | undefin
 }
 
 const XML_NAMED_ENTITIES: Record<string, string> = { lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' };
+const GRAPHML_DATA_RE = /<data\s+key="([^"]+)">([^<]*)<\/data>/g;
+const GRAPHML_EDGE_SOURCE_RE = /source="([^"]+)"/;
+const GRAPHML_EDGE_TARGET_RE = /target="([^"]+)"/;
 
 /** Whether `code` is a character of the XML 1.0 `Char` production, the only kind that a character reference can name. */
 const isXmlChar = (code: number): boolean =>
@@ -183,6 +186,7 @@ const isXmlChar = (code: number): boolean =>
  * is outside Unicode stays as written.
  */
 function decodeXmlEntities(value: string): string {
+  if (value.indexOf('&') === -1) return value;
   return value.replace(/&(?:(lt|gt|quot|apos|amp)|#(\d+)|#x([0-9a-fA-F]+));/g, (reference, name?: string, dec?: string, hex?: string) => {
     if (name !== undefined) return XML_NAMED_ENTITIES[name];
     const code = dec !== undefined ? Number(dec) : parseInt(hex!, 16);
@@ -199,9 +203,25 @@ function escapeHtml(value: string): string {
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 // eslint-disable-next-line no-control-regex -- the XML 1.0 Char production is the point
 const XML_ILLEGAL = /[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+// eslint-disable-next-line no-control-regex -- fast bitmap pre-check avoiding lookaround regex on clean text
+const XML_ILLEGAL_FAST = /[\x00-\x08\x0B\x0C\x0E-\x1F\uD800-\uDFFF\uFFFE\uFFFF]/;
+// eslint-disable-next-line no-control-regex -- fast pre-check for XML element text escaping
+const XML_TEXT_FAST = /[\x00-\x08\x0B-\x1F&<>"'\uD800-\uDFFF\uFFFE\uFFFF]/;
+// eslint-disable-next-line no-control-regex -- fast pre-check for XML attribute escaping
+const XML_ATTR_FAST = /[\x00-\x1F&<>"'\uD800-\uDFFF\uFFFE\uFFFF]/;
 
 /** XML 1.0 refuses U+0000 to U+0008, U+000B, U+000C, U+000E to U+001F, U+FFFE, U+FFFF and a lone surrogate, even as a character reference: each becomes U+FFFD. */
-const xmlLegal = (text: string): string => text.replace(XML_ILLEGAL, '\uFFFD');
+const xmlLegal = (text: string): string => (XML_ILLEGAL_FAST.test(text) ? text.replace(XML_ILLEGAL, '\uFFFD') : text);
+
+/** Apply `xmlLegal` to a list only when at least one item contains a potentially illegal code unit. */
+function legalList(items: readonly string[]): readonly string[] {
+  for (let i = 0; i < items.length; i++) {
+    if (XML_ILLEGAL_FAST.test(items[i])) {
+      return items.map(xmlLegal);
+    }
+  }
+  return items;
+}
 
 /** URI component of a name; a lone surrogate becomes U+FFFD first, because `encodeURIComponent` throws on it. */
 const uriPart = (text: string): string => encodeURIComponent(text.replace(LONE_SURROGATE, '\uFFFD'));
@@ -222,19 +242,72 @@ const MERMAID_ENTITY: Record<string, string> = {
 const escapeMermaidLabel = (text: string): string =>
   text.split(/\r\n|[\r\n]/).map(part => part.replace(/["#&;`[\](){}<>]/g, c => `#${MERMAID_ENTITY[c]};`)).join('<br/>');
 
-const XML_ATTR_WHITESPACE: Record<string, string> = { '\t': '&#9;', '\n': '&#10;', '\r': '&#13;' };
+/** Single-pass XML escaper handling entities, whitespace refs (`isAttr`), illegal C0 controls, and lone surrogates. */
+function escapeXmlSinglePass(s: string, isAttr: boolean): string {
+  const len = s.length;
+  let out = '';
+  let last = 0;
+
+  for (let i = 0; i < len; i++) {
+    const code = s.charCodeAt(i);
+    let rep: string | undefined;
+
+    if (code < 0x20) {
+      if (code === 0x0D) rep = '&#13;';
+      else if (code === 0x09) rep = isAttr ? '&#9;' : undefined;
+      else if (code === 0x0A) rep = isAttr ? '&#10;' : undefined;
+      else rep = '\uFFFD';
+    } else if (code === 0x26) {
+      rep = '&amp;';
+    } else if (code === 0x3C) {
+      rep = '&lt;';
+    } else if (code === 0x3E) {
+      rep = '&gt;';
+    } else if (code === 0x22) {
+      rep = '&quot;';
+    } else if (code === 0x27) {
+      rep = '&apos;';
+    } else if (code >= 0xD800) {
+      if (code <= 0xDBFF) {
+        if (i + 1 < len) {
+          const next = s.charCodeAt(i + 1);
+          if (next >= 0xDC00 && next <= 0xDFFF) {
+            i++;
+            continue;
+          }
+        }
+        rep = '\uFFFD';
+      } else if (code <= 0xDFFF || code === 0xFFFE || code === 0xFFFF) {
+        rep = '\uFFFD';
+      }
+    }
+
+    if (rep !== undefined) {
+      if (i > last) out += s.slice(last, i);
+      out += rep;
+      last = i + 1;
+    }
+  }
+
+  if (last === 0) return s;
+  return last < len ? out + s.slice(last) : out;
+}
 
 /**
  * Escape an XML attribute value: as `escapeXml`, and a tab, a line feed or a carriage return becomes a character
  * reference, because an XML parser replaces each of them with a space in an attribute value.
  */
-const escapeXmlAttr = (str: string): string => escapeXml(str).replace(/[\t\n\r]/g, c => XML_ATTR_WHITESPACE[c]);
+const escapeXmlAttr = (str: string): string => (XML_ATTR_FAST.test(str) ? escapeXmlSinglePass(str, true) : str);
 
 /** Write each carriage return of escaped element text as a character reference, because an XML parser reads a raw one as a line feed. */
-const crAsReference = (escaped: string): string => escaped.replace(/\r/g, '&#13;');
+const crAsReference = (escaped: string): string => (escaped.indexOf('\r') === -1 ? escaped : escaped.replace(/\r/g, '&#13;'));
 
 /** Escape XML element text: as `escapeXml`, and a carriage return becomes a character reference. */
-const escapeXmlText = (str: string | number | undefined | null): string => crAsReference(escapeXml(str));
+function escapeXmlText(str: string | number | undefined | null): string {
+  if (str === undefined || str === null) return '';
+  const s = typeof str === 'string' ? str : String(str);
+  return XML_TEXT_FAST.test(s) ? escapeXmlSinglePass(s, false) : s;
+}
 
 /** Escape XML text; the apostrophe becomes `&apos;`, null and undefined give `''`, a number keeps its digits. */
 function escapeXml(str: string | number | undefined | null): string {
@@ -293,6 +366,8 @@ function hasLineFeedOutsideQuotes(data: string): boolean {
 /** One CSV record: its fields, the line where it starts, its trimmed raw text and a read error, if any. */
 interface CsvRecord { fields: string[]; line: number; raw: string; error?: string }
 
+const CSV_WS_RE = /\s/;
+
 /**
  * Split CSV text into records (RFC 4180). A quoted field can hold commas, line breaks (CR, LF or CRLF) and
  * doubled quotes. LF and CRLF end a record outside quotes; a lone CR does too when `crEndsLine` is set (a file
@@ -300,6 +375,7 @@ interface CsvRecord { fields: string[]; line: number; raw: string; error?: strin
  * Space around a record is dropped. A record that ends inside a quote has `error` set.
  */
 function parseCsvRecords(data: string, crEndsLine = false): CsvRecord[] {
+  const len = data.length;
   const records: CsvRecord[] = [];
   let fields: string[] = [];
   let field = '';
@@ -309,8 +385,15 @@ function parseCsvRecords(data: string, crEndsLine = false): CsvRecord[] {
   let recordStart = 0;
   let recordLine = 1;
   let line = 1;
+
   const endRecord = (end: number, error?: string): void => {
-    fields.push(field.slice(0, kept) + field.slice(kept).trimEnd());
+    const finalField =
+      kept === 0
+        ? field.trimEnd()
+        : kept === field.length
+          ? field
+          : field.slice(0, kept) + field.slice(kept).trimEnd();
+    fields.push(finalField);
     records.push({ fields, line: recordLine, raw: data.slice(recordStart, end).trim(), error });
     fields = [];
     field = '';
@@ -320,40 +403,78 @@ function parseCsvRecords(data: string, crEndsLine = false): CsvRecord[] {
     recordStart = end + 1;
     recordLine = line;
   };
-  for (let i = 0; i < data.length; i++) {
-    const ch = data[i];
+
+  let i = 0;
+  while (i < len) {
     if (quoted) {
-      if (ch !== '"') {
-        if (ch === '\n') line++;
-        field += ch;
-      } else if (data[i + 1] === '"') {
-        field += '"';
-        i++;
+      const qIdx = data.indexOf('"', i);
+      if (qIdx === -1) {
+        // Count any remaining newlines in the unterminated quoted field
+        let nl = data.indexOf('\n', i);
+        while (nl !== -1) {
+          line++;
+          nl = data.indexOf('\n', nl + 1);
+        }
+        field = field.length === 0 ? data.slice(i) : field + data.slice(i);
+        i = len;
+        break;
+      }
+      // Count newlines within [i, qIdx) only if a newline exists in that span
+      let nl = data.indexOf('\n', i);
+      while (nl !== -1 && nl < qIdx) {
+        line++;
+        nl = data.indexOf('\n', nl + 1);
+      }
+      if (qIdx + 1 < len && data.charCodeAt(qIdx + 1) === 34 /* '"' */) {
+        field = field.length === 0 ? data.slice(i, qIdx + 1) : field + data.slice(i, qIdx + 1);
+        i = qIdx + 2;
       } else {
+        field = field.length === 0 ? data.slice(i, qIdx) : field + data.slice(i, qIdx);
         quoted = false;
         kept = field.length;
+        i = qIdx + 1;
       }
-    } else if (ch === '"' && fieldStart) {
+      continue;
+    }
+
+    const code = data.charCodeAt(i);
+    if (code === 34 /* '"' */ && fieldStart) {
       quoted = true;
       fieldStart = false;
-    } else if (ch === ',') {
+      i++;
+    } else if (code === 44 /* ',' */) {
       fields.push(field);
       field = '';
       fieldStart = true;
       kept = 0;
-    } else if (ch === '\n' || (ch === '\r' && crEndsLine)) {
-      if (ch === '\r' && data[i + 1] === '\n') i++;
+      i++;
+    } else if (code === 10 /* '\n' */ || (code === 13 /* '\r' */ && crEndsLine)) {
+      if (code === 13 && i + 1 < len && data.charCodeAt(i + 1) === 10) i++;
       line++;
       endRecord(i);
-    } else if (fieldStart && fields.length === 0 && /\s/.test(ch)) {
-      continue; // leading space of a record
+      i++;
+    } else if (
+      fieldStart &&
+      fields.length === 0 &&
+      (code === 32 || (code >= 9 && code <= 13) || (code >= 160 && CSV_WS_RE.test(data[i])))
+    ) {
+      i++; // leading space of a record
     } else {
-      field += ch;
+      // Slice-scan an entire unquoted span until comma or line end
+      const spanStart = i;
+      i++;
+      while (i < len) {
+        const c = data.charCodeAt(i);
+        if (c === 44 || c === 10 || (c === 13 && crEndsLine)) break;
+        i++;
+      }
+      field = field.length === 0 ? data.slice(spanStart, i) : field + data.slice(spanStart, i);
       fieldStart = false;
     }
   }
-  if (quoted) endRecord(data.length, 'unterminated quote');
-  else if (recordStart < data.length) endRecord(data.length);
+
+  if (quoted) endRecord(len, 'unterminated quote');
+  else if (recordStart < len) endRecord(len);
   return records;
 }
 
@@ -369,9 +490,21 @@ function graphMlFormatKeyId(head: string): string | undefined {
   return undefined;
 }
 
-/** Decoded text of the `<data>` element with key `id` or else `name`; `fallback` when both are empty or absent. */
-function graphMlField(content: string, id: string, name: string, fallback = ''): string {
-  return decodeXmlEntities(readGraphMlDataValue(content, id) || readGraphMlDataValue(content, name) || fallback);
+/** Extract all `<data key="...">...</data>` values from one node/edge body in one pass (first match wins per key). */
+function extractGraphMlData(xml: string, out: Map<string, string>): void {
+  out.clear();
+  GRAPHML_DATA_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = GRAPHML_DATA_RE.exec(xml)) !== null) {
+    const key = m[1];
+    if (!out.has(key)) out.set(key, m[2]);
+  }
+}
+
+/** Decoded text of the `<data>` element with key `id` or else `name` from an extracted map; `fallback` when both are empty or absent. */
+function graphMlFieldFromMap(dataMap: Map<string, string>, id: string, name: string, fallback = ''): string {
+  const raw = dataMap.get(id) || dataMap.get(name) || fallback;
+  return raw ? decodeXmlEntities(raw) : '';
 }
 
 /** True when the policy allows the write that an import of `imported` makes (nothing for `skip` or `fail`). */
@@ -1053,17 +1186,26 @@ export class IOManager {
         lines.push(
           `    <node id="${nodeId}">`,
           data('d0', escapeXmlText(entity.entityType)),
-          data('d1', escapeXmlText(joinList(entity.observations.map(xmlLegal)))),
+          data('d1', escapeXmlText(joinList(legalList(entity.observations)))),
         );
         if (entity.createdAt) lines.push(data('d2', escapeXmlText(entity.createdAt)));
         if (entity.lastModified) lines.push(data('d3', escapeXmlText(entity.lastModified)));
-        if (entity.tags?.length) lines.push(data('d4', escapeXmlText(joinList(entity.tags.map(xmlLegal)))));
+        if (entity.tags?.length) lines.push(data('d4', escapeXmlText(joinList(legalList(entity.tags)))));
         // `importance` is typed as a number, but a stored or hand-built value can be a string.
         if (entity.importance !== undefined) lines.push(data('d5', escapeXmlText(entity.importance)));
-        ACCESS_CONTROL_FIELDS.forEach((field, i) => {
-          const text = accessControlText(entity, field);
-          if (text !== undefined) lines.push(data(`d${6 + i}`, escapeXmlText(xmlLegal(text))));
-        });
+        const e = entity as unknown as Record<string, unknown>;
+        if (
+          e.agentId != null ||
+          e.visibility != null ||
+          e.allowedRoles != null ||
+          e.visibleFrom != null ||
+          e.visibleUntil != null
+        ) {
+          for (let i = 0; i < ACCESS_CONTROL_FIELDS.length; i++) {
+            const text = accessControlText(entity, ACCESS_CONTROL_FIELDS[i]);
+            if (text !== undefined) lines.push(data(`d${6 + i}`, escapeXmlText(xmlLegal(text))));
+          }
+        }
         lines.push('    </node>');
       },
       (relation, sourceId, targetId) => {
@@ -1266,11 +1408,14 @@ export class IOManager {
     // An item that fails its schema is dropped and named in `errors`; an unknown field is ignored and named in `warnings`.
     const errors: string[] = [];
     const warnings: string[] = [];
-    const keep = <T>(raws: unknown[], read: (raw: unknown, index: number, errors: string[], warnings: string[]) => T | undefined): T[] =>
-      raws.flatMap((raw, i) => {
-        const item = read(raw, i, errors, warnings);
-        return item === undefined ? [] : [item];
-      });
+    const keep = <T>(raws: unknown[], read: (raw: unknown, index: number, errors: string[], warnings: string[]) => T | undefined): T[] => {
+      const out: T[] = [];
+      for (let i = 0; i < raws.length; i++) {
+        const item = read(raws[i], i, errors, warnings);
+        if (item !== undefined) out.push(item);
+      }
+      return out;
+    };
 
     return {
       entities: keep(parsed.entities, readJsonEntity),
@@ -1292,7 +1437,9 @@ export class IOManager {
     schema: SafeParseSchema<unknown>, kind: 'entity' | 'relation', fields: Record<string, unknown>,
     format: 'CSV' | 'GraphML', position: number,
   ): T {
-    const parsed = schema.safeParse(sanitizeObject(fields));
+    // Callers build `fields` as fresh plain object literals with fixed safe keys,
+    // so recursive prototype-key sanitization is unnecessary here.
+    const parsed = schema.safeParse(fields);
     if (!parsed.success) {
       throw new Error(`Invalid ${format} ${kind} ${position}: ${formatZodErrors(parsed.error).join('; ')}`);
     }
@@ -1337,10 +1484,13 @@ export class IOManager {
         awaitingHeader = false;
         continue;
       }
-      const header = section === 'entities' ? (version >= ACCESS_CONTROL_VERSION ? CSV_ENTITY_HEADER : CSV_ENTITY_HEADER_V2) : CSV_RELATION_HEADER;
-      if (record.fields.join(',') === header) {
-        warnings.push(`CSV record at line ${record.line}: repeated header row skipped`);
-        continue;
+      const expectedFirstHeader = section === 'entities' ? 'name' : 'from';
+      if (record.fields[0] === expectedFirstHeader) {
+        const header = section === 'entities' ? (version >= ACCESS_CONTROL_VERSION ? CSV_ENTITY_HEADER : CSV_ENTITY_HEADER_V2) : CSV_RELATION_HEADER;
+        if (record.fields.join(',') === header) {
+          warnings.push(`CSV record at line ${record.line}: repeated header row skipped`);
+          continue;
+        }
       }
       if (record.error) {
         errors.push(`CSV record at line ${record.line}: ${record.error}`);
@@ -1348,7 +1498,16 @@ export class IOManager {
       }
 
       // A marked file holds guarded cells (`escapeCsvCell`) and escaped lists; take both off again.
-      const fields = version >= LIST_ESCAPE_VERSION ? record.fields.map(unescapeCsvFormula) : record.fields;
+      const rawFields = record.fields;
+      let fields = rawFields;
+      if (version >= LIST_ESCAPE_VERSION) {
+        for (let fi = 0; fi < rawFields.length; fi++) {
+          if (rawFields[fi].charCodeAt(0) === 39 /* "'" */) {
+            fields = rawFields.map(unescapeCsvFormula);
+            break;
+          }
+        }
+      }
       const list = version >= LIST_ESCAPE_VERSION ? splitList : splitListLegacy;
       const entityMax = version >= ACCESS_CONTROL_VERSION ? 7 + ACCESS_CONTROL_FIELDS.length : 7;
       const [min, max] = section === 'entities' ? [2, entityMax] : [3, 5];
@@ -1363,7 +1522,7 @@ export class IOManager {
         if (entities.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'entity');
         const rawImportance = fields[6]?.trim();
         const position = entities.length + 1;
-        entities.push(addAccessControl(this.validateImportedEntity({
+        const entity = this.validateImportedEntity({
           name: fields[0],
           entityType: fields[1],
           observations: fields[2] ? list(fields[2]) : [],
@@ -1371,8 +1530,17 @@ export class IOManager {
           lastModified: fields[4] || undefined,
           tags: fields[5] ? list(fields[5]) : undefined,
           importance: rawImportance ? Number(rawImportance) : undefined,
-        }, 'CSV', position), field => (version >= ACCESS_CONTROL_VERSION
-          ? fields[7 + ACCESS_CONTROL_FIELDS.indexOf(field)] : undefined), list, 'CSV', position));
+        }, 'CSV', position);
+        if (version >= ACCESS_CONTROL_VERSION && fields.length > 7) {
+          let hasAc = false;
+          for (let k = 7; k < fields.length; k++) {
+            if (fields[k] !== undefined && fields[k] !== '') { hasAc = true; break; }
+          }
+          if (hasAc) {
+            addAccessControl(entity, field => fields[7 + ACCESS_CONTROL_FIELDS.indexOf(field)], list, 'CSV', position);
+          }
+        }
+        entities.push(entity);
       } else {
         if (relations.length >= MAX_IMPORT_ITEMS) throw importCountError('CSV', 'relation');
         relations.push(this.validateImportedRelation({
@@ -1405,6 +1573,7 @@ export class IOManager {
     const version = marker ? Math.min(Number(marker[1]), FORMAT_VERSION) : 1;
     if (marker && Number(marker[1]) > FORMAT_VERSION) warnings.push(newerFormatWarning('GraphML', marker[1]));
     const list = version >= LIST_ESCAPE_VERSION ? splitList : splitListLegacy;
+    const dataMap = new Map<string, string>();
     // `exec` coerces `data` to a string on every call, as a non-string `data` needs; `matchAll` would not.
     const nodeRegex = /<node\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/node>/g;
     let nodeCount = 0;
@@ -1412,18 +1581,37 @@ export class IOManager {
     while ((match = nodeRegex.exec(data)) !== null) {
       const [, nodeId, body] = match;
       if (++nodeCount > MAX_IMPORT_ITEMS) throw importCountError('GraphML', 'entity');
-      const rawImportance = graphMlField(body, 'd5', 'importance').trim();
+      extractGraphMlData(body, dataMap);
+      const rawImportance = graphMlFieldFromMap(dataMap, 'd5', 'importance').trim();
       const position = entities.length + 1;
-      entities.push(addAccessControl(this.validateImportedEntity({
+      const entity = this.validateImportedEntity({
         name: decodeXmlEntities(nodeId),
-        entityType: graphMlField(body, 'd0', 'entityType', 'unknown'),
-        observations: list(graphMlField(body, 'd1', 'observations')),
-        createdAt: graphMlField(body, 'd2', 'createdAt') || undefined,
-        lastModified: graphMlField(body, 'd3', 'lastModified') || undefined,
-        tags: list(graphMlField(body, 'd4', 'tags')),
+        entityType: graphMlFieldFromMap(dataMap, 'd0', 'entityType', 'unknown'),
+        observations: list(graphMlFieldFromMap(dataMap, 'd1', 'observations')),
+        createdAt: graphMlFieldFromMap(dataMap, 'd2', 'createdAt') || undefined,
+        lastModified: graphMlFieldFromMap(dataMap, 'd3', 'lastModified') || undefined,
+        tags: list(graphMlFieldFromMap(dataMap, 'd4', 'tags')),
         importance: rawImportance ? Number(rawImportance) : undefined,
-      }, 'GraphML', position), field => (version >= ACCESS_CONTROL_VERSION
-        ? graphMlField(body, `d${6 + ACCESS_CONTROL_FIELDS.indexOf(field)}`, field) : undefined), list, 'GraphML', position));
+      }, 'GraphML', position);
+      if (version >= ACCESS_CONTROL_VERSION) {
+        let hasAc = false;
+        for (let i = 0; i < ACCESS_CONTROL_FIELDS.length; i++) {
+          if (dataMap.has(`d${6 + i}`) || dataMap.has(ACCESS_CONTROL_FIELDS[i])) {
+            hasAc = true;
+            break;
+          }
+        }
+        if (hasAc) {
+          addAccessControl(
+            entity,
+            field => graphMlFieldFromMap(dataMap, `d${6 + ACCESS_CONTROL_FIELDS.indexOf(field)}`, field),
+            list,
+            'GraphML',
+            position,
+          );
+        }
+      }
+      entities.push(entity);
     }
 
     const edgeRegex = /<edge\s+([^>]*?)>([\s\S]*?)<\/edge>/g;
@@ -1431,15 +1619,16 @@ export class IOManager {
     while ((match = edgeRegex.exec(data)) !== null) {
       const [, attrs, body] = match;
       if (++edgeCount > MAX_IMPORT_ITEMS) throw importCountError('GraphML', 'relation');
-      const source = /source="([^"]+)"/.exec(attrs);
-      const target = /target="([^"]+)"/.exec(attrs);
+      const source = GRAPHML_EDGE_SOURCE_RE.exec(attrs);
+      const target = GRAPHML_EDGE_TARGET_RE.exec(attrs);
       if (!source || !target) continue;
+      extractGraphMlData(body, dataMap);
       relations.push(this.validateImportedRelation({
         from: decodeXmlEntities(source[1]),
         to: decodeXmlEntities(target[1]),
-        relationType: graphMlField(body, 'e0', 'relationType', 'related_to'),
-        createdAt: graphMlField(body, 'e1', 'createdAt') || undefined,
-        lastModified: graphMlField(body, 'e2', 'lastModified') || undefined,
+        relationType: graphMlFieldFromMap(dataMap, 'e0', 'relationType', 'related_to'),
+        createdAt: graphMlFieldFromMap(dataMap, 'e1', 'createdAt') || undefined,
+        lastModified: graphMlFieldFromMap(dataMap, 'e2', 'lastModified') || undefined,
       }, 'GraphML', relations.length + 1));
     }
 
@@ -1458,7 +1647,9 @@ export class IOManager {
     const hooks = bindCallerActor(this.governanceHooks);
 
     const beforeGraph = await this.storage.loadGraph();
-    const existingGraph = await this.storage.getGraphForMutation();
+    const existingGraph: KnowledgeGraph = dryRun
+      ? (beforeGraph as KnowledgeGraph)
+      : await this.storage.getGraphForMutation();
     const result = importResult([...(importedGraph.errors ?? [])], [...(importedGraph.warnings ?? [])]);
 
     const entitiesByName = new Map<string, Entity>();

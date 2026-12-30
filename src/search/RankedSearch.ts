@@ -7,6 +7,7 @@
  */
 
 import { BoundedTopK } from '../utils/boundedTopK.js';
+import { borrowGraphView } from '../utils/graphCopy.js';
 import type {
   DocumentVector,
   Entity,
@@ -18,7 +19,7 @@ import type {
 } from '../types/index.js';
 import type { GraphEventEmitter } from '../core/GraphEventEmitter.js';
 import type { CachePressureCoordinator } from '../utils/CachePressureCoordinator.js';
-import { calculateTFFromTokens, calculateIDFFromTokenSets, tokenize } from '../utils/index.js';
+import { tokenize } from '../utils/index.js';
 import { SEARCH_LIMITS } from '../utils/constants.js';
 import { evictInsertionOrder } from '../utils/searchCache.js';
 import { TFIDFIndexManager } from './TFIDFIndexManager.js';
@@ -37,10 +38,31 @@ const totalTermsCache = new WeakMap<DocumentVector, number>();
 function totalTermsOf(docVector: DocumentVector): number {
   let total = totalTermsCache.get(docVector);
   if (total === undefined) {
-    total = Object.values(docVector.terms).reduce((sum, count) => sum + count, 0);
+    let sum = 0;
+    const terms = docVector.terms;
+    for (const key in terms) {
+      if (Object.hasOwn(terms, key)) {
+        sum += terms[key];
+      }
+    }
+    total = sum;
     totalTermsCache.set(docVector, total);
   }
   return total;
+}
+
+/** Internal extension of {@link TokenizedEntity} carrying precomputed term counts. */
+interface CachedTokenizedEntity extends TokenizedEntity {
+  /** Exact term counts for O(1) TF calculation (bit-identical to `count / tokens.length`). */
+  termFreqs: Map<string, number>;
+}
+
+/** Scored candidate retained prior to top-K selection and deferred matchedFields construction. */
+interface ScoredCandidate {
+  entity: Entity;
+  score: number;
+  order: number;
+  docVector?: DocumentVector;
 }
 
 /**
@@ -76,11 +98,21 @@ export class RankedSearch {
   /**
    * Phase 4 Sprint 2: Fallback token cache for entities.
    * Maps entity name -> pre-tokenized entity data.
-   * Invalidated when graph changes (detected by entity count mismatch).
+   * Invalidated when graph changes (detected by generation or entity count mismatch).
    */
   private fallbackTokenCache: Map<string, TokenizedEntity> = new Map();
   private cachedEntityCount: number = 0;
   private cachedEntityNames: string | null = null;
+
+  /**
+   * Cached unfiltered eligible corpus and inverted postings built alongside
+   * `fallbackTokenCache` when event-driven invalidation is active. Avoids
+   * rescanning all N documents and recomputing IDF across all token sets on
+   * repeated warm searches.
+   */
+  private fallbackCorpusDocs: CachedTokenizedEntity[] | null = null;
+  private fallbackCorpusPostings: Map<string, number[]> | null = null;
+  private fallbackCorpusValid: boolean = false;
 
   /**
    * S1 optimization: event-driven token-cache invalidation.
@@ -170,6 +202,9 @@ export class RankedSearch {
   clearTokenCache(): void {
     this.fallbackTokenCache.clear();
     this.cachedEntityCount = 0;
+    this.fallbackCorpusDocs = null;
+    this.fallbackCorpusPostings = null;
+    this.fallbackCorpusValid = false;
   }
 
   /** Tokenized-document entry count for cache-pressure coordination. */
@@ -179,7 +214,13 @@ export class RankedSearch {
 
   /** Evict oldest tokenized documents using Map insertion order. */
   evictTo(targetEntries: number): void {
+    const before = this.fallbackTokenCache.size;
     evictInsertionOrder(this.fallbackTokenCache, targetEntries);
+    if (this.fallbackTokenCache.size !== before) {
+      this.fallbackCorpusValid = false;
+      this.fallbackCorpusDocs = null;
+      this.fallbackCorpusPostings = null;
+    }
   }
 
   /**
@@ -209,7 +250,7 @@ export class RankedSearch {
       throw new Error('Index manager not initialized. Provide storageDir to constructor.');
     }
 
-    const graph = await this.storage.loadGraph();
+    const graph = await this.readGraphForIndexing();
     await this.indexManager.buildIndex(graph);
     await this.indexManager.saveIndex();
   }
@@ -224,9 +265,36 @@ export class RankedSearch {
       return; // No index manager, skip
     }
 
-    const graph = await this.storage.loadGraph();
+    const graph = await this.readGraphForIndexing();
     await this.indexManager.updateIndex(graph, changedEntityNames);
     await this.indexManager.saveIndex();
+  }
+
+  /**
+   * Read the live cached graph when available (avoiding full-graph deep-copy &
+   * freeze), falling back to `loadGraph()` for minimal storage doubles.
+   */
+  private async readEntities(): Promise<{ entities: readonly Entity[]; fromLiveCache: boolean }> {
+    const storage = this.storage;
+    if (typeof storage.ensureLoaded === 'function') {
+      await storage.ensureLoaded();
+      const cached = storage.cachedGraph;
+      if (cached) {
+        return { entities: cached.entities, fromLiveCache: true };
+      }
+    }
+    const graph = await storage.loadGraph();
+    return { entities: graph.entities, fromLiveCache: false };
+  }
+
+  private async readGraphForIndexing() {
+    const storage = this.storage;
+    if (typeof storage.ensureLoaded === 'function') {
+      await storage.ensureLoaded();
+      const cached = storage.cachedGraph;
+      if (cached) return cached;
+    }
+    return storage.loadGraph();
   }
 
   /**
@@ -257,6 +325,7 @@ export class RankedSearch {
    * @param minImportance - Optional minimum importance
    * @param maxImportance - Optional maximum importance
    * @param limit - Maximum results to return (default 50, max 200)
+   * @param projectId - Optional project scope filter
    * @returns Array of search results sorted by relevance
    */
   async searchNodesRanked(
@@ -269,263 +338,550 @@ export class RankedSearch {
   ): Promise<SearchResult[]> {
     // Enforce maximum search limit
     const effectiveLimit = Math.min(limit, SEARCH_LIMITS.MAX);
-    const graph = await this.storage.loadGraph();
+    const cap = Number.isFinite(effectiveLimit) ? Math.max(0, Math.floor(effectiveLimit)) : 0;
+    const queryTerms = tokenize(query);
+    if (cap === 0 || queryTerms.length === 0) {
+      return [];
+    }
 
-    // Apply tag and importance filters to build the scoring corpus.
-    // projectId is intentionally excluded from the pre-score filter: applying it
-    // here would collapse the corpus to a single project and cause IDF values to
-    // drop to zero (log(N/df) = 0 when N === df), making all scores zero.
-    // Instead we score across the full tag/importance-filtered corpus and apply
-    // the projectId constraint as a post-score filter so rankings stay meaningful.
-    const preFilters: SearchFilters = { tags, minImportance, maxImportance };
-    const candidateEntities = SearchFilterChain.applyFilters(graph.entities, preFilters);
+    const { entities, fromLiveCache } = await this.readEntities();
+    if (entities.length === 0) return [];
+
     // The lookup runs with this search as `this` and reads its `storage` field.
     const ftsCandidateNames = await getFtsCandidateNames.call(
       this as unknown as FtsOwner,
       query,
-      graph.entities.length,
+      entities.length,
       false,
     );
-    const lexicalCandidates = ftsCandidateNames === null
-      ? candidateEntities
-      : candidateEntities.filter(entity => ftsCandidateNames.has(entity.name));
-    // projectId narrows which entities are ELIGIBLE to be returned, but never
-    // the corpus that IDF is derived from (`candidateEntities`). Narrowing
-    // eligibility here rather than after scoring is both a correctness fix and
-    // a work reduction: a post-scoring filter competed for the same bounded
-    // top-k window as every other project, so a large neighbouring project
-    // could fill that window and starve this project of eligible results.
-    const scoringEntities = projectId
-      ? lexicalCandidates.filter(entity => entity.projectId === projectId)
-      : lexicalCandidates;
-    if (scoringEntities.length === 0) return [];
+    if (ftsCandidateNames?.size === 0) return [];
 
-    // Try to use pre-calculated index
+    const preFilters: SearchFilters = { tags, minImportance, maxImportance };
     const index = await this.ensureIndexLoaded();
-    const queryTerms = tokenize(query);
 
     const prior = this.graphPrior;
     const boost = this.graphBoost;
-    const matches: SearchResult[] = [];
-    const lexical = new BoundedTopK<SearchResult>(effectiveLimit, (a, b) => b.score - a.score);
-    const collect = prior && boost > 0
-      ? (result: SearchResult) => matches.push(result)
-      : (result: SearchResult) => lexical.add(result);
-    if (index) {
-      this.searchWithIndex(scoringEntities, queryTerms, index, collect);
-    } else {
-      this.searchWithoutIndex(scoringEntities, queryTerms, collect, candidateEntities);
-    }
-    if (!prior || boost <= 0 || matches.length === 0) return lexical.sorted();
-
-    const priors = await prior.getScores(matches.map(result => result.entity.name));
-    // Equal boosted scores previously retained lexical rank, then corpus order.
-    const top = new BoundedTopK<{ result: SearchResult; score: number }>(
-      effectiveLimit, (a, b) => b.score - a.score || b.result.score - a.result.score,
+    const useBoost = prior !== null && boost > 0;
+    const matches: ScoredCandidate[] = [];
+    const lexical = new BoundedTopK<ScoredCandidate>(
+      cap,
+      (a, b) => b.score - a.score || a.order - b.order,
     );
-    for (const result of matches) {
-      const score = result.score * (1 + boost * (priors.get(result.entity.name) ?? 0));
-      top.add({ result, score });
+    const collect = useBoost
+      ? (candidate: ScoredCandidate) => matches.push(candidate)
+      : (candidate: ScoredCandidate) => lexical.add(candidate);
+
+    if (index) {
+      this.searchWithIndex(
+        entities,
+        preFilters,
+        projectId,
+        ftsCandidateNames,
+        queryTerms,
+        index,
+        collect,
+      );
+    } else {
+      this.searchWithoutIndex(
+        entities,
+        preFilters,
+        projectId,
+        ftsCandidateNames,
+        queryTerms,
+        collect,
+      );
     }
-    return top.sorted().map(({ result, score }) => ({ ...result, score }));
+
+    let winners: ScoredCandidate[];
+    if (!useBoost) {
+      winners = lexical.sorted();
+    } else if (matches.length === 0) {
+      return [];
+    } else {
+      const priors = await prior.getScores(matches.map(m => m.entity.name));
+      // Equal boosted scores retain lexical rank, then corpus order.
+      const top = new BoundedTopK<{ candidate: ScoredCandidate; score: number }>(
+        cap,
+        (a, b) =>
+          b.score - a.score ||
+          b.candidate.score - a.candidate.score ||
+          a.candidate.order - b.candidate.order,
+      );
+      for (let i = 0; i < matches.length; i++) {
+        const candidate = matches[i];
+        const boostedScore =
+          candidate.score * (1 + boost * (priors.get(candidate.entity.name) ?? 0));
+        top.add({ candidate, score: boostedScore });
+      }
+      winners = top.sorted().map(({ candidate, score }) => ({ ...candidate, score }));
+    }
+
+    const results = new Array<SearchResult>(winners.length);
+    for (let i = 0; i < winners.length; i++) {
+      const { entity: live, score, docVector } = winners[i];
+      const entity = fromLiveCache ? borrowGraphView(live) : live;
+      const matchedFields = docVector
+        ? this.matchedFieldsForIndexed(entity, queryTerms, docVector)
+        : this.matchedFieldsForFallback(entity, queryTerms);
+      results[i] = { entity, score, matchedFields };
+    }
+    return results;
   }
 
   /**
    * Search using pre-calculated TF-IDF index (fast path).
+   * Uses inverted postings when selective, and defers `matchedFields`
+   * construction to only the final top-K hits.
    */
   private searchWithIndex(
-    entities: Entity[],
+    entities: readonly Entity[],
+    preFilters: SearchFilters,
+    projectId: string | undefined,
+    ftsCandidateNames: Set<string> | null,
     queryTerms: string[],
     index: TFIDFIndex,
-    collect: (result: SearchResult) => void
+    collect: (candidate: ScoredCandidate) => void,
   ): void {
+    // Hoist per-term IDF lookup once per query.
+    const idfByTerm = new Map<string, number>();
+    const activeUniqueTerms: string[] = [];
+    for (let i = 0; i < queryTerms.length; i++) {
+      const term = queryTerms[i];
+      if (idfByTerm.has(term)) continue;
+      const idf = index.idf.get(term) || 0;
+      idfByTerm.set(term, idf);
+      if (idf > 0) activeUniqueTerms.push(term);
+    }
+    if (activeUniqueTerms.length === 0) return;
 
-    for (const entity of entities) {
-      const docVector = index.documents.get(entity.name);
-      if (!docVector) {
-        continue; // Entity not in index
+    const passesPreFilters = SearchFilterChain.createMatcher(preFilters, entities);
+    const postings = this.indexManager?.getPostingsForSearch();
+    const docOrder = this.indexManager?.getDocumentOrderForSearch();
+    const canLookupByName = typeof this.storage.getEntityByName === 'function';
+
+    let postingSize = 0;
+    if (postings) {
+      for (let i = 0; i < activeUniqueTerms.length; i++) {
+        postingSize += postings.get(activeUniqueTerms[i])?.size ?? 0;
+      }
+      if (postingSize === 0) return;
+    }
+
+    const usePostings =
+      postings !== undefined &&
+      canLookupByName &&
+      (ftsCandidateNames !== null || postingSize < entities.length / 2);
+
+    if (usePostings) {
+      let names: Iterable<string>;
+      if (ftsCandidateNames !== null && ftsCandidateNames.size < postingSize) {
+        names = ftsCandidateNames;
+      } else if (activeUniqueTerms.length === 1 && ftsCandidateNames === null) {
+        names = postings.get(activeUniqueTerms[0]) ?? [];
+      } else {
+        const union = new Set<string>();
+        for (let i = 0; i < activeUniqueTerms.length; i++) {
+          const posting = postings.get(activeUniqueTerms[i]);
+          if (!posting) continue;
+          for (const name of posting) {
+            if (ftsCandidateNames === null || ftsCandidateNames.has(name)) {
+              union.add(name);
+            }
+          }
+        }
+        names = union;
       }
 
-      // Calculate total terms in document (sum of all term frequencies)
+      for (const name of names) {
+        const docVector = index.documents.get(name);
+        if (!docVector) continue;
+
+        const totalTerms = totalTermsOf(docVector);
+        if (totalTerms === 0) continue;
+
+        const entity = this.storage.getEntityByName(name);
+        if (!entity) continue;
+        if (projectId !== undefined && entity.projectId !== projectId) continue;
+        if (!passesPreFilters(entity)) continue;
+
+        let totalScore = 0;
+        const terms = docVector.terms;
+        for (let i = 0; i < queryTerms.length; i++) {
+          const term = queryTerms[i];
+          const termCount = terms[term] || 0;
+          if (termCount === 0) continue;
+          const idf = idfByTerm.get(term) || 0;
+          totalScore += (termCount / totalTerms) * idf;
+        }
+
+        if (totalScore > 0) {
+          collect({
+            entity,
+            score: totalScore,
+            order: docOrder?.get(name) ?? 0,
+            docVector,
+          });
+        }
+      }
+      return;
+    }
+
+    // Dense path or minimal storage double without getEntityByName.
+    for (let i = 0; i < entities.length; i++) {
+      const entity = entities[i];
+      if (ftsCandidateNames !== null && !ftsCandidateNames.has(entity.name)) continue;
+      if (projectId !== undefined && entity.projectId !== projectId) continue;
+      if (!passesPreFilters(entity)) continue;
+
+      const docVector = index.documents.get(entity.name);
+      if (!docVector) continue;
+
       const totalTerms = totalTermsOf(docVector);
       if (totalTerms === 0) continue;
 
-      // Lowercased copies held by storage; fall back when the entity is not cached
-      // or its cached observation list no longer lines up with the entity's.
-      const cached = this.storage.getLowercased(entity.name);
-      const lowercased =
-        cached && cached.observations.length === entity.observations.length ? cached : undefined;
-
-      // Calculate score using pre-calculated term frequencies and IDF
       let totalScore = 0;
-      const matchedFields: SearchResult['matchedFields'] = {};
-
-      for (const term of queryTerms) {
-        const termCount = docVector.terms[term] || 0;
-        const idf = index.idf.get(term) || 0;
-
-        // Calculate TF-IDF: (termCount / totalTerms) * IDF
-        const tf = termCount / totalTerms;
-        const tfidf = tf * idf;
-        totalScore += tfidf;
-
-        // Track which fields matched
-        if (termCount > 0) {
-          const nameLower = lowercased ? lowercased.name : entity.name.toLowerCase();
-          if (nameLower.includes(term)) {
-            matchedFields.name = true;
-          }
-          const typeLower = lowercased ? lowercased.entityType : entity.entityType.toLowerCase();
-          if (typeLower.includes(term)) {
-            matchedFields.entityType = true;
-          }
-          // Original-case observations, selected by the index-aligned lowercase copy.
-          const matchedObs = lowercased
-            ? entity.observations.filter((_, i) => lowercased.observations[i].includes(term))
-            : entity.observations.filter(o => o.toLowerCase().includes(term));
-          if (matchedObs.length > 0) {
-            matchedFields.observations = matchedObs;
-          }
-        }
+      const terms = docVector.terms;
+      for (let t = 0; t < queryTerms.length; t++) {
+        const term = queryTerms[t];
+        const termCount = terms[term] || 0;
+        if (termCount === 0) continue;
+        const idf = idfByTerm.get(term) || 0;
+        totalScore += (termCount / totalTerms) * idf;
       }
 
-      // Only include entities with non-zero scores
       if (totalScore > 0) {
-        collect({
-          entity,
-          score: totalScore,
-          matchedFields,
-        });
+        collect({ entity, score: totalScore, order: i, docVector });
       }
     }
-
   }
 
   /**
-   * Search without index (on-the-fly calculation, slow path).
+   * Search without index (on-the-fly calculation, cached token + posting path).
    *
-   * OPTIMIZED: Phase 4 Sprint 2 - Uses fallback token cache to avoid
-   * repeated tokenization of entities. Pre-tokenizes all documents once
-   * and caches for subsequent searches.
+   * Maintains precomputed per-document term-frequency maps and, for unfiltered
+   * event-driven corpora, an inverted posting index so warm searches score
+   * only documents containing at least one query term with positive IDF.
+   * Produces bit-identical scores to the reference TF-IDF formula.
    */
   private searchWithoutIndex(
-    entities: Entity[],
+    entities: readonly Entity[],
+    preFilters: SearchFilters,
+    projectId: string | undefined,
+    ftsCandidateNames: Set<string> | null,
     queryTerms: string[],
-    collect: (result: SearchResult) => void,
-    corpusEntities: Entity[] = entities,
+    collect: (candidate: ScoredCandidate) => void,
   ): void {
+    const hasExplicitPreFilters = Boolean(
+      (preFilters.tags && preFilters.tags.length > 0) ||
+      preFilters.minImportance !== undefined ||
+      preFilters.maxImportance !== undefined,
+    );
 
-    // Check if cache needs invalidation.
     if (this.eventDriven) {
-      // S1: O(1) generation comparison — the generation is bumped by storage
-      // events for every mutation that can change entity text or membership,
-      // so no per-query O(N) namesKey string is needed. Cache entries are
-      // keyed by entity name and independent of the (possibly filtered)
-      // subset passed in, so subset changes never require invalidation.
       if (this.mutationGeneration !== this.tokenCacheGeneration) {
         this.clearTokenCache();
         this.tokenCacheGeneration = this.mutationGeneration;
       }
-    } else {
+
+      // Warm unfiltered corpus fast path: reuse pre-filtered docs + postings.
+      if (!hasExplicitPreFilters) {
+        let docs = this.fallbackCorpusValid ? this.fallbackCorpusDocs : null;
+        let postings = this.fallbackCorpusValid ? this.fallbackCorpusPostings : null;
+        if (!docs || !postings) {
+          const candidateEntities = SearchFilterChain.applyFilters(entities, preFilters);
+          docs = new Array<CachedTokenizedEntity>(candidateEntities.length);
+          postings = new Map<string, number[]>();
+          let addedNew = false;
+
+          for (let i = 0; i < candidateEntities.length; i++) {
+            const e = candidateEntities[i];
+            let tokenized = this.getCachedTokenized(e);
+            if (!tokenized) {
+              tokenized = this.buildTokenizedEntity(e);
+              this.fallbackTokenCache.set(e.name, tokenized);
+              addedNew = true;
+            }
+            docs[i] = tokenized;
+            for (const term of tokenized.termFreqs.keys()) {
+              let list = postings.get(term);
+              if (!list) {
+                list = [i];
+                postings.set(term, list);
+              } else {
+                list.push(i);
+              }
+            }
+          }
+
+          this.fallbackCorpusDocs = docs;
+          this.fallbackCorpusPostings = postings;
+          this.fallbackCorpusValid = true;
+          if (addedNew) {
+            this.cachePressure?.evictIfOverBudget();
+          }
+        }
+
+        this.scoreFallbackWithPostings(docs, postings, projectId, ftsCandidateNames, queryTerms, collect);
+        return;
+      }
+    }
+
+    // Filtered corpus or non-event-driven fallback storage.
+    const candidateEntities = SearchFilterChain.applyFilters(entities, preFilters);
+    if (candidateEntities.length === 0) return;
+
+    if (!this.eventDriven) {
       // Legacy fallback (storage without an event emitter): check both count
       // and entity name set to detect renames/replacements.
-      const namesKey = corpusEntities.map(e => e.name).join('\0');
+      const namesKey = candidateEntities.map(e => e.name).join('\0');
       if (
-        corpusEntities.length !== this.cachedEntityCount
-        || namesKey !== this.cachedEntityNames
+        candidateEntities.length !== this.cachedEntityCount ||
+        namesKey !== this.cachedEntityNames
       ) {
         this.clearTokenCache();
-        this.cachedEntityCount = corpusEntities.length;
+        this.cachedEntityCount = candidateEntities.length;
         this.cachedEntityNames = namesKey;
       }
     }
 
-    // Phase 4 Sprint 2: Get or compute tokenized data for each entity
-    const documentData: TokenizedEntity[] = corpusEntities.map(e => {
-      // Check cache first
-      const cached = this.fallbackTokenCache.get(e.name);
-      if (cached) {
-        return cached;
+    const docs = new Array<CachedTokenizedEntity>(candidateEntities.length);
+    let addedNew = false;
+    for (let i = 0; i < candidateEntities.length; i++) {
+      const e = candidateEntities[i];
+      let tokenized = this.getCachedTokenized(e);
+      if (!tokenized) {
+        tokenized = this.buildTokenizedEntity(e);
+        this.fallbackTokenCache.set(e.name, tokenized);
+        addedNew = true;
       }
+      docs[i] = tokenized;
+    }
+    if (addedNew) {
+      this.cachePressure?.evictIfOverBudget();
+    }
 
-      // Compute and cache tokenized data
-      const text = [e.name, e.entityType, ...e.observations].join(' ');
-      const tokens = tokenize(text);
-      const tokenized: TokenizedEntity = {
-        entity: e,
-        text,
-        tokens,
-        tokenSet: new Set(tokens),
-      };
-      this.fallbackTokenCache.set(e.name, tokenized);
-      return tokenized;
-    });
-    this.cachePressure?.evictIfOverBudget();
-    const candidateNames = entities === corpusEntities
-      ? null
-      : new Set(entities.map(entity => entity.name));
-    const scoringDocuments = candidateNames === null
-      ? documentData
-      : documentData.filter(doc => candidateNames.has(doc.entity.name));
-
-    // Pre-compute token sets for IDF calculation
-    const tokenSets = documentData.map(d => d.tokenSet);
-
-    // S1: IDF is a per-term corpus constant (loop-invariant across
-    // documents), so hoist it out of the per-document loop. Computing it
-    // inside the loop rescanned all N token sets per (document, term) pair —
-    // O(N^2 * terms). This single pass is O(N * terms) and, because
-    // calculateIDFFromTokenSets is deterministic in (term, tokenSets),
-    // produces bit-identical scores.
+    // Compute corpus IDF per unique query term once across all corpus docs.
+    const totalDocs = docs.length;
     const idfByTerm = new Map<string, number>();
-    for (const term of queryTerms) {
-      if (!idfByTerm.has(term)) {
-        idfByTerm.set(term, calculateIDFFromTokenSets(term, tokenSets));
+    let hasPositiveIdf = false;
+    for (let t = 0; t < queryTerms.length; t++) {
+      const term = queryTerms[t];
+      if (idfByTerm.has(term)) continue;
+      let docsWithTerm = 0;
+      for (let i = 0; i < totalDocs; i++) {
+        if (docs[i].termFreqs.has(term)) {
+          docsWithTerm++;
+        }
       }
+      const idf = docsWithTerm > 0 ? Math.log(totalDocs / docsWithTerm) : 0;
+      idfByTerm.set(term, idf);
+      if (idf > 0) hasPositiveIdf = true;
     }
+    if (!hasPositiveIdf) return;
 
-    for (const docData of scoringDocuments) {
-      const { entity, tokens } = docData;
+    for (let i = 0; i < totalDocs; i++) {
+      const doc = docs[i];
+      const entity = doc.entity;
+      if (ftsCandidateNames !== null && !ftsCandidateNames.has(entity.name)) continue;
+      if (projectId !== undefined && entity.projectId !== projectId) continue;
 
-      // Calculate score for each query term
+      const tokenCount = doc.tokens.length;
+      if (tokenCount === 0) continue;
+
       let totalScore = 0;
-      const matchedFields: SearchResult['matchedFields'] = {};
-
-      for (const term of queryTerms) {
-        // Calculate TF using pre-tokenized tokens (O(T) vs O(N) re-tokenization)
-        const tf = calculateTFFromTokens(term, tokens);
-
-        // IDF from the per-query hoisted map (O(1) per document)
-        const idf = idfByTerm.get(term) ?? 0;
-
-        // TF-IDF score
-        const score = tf * idf;
-        totalScore += score;
-
-        // Track which fields matched
-        if (entity.name.toLowerCase().includes(term)) {
-          matchedFields.name = true;
-        }
-        if (entity.entityType.toLowerCase().includes(term)) {
-          matchedFields.entityType = true;
-        }
-        const matchedObs = entity.observations.filter(o =>
-          o.toLowerCase().includes(term)
-        );
-        if (matchedObs.length > 0) {
-          matchedFields.observations = matchedObs;
+      const termFreqs = doc.termFreqs;
+      for (let t = 0; t < queryTerms.length; t++) {
+        const term = queryTerms[t];
+        const count = termFreqs.get(term);
+        if (count !== undefined) {
+          const idf = idfByTerm.get(term) ?? 0;
+          totalScore += (count / tokenCount) * idf;
         }
       }
 
-      // Only include entities with non-zero scores
       if (totalScore > 0) {
-        collect({
-          entity,
-          score: totalScore,
-          matchedFields,
-        });
+        collect({ entity, score: totalScore, order: i });
+      }
+    }
+  }
+
+  /**
+   * Score fallback documents using precomputed corpus postings.
+   * Visits only documents containing at least one query term with positive IDF
+   * on selective queries while preserving exact IEEE-754 scores and tie order.
+   */
+  private scoreFallbackWithPostings(
+    docs: CachedTokenizedEntity[],
+    postings: Map<string, number[]>,
+    projectId: string | undefined,
+    ftsCandidateNames: Set<string> | null,
+    queryTerms: string[],
+    collect: (candidate: ScoredCandidate) => void,
+  ): void {
+    const totalDocs = docs.length;
+    if (totalDocs === 0) return;
+
+    const idfByTerm = new Map<string, number>();
+    const activeUniqueTerms: string[] = [];
+    let postingSize = 0;
+
+    for (let t = 0; t < queryTerms.length; t++) {
+      const term = queryTerms[t];
+      if (idfByTerm.has(term)) continue;
+      const list = postings.get(term);
+      const df = list ? list.length : 0;
+      const idf = df > 0 ? Math.log(totalDocs / df) : 0;
+      idfByTerm.set(term, idf);
+      if (idf > 0) {
+        activeUniqueTerms.push(term);
+        postingSize += df;
       }
     }
 
+    if (activeUniqueTerms.length === 0 || postingSize === 0) return;
+
+    const scoreDocAt = (docIdx: number): void => {
+      const doc = docs[docIdx];
+      const entity = doc.entity;
+      if (ftsCandidateNames !== null && !ftsCandidateNames.has(entity.name)) return;
+      if (projectId !== undefined && entity.projectId !== projectId) return;
+
+      const tokenCount = doc.tokens.length;
+      if (tokenCount === 0) return;
+
+      let totalScore = 0;
+      const termFreqs = doc.termFreqs;
+      for (let t = 0; t < queryTerms.length; t++) {
+        const term = queryTerms[t];
+        const count = termFreqs.get(term);
+        if (count !== undefined) {
+          const idf = idfByTerm.get(term) ?? 0;
+          totalScore += (count / tokenCount) * idf;
+        }
+      }
+
+      if (totalScore > 0) {
+        collect({ entity, score: totalScore, order: docIdx });
+      }
+    };
+
+    if (postingSize < totalDocs / 2) {
+      if (activeUniqueTerms.length === 1) {
+        const list = postings.get(activeUniqueTerms[0])!;
+        for (let i = 0; i < list.length; i++) {
+          scoreDocAt(list[i]);
+        }
+      } else {
+        const seen = new Set<number>();
+        for (let t = 0; t < activeUniqueTerms.length; t++) {
+          const list = postings.get(activeUniqueTerms[t])!;
+          for (let i = 0; i < list.length; i++) {
+            const idx = list[i];
+            if (seen.has(idx)) continue;
+            seen.add(idx);
+            scoreDocAt(idx);
+          }
+        }
+      }
+      return;
+    }
+
+    for (let i = 0; i < totalDocs; i++) {
+      scoreDocAt(i);
+    }
+  }
+
+  private getCachedTokenized(entity: Entity): CachedTokenizedEntity | undefined {
+    const cached = this.fallbackTokenCache.get(entity.name) as CachedTokenizedEntity | undefined;
+    if (cached && cached.termFreqs instanceof Map) {
+      return cached;
+    }
+    return undefined;
+  }
+
+  private buildTokenizedEntity(entity: Entity): CachedTokenizedEntity {
+    const text = [entity.name, entity.entityType, ...entity.observations].join(' ');
+    const tokens = tokenize(text);
+    const termFreqs = new Map<string, number>();
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      termFreqs.set(tok, (termFreqs.get(tok) ?? 0) + 1);
+    }
+    return {
+      entity,
+      text,
+      tokens,
+      tokenSet: new Set(termFreqs.keys()),
+      termFreqs,
+    };
+  }
+
+  /**
+   * Build `matchedFields` for a returned indexed search hit only.
+   * Mirrors the original indexed-search behavior: only terms with non-zero
+   * document frequency contribute, using storage lowercase cache when aligned.
+   */
+  private matchedFieldsForIndexed(
+    entity: Entity,
+    queryTerms: string[],
+    docVector: DocumentVector,
+  ): SearchResult['matchedFields'] {
+    const cached = this.storage.getLowercased?.(entity.name);
+    const lowercased =
+      cached && cached.observations.length === entity.observations.length ? cached : undefined;
+    const nameLower = lowercased ? lowercased.name : entity.name.toLowerCase();
+    const typeLower = lowercased ? lowercased.entityType : entity.entityType.toLowerCase();
+    const matchedFields: SearchResult['matchedFields'] = {};
+
+    for (let i = 0; i < queryTerms.length; i++) {
+      const term = queryTerms[i];
+      if ((docVector.terms[term] || 0) === 0) continue;
+      if (nameLower.includes(term)) {
+        matchedFields.name = true;
+      }
+      if (typeLower.includes(term)) {
+        matchedFields.entityType = true;
+      }
+      const matchedObs = lowercased
+        ? entity.observations.filter((_, idx) => lowercased.observations[idx].includes(term))
+        : entity.observations.filter(o => o.toLowerCase().includes(term));
+      if (matchedObs.length > 0) {
+        matchedFields.observations = matchedObs;
+      }
+    }
+    return matchedFields;
+  }
+
+  /**
+   * Build `matchedFields` for a returned fallback search hit only.
+   * Uses storage lowercase cache when aligned to avoid repeated lowercasing.
+   */
+  private matchedFieldsForFallback(
+    entity: Entity,
+    queryTerms: string[],
+  ): SearchResult['matchedFields'] {
+    const cached = this.storage.getLowercased?.(entity.name);
+    const lowercased =
+      cached && cached.observations.length === entity.observations.length ? cached : undefined;
+    const nameLower = lowercased ? lowercased.name : entity.name.toLowerCase();
+    const typeLower = lowercased ? lowercased.entityType : entity.entityType.toLowerCase();
+    const matchedFields: SearchResult['matchedFields'] = {};
+
+    for (let i = 0; i < queryTerms.length; i++) {
+      const term = queryTerms[i];
+      if (nameLower.includes(term)) {
+        matchedFields.name = true;
+      }
+      if (typeLower.includes(term)) {
+        matchedFields.entityType = true;
+      }
+      const matchedObs = lowercased
+        ? entity.observations.filter((_, idx) => lowercased.observations[idx].includes(term))
+        : entity.observations.filter(o => o.toLowerCase().includes(term));
+      if (matchedObs.length > 0) {
+        matchedFields.observations = matchedObs;
+      }
+    }
+    return matchedFields;
   }
 }
