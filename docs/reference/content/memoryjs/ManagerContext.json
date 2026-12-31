@@ -1,0 +1,32 @@
+{
+  "definition": "Holds the storage and the manager instances for one knowledge graph. Each manager is built on first read, apart from the storage, the cache-pressure coordinator, the facades and the observation manager, which the constructor builds.",
+  "details": [
+    "Construct it with a storage path, or with options that include `storagePath` and optionally `storageType` such as `'jsonl'`.",
+    "`entityManager`, `relationManager`, `observationManager` and `searchManager` are the managers used to write and query the graph.",
+    "Call `closeAsync()` when finished so the storage is closed."
+  ],
+  "examples": [
+    {
+      "title": "Create entities and relations, then search",
+      "input": "import { ManagerContext } from '@danielsimonjr/memoryjs';\n\nconst ctx = new ManagerContext({ storagePath: 'memory.jsonl', storageType: 'jsonl' });\nawait ctx.entityManager.createEntities([\n  { name: 'TypeScript', entityType: 'language', observations: ['A typed superset of JavaScript'], importance: 8 },\n  { name: 'Node.js', entityType: 'runtime', observations: ['JavaScript runtime built on V8'] },\n]);\nawait ctx.relationManager.createRelations([\n  { from: 'TypeScript', to: 'Node.js', relationType: 'runs_on' },\n]);\nconst matches = await ctx.searchManager.searchNodes('runtime');\nmatches.entities.map((e) => e.name);\nawait ctx.closeAsync();",
+      "output": "[\"Node.js\"]",
+      "executed": true
+    }
+  ],
+  "seeAlso": [
+    {
+      "name": "EntityManager"
+    },
+    {
+      "name": "SearchManager"
+    },
+    {
+      "name": "ManagerContext",
+      "member": "entityManager"
+    },
+    {
+      "name": "ManagerContext",
+      "member": "searchManager"
+    }
+  ]
+}

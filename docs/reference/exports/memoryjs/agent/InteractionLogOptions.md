@@ -1,0 +1,47 @@
+[MemoryJS Reference](../../index.md) / [agent](index.md) / InteractionLogOptions
+
+# InteractionLogOptions
+
+<!-- BEGIN GENERATED (api-docs-gen) -->
+
+**Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
+
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/harness/InteractionLogFormat.ts:240`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLogFormat.ts#L240)
+
+**Usage**
+
+```ts
+interface InteractionLogOptions
+```
+
+Construction options for {@link InteractionLog }.
+
+## Import
+
+```ts
+import type { InteractionLogOptions } from '@danielsimonjr/memoryjs';
+```
+
+## TypeScript Signatures
+
+```ts
+interface InteractionLogOptions
+```
+
+## Public Members
+
+<a id="member-maxinlinebytes"></a>
+- `maxInlineBytes?: number` — Largest content kept inline, in UTF-8 bytes. Larger content spills to a blob. Must be a positive integer. Defaults to the `MEMORY_INTERACTION_LOG_INLINE_BYTES` env var, else 16384. An env value that is not a strict positive decimal integer (`'0'`, `'-5'`, `'abc'`, `'1e3'`) is ignored and the 16384 default applies; an invalid option value throws.
+
+## See Also
+
+[`InteractionAppendInput`](InteractionAppendInput.md) · [`InteractionKind`](InteractionKind.md) · [`InteractionLogError`](InteractionLogError.md) · [`InteractionRecord`](InteractionRecord.md) · [`InteractionSpill`](InteractionSpill.md) · [`RangeOptions`](RangeOptions.md)
+
+## Reference
+
+- [Public API index](../../../API.md)
+- [agent category index](index.md)
+- [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
+- Source [`src/agent/harness/InteractionLogFormat.ts#L240`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLogFormat.ts#L240)
+
+<!-- END GENERATED -->

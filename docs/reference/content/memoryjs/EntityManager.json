@@ -1,0 +1,44 @@
+{
+  "definition": "Creates, reads and lists the entities of a knowledge graph, and updates their stored fields.",
+  "details": [
+    "`createEntities` stores the given entities and returns the stored entities.",
+    "`listEntities({ entityType })` returns the entities whose `entityType` matches.",
+    "`setImportance` throws `EntityNotFoundError` when no entity has the given name."
+  ],
+  "examples": [
+    {
+      "title": "Create entities and list one type",
+      "input": "import { ManagerContext } from '@danielsimonjr/memoryjs';\n\nconst ctx = new ManagerContext({ storagePath: 'memory.jsonl', storageType: 'jsonl' });\nconst created = await ctx.entityManager.createEntities([\n  { name: 'TypeScript', entityType: 'language', observations: ['A typed superset of JavaScript'], importance: 8 },\n  { name: 'Node.js', entityType: 'runtime', observations: ['JavaScript runtime built on V8'] },\n]);\ncreated.map((e) => e.name);\nawait ctx.closeAsync();",
+      "output": "[\"TypeScript\",\"Node.js\"]",
+      "executed": true
+    },
+    {
+      "title": "Filter by entity type",
+      "input": "import { ManagerContext } from '@danielsimonjr/memoryjs';\n\nconst ctx = new ManagerContext({ storagePath: 'memory.jsonl', storageType: 'jsonl' });\nawait ctx.entityManager.createEntities([\n  { name: 'TypeScript', entityType: 'language', observations: ['A typed superset of JavaScript'], importance: 8 },\n  { name: 'Node.js', entityType: 'runtime', observations: ['JavaScript runtime built on V8'] },\n]);\nconst languages = await ctx.entityManager.listEntities({ entityType: 'language' });\nlanguages.map((e) => e.name);\nawait ctx.closeAsync();",
+      "output": "[\"TypeScript\"]",
+      "executed": true
+    },
+    {
+      "title": "Missing entity",
+      "input": "import { ManagerContext } from '@danielsimonjr/memoryjs';\n\nconst ctx = new ManagerContext({ storagePath: 'memory.jsonl', storageType: 'jsonl' });\nawait ctx.entityManager.createEntities([\n  { name: 'TypeScript', entityType: 'language', observations: ['A typed superset of JavaScript'], importance: 8 },\n  { name: 'Node.js', entityType: 'runtime', observations: ['JavaScript runtime built on V8'] },\n]);\nawait ctx.entityManager.setImportance('Missing', 5);\nawait ctx.closeAsync();",
+      "output": "EntityNotFoundError: Entity \"Missing\" not found",
+      "executed": true
+    }
+  ],
+  "seeAlso": [
+    {
+      "name": "ManagerContext"
+    },
+    {
+      "name": "EntityManager",
+      "member": "createEntities"
+    },
+    {
+      "name": "EntityManager",
+      "member": "listEntities"
+    },
+    {
+      "name": "EntityNotFoundError"
+    }
+  ]
+}

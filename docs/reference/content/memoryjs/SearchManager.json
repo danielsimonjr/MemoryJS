@@ -1,0 +1,28 @@
+{
+  "definition": "Provides the search operations over a knowledge graph, including node search.",
+  "details": [
+    "`searchNodes(query)` returns a result whose `entities` array holds the matching entities.",
+    "Reach it through `ManagerContext.searchManager` rather than constructing it directly."
+  ],
+  "examples": [
+    {
+      "title": "Search nodes",
+      "input": "import { ManagerContext } from '@danielsimonjr/memoryjs';\n\nconst ctx = new ManagerContext({ storagePath: 'memory.jsonl', storageType: 'jsonl' });\nawait ctx.entityManager.createEntities([\n  { name: 'TypeScript', entityType: 'language', observations: ['A typed superset of JavaScript'], importance: 8 },\n  { name: 'Node.js', entityType: 'runtime', observations: ['JavaScript runtime built on V8'] },\n]);\nconst matches = await ctx.searchManager.searchNodes('runtime');\nmatches.entities.map((e) => e.name);\nawait ctx.closeAsync();",
+      "output": "[\"Node.js\"]",
+      "executed": true
+    }
+  ],
+  "seeAlso": [
+    {
+      "name": "ManagerContext",
+      "member": "searchManager"
+    },
+    {
+      "name": "SearchManager",
+      "member": "searchNodes"
+    },
+    {
+      "name": "EntityManager"
+    }
+  ]
+}

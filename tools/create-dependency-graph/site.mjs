@@ -58,7 +58,7 @@ function page(site, api, content) {
 <body>
 <nav aria-label="Main">
   <a href="${home}">${escape(name)}</a>
-  <a href="${api ? './' : 'api/'}">API reference</a>
+  <a href="${api ? './' : 'api/'}">${api ? 'API reference' : 'Source index'}</a>
   <a href="${escape(docs)}">Docs</a>
   ${npm ? `<a href="${escape(npm)}">npm</a>` : ''}
   <a href="${escape(github)}">GitHub</a>
@@ -124,7 +124,7 @@ export function writeSite(outputDir, site) {
   const home = page(site, false, `
 <h1>${escape(site.name)}</h1>
 <p class="pitch">${escape(site.pitch)}</p>
-<div class="links"><a class="button" href="api/">Browse API reference</a><a href="#start">Quick start</a></div>
+<div class="links"><a class="button" href="reference/">Browse API reference</a><a href="#start">Quick start</a></div>
 <div class="features">
 ${site.features.map(([title, detail]) =>
     `<section><h2>${escape(title)}</h2><p>${escape(detail)}</p></section>`

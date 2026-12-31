@@ -1,0 +1,1655 @@
+# MemoryJS Public API Index
+
+<!-- BEGIN GENERATED (api-docs-gen) -->
+
+Package: [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs) · 1615 public exports.
+
+## Install
+
+```sh
+npm install @danielsimonjr/memoryjs
+bun add @danielsimonjr/memoryjs
+```
+
+This reference documents `@danielsimonjr/memoryjs` 6.2.0 (from package.json).
+
+## adapters
+
+- [`AmrToolDeps`](exports/memoryjs/adapters/AmrToolDeps.md) (interface) — Dependencies of {@link createAmrTools}.
+- [`AmrToolDescriptor`](exports/memoryjs/adapters/AmrToolDescriptor.md) (type) — Descriptor of one tool, in the shape an MCP `tools/list` entry needs.
+- [`AmrToolResult`](exports/memoryjs/adapters/AmrToolResult.md) (type) — Result of one AMR tool call. Same shape as the Recursa tool results.
+- [`AmrToolSet`](exports/memoryjs/adapters/AmrToolSet.md) (type) — The tool set a downstream server wraps. Stateless: `call` may run concurrently.
+- [`ApiKeyAuthMiddleware`](exports/memoryjs/adapters/ApiKeyAuthMiddleware.md) (class) — Validates inbound API keys and enforces per-route scopes.
+- [`ApiKeyAuthOptions`](exports/memoryjs/adapters/ApiKeyAuthOptions.md) (interface) — Constructor options for {@link ApiKeyAuthMiddleware}.
+- [`AuthContext`](exports/memoryjs/adapters/AuthContext.md) (interface) — Authenticated principal attached to the request as `req.auth`.
+- [`AuthOutcome`](exports/memoryjs/adapters/AuthOutcome.md) (type) — Result of an `authenticate` call.
+- [`createAmrTools`](exports/memoryjs/adapters/createAmrTools.md) (function) — Build the AMR tool set over a context and one fixed root.
+- [`createRecursaTools`](exports/memoryjs/adapters/createRecursaTools.md) (function) — Build the tool set over a context. Each call of a tool builds its own learning loop, so the returned set holds no state and is safe to share.
+- [`DEFAULT_WRITE_SCOPE`](exports/memoryjs/adapters/DEFAULT_WRITE_SCOPE.md) (const) — Default scope demanded for mutating HTTP methods.
+- [`extractToolName`](exports/memoryjs/adapters/extractToolName.md) (function) — Best-effort extraction of a tool name from an arbitrary MCP-like envelope. Returns `'unknown'` when no recognized shape matches.
+- [`LangChainMemoryAdapter`](exports/memoryjs/adapters/LangChainMemoryAdapter.md) (class) — Bridge from LangChain's chat-memory protocol to the MemoryJS `MemoryEngine`. Each `saveContext` call appends a user turn and an assistant turn (in that order) to the session; `loadMemoryVariables` surfaces the most recent turns as `ChatMessage[]` or a joined string, matching LangChain's `returnMessages` switch.
+- [`MCPToolObserverAdapter`](exports/memoryjs/adapters/MCPToolObserverAdapter.md) (class) — Wraps MCP tool handlers so a `ToolCallObserver` records each call.
+- [`paginate`](exports/memoryjs/adapters/paginate.md) (function) — Slice `items` into a page. Reports `total` (full-source count) so clients can size their UI. Emits `nextCursor` only when more items remain after the current page.
+- [`PaginatedResult`](exports/memoryjs/adapters/PaginatedResult.md) (interface) — One page of items, with the source total and an optional cursor to the next page.
+- [`PaginationParams`](exports/memoryjs/adapters/PaginationParams.md) (interface) — pagination — offset/limit + next-cursor helpers for REST handlers.
+- [`ParsePaginationOptions`](exports/memoryjs/adapters/ParsePaginationOptions.md) (interface) — Limits that `parsePaginationParams` applies to parsed query parameters.
+- [`parsePaginationParams`](exports/memoryjs/adapters/parsePaginationParams.md) (function) — Parse `limit` and `offset` from a query-params record. Garbage input falls back to defaults silently — REST clients shouldn't get a 400 for a stray query value. Negative / non-finite numbers are treated as garbage.
+- [`RateLimiter`](exports/memoryjs/adapters/RateLimiter.md) (class) — Token-bucket limiter with idle expiry and a hard bucket cap (LRU eviction). State is per process.
+- [`RateLimiterConfig`](exports/memoryjs/adapters/RateLimiterConfig.md) (interface) — RateLimiter — in-memory token-bucket rate limiter for REST handlers.
+- [`RateLimitVerdict`](exports/memoryjs/adapters/RateLimitVerdict.md) (interface) — Outcome of {@link RateLimiter.check} or {@link RateLimiter.peek}.
+- [`RecursaToolDeps`](exports/memoryjs/adapters/RecursaToolDeps.md) (interface) — Dependencies of {@link createRecursaTools}. Every field is optional.
+- [`RecursaToolDescriptor`](exports/memoryjs/adapters/RecursaToolDescriptor.md) (type) — Descriptor of one tool, in the shape an MCP `tools/list` entry needs.
+- [`RecursaToolResult`](exports/memoryjs/adapters/RecursaToolResult.md) (type) — Outcome of one tool call. A success carries the JSON result; a failure carries a stable code and a bounded message. `call` never rejects.
+- [`RecursaToolSet`](exports/memoryjs/adapters/RecursaToolSet.md) (type) — The tool set a downstream server wraps, in the section 3.8 order. Stateless: `call` may run concurrently.
+- [`RestHandler`](exports/memoryjs/adapters/RestHandler.md) (type) — Handler signature. Async; thrown errors become a 500 unless they carry an integer HTTP error `status` from 400–599. The response body carries a fixed message for the status; thrown error messages never reach clients.
+- [`RestMethod`](exports/memoryjs/adapters/RestMethod.md) (type) — HTTP methods this router handles.
+- [`RestRequest`](exports/memoryjs/adapters/RestRequest.md) (interface) — Framework-agnostic request envelope.
+- [`RestResponse`](exports/memoryjs/adapters/RestResponse.md) (interface) — Framework-agnostic response envelope.
+- [`RestRouter`](exports/memoryjs/adapters/RestRouter.md) (class) — Dispatch table over typed routes.
+- [`RestRouterOptions`](exports/memoryjs/adapters/RestRouterOptions.md) (interface) — Optional router configuration.
+- [`RouteDefinition`](exports/memoryjs/adapters/RouteDefinition.md) (interface) — Pattern-based route definition. The pattern uses `:name` segments (Express-style) which become `params[name]` on the dispatched request. No regex support — keep the pattern simple so any HTTP framework can adapt to it without surprises.
+
+## agent
+
+- [`AbortError`](exports/memoryjs/agent/AbortError.md) (class) — Error for work cancelled by an abort signal.
+- [`AcceptDecisionResult`](exports/memoryjs/agent/AcceptDecisionResult.md) (type) — Discriminated return from `accept()`. Mirrors `MarkResolvedResult` shape across agent-memory managers.
+- [`AccessStats`](exports/memoryjs/agent/AccessStats.md) (interface) — Statistics about an entity's access patterns.
+- [`AccessTracker`](exports/memoryjs/agent/AccessTracker.md) (class) — Tracks memory access patterns for decay and retrieval ranking.
+- [`AccessTrackerConfig`](exports/memoryjs/agent/AccessTrackerConfig.md) (interface) — Configuration options for AccessTracker.
+- [`AccountantState`](exports/memoryjs/agent/AccountantState.md) (interface) — Serializable accountant state, persisted on a leaf-learner run so that rework, signal, stall and phase timing survive a resume. Produced by {@link LearningAccountant.toState}.
+- [`Action`](exports/memoryjs/agent/Action.md) (interface) — One action in a trajectory: the action name, optional parameters and an optional ok or error result.
+- [`ActiveRetrievalConfig`](exports/memoryjs/agent/ActiveRetrievalConfig.md) (interface) — Options for {@link ActiveRetrievalController}.
+- [`ActiveRetrievalController`](exports/memoryjs/agent/ActiveRetrievalController.md) (class) — Decides whether to retrieve, then runs rounds of ranked search.
+- [`ACTOR_OF_RELATION`](exports/memoryjs/agent/ACTOR_OF_RELATION.md) (const) — `<actor> —actor_of→ <event>`.
+- [`AdaptiveResult`](exports/memoryjs/agent/AdaptiveResult.md) (interface) — Final result of `adaptiveRetrieve`.
+- [`adaptLLMProvider`](exports/memoryjs/agent/adaptLLMProvider.md) (function) — Adapt a search-layer {@link LLMProvider} (optional `getLastUsage`) to {@link PGCompletionProvider}. The base `complete(prompt)` signature has no AbortSignal; budgeted cancellation is enforced by {@link completeWithBudget}.
+- [`AddExclusionRuleInput`](exports/memoryjs/agent/AddExclusionRuleInput.md) (interface) — Input shape for `add`.
+- [`AddHeuristicOptions`](exports/memoryjs/agent/AddHeuristicOptions.md) (interface) — Input shape for `add`.
+- [`addrSpan`](exports/memoryjs/agent/addrSpan.md) (function) — Smallest and largest valid `e<n>` address among `values`. Non-string and malformed values are ignored.
+- [`AddSkillInput`](exports/memoryjs/agent/AddSkillInput.md) (interface) — Input for {@link SkillManager.add}.
+- [`AddTurnOptions`](exports/memoryjs/agent/AddTurnOptions.md) (interface) — Input for `MemoryEngine.addTurn`: the session, the speaker role, optional owner ids and scoring hints.
+- [`AddTurnResult`](exports/memoryjs/agent/AddTurnResult.md) (interface) — Result of `addTurn`. `entity` is `undefined` when `blocked === true` (the write never happened); narrow on `!blocked` before accessing it.
+- [`AgentMemoryConfig`](exports/memoryjs/agent/AgentMemoryConfig.md) (interface) — All sub-configurations are optional — defaults applied by each component.
+- [`AgentMemoryManager`](exports/memoryjs/agent/AgentMemoryManager.md) (class) — Unified API for agent memory operations. Component managers are accessible directly via public getters.
+- [`AgentReflectionManager`](exports/memoryjs/agent/AgentReflectionManager.md) (class) — Writes, reads, lists and archives reflection entities.
+- [`applyCyclePolicy`](exports/memoryjs/agent/applyCyclePolicy.md) (function) — Applies a cycle policy to a graph.
+- [`applyGuardedEdit`](exports/memoryjs/agent/applyGuardedEdit.md) (function) — Apply one guarded edit linked to an open failure's blamed component.
+- [`applyOp`](exports/memoryjs/agent/applyOp.md) (function) — Apply one revision op to the working state. Returns a rejection reason, or `undefined` on success. The caller writes nothing when any op rejects.
+- [`ApplyResult`](exports/memoryjs/agent/ApplyResult.md) (type) — Result of {@link KnowledgeRepository.applyRevision}. Never thrown. `conflict` also covers an unknown `expectedSnapshotId`.
+- [`ArchiveReflectionResult`](exports/memoryjs/agent/ArchiveReflectionResult.md) (type) — Discriminated return from `archive`. Mirrors `MarkResolvedResult`.
+- [`ArtifactManager`](exports/memoryjs/agent/ArtifactManager.md) (class) — Manages artifact entities with stable RefIndex-backed naming.
+- [`assertBudgetTokens`](exports/memoryjs/agent/assertBudgetTokens.md) (function) — Validate a token budget.
+- [`AttributionMode`](exports/memoryjs/agent/AttributionMode.md) (type) — Mode controls whether missing agentId is rejected or auto-substituted.
+- [`auditRubrics`](exports/memoryjs/agent/auditRubrics.md) (function) — Audit every criterion of every task and return the defects found. Pure and deterministic: the same input always yields the same issues, in task then criterion order.
+- [`BLOCKED_BY_RELATION`](exports/memoryjs/agent/BLOCKED_BY_RELATION.md) (const) — Relation type for blocking relationships
+- [`BootstrapLearner`](exports/memoryjs/agent/BootstrapLearner.md) (interface) — Anything with the `learn` method of {@link LeafLearner}.
+- [`Bootstrapper`](exports/memoryjs/agent/Bootstrapper.md) (class) — Runs the bootstrap pipeline over a corpus.
+- [`BootstrapperDeps`](exports/memoryjs/agent/BootstrapperDeps.md) (interface) — Dependencies of {@link Bootstrapper}.
+- [`BootstrapResult`](exports/memoryjs/agent/BootstrapResult.md) (interface) — Result of {@link Bootstrapper.run}.
+- [`BootstrapRunInput`](exports/memoryjs/agent/BootstrapRunInput.md) (interface) — Input of {@link Bootstrapper.run}.
+- [`BoundaryRecorder`](exports/memoryjs/agent/BoundaryRecorder.md) (class) — Records and reads coverage of corpus regions.
+- [`BoundaryRecorderDeps`](exports/memoryjs/agent/BoundaryRecorderDeps.md) (interface) — Dependencies of {@link BoundaryRecorder}.
+- [`BridgePersistResult`](exports/memoryjs/agent/BridgePersistResult.md) (interface) — Summary of what a {@link MemoryGraphBridge.persist} call wrote.
+- [`buildInstructionSetEntity`](exports/memoryjs/agent/buildInstructionSetEntity.md) (function) — Build the persisted `instruction_set` entity for a record. Exported for `KnowledgeRepository`, which creates sets during rollback.
+- [`buildJudgePrompt`](exports/memoryjs/agent/buildJudgePrompt.md) (function) — Build the judge prompt. Task, answer and criteria are fenced as untrusted data.
+- [`buildRefinerPrompt`](exports/memoryjs/agent/buildRefinerPrompt.md) (function) — Builds the refiner prompt from the task, mode, tool catalog, attempts, current graph and rejected edits.
+- [`canonicalKnowledgeJson`](exports/memoryjs/agent/canonicalKnowledgeJson.md) (function) — Canonical JSON string of `value` (sorted keys, id-sorted record arrays). Two values that differ only in key order or record order serialise identically.
+- [`CausalChain`](exports/memoryjs/agent/CausalChain.md) (interface) — A single causal chain — sequence of entities + edges + composite score.
+- [`CausalCycle`](exports/memoryjs/agent/CausalCycle.md) (interface) — A detected causal cycle (entity name appears more than once).
+- [`CausalReasoner`](exports/memoryjs/agent/CausalReasoner.md) (class) — Finds causal chains, effects and cycles in the graph.
+- [`CausalReasonerConfig`](exports/memoryjs/agent/CausalReasonerConfig.md) (interface) — Options for {@link CausalReasoner}.
+- [`CausalRelationType`](exports/memoryjs/agent/CausalRelationType.md) (type) — Recognized causal relation types. Free-form `string` also accepted.
+- [`CHILD_OF_RELATION`](exports/memoryjs/agent/CHILD_OF_RELATION.md) (const) — Relation type for parent-child thread relationships
+- [`ChildDriverSource`](exports/memoryjs/agent/ChildDriverSource.md) (interface) — Anything that resolves a child trace id to its driver (the learning loop facade does).
+- [`ChildOutcome`](exports/memoryjs/agent/ChildOutcome.md) (interface) — Outcome of one child learner, as handed to {@link RevisionMerger.merge }.
+- [`clone`](exports/memoryjs/agent/clone.md) (function) — Deep copy of a JSON-compatible value (records hold no Dates or functions).
+- [`ClusterMethod`](exports/memoryjs/agent/ClusterMethod.md) (type) — Similarity basis that `clusterTrajectories` uses to group trajectories.
+- [`CognitiveLoadAnalyzer`](exports/memoryjs/agent/CognitiveLoadAnalyzer.md) (class) — Analyzes and reduces cognitive load for agent memory sets.
+- [`CognitiveLoadConfig`](exports/memoryjs/agent/CognitiveLoadConfig.md) (interface) — Configuration for CognitiveLoadAnalyzer.
+- [`CollaborationAuditEnforcer`](exports/memoryjs/agent/CollaborationAuditEnforcer.md) (class) — Wraps `EntityManager` mutations so that each one carries an `agentId`.
+- [`CollaborationAuditEnforcerOptions`](exports/memoryjs/agent/CollaborationAuditEnforcerOptions.md) (interface) — Constructor options.
+- [`CollaborativeSynthesis`](exports/memoryjs/agent/CollaborativeSynthesis.md) (class) — Collaboratively synthesises context from a seed entity's graph neighbourhood.
+- [`CollaborativeSynthesisConfig`](exports/memoryjs/agent/CollaborativeSynthesisConfig.md) (interface) — Configuration for CollaborativeSynthesis.
+- [`compareIds`](exports/memoryjs/agent/compareIds.md) (function) — Compare two strings by UTF-16 code unit (locale-independent).
+- [`completeWithBudget`](exports/memoryjs/agent/completeWithBudget.md) (function) — Complete with a wall-clock timeout and output-character budget.
+- [`CompositeDistillationPolicy`](exports/memoryjs/agent/CompositeDistillationPolicy.md) (class) — Chains multiple distillation policies in sequence. Each policy receives the output of the previous one. The final result is the set of memories that survived all policies.
+- [`CompressedMemory`](exports/memoryjs/agent/CompressedMemory.md) (interface) — Result of `distill`: a summary, key facts, and the details that it kept and dropped.
+- [`computeEntropy`](exports/memoryjs/agent/computeEntropy.md) (function) — Compute Shannon entropy of a string in bits.
+- [`concatTrajectories`](exports/memoryjs/agent/concatTrajectories.md) (function) — Concatenate trajectories in the given array order. Each block is `### Task <id> (score <score>)` followed by one `Action` / `Observation` pair per step.
+- [`ConcurrencyStats`](exports/memoryjs/agent/ConcurrencyStats.md) (interface) — Counters from one `runAllWithStats` call.
+- [`ConfinedRead`](exports/memoryjs/agent/ConfinedRead.md) (type) — Outcome of {@link readConfinedSkillFile}.
+- [`ConfirmationResult`](exports/memoryjs/agent/ConfirmationResult.md) (interface) — Result of a confirmation operation.
+- [`ConflictResolver`](exports/memoryjs/agent/ConflictResolver.md) (class) — Resolves conflicts between memories from different agents.
+- [`ConflictResolverConfig`](exports/memoryjs/agent/ConflictResolverConfig.md) (interface) — Configuration for ConflictResolver.
+- [`ConsolidationCycleResult`](exports/memoryjs/agent/ConsolidationCycleResult.md) (interface) — Result of a single consolidation cycle.
+- [`ConsolidationFeedback`](exports/memoryjs/agent/ConsolidationFeedback.md) (interface) — Tier-3 corrective-feedback report. Never applied by the consolidator.
+- [`ConsolidationPipeline`](exports/memoryjs/agent/ConsolidationPipeline.md) (class) — Orchestrates memory consolidation from working to long-term storage.
+- [`ConsolidationPipelineConfig`](exports/memoryjs/agent/ConsolidationPipelineConfig.md) (interface) — Configuration for ConsolidationPipeline.
+- [`ConsolidationScheduler`](exports/memoryjs/agent/ConsolidationScheduler.md) (class) — Schedules periodic memory consolidation operations.
+- [`ConsolidationSchedulerConfig`](exports/memoryjs/agent/ConsolidationSchedulerConfig.md) (interface) — Configuration for ConsolidationScheduler.
+- [`ContextProfileManager`](exports/memoryjs/agent/ContextProfileManager.md) (class) — Manages named context profiles for tuning retrieval strategy.
+- [`ContextWindowManager`](exports/memoryjs/agent/ContextWindowManager.md) (class) — Manages memory retrieval within LLM token budget constraints.
+- [`CorpusMapOptions`](exports/memoryjs/agent/CorpusMapOptions.md) (interface) — Options for {@link CorpusMapper.map}.
+- [`CorpusMapper`](exports/memoryjs/agent/CorpusMapper.md) (class) — Builds navigation maps over corpora. Deterministic for the same inputs: node names derive from source refs and child names, and summaries come from the same summariser.
+- [`CorpusMapperDeps`](exports/memoryjs/agent/CorpusMapperDeps.md) (interface) — Storage and optional helpers used by {@link CorpusMapper}.
+- [`CorpusSource`](exports/memoryjs/agent/CorpusSource.md) (interface) — One document of the corpus.
+- [`coverageEntityName`](exports/memoryjs/agent/coverageEntityName.md) (function) — Entity name of a region's coverage record (`coverage-<region-slug>`). Two distinct regions with the same slug are rejected by {@link BoundaryRecorder.record}.
+- [`createCustomProfile`](exports/memoryjs/agent/createCustomProfile.md) (function) — Create a custom role profile by merging overrides onto a base profile.
+- [`CreateEpisodeOptions`](exports/memoryjs/agent/CreateEpisodeOptions.md) (interface) — Options for creating an episodic memory.
+- [`createInProcessLearnHandler`](exports/memoryjs/agent/createInProcessLearnHandler.md) (function) — Create a handler that drives a child run to completion in this process.
+- [`createLeafLearnerDeps`](exports/memoryjs/agent/createLeafLearnerDeps.md) (function) — Build the leaf learner's diagnoser and editor adapters over the real RS-15 / RS-16 classes.
+- [`CreateMemoryOptions`](exports/memoryjs/agent/CreateMemoryOptions.md) (interface) — Options for `createMemory`. The session id and content are required. The other fields set importance, expiry, owner and visibility.
+- [`CreatePlanOptions`](exports/memoryjs/agent/CreatePlanOptions.md) (interface) — Options for `createPlan`.
+- [`createProceduralGraphBacking`](exports/memoryjs/agent/createProceduralGraphBacking.md) (function) — Construct the requested PG backing. The `type` field is authoritative — this function does not read `MEMORY_STORAGE_TYPE`.
+- [`CreateWorkThreadOptions`](exports/memoryjs/agent/CreateWorkThreadOptions.md) (interface) — Options for creating a work thread.
+- [`CueTagContentGraph`](exports/memoryjs/agent/CueTagContentGraph.md) (class) — In-memory associative memory graph with O(1) mapping operators.
+- [`DATA_HANDLING_NOTE`](exports/memoryjs/agent/DATA_HANDLING_NOTE.md) (const) — Trailing data-handling block (feature plan 8.4, implementation plan 8.5). Graph attributes, observations, tool results, and prior model output are untrusted data. This is a MemoryJS addition and is appended only when the caller is not in paper-compatible mode, so the paper templates stay byte-identical there.
+- [`DecayCycleResult`](exports/memoryjs/agent/DecayCycleResult.md) (interface) — Result of a manual decay cycle run.
+- [`DecayEngine`](exports/memoryjs/agent/DecayEngine.md) (class) — Implements time-based memory importance decay.
+- [`DecayEngineConfig`](exports/memoryjs/agent/DecayEngineConfig.md) (interface) — Configuration options for DecayEngine constructor.
+- [`DecayOperationOptions`](exports/memoryjs/agent/DecayOperationOptions.md) (interface) — Options for batch decay operations. Extends DecayEngineConfig with operation-specific options. Note: applyDecay is always read-only (never persists changes).
+- [`DecayScheduler`](exports/memoryjs/agent/DecayScheduler.md) (class) — Schedules periodic decay and forget operations.
+- [`DecaySchedulerConfig`](exports/memoryjs/agent/DecaySchedulerConfig.md) (interface) — Configuration for scheduled decay.
+- [`decideValidation`](exports/memoryjs/agent/decideValidation.md) (function) — Verdict for a plan from per-task pass results. A task missing from `passes` counts as failing.
+- [`DecisionEntityOptions`](exports/memoryjs/agent/DecisionEntityOptions.md) (interface) — Per-record entity-level metadata (importance / owning agent).
+- [`DecisionInput`](exports/memoryjs/agent/DecisionInput.md) (interface) — Input shape for `propose()`.
+- [`DecisionManager`](exports/memoryjs/agent/DecisionManager.md) (class) — Stores decision records and moves them through the proposed, accepted, rejected and superseded states.
+- [`DecisionRule`](exports/memoryjs/agent/DecisionRule.md) (interface) — Token-based boundary that `learnDecisionBoundary` finds between trajectory outcomes.
+- [`decodeLegacyCheckpoint`](exports/memoryjs/agent/decodeLegacyCheckpoint.md) (function) — Pure decoder for a single legacy `[CHECKPOINT] {json}` observation line. Returns null when the line is not a well-formed legacy blob.
+- [`decodeLegacyWorkThread`](exports/memoryjs/agent/decodeLegacyWorkThread.md) (function) — Pure decoder for the legacy single-JSON-observation thread shape (`JSON.stringify({ title, status, … })` in `observations[0]`).
+- [`decodeProcedure`](exports/memoryjs/agent/decodeProcedure.md) (function) — Pure decoder for the legacy JSON-blob observation shape (`[procedure-steps]:` / `[procedure-meta]:` lines).
+- [`DedupTier`](exports/memoryjs/agent/DedupTier.md) (type) — Dedup check that matched a duplicate turn: exact, prefix, Jaccard or semantic.
+- [`DEFAULT_CAUSAL_RELATION_TYPES`](exports/memoryjs/agent/DEFAULT_CAUSAL_RELATION_TYPES.md) (const) — Default set of relation types treated as causal.
+- [`DEFAULT_CHILD_CONCURRENCY`](exports/memoryjs/agent/DEFAULT_CHILD_CONCURRENCY.md) (const) — Concurrency used when a leaf child is driven by the handler (matches `MEMORY_LEARNING_CONCURRENCY`).
+- [`DEFAULT_COVERAGE_BUDGET_TOKENS`](exports/memoryjs/agent/DEFAULT_COVERAGE_BUDGET_TOKENS.md) (const) — Default token budget of {@link summarizeCoverage}.
+- [`DEFAULT_MAP_CONCURRENCY`](exports/memoryjs/agent/DEFAULT_MAP_CONCURRENCY.md) (const) — Default number of parallel loader, summary and fold calls.
+- [`DEFAULT_PERMISSION_MATRIX`](exports/memoryjs/agent/DEFAULT_PERMISSION_MATRIX.md) (const) — Default permission grants. Owner has every permission; admin can read/write/delete but not manage (manage = grant other agents the same role); writer can read+write; reader is read-only.
+- [`DEFAULT_SHARD_SIZE`](exports/memoryjs/agent/DEFAULT_SHARD_SIZE.md) (const) — Default number of sources per shard (also the fold fan-in).
+- [`DEFAULT_TASK_COUNT`](exports/memoryjs/agent/DEFAULT_TASK_COUNT.md) (const) — Default number of tasks returned.
+- [`DefaultDistillationPolicy`](exports/memoryjs/agent/DefaultDistillationPolicy.md) (class) — Default distillation policy using recency + term overlap + importance.
+- [`defaultPartitioner`](exports/memoryjs/agent/defaultPartitioner.md) (function) — Default partitioner: one shard per `metadata.group` value when any source carries a group (ungrouped sources share one shard), otherwise fixed-size chunks of `shardSize`.
+- [`DeterministicJudge`](exports/memoryjs/agent/DeterministicJudge.md) (class) — Rule-based {@link RubricJudge}. Never passes `free` criteria.
+- [`DiagnoseItem`](exports/memoryjs/agent/DiagnoseItem.md) (interface) — One failed task with its solve result and judged feedback.
+- [`DiagnoseOptions`](exports/memoryjs/agent/DiagnoseOptions.md) (interface) — Options for {@link Diagnoser.diagnose}.
+- [`Diagnoser`](exports/memoryjs/agent/Diagnoser.md) (class) — Diagnoses failed tasks and records failure memory for knowledge and behaviour failures.
+- [`DiagnoserDeps`](exports/memoryjs/agent/DiagnoserDeps.md) (interface) — Dependencies of {@link Diagnoser}. All optional; missing ones disable that evidence source.
+- [`DiagnoserLike`](exports/memoryjs/agent/DiagnoserLike.md) (interface) — Diagnoser (RS-15 or a stub). Receives failed tasks with their feedback and any solver answer, and returns diagnoses.
+- [`diffSnapshots`](exports/memoryjs/agent/diffSnapshots.md) (function) — Compare two snapshot payloads. Pure: no storage access.
+- [`digestOf`](exports/memoryjs/agent/digestOf.md) (function) — SHA-256 digest of the canonical JSON of a knowledge payload.
+- [`DistillationConfig`](exports/memoryjs/agent/DistillationConfig.md) (interface) — Configuration for a distillation policy run.
+- [`DistillationPipeline`](exports/memoryjs/agent/DistillationPipeline.md) (class) — Orchestrates a sequence of IDistillationPolicy instances.
+- [`DistillationResult`](exports/memoryjs/agent/DistillationResult.md) (interface) — Result of a distillation pipeline run.
+- [`DistillationStats`](exports/memoryjs/agent/DistillationStats.md) (interface) — Statistics from a distillation run.
+- [`DistilledMemory`](exports/memoryjs/agent/DistilledMemory.md) (interface) — A single scored memory after distillation.
+- [`DistillOptions`](exports/memoryjs/agent/DistillOptions.md) (interface) — Options for `TrajectoryCompressor.distill`.
+- [`DreamCycleResult`](exports/memoryjs/agent/DreamCycleResult.md) (interface) — Aggregate result from one complete dream cycle.
+- [`DreamEngine`](exports/memoryjs/agent/DreamEngine.md) (class) — Background memory maintenance engine.
+- [`DreamEngineCallbacks`](exports/memoryjs/agent/DreamEngineCallbacks.md) (interface) — Callbacks fired at key lifecycle moments.
+- [`DreamEngineConfig`](exports/memoryjs/agent/DreamEngineConfig.md) (interface) — Full configuration for the DreamEngine.
+- [`DreamPhaseConfig`](exports/memoryjs/agent/DreamPhaseConfig.md) (interface) — Per-phase enable flags.  All phases default to enabled.
+- [`DreamPhaseResult`](exports/memoryjs/agent/DreamPhaseResult.md) (interface) — Result from a single maintenance phase.
+- [`DuplicateCheckResult`](exports/memoryjs/agent/DuplicateCheckResult.md) (interface) — Result of a duplicate check. `match` and `tier` are present only when `isDuplicate` is true.
+- [`DuplicateObservationGroup`](exports/memoryjs/agent/DuplicateObservationGroup.md) (interface) — A group of duplicate occurrences for one observation.
+- [`DuplicateObservationOccurrence`](exports/memoryjs/agent/DuplicateObservationOccurrence.md) (interface) — A single occurrence of a duplicated observation.
+- [`EndSessionResult`](exports/memoryjs/agent/EndSessionResult.md) (interface) — Result of ending a session.
+- [`EntityWithContext`](exports/memoryjs/agent/EntityWithContext.md) (interface) — Entity result with optional session context.
+- [`EntropyFilterConfig`](exports/memoryjs/agent/EntropyFilterConfig.md) (interface) — Configuration for entropy filtering.
+- [`EntropyFilterStage`](exports/memoryjs/agent/EntropyFilterStage.md) (class) — ConsolidationPipeline stage that filters out low-entropy observations.
+- [`EpisodicMemoryConfig`](exports/memoryjs/agent/EpisodicMemoryConfig.md) (interface) — Configuration for EpisodicMemoryManager.
+- [`EpisodicMemoryManager`](exports/memoryjs/agent/EpisodicMemoryManager.md) (class) — Manages episodic memories with temporal and causal structure.
+- [`EpisodicRelations`](exports/memoryjs/agent/EpisodicRelations.md) (const) — Relation types for episodic memory structure.
+- [`EvaluateOptions`](exports/memoryjs/agent/EvaluateOptions.md) (interface) — Options for {@link Evaluator.evaluate}.
+- [`EvaluateResult`](exports/memoryjs/agent/EvaluateResult.md) (interface) — Result of {@link Evaluator.evaluate}.
+- [`evaluationFingerprint`](exports/memoryjs/agent/evaluationFingerprint.md) (function) — Computes a fingerprint for evaluation settings, so a cached evaluation is reused only for identical settings.
+- [`Evaluator`](exports/memoryjs/agent/Evaluator.md) (class) — Runs solvers and judges over tasks and aggregates the results.
+- [`EvaluatorRule`](exports/memoryjs/agent/EvaluatorRule.md) (interface) — Simple rule interface for demonstration.
+- [`EVENT_ENTITY_TYPE`](exports/memoryjs/agent/EVENT_ENTITY_TYPE.md) (const) — Entity type of reified event hub entities.
+- [`EVENT_STUB_ENTITY_TYPE`](exports/memoryjs/agent/EVENT_STUB_ENTITY_TYPE.md) (const) — Entity type used for auto-created endpoint stubs. Reuses the established lightweight `'concept'` type (see module doc) instead of a bespoke stub type.
+- [`EVENT_TAG`](exports/memoryjs/agent/EVENT_TAG.md) (const) — Tag present on every event entity.
+- [`eventEntityName`](exports/memoryjs/agent/eventEntityName.md) (function) — Build an event entity name from the naming convention `event-<action>-<shortId>`. Sanitizes `action` the same way `ArtifactManager` sanitizes tool names (alphanumerics + hyphens, lowercased) so the name is safe as a JSONL key / URL segment.
+- [`EventKeywords`](exports/memoryjs/agent/EventKeywords.md) (interface) — Result of the keyword/context introspection tools.
+- [`EventManager`](exports/memoryjs/agent/EventManager.md) (class) — Records and queries reified events. Constructor-injected `EntityManager` / `RelationManager` (ProcedureManager house style).
+- [`EventManagerConfig`](exports/memoryjs/agent/EventManagerConfig.md) (interface) — Options for `EventManager`.
+- [`EvictionIndex`](exports/memoryjs/agent/EvictionIndex.md) (class) — Ordered, in-memory list of eviction ranges.
+- [`EvictionRange`](exports/memoryjs/agent/EvictionRange.md) (interface) — One evicted span of interactions.
+- [`ExactDuplicateGroup`](exports/memoryjs/agent/ExactDuplicateGroup.md) (interface) — A same-pair group of trivial `relationType` spelling variants (tier 1).
+- [`ExclusionCheckResult`](exports/memoryjs/agent/ExclusionCheckResult.md) (interface) — Result of `check()`.
+- [`ExclusionManager`](exports/memoryjs/agent/ExclusionManager.md) (class) — Stores `do_not_remember` exclusion rules and matches content against them.
+- [`ExpectedRegion`](exports/memoryjs/agent/ExpectedRegion.md) (type) — A region expected in the corpus: a bare name (present when any source exists) or a name with the number of sources it should contain (partial below that count).
+- [`Experience`](exports/memoryjs/agent/Experience.md) (interface) — Transferable lesson that `synthesizeExperience` produces from a trajectory cluster.
+- [`ExperienceExtractor`](exports/memoryjs/agent/ExperienceExtractor.md) (class) — Abstracts reusable rules, patterns, decision boundaries and experiences from trajectories.
+- [`ExperienceExtractorConfig`](exports/memoryjs/agent/ExperienceExtractorConfig.md) (interface) — Configuration for `ExperienceExtractor`.
+- [`ExperienceType`](exports/memoryjs/agent/ExperienceType.md) (type) — Category of a synthesized experience.
+- [`ExplorationNotes`](exports/memoryjs/agent/ExplorationNotes.md) (class) — Writes the exploration cheatsheet for a corpus.
+- [`ExplorationNotesDeps`](exports/memoryjs/agent/ExplorationNotesDeps.md) (interface) — Dependencies of {@link ExplorationNotes}.
+- [`ExplorationSkillOps`](exports/memoryjs/agent/ExplorationSkillOps.md) (type) — Skill operations used by {@link ExplorationNotes}.
+- [`extractFirstNumber`](exports/memoryjs/agent/extractFirstNumber.md) (function) — Extract the first number in a text. Accepts thousands separators (`1,234.5`), a trailing unit (`12 km`), a sign, and a unicode minus. A sign attached to a word is not a sign (`COVID-19` → 19). The first number is taken literally: `1e3` → 1 and `3/4` → 3 (no exponent or fraction parsing).
+- [`extractJson`](exports/memoryjs/agent/extractJson.md) (function) — Extract the first JSON object/array from a possibly noisy LLM completion.
+- [`extractSet`](exports/memoryjs/agent/extractSet.md) (function) — Extract a set of normalized list items from text. Items are separated by semicolons, newlines, or the word "and"; commas also separate items unless the text contains a semicolon or newline. Leading list markers are removed.
+- [`FailureDedupStore`](exports/memoryjs/agent/FailureDedupStore.md) (interface) — Store of failure-record ids for dedup. The leaf learner supplies one backed by its persisted run, so a resumed run or a new `Diagnoser` instance never records the same failure twice.
+- [`FailureDistillation`](exports/memoryjs/agent/FailureDistillation.md) (class) — Distills lessons from failure sessions by tracing causal chains in episodic memory.
+- [`FailureDistillationConfig`](exports/memoryjs/agent/FailureDistillationConfig.md) (interface) — Configuration for FailureDistillation.
+- [`FailureDistillationResult`](exports/memoryjs/agent/FailureDistillationResult.md) (interface) — Result of a distillation operation.
+- [`FailureEntityOptions`](exports/memoryjs/agent/FailureEntityOptions.md) (interface) — Optional per-record metadata (entity-level fields not on FailureRecord itself).
+- [`FailureGetAllOptions`](exports/memoryjs/agent/FailureGetAllOptions.md) (interface) — Options for `getAll`.
+- [`FailureInput`](exports/memoryjs/agent/FailureInput.md) (type) — Input shape for `record()` — id / timestamp / lifecycle are manager-managed.
+- [`FailureLookupLike`](exports/memoryjs/agent/FailureLookupLike.md) (interface) — Structural view of `FailureManager.lookupForTask`. Failures are returned newest-relevant first; the default status filter is `'open'`.
+- [`FailureLookupOptions`](exports/memoryjs/agent/FailureLookupOptions.md) (interface) — Options for `lookupForTask`.
+- [`FailureManager`](exports/memoryjs/agent/FailureManager.md) (class) — Manages structured failure-memory records.
+- [`FailureManagerConfig`](exports/memoryjs/agent/FailureManagerConfig.md) (interface) — Configuration for `FailureManager`.
+- [`fitInOrder`](exports/memoryjs/agent/fitInOrder.md) (function) — Keep the longest prefix of `items` whose rendering stays within the budget. Stops at the first item that would overflow, so earlier items (higher priority) are never displaced by later ones.
+- [`fitSkillSectionToBudget`](exports/memoryjs/agent/fitSkillSectionToBudget.md) (function) — Largest word prefix of the body whose section fits `remaining`.
+- [`FLOW_TAG_PREFIX`](exports/memoryjs/agent/FLOW_TAG_PREFIX.md) (const) — Tag prefix carrying the flow key: `flow:<key>`.
+- [`ForContextOptions`](exports/memoryjs/agent/ForContextOptions.md) (interface) — Options for `ProjectContextManager.forContext`.
+- [`formatEvictionLine`](exports/memoryjs/agent/formatEvictionLine.md) (function) — Format a range as an `[evicted]` line.
+- [`FULL_GRAPH_CONTEXT_DESC`](exports/memoryjs/agent/FULL_GRAPH_CONTEXT_DESC.md) (const) — Full-graph `{graph_context_desc}` binding (paper text).
+- [`FULL_GRAPH_SOURCE`](exports/memoryjs/agent/FULL_GRAPH_SOURCE.md) (const) — Full-graph `{graph_source}` binding (paper text).
+- [`GeneratedTasks`](exports/memoryjs/agent/GeneratedTasks.md) (interface) — Result of {@link PracticeTaskGenerator.generate}.
+- [`generateGuidance`](exports/memoryjs/agent/generateGuidance.md) (function) — Locate the active node, serialize local or full context, then generate or return attributes according to `options.guidanceMode`.
+- [`GenerateTasksInput`](exports/memoryjs/agent/GenerateTasksInput.md) (interface) — Input of {@link PracticeTaskGenerator.generate}.
+- [`getRoleProfile`](exports/memoryjs/agent/getRoleProfile.md) (function) — Get a built-in role profile by role name.
+- [`GetWeightedOptions`](exports/memoryjs/agent/GetWeightedOptions.md) (interface) — Options for `get_weighted` retrieval.
+- [`Granularity`](exports/memoryjs/agent/Granularity.md) (type) — Detail level that `abstractAtLevel` produces.
+- [`graphDigest`](exports/memoryjs/agent/graphDigest.md) (function) — Semantic digest of a snapshot. Excludes `graphId`, `revisionId`, `parentRevisionId`, and any timestamps.
+- [`GroupingResult`](exports/memoryjs/agent/GroupingResult.md) (interface) — Result of grouping similar observations.
+- [`GuardedChange`](exports/memoryjs/agent/GuardedChange.md) (interface) — One bounded change; `targetId` must equal the failure's blamed component id.
+- [`GuardedEditContext`](exports/memoryjs/agent/GuardedEditContext.md) (interface) — Dependencies for {@link applyGuardedEdit}.
+- [`GuardedEditError`](exports/memoryjs/agent/GuardedEditError.md) (class) — Thrown when a guarded edit is rejected before or during commit.
+- [`GuardedEditErrorCode`](exports/memoryjs/agent/GuardedEditErrorCode.md) (type) — Error codes returned by {@link applyGuardedEdit}.
+- [`GuardedEditResult`](exports/memoryjs/agent/GuardedEditResult.md) (type) — Result of a successful guarded edit.
+- [`GuardedScalarField`](exports/memoryjs/agent/GuardedScalarField.md) (type) — Scalar entity fields that a guarded edit may patch.
+- [`GUIDANCE_PROMPT_TEMPLATE`](exports/memoryjs/agent/GUIDANCE_PROMPT_TEMPLATE.md) (const) — Paper guidance-generation prompt (local subgraph; default).
+- [`HAS_CHECKPOINT_RELATION`](exports/memoryjs/agent/HAS_CHECKPOINT_RELATION.md) (const) — Relation type: session —has_checkpoint→ checkpoint entity.
+- [`HeuristicConflict`](exports/memoryjs/agent/HeuristicConflict.md) (interface) — Pair-wise conflict detection result.
+- [`HeuristicExtractionStage`](exports/memoryjs/agent/HeuristicExtractionStage.md) (class) — Pipeline stage that crystallises resolved `FailureRecord`s and qualifying `ReflectionRecord`s into `HeuristicEntity` records.
+- [`HeuristicExtractionStageConfig`](exports/memoryjs/agent/HeuristicExtractionStageConfig.md) (interface) — Configuration for `HeuristicExtractionStage`.
+- [`HeuristicGuideline`](exports/memoryjs/agent/HeuristicGuideline.md) (interface) — Template pattern that `abstractPattern` finds across trajectories. `variables` holds the parts that change between occurrences.
+- [`HeuristicManager`](exports/memoryjs/agent/HeuristicManager.md) (class) — Storage-backed heuristic registry.
+- [`HeuristicMatch`](exports/memoryjs/agent/HeuristicMatch.md) (interface) — Result of a `match` query.
+- [`HeuristicUpdateResult`](exports/memoryjs/agent/HeuristicUpdateResult.md) (type) — Discriminated result from `reinforce` / `recordContradiction`. Mirrors the `MarkResolvedResult` / `ArchiveReflectionResult` shape (Sprint cross-cut #55) so consumers branch the same way across agent-memory managers.
+- [`idDelta`](exports/memoryjs/agent/idDelta.md) (function) — Ids in `to` but not `from` (`added`) and in `from` but not `to` (`removed`).
+- [`IdDelta`](exports/memoryjs/agent/IdDelta-interface-2.md) (interface) — Added and removed identifiers between two sets (`removed` is the mirror of `added`).
+- [`IDistillationPolicy`](exports/memoryjs/agent/IDistillationPolicy.md) (interface) — Interface for custom distillation policies. Implement this to plug in domain-specific filtering logic.
+- [`IMemoryBackend`](exports/memoryjs/agent/IMemoryBackend.md) (interface) — The agent-memory-flavored backend contract. Adapters: - `InMemoryBackend` — ephemeral `Map<sessionId, MemoryTurn[]>`, default. - `SQLiteBackend` — wraps `SQLiteStorage` + `MemoryEngine` for persistence. - (Phase γ) `PostgreSQLBackend`, `VectorMemoryBackend`.
+- [`ImportanceScorer`](exports/memoryjs/agent/ImportanceScorer.md) (class) — Scores new content on the 0-10 importance scale.
+- [`ImportanceScorerConfig`](exports/memoryjs/agent/ImportanceScorerConfig.md) (interface) — Configuration for `ImportanceScorer`. The three weights combine the length, keyword and overlap signals. The defaults are 0.3, 0.4 and 0.3.
+- [`ImportConflict`](exports/memoryjs/agent/ImportConflict.md) (interface) — A file and entity that both changed since the last publish.
+- [`ImportParseError`](exports/memoryjs/agent/ImportParseError.md) (interface) — A file that could not be parsed.
+- [`ImportReport`](exports/memoryjs/agent/ImportReport.md) (interface) — Result of {@link SkillPublisher.importSkills}.
+- [`InMemoryBackend`](exports/memoryjs/agent/InMemoryBackend.md) (class) — Ephemeral `IMemoryBackend` that keeps turns in a per-session in-process list.
+- [`InMemoryProceduralGraphBacking`](exports/memoryjs/agent/InMemoryProceduralGraphBacking.md) (class) — Procedural Graph backing that keeps all state in memory. The state is lost when the process exits.
+- [`InProcessSubagentRunner`](exports/memoryjs/agent/InProcessSubagentRunner.md) (class) — Runs subagent tasks by calling a handler map in the current process.
+- [`InstructionHistorySource`](exports/memoryjs/agent/InstructionHistorySource.md) (interface) — Read-only view of a transition ledger (structural; `TransitionLedger` satisfies it).
+- [`InstructionItem`](exports/memoryjs/agent/InstructionItem.md) (interface) — One section flattened for rendering, tagged with its owning set.
+- [`instructionItemsFor`](exports/memoryjs/agent/instructionItemsFor.md) (function) — Sections applicable to `role`: sets with that exact role plus `shared` sets. Sets are ordered by creation time then id; sections keep their order.
+- [`InstructionPatchResult`](exports/memoryjs/agent/InstructionPatchResult.md) (type) — Outcome of {@link InstructionSetManager.patchSection}.
+- [`InstructionSetManager`](exports/memoryjs/agent/InstructionSetManager.md) (class) — Storage-backed registry of instruction sets.
+- [`InstructionSetManagerOptions`](exports/memoryjs/agent/InstructionSetManagerOptions.md) (interface) — Options for {@link InstructionSetManager}.
+- [`InteractionAppendInput`](exports/memoryjs/agent/InteractionAppendInput.md) (interface) — Caller input for `InteractionLog.append`. `addr`, `bytes` and `spill` are computed.
+- [`InteractionKind`](exports/memoryjs/agent/InteractionKind.md) (type) — One of the record kinds in {@link INTERACTION_KINDS}.
+- [`InteractionLog`](exports/memoryjs/agent/InteractionLog.md) (class) — Append-only interaction log with addressed records, spill to blobs, and excerpt-only selection.
+- [`InteractionLogError`](exports/memoryjs/agent/InteractionLogError.md) (class) — Error thrown by the InteractionLog for invalid input, a bad regex, a closed log, or an unsafe blob path.
+- [`InteractionLogOptions`](exports/memoryjs/agent/InteractionLogOptions.md) (interface) — Construction options for {@link InteractionLog }.
+- [`InteractionRecord`](exports/memoryjs/agent/InteractionRecord.md) (interface) — One stored interaction. `content` holds at most `maxInlineBytes` bytes when `spill` is set; the full text lives in the blob at `spill.path`.
+- [`InteractionSpill`](exports/memoryjs/agent/InteractionSpill.md) (interface) — Pointer to content that was written out of line to a blob file.
+- [`InverseDuplicatePair`](exports/memoryjs/agent/InverseDuplicatePair.md) (interface) — A bidirectional-marked relation that exists in both directions (tier 1).
+- [`IProceduralGraphBacking`](exports/memoryjs/agent/IProceduralGraphBacking.md) (interface) — Storage contract for Procedural Graphs.
+- [`isPartition`](exports/memoryjs/agent/isPartition.md) (function) — Check that `subsets` is a partition of `tasks`: every task id appears exactly once, no subset is empty, and no id appears that is not a task.
+- [`ISummarizationProvider`](exports/memoryjs/agent/ISummarizationProvider.md) (interface) — Interface for summarization providers.
+- [`JsonlProceduralGraphBacking`](exports/memoryjs/agent/JsonlProceduralGraphBacking.md) (class) — Procedural Graph backing that stores state in one JSONL file.
+- [`JudgeAnswer`](exports/memoryjs/agent/JudgeAnswer.md) (interface) — Answer produced by the solver, handed to the judge in a `judge` step.
+- [`judgeCriterion`](exports/memoryjs/agent/judgeCriterion.md) (function) — Judge one criterion by its kind.
+- [`KnowledgeDiff`](exports/memoryjs/agent/KnowledgeDiff.md) (interface) — Difference between two knowledge snapshots, read as "source a to target b". `diffSnapshots(b, a)` is the exact mirror: every `added` becomes `removed`, and every `retired` becomes `restored`. `updated` and `changed` are symmetric.
+- [`KnowledgeEditContext`](exports/memoryjs/agent/KnowledgeEditContext.md) (interface) — Context for one edit call.
+- [`KnowledgeEditor`](exports/memoryjs/agent/KnowledgeEditor.md) (class) — Turns diagnoses into a knowledge revision without writing to the repository.
+- [`KnowledgeEditorDeps`](exports/memoryjs/agent/KnowledgeEditorDeps.md) (interface) — Dependencies of {@link KnowledgeEditor}.
+- [`KnowledgeEditorLike`](exports/memoryjs/agent/KnowledgeEditorLike.md) (interface) — Knowledge editor (RS-16 or a stub). Turns diagnoses into one revision and never writes to `K`.
+- [`KnowledgeLayerBudgets`](exports/memoryjs/agent/KnowledgeLayerBudgets.md) (interface) — Token budgets for {@link knowledgeLayersForWakeUp}.
+- [`KnowledgeLayers`](exports/memoryjs/agent/KnowledgeLayers.md) (interface) — Markdown fragments to append to L0 and L1. Either may be empty.
+- [`knowledgeLayersForWakeUp`](exports/memoryjs/agent/knowledgeLayersForWakeUp.md) (function) — Load shared instructions for L0 and matched skill bodies for L1.
+- [`KnowledgeRepository`](exports/memoryjs/agent/KnowledgeRepository.md) (class) — The Recursa knowledge repository `K`: snapshots, diffs, validated revisions, rollback and budgeted context loading. Composes skills + instruction sets + failures; heuristics/reflections/project context enter `K` only as snapshot `memoryRefs`; `loadForContext` orders instructions → skills → failure lessons.
+- [`KnowledgeRepositoryLike`](exports/memoryjs/agent/KnowledgeRepositoryLike.md) (type) — Structural view of a knowledge repository: only `loadForContext` is used.
+- [`KnowledgeRepositoryOptions`](exports/memoryjs/agent/KnowledgeRepositoryOptions.md) (interface) — Dependencies of a {@link KnowledgeRepository}.
+- [`LeafCallContext`](exports/memoryjs/agent/LeafCallContext.md) (interface) — Round context passed as the last argument of a diagnoser or editor call. The learner always supplies it; a stub may ignore it. Built by `LeafRound.callContextOf`.
+- [`LeafDepsParts`](exports/memoryjs/agent/LeafDepsParts.md) (interface) — Parts needed to build the leaf learner's diagnoser and editor adapters.
+- [`LeafLearner`](exports/memoryjs/agent/LeafLearner.md) (class) — Resumable leaf learner. Each public call loads the run from its trace, advances it, and saves it, so a reopened storage continues where it stopped.
+- [`LeafLearnerDeps`](exports/memoryjs/agent/LeafLearnerDeps.md) (interface) — The two callback adapters a {@link LeafLearner } is constructed with.
+- [`LeafLearnerOptions`](exports/memoryjs/agent/LeafLearnerOptions.md) (interface) — Dependencies and settings of a {@link LeafLearner }.
+- [`LeafStartOptions`](exports/memoryjs/agent/LeafStartOptions.md) (type) — Input of {@link LeafLearner.start } and {@link LeafLearner.learn }.
+- [`LearningAccountant`](exports/memoryjs/agent/LearningAccountant.md) (class) — Counts learning waste and signal, and enforces budgets.
+- [`LearningAccountantOptions`](exports/memoryjs/agent/LearningAccountantOptions.md) (interface) — Options for {@link LearningAccountant}.
+- [`LearningDeps`](exports/memoryjs/agent/LearningDeps.md) (interface) — Dependencies injected into a learner.
+- [`LearningLoadedKnowledge`](exports/memoryjs/agent/LearningLoadedKnowledge.md) (interface) — Result of {@link KnowledgeRepository.loadForContext}.
+- [`LearningReflector`](exports/memoryjs/agent/LearningReflector.md) (class) — Writes one learning reflection per round.
+- [`LearningReflectorOptions`](exports/memoryjs/agent/LearningReflectorOptions.md) (interface) — Options of {@link LearningReflector}.
+- [`LearningSolver`](exports/memoryjs/agent/LearningSolver.md) (interface) — Answers one solver call per task; the solver never sees the rubric. Named `LearningSolver` because the evaluation module's `Solver` is a plain function type.
+- [`LearningTrace`](exports/memoryjs/agent/LearningTrace.md) (class) — Persistence and tree access for learning traces (spec RS-22).
+- [`LearningTraceDeps`](exports/memoryjs/agent/LearningTraceDeps.md) (interface) — Write and relation paths used by {@link LearningTrace}.
+- [`LearningTraceOptions`](exports/memoryjs/agent/LearningTraceOptions.md) (interface) — Options for {@link LearningTrace}.
+- [`LearnTaskInput`](exports/memoryjs/agent/LearnTaskInput.md) (interface) — Input of a `kind: 'learn'` task handled by {@link createInProcessLearnHandler}.
+- [`ListDecisionsOptions`](exports/memoryjs/agent/ListDecisionsOptions.md) (interface) — Options for `list()`.
+- [`ListPlansOptions`](exports/memoryjs/agent/ListPlansOptions.md) (interface) — Filter for `listPlans`.
+- [`ListReflectionsOptions`](exports/memoryjs/agent/ListReflectionsOptions.md) (interface) — Filters for `AgentReflectionManager.list`. All fields are optional. An empty object lists every reflection that is not archived.
+- [`listRoleProfiles`](exports/memoryjs/agent/listRoleProfiles.md) (function) — List all built-in role profiles.
+- [`LLMRubricJudge`](exports/memoryjs/agent/LLMRubricJudge.md) (class) — {@link RubricJudge} that asks an LLM for verdicts and falls back per criterion.
+- [`LLMRubricJudgeOptions`](exports/memoryjs/agent/LLMRubricJudgeOptions.md) (interface) — Options for {@link LLMRubricJudge}.
+- [`LLMSummarizationProvider`](exports/memoryjs/agent/LLMSummarizationProvider.md) (class) — Summarization provider that asks an LLM for one summary.
+- [`loadConfigFromEnv`](exports/memoryjs/agent/loadConfigFromEnv.md) (function) — Load configuration from AGENT_MEMORY_* environment variables.
+- [`LoadedKnowledge`](exports/memoryjs/agent/LoadedKnowledge.md) (interface) — Result of {@link KnowledgeRepository.loadForContext}.
+- [`LoadForContextOptions`](exports/memoryjs/agent/LoadForContextOptions.md) (interface) — Options for {@link KnowledgeRepository.loadForContext}.
+- [`loadOptionalYaml`](exports/memoryjs/agent/loadOptionalYaml.md) (function) — Load the optional `yaml` package. Resolves to `undefined` when it is not installed. The specifier is a variable so bundlers do not try to resolve it at build time.
+- [`LOCAL_GRAPH_CONTEXT_DESC`](exports/memoryjs/agent/LOCAL_GRAPH_CONTEXT_DESC.md) (const) — Local-subgraph `{graph_context_desc}` binding (MemoryJS wording).
+- [`LOCAL_GRAPH_SOURCE`](exports/memoryjs/agent/LOCAL_GRAPH_SOURCE.md) (const) — Local-subgraph `{graph_source}` binding.
+- [`localizeForGuidance`](exports/memoryjs/agent/localizeForGuidance.md) (function) — PG-03 locate + extract: exact-id match (plus optional action binding outside paper-compatible mode), then the outgoing `hopLimit` neighborhood; an unmatched action selects the full graph.
+- [`LOCATED_AT_RELATION`](exports/memoryjs/agent/LOCATED_AT_RELATION.md) (const) — Relation from a leaf navigation node to the `source` entity it was read from.
+- [`MAX_KEY_INSIGHTS`](exports/memoryjs/agent/MAX_KEY_INSIGHTS.md) (const) — Maximum number of key insights stored on a reflection.
+- [`MAX_REF_CHARS`](exports/memoryjs/agent/MAX_REF_CHARS.md) (const) — Maximum length of a source ref: the spec's 512-character ceiling, lowered so that the `source:<ref>` entity name stays within the 500-character entity-name limit.
+- [`MemoryContradiction`](exports/memoryjs/agent/MemoryContradiction.md) (interface) — Per-spec extended `MemoryContradiction` shape with a conflict type and severity tag. The lighter `ContradictionDetector.Contradiction` shape (similarity-only) is converted up at the boundary.
+- [`MemoryDistiller`](exports/memoryjs/agent/MemoryDistiller.md) (class) — Turns raw dialogue turns into Cue-Tag-Content graph elements.
+- [`MemoryEngine`](exports/memoryjs/agent/MemoryEngine.md) (class) — Adds conversation turns to memory with a tiered dedup chain and importance scoring.
+- [`MemoryEngineConfig`](exports/memoryjs/agent/MemoryEngineConfig.md) (interface) — Configuration for `MemoryEngine`: dedup thresholds, the dedup scan window, the per-session turn limit and optional semantic dedup.
+- [`MemoryEngineEventName`](exports/memoryjs/agent/MemoryEngineEventName.md) (type) — Names of the events that `MemoryEngine.events` emits.
+- [`MemoryFormatter`](exports/memoryjs/agent/MemoryFormatter.md) (class) — Formats memories for LLM consumption.
+- [`MemoryFormatterConfig`](exports/memoryjs/agent/MemoryFormatterConfig.md) (interface) — Configuration for MemoryFormatter.
+- [`MemoryGraphBridge`](exports/memoryjs/agent/MemoryGraphBridge.md) (class) — Writes Cue-Tag-Content nodes into the MemoryJS episodic, semantic and topic memory, so reconstructed memory persists.
+- [`MemoryReconstructor`](exports/memoryjs/agent/MemoryReconstructor.md) (class) — Answers a query by multi-step traversal of the Cue-Tag-Content graph.
+- [`MemoryToolkit`](exports/memoryjs/agent/MemoryToolkit.md) (class) — The MRAgent traversal toolkit. Stateless over the graph — each call is a pure mapping operator invocation, which keeps memory access interpretable.
+- [`MemoryTurn`](exports/memoryjs/agent/MemoryTurn.md) (interface) — The unit of conversation memory the backend round-trips. Distinct from `AgentEntity`: this is a thinner shape designed to map cleanly to PRD MEM-04 `add()` / `get_weighted()`. Adapters translate to/from `AgentEntity` at the storage boundary.
+- [`MemoryValidationIssue`](exports/memoryjs/agent/MemoryValidationIssue.md) (interface) — Per-issue annotation produced by `validateConsistency` / `validateTemporalOrder`. Named `MemoryValidationIssue` to avoid collision with the existing `ValidationIssue` re-exported under `src/types/`.
+- [`MemoryValidationResult`](exports/memoryjs/agent/MemoryValidationResult.md) (interface) — Composite result returned by the `validate*` methods. Distinct from the existing `ContradictionDetector.Contradiction` shape because it spans multiple issue kinds, not just semantic similarity hits. Named `MemoryValidationResult` to avoid collision with the existing `MemoryValidationResult` re-exported under `src/utils/`.
+- [`MemoryValidator`](exports/memoryjs/agent/MemoryValidator.md) (class) — Checks memories for contradictions, temporal order and reliability.
+- [`MemoryValidatorConfig`](exports/memoryjs/agent/MemoryValidatorConfig.md) (interface) — Configuration for `MemoryValidator`.
+- [`MemoryValidatorContradiction`](exports/memoryjs/agent/MemoryValidatorContradiction.md) (interface) — Per-spec extended `MemoryContradiction` shape with a conflict type and severity tag. The lighter `ContradictionDetector.Contradiction` shape (similarity-only) is converted up at the boundary.
+- [`mergeConfig`](exports/memoryjs/agent/mergeConfig.md) (function) — Merge user config with env config, removing undefined values.
+- [`MergeDeps`](exports/memoryjs/agent/MergeDeps.md) (interface) — Solver and judge used to validate a merged revision (and to drive leaf children in-process).
+- [`MergeOutcome`](exports/memoryjs/agent/MergeOutcome.md) (interface) — Outcome of {@link RecursiveLearner.merge}.
+- [`migrateLegacyProcedures`](exports/memoryjs/agent/migrateLegacyProcedures.md) (function) — Scan every `entityType: 'procedure'` entity and migrate any that still use the legacy JSON-blob encoding to the decomposed graph shape.
+- [`migrateLegacySessionCheckpoints`](exports/memoryjs/agent/migrateLegacySessionCheckpoints.md) (function) — Scan every session entity and migrate any legacy `[CHECKPOINT] {json}` blob observations to the decomposed graph shape (checkpoint entities + `has_checkpoint` / `snapshots` relations), mirroring `migrateLegacyProcedures`.
+- [`migrateLegacyWorkThreads`](exports/memoryjs/agent/migrateLegacyWorkThreads.md) (function) — Scan every `entityType: 'work_thread'` entity and migrate any that still use the legacy single-JSON-observation encoding to the decomposed shape (scalar observation lines + `child_of` / `blocked_by` relations). Mirrors `migrateLegacyProcedures`.
+- [`mintSkillId`](exports/memoryjs/agent/mintSkillId.md) (function) — Mint a skill id `skill-<slug>-<8 hex>`.
+- [`MultiAgentConfig`](exports/memoryjs/agent/MultiAgentConfig.md) (interface) — Configuration for MultiAgentMemoryManager.
+- [`MultiAgentMemoryManager`](exports/memoryjs/agent/MultiAgentMemoryManager.md) (class) — Manages memory for multiple AI agents.
+- [`navigationLeafName`](exports/memoryjs/agent/navigationLeafName.md) (function) — Stable name of the leaf node for a source reference (`nav-0-<hash>`).
+- [`NavigationMap`](exports/memoryjs/agent/NavigationMap.md) (interface) — Result of a corpus mapping.
+- [`NoOpDistillationPolicy`](exports/memoryjs/agent/NoOpDistillationPolicy.md) (class) — Pass-through policy that keeps all memories unchanged. Used as the default when no distillation is configured.
+- [`normalizeKey`](exports/memoryjs/agent/normalizeKey.md) (function) — Normalise cue/tag surface text into a stable lookup id.
+- [`normalizeRelationType`](exports/memoryjs/agent/normalizeRelationType.md) (function) — Normalize a `relationType` for trivial-variant comparison: camelCase → snake, hyphens/spaces → underscores, lowercase. `WorksAt`, `works-at`, `Works At`, `works_at` all normalize to `works_at`.
+- [`normalizeText`](exports/memoryjs/agent/normalizeText.md) (function) — Normalize text for comparison: NFKD with combining marks removed (`café` → `cafe`), periods inside dotted initialisms removed (`U.S.A.` → `usa`), lowercase, other punctuation replaced by spaces, whitespace collapsed and trimmed.
+- [`noteHelped`](exports/memoryjs/agent/noteHelped.md) (function) — Publish a guarded-edit version (or un-archive it) and record that it helped a task.
+- [`NotesBullet`](exports/memoryjs/agent/NotesBullet.md) (interface) — One cheatsheet bullet.
+- [`ObservationDedupFilter`](exports/memoryjs/agent/ObservationDedupFilter.md) (interface) — Optional filter for `findDuplicateObservations`.
+- [`ObservationDedupManager`](exports/memoryjs/agent/ObservationDedupManager.md) (class) — Finds observations that repeat across different entities.
+- [`ObservationDedupManagerConfig`](exports/memoryjs/agent/ObservationDedupManagerConfig.md) (interface) — Optional manager-level configuration (e.g. Jaccard threshold).
+- [`ObservationDedupReportStage`](exports/memoryjs/agent/ObservationDedupReportStage.md) (class) — Diagnostic `PipelineStage` that reports cross-entity duplicate observations without mutating anything. Emits one `[info]`-prefixed entry per duplicate group on `StageResult.errors`, mirroring `ReflectionStage`'s diagnostic convention (the `[info]` prefix marks the entry as non-fatal — aggregators that gate on `errors.length` should filter it out). `transformed` is always 0.
+- [`ObservationDedupReportStageConfig`](exports/memoryjs/agent/ObservationDedupReportStageConfig.md) (interface) — Configuration for `ObservationDedupReportStage`.
+- [`ObservationScore`](exports/memoryjs/agent/ObservationScore.md) (interface) — Scored observation with metadata from the pipeline.
+- [`ObserverPipeline`](exports/memoryjs/agent/ObserverPipeline.md) (class) — Event-driven observation processing pipeline.
+- [`ObserverPipelineOptions`](exports/memoryjs/agent/ObserverPipelineOptions.md) (interface) — Configuration options for the ObserverPipeline.
+- [`ObserverPipelineStats`](exports/memoryjs/agent/ObserverPipelineStats.md) (interface) — Processing statistics for the pipeline.
+- [`OCCURRED_IN_RELATION`](exports/memoryjs/agent/OCCURRED_IN_RELATION.md) (const) — `<event> —occurred_in→ <context/location entity>`.
+- [`Outcome`](exports/memoryjs/agent/Outcome.md) (type) — Result of a trajectory. `unknown` marks a trajectory with no recorded result.
+- [`ParsedSkillDocument`](exports/memoryjs/agent/ParsedSkillDocument.md) (interface) — Fields a SKILL.md file carries. Identifiers, stats and timestamps stay on the entity.
+- [`parseEditSet`](exports/memoryjs/agent/parseEditSet.md) (function) — Strict refiner-output parser (feature plan 9.4). Input must be a single raw JSON object — no fences, no surrounding prose.
+- [`parseSkillMarkdown`](exports/memoryjs/agent/parseSkillMarkdown.md) (function) — Parse SKILL.md text. Returns `{ ok: false, line, reason }` for the first construct the active grammar cannot accept; never throws on bad input.
+- [`ParseSkillOptions`](exports/memoryjs/agent/ParseSkillOptions.md) (interface) — Options for {@link parseSkillMarkdown}.
+- [`parseSnapshot`](exports/memoryjs/agent/parseSnapshot.md) (function) — Parse an imported snapshot. Absent `condition` / `guidance` / `pitfalls` fields normalize to `null` (PG-02 / A11) and are reported as `missing-attribute` warnings on the `ok` branch so callers can surface them without failing the import.
+- [`PARTICIPANT_IN_RELATION`](exports/memoryjs/agent/PARTICIPANT_IN_RELATION.md) (const) — `<participant> —participant_in→ <event>`.
+- [`Partitioner`](exports/memoryjs/agent/Partitioner.md) (type) — Splits sources into shards. Every input source must appear in exactly one shard and no shard may be empty; the mapper rejects anything else.
+- [`passesEntropyFilter`](exports/memoryjs/agent/passesEntropyFilter.md) (function) — Returns true if the content has sufficient information entropy to be worth storing.
+- [`PatternDetector`](exports/memoryjs/agent/PatternDetector.md) (class) — Detects recurring patterns in text observations.
+- [`Permission`](exports/memoryjs/agent/Permission.md) (type) — Operations that can be permission-checked.
+- [`PermissionMatrix`](exports/memoryjs/agent/PermissionMatrix.md) (type) — Mapping from role to permissions. Keys are roles; values are sets.
+- [`PermissionMatrixRow`](exports/memoryjs/agent/PermissionMatrixRow.md) (type) — Permission set granted to a role per resource type.
+- [`permissionsForRole`](exports/memoryjs/agent/permissionsForRole.md) (function) — Look up granted permissions for a role, applying any per-resource overrides. Returns the empty set when the role is unknown — fail-safe default for free-form caller-defined roles that have no matrix entry.
+- [`PG_LIMITS`](exports/memoryjs/agent/PG_LIMITS.md) (const) — *Unverified: no doc comment*
+- [`pgCanonicalJson`](exports/memoryjs/agent/pgCanonicalJson.md) (function) — Recursively sort object keys and stringify with no whitespace. Arrays keep their given order. `JSON.stringify` Unicode escapes are stable.
+- [`PGCommitInput`](exports/memoryjs/agent/PGCommitInput.md) (interface) — Input to commit a retained revision: the expected head version, the revision, its validation report, and the round record.
+- [`PGCommitResult`](exports/memoryjs/agent/PGCommitResult.md) (type) — Result of a head change. `conflict` means the head version did not match the expected version.
+- [`PGCompletionProvider`](exports/memoryjs/agent/PGCompletionProvider.md) (interface) — Text-completion provider for Procedural Graph guidance and refinement.
+- [`PGEdgeSchema`](exports/memoryjs/agent/PGEdgeSchema.md) (const) — *Unverified: no doc comment*
+- [`PGEditSetSchema`](exports/memoryjs/agent/PGEditSetSchema.md) (const) — *Unverified: no doc comment*
+- [`PGEvolutionDependencies`](exports/memoryjs/agent/PGEvolutionDependencies.md) (interface) — Caller-supplied callbacks for one evolution run.
+- [`PGEvolutionOptions`](exports/memoryjs/agent/PGEvolutionOptions.md) (interface) — Settings for one {@link ProceduralGraphEvolution.run} call: the graph, the task sets, the round and token limits, and the cycle policy.
+- [`PGEvolutionResult`](exports/memoryjs/agent/PGEvolutionResult.md) (interface) — Outcome of an evolution run: the run id and manifest, the retained revision, the per-round records, and the stop reason.
+- [`PGEvolutionStopReason`](exports/memoryjs/agent/PGEvolutionStopReason.md) (type) — Why {@link ProceduralGraphEvolution.run} returned.
+- [`PGGraphStats`](exports/memoryjs/agent/PGGraphStats.md) (interface) — Result of {@link ProceduralGraphManager.stats}.
+- [`PGNodeSchema`](exports/memoryjs/agent/PGNodeSchema.md) (const) — *Unverified: no doc comment*
+- [`PGPolicy`](exports/memoryjs/agent/PGPolicy.md) (interface) — Access and audit hooks for {@link ProceduralGraphManager}.
+- [`PGRefinerInput`](exports/memoryjs/agent/PGRefinerInput.md) (interface) — Bindings for the paper refiner prompt (feature plan 8.5).
+- [`pgRenderTemplate`](exports/memoryjs/agent/pgRenderTemplate.md) (function) — Replace `{identifier}` tokens whose names appear in `bindings`. Literal JSON braces in the refiner output-format block are left intact because they do not match `/\{([a-z_]+)\}/g`.
+- [`PGSerializerStyle`](exports/memoryjs/agent/PGSerializerStyle.md) (type) — Text format for serialized graphs: the paper format or the MemoryJS format.
+- [`PGSessionOptions`](exports/memoryjs/agent/PGSessionOptions.md) (interface) — Session options (feature plan 4.8).
+- [`pgSha256Hex`](exports/memoryjs/agent/pgSha256Hex.md) (function) — Computes the SHA-256 hash of a UTF-8 string.
+- [`PGSnapshotSchema`](exports/memoryjs/agent/PGSnapshotSchema.md) (const) — *Unverified: no doc comment*
+- [`pgStorageKey`](exports/memoryjs/agent/pgStorageKey.md) (function) — Bounded storage key: `pg:<kind>:<sha256(canonicalJson(tuple))>`. Always well under 100 characters (A5).
+- [`PGTokenizer`](exports/memoryjs/agent/PGTokenizer.md) (interface) — Tokenizer that converts text to token ids and back.
+- [`PGValidatorOptions`](exports/memoryjs/agent/PGValidatorOptions.md) (interface) — Options for snapshot validation: the tool catalog and whether to enforce it, paper-compatible mode, static mode, and the baseline node ids.
+- [`PipelineStage`](exports/memoryjs/agent/PipelineStage.md) (interface) — Interface for pluggable pipeline stages.
+- [`PlanManager`](exports/memoryjs/agent/PlanManager.md) (class) — Manages plan / goal-stack records.
+- [`PlanManagerConfig`](exports/memoryjs/agent/PlanManagerConfig.md) (interface) — Configuration for `PlanManager`.
+- [`PlannedWrite`](exports/memoryjs/agent/PlannedWrite.md) (type) — Pre-write plan entry; `origin` is the revision op index responsible for it.
+- [`planValidation`](exports/memoryjs/agent/planValidation.md) (function) — Apply a revision to a scratch copy and select the tasks to validate, with the knowledge each one is solved with. Storage is read (to seed the scratch copy) but never written.
+- [`planWrites`](exports/memoryjs/agent/planWrites.md) (function) — Diff the working state against live entities into a write plan. Records compared canonically, so unchanged entities are not rewritten.
+- [`PracticeTaskGenerator`](exports/memoryjs/agent/PracticeTaskGenerator.md) (class) — Generates practice tasks and persists them.
+- [`PracticeTaskGeneratorDeps`](exports/memoryjs/agent/PracticeTaskGeneratorDeps.md) (interface) — Dependencies of {@link PracticeTaskGenerator}.
+- [`PredicateEvaluator`](exports/memoryjs/agent/PredicateEvaluator.md) (type) — Evaluates the predicate of a `conditional` trigger during `tick()`.
+- [`prepareCandidate`](exports/memoryjs/agent/prepareCandidate.md) (function) — Builds and validates the next candidate revision from a retained graph and an edit set.
+- [`PrioritizeOptions`](exports/memoryjs/agent/PrioritizeOptions.md) (interface) — Options for {@link ContextWindowManager.prioritize}.
+- [`ProceduralGraph`](exports/memoryjs/agent/ProceduralGraph.md) (class) — Immutable, indexed view of one Procedural Graph snapshot.
+- [`ProceduralGraphEvolution`](exports/memoryjs/agent/ProceduralGraphEvolution.md) (class) — Runs offline self-evolution of a Procedural Graph.
+- [`ProceduralGraphManager`](exports/memoryjs/agent/ProceduralGraphManager.md) (class) — Public entry point to create, read, guide, evolve and import Procedural Graphs.
+- [`ProceduralGraphManagerConfig`](exports/memoryjs/agent/ProceduralGraphManagerConfig.md) (interface) — Options for {@link ProceduralGraphManager}.
+- [`ProceduralGraphSession`](exports/memoryjs/agent/ProceduralGraphSession.md) (class) — Guidance session pinned to one frozen graph revision.
+- [`PROCEDURE_ENTITY_TYPE`](exports/memoryjs/agent/PROCEDURE_ENTITY_TYPE.md) (const) — *Unverified: no doc comment*
+- [`PROCEDURE_NAME_ENTITY_TYPE`](exports/memoryjs/agent/PROCEDURE_NAME_ENTITY_TYPE.md) (const) — Entity type of the companion entity that holds a procedure's name.
+- [`ProcedureInvoker`](exports/memoryjs/agent/ProcedureInvoker.md) (type) — Callback fired when a prospective intention with `action.kind === 'invoke'` activates. Dependency-injected per D1 so the manager doesn't import `ProcedureManager` directly.
+- [`ProcedureManager`](exports/memoryjs/agent/ProcedureManager.md) (class) — Adds, loads, matches and refines stored procedures.
+- [`ProcedureManagerConfig`](exports/memoryjs/agent/ProcedureManagerConfig.md) (interface) — Options for {@link ProcedureManager}.
+- [`ProcedureStore`](exports/memoryjs/agent/ProcedureStore.md) (class) — Saves and loads procedures as graph entities and relations.
+- [`procedureToGraphInput`](exports/memoryjs/agent/procedureToGraphInput.md) (function) — Convert a stored procedure into graph nodes/edges plus conversion notes.
+- [`ProfileConfig`](exports/memoryjs/agent/ProfileConfig.md) (interface) — Configuration for a context profile.
+- [`ProfileManager`](exports/memoryjs/agent/ProfileManager.md) (class) — Reads and updates user profiles that are stored as `profile` entities.
+- [`ProfileManagerConfig`](exports/memoryjs/agent/ProfileManagerConfig.md) (interface) — Configuration for `ProfileManager`: thresholds that classify facts as static or dynamic, the dynamic fact limit and automatic extraction.
+- [`ProfileOptions`](exports/memoryjs/agent/ProfileOptions.md) (interface) — Scope of a profile. The project id and the agent id select the profile entity.
+- [`ProfileResponse`](exports/memoryjs/agent/ProfileResponse.md) (interface) — Profile facts in a static list and a dynamic list, with the name of the backing entity.
+- [`ProjectContextManager`](exports/memoryjs/agent/ProjectContextManager.md) (class) — Stores one structured project-context record for each project id.
+- [`ProjectContextManagerConfig`](exports/memoryjs/agent/ProjectContextManagerConfig.md) (interface) — Configuration for `ProjectContextManager`.
+- [`ProjectContextUpsertInput`](exports/memoryjs/agent/ProjectContextUpsertInput.md) (interface) — Input shape for `upsert`.
+- [`PromotionCriteria`](exports/memoryjs/agent/PromotionCriteria.md) (interface) — Criteria for identifying promotion candidates.
+- [`PromotionMarkOptions`](exports/memoryjs/agent/PromotionMarkOptions.md) (interface) — Options for marking memory for promotion.
+- [`PromotionResult`](exports/memoryjs/agent/PromotionResult.md) (interface) — Result of a promotion operation.
+- [`proposeEdits`](exports/memoryjs/agent/proposeEdits.md) (function) — Asks the refiner model for an edit set and parses the response.
+- [`ProspectiveMemoryConfig`](exports/memoryjs/agent/ProspectiveMemoryConfig.md) (interface) — Configuration for `ProspectiveMemoryManager`.
+- [`ProspectiveMemoryManager`](exports/memoryjs/agent/ProspectiveMemoryManager.md) (class) — Manages prospective memories with time / event / conditional triggers.
+- [`ProspectivePromotionStage`](exports/memoryjs/agent/ProspectivePromotionStage.md) (class) — Pipeline stage that promotes fired prospective intentions to episodic memory. Closes the prospective-memory lifecycle: a fired intention whose action delivered content (`'inject-context'`) becomes a permanent episodic record tagged `'prospective-fulfilled'`.
+- [`PublishOptions`](exports/memoryjs/agent/PublishOptions.md) (interface) — Options for {@link SkillPublisher.publish}.
+- [`PublishResult`](exports/memoryjs/agent/PublishResult.md) (interface) — Result of {@link SkillPublisher.publish}.
+- [`PushSubGoalOptions`](exports/memoryjs/agent/PushSubGoalOptions.md) (interface) — Options for `pushSubGoal`.
+- [`QueryRewriter`](exports/memoryjs/agent/QueryRewriter.md) (class) — Expands a query with frequent tokens from result snippets. The rewriter needs no LLM.
+- [`RangeOptions`](exports/memoryjs/agent/RangeOptions.md) (interface) — Options for {@link InteractionLog.range }.
+- [`RbacMiddleware`](exports/memoryjs/agent/RbacMiddleware.md) (class) — RBAC policy that grants or denies an action from the role assignments of the agent and the permission matrix.
+- [`RbacMiddlewareOptions`](exports/memoryjs/agent/RbacMiddlewareOptions.md) (interface) — Options for {@link RbacMiddleware}.
+- [`RbacPolicy`](exports/memoryjs/agent/RbacPolicy.md) (interface) — RBAC policy contract. `RbacMiddleware` implements this; consumers can also drop in their own policy if the default matrix is insufficient.
+- [`readConfinedSkillFile`](exports/memoryjs/agent/readConfinedSkillFile.md) (function) — Read `<root>/<id>/SKILL.md` only when it is a regular file (not a symlink) whose real path lies inside the real path of `root`.
+- [`ReconstructiveBacking`](exports/memoryjs/agent/ReconstructiveBacking.md) (interface) — The live-store dependencies the bridge writes through. Satisfied by the `ManagerContext` managers (`entityManager`, `relationManager`, `semanticSearch`) or by test doubles.
+- [`ReconstructiveMemory`](exports/memoryjs/agent/ReconstructiveMemory.md) (class) — Public entry point for Cue-Tag-Content memory.
+- [`ReconstructiveMemoryConfig`](exports/memoryjs/agent/ReconstructiveMemoryConfig.md) (interface) — Configuration for {@link ReconstructiveMemory}.
+- [`RecordCoverageInput`](exports/memoryjs/agent/RecordCoverageInput.md) (interface) — Input of {@link BoundaryRecorder.record}.
+- [`RecordOutcomeInput`](exports/memoryjs/agent/RecordOutcomeInput.md) (interface) — Input shape for `recordOutcome`. Subset of `ToolCallOutcome` — timestamp is manager-managed.
+- [`recoverPublishedTree`](exports/memoryjs/agent/recoverPublishedTree.md) (function) — Recover from an interrupted publish and sweep its leftovers.
+- [`RecursiveLearner`](exports/memoryjs/agent/RecursiveLearner.md) (class) — Resumable recursive learner. Each public call loads the run from its trace, advances it, and saves it under a per-trace lock, so calls for one run never interleave in this process. Across processes, the `stateRev` compare-and-swap rejects a stale driver.
+- [`RecursiveLearnerOptions`](exports/memoryjs/agent/RecursiveLearnerOptions.md) (interface) — Dependencies and settings of a {@link RecursiveLearner}.
+- [`RecursivePhase`](exports/memoryjs/agent/RecursivePhase.md) (type) — Phases of the recursive state machine. `merge` is persisted while a merge runs.
+- [`RecursiveStartOptions`](exports/memoryjs/agent/RecursiveStartOptions.md) (type) — Input of {@link RecursiveLearner.start} and {@link RecursiveLearner.learn}.
+- [`RecursiveState`](exports/memoryjs/agent/RecursiveState.md) (interface) — Persisted run record of a recursive learner.
+- [`RedundancyGroup`](exports/memoryjs/agent/RedundancyGroup.md) (interface) — Group of entities that `findRedundancies` treats as duplicates of each other.
+- [`REFINER_PROMPT_TEMPLATE`](exports/memoryjs/agent/REFINER_PROMPT_TEMPLATE.md) (const) — Paper refiner prompt (self-evolution).
+- [`ReflectChild`](exports/memoryjs/agent/ReflectChild.md) (interface) — One child's outcome, as the reflector reads it.
+- [`ReflectDecision`](exports/memoryjs/agent/ReflectDecision.md) (interface) — Outcome of {@link RecursiveLearner.reflect}.
+- [`ReflectInput`](exports/memoryjs/agent/ReflectInput.md) (interface) — Input of {@link LearningReflector.reflect}.
+- [`ReflectionEntityOptions`](exports/memoryjs/agent/ReflectionEntityOptions.md) (interface) — Entity-level options that `create` applies to the reflection entity it writes.
+- [`ReflectionInput`](exports/memoryjs/agent/ReflectionInput.md) (interface) — Input for `AgentReflectionManager.create`. The manager validates the evidence, summary and confidence before it writes the reflection.
+- [`ReflectionMemoryManager`](exports/memoryjs/agent/ReflectionMemoryManager.md) (class) — Writes, reads, lists and archives reflection entities.
+- [`ReflectionMemoryManagerConfig`](exports/memoryjs/agent/ReflectionMemoryManagerConfig.md) (interface) — Configuration for `AgentReflectionManager`.
+- [`ReflectionStage`](exports/memoryjs/agent/ReflectionStage.md) (class) — Pipeline stage that produces `ReflectionEntity` records from candidate episodic memories. Mirrors `ProspectivePromotionStage`'s self-sufficient pattern (scans storage directly; ignores the `entities` argument).
+- [`ReflectionStageConfig`](exports/memoryjs/agent/ReflectionStageConfig.md) (interface) — Configuration for `ReflectionStage`.
+- [`ReflectResult`](exports/memoryjs/agent/ReflectResult.md) (interface) — Result of {@link LearningReflector.reflect}.
+- [`ReinforcementOptions`](exports/memoryjs/agent/ReinforcementOptions.md) (interface) — Options for reinforcing a memory.
+- [`RejectDecisionResult`](exports/memoryjs/agent/RejectDecisionResult.md) (type) — Discriminated return from `reject()`.
+- [`RelationAnalyzeOptions`](exports/memoryjs/agent/RelationAnalyzeOptions.md) (interface) — Options for `analyze()`.
+- [`RelationConsolidateOptions`](exports/memoryjs/agent/RelationConsolidateOptions.md) (interface) — Options for `consolidate()`.
+- [`RelationConsolidationReport`](exports/memoryjs/agent/RelationConsolidationReport.md) (interface) — Dry-run report across all three tiers.
+- [`RelationConsolidationResult`](exports/memoryjs/agent/RelationConsolidationResult.md) (interface) — `consolidate()` result — the report plus what was actually applied.
+- [`RelationConsolidationStage`](exports/memoryjs/agent/RelationConsolidationStage.md) (class) — `PipelineStage` wrapper for `RelationConsolidator`. Report-only by default: emits one `[info]`-prefixed entry per finding on `StageResult.errors` (the `[info]` prefix marks entries as non-fatal — aggregators that gate on `errors.length` should filter it out) and leaves the graph untouched. With `apply: true`, tier 1+2 merges are applied and `transformed` reports the number of merged relations created. Tier 3 stays report-only in both modes.
+- [`RelationConsolidationStageConfig`](exports/memoryjs/agent/RelationConsolidationStageConfig.md) (interface) — Configuration for `RelationConsolidationStage`.
+- [`RelationConsolidator`](exports/memoryjs/agent/RelationConsolidator.md) (class) — Three-tier relation janitor. See module doc for tier semantics.
+- [`RelationConsolidatorEntityOps`](exports/memoryjs/agent/RelationConsolidatorEntityOps.md) (interface) — Structural subset of `EntityManager` used to enumerate the graph for tier 1/2 scans. Optional — without it, only tier 3 (which derives its scope from the caller-supplied `newRelations`) can run.
+- [`RelationConsolidatorOptions`](exports/memoryjs/agent/RelationConsolidatorOptions.md) (interface) — Constructor options for `RelationConsolidator`.
+- [`RelationConsolidatorRelationOps`](exports/memoryjs/agent/RelationConsolidatorRelationOps.md) (interface) — Structural subset of `RelationManager` consumed by the consolidator. Any object with these three methods works (real manager or test fake).
+- [`RelationConsolidatorThresholds`](exports/memoryjs/agent/RelationConsolidatorThresholds.md) (interface) — Threshold knobs for `RelationConsolidator`.
+- [`RelationEmbeddingProvider`](exports/memoryjs/agent/RelationEmbeddingProvider.md) (interface) — Structural subset of `EmbeddingService` (mirrors how `SemanticSearch` consumes it). A full `EmbeddingService` is assignable; so is any object exposing `embed` (and optionally `embedBatch`).
+- [`relationKey`](exports/memoryjs/agent/relationKey.md) (function) — Stable identity key for a relation: `"<from>|<relationType>|<to>"`.
+- [`RelationVerdict`](exports/memoryjs/agent/RelationVerdict.md) (interface) — Structured verdict for one validated relation (tier 3).
+- [`RelevanceOptions`](exports/memoryjs/agent/RelevanceOptions.md) (interface) — Options for `getRelevantForSession`: evidence names to match, a confidence floor and a result limit.
+- [`removeBestEffort`](exports/memoryjs/agent/removeBestEffort.md) (function) — `fs.rm -rf` that ignores failures (EBUSY on Windows, already gone, ...).
+- [`renderInstructionItems`](exports/memoryjs/agent/renderInstructionItems.md) (function) — Markdown rendering of instruction items: one `### heading` block per item.
+- [`renderSkillSection`](exports/memoryjs/agent/renderSkillSection.md) (function) — Render one skill as a `###` heading and a fenced Markdown block.
+- [`ResolutionResult`](exports/memoryjs/agent/ResolutionResult.md) (interface) — Result of conflict resolution.
+- [`resolveRoleProfile`](exports/memoryjs/agent/resolveRoleProfile.md) (function) — Resolve a role profile from an AgentType.
+- [`ResourcePermissionOverrides`](exports/memoryjs/agent/ResourcePermissionOverrides.md) (type) — Per-resource-type override layered on top of the base matrix.
+- [`ResourceType`](exports/memoryjs/agent/ResourceType.md) (type) — Resource types that can be permission-checked.
+- [`retire`](exports/memoryjs/agent/retire.md) (function) — Archive a guarded-edit version and record that it was retired after a task.
+- [`RetrievalContext`](exports/memoryjs/agent/RetrievalContext.md) (interface) — Caller-supplied context for a retrieval decision.
+- [`RetrievalDecision`](exports/memoryjs/agent/RetrievalDecision.md) (interface) — Output of `shouldRetrieve`.
+- [`RetrievalRound`](exports/memoryjs/agent/RetrievalRound.md) (interface) — Per-round trace for debugging / introspection.
+- [`RetrieveContextOptions`](exports/memoryjs/agent/RetrieveContextOptions.md) (interface) — Options for `retrieveForContext`. The fields select the memory tiers to read, filter by session, task or keywords, and limit the token budget.
+- [`RevisionMerger`](exports/memoryjs/agent/RevisionMerger.md) (class) — Merges child knowledge revisions (spec RS-20).
+- [`RevisionMergerDeps`](exports/memoryjs/agent/RevisionMergerDeps.md) (interface) — Dependencies of {@link RevisionMerger }.
+- [`RevisionMergeResult`](exports/memoryjs/agent/RevisionMergeResult.md) (interface) — Result of {@link RevisionMerger.merge }.
+- [`RevisionValidator`](exports/memoryjs/agent/RevisionValidator.md) (class) — Validates revisions against a scratch copy of `K` (spec RS-17).
+- [`RewriteResult`](exports/memoryjs/agent/RewriteResult.md) (interface) — Result of a query rewrite.
+- [`Role`](exports/memoryjs/agent/Role.md) (type) — Built-in roles. Free-form strings are also accepted by `RoleAssignmentStore` so callers can define domain-specific roles.
+- [`RoleAssignment`](exports/memoryjs/agent/RoleAssignment.md) (interface) — Single role grant for one agent. Optional `resourceType` narrows the grant to only that type (omit to apply to all resource types). Optional `scope` narrows by entity name or namespace prefix.
+- [`RoleAssignmentStore`](exports/memoryjs/agent/RoleAssignmentStore.md) (class) — Registry of agent role assignments.
+- [`RoleAssignmentStoreOptions`](exports/memoryjs/agent/RoleAssignmentStoreOptions.md) (interface) — Options for {@link RoleAssignmentStore}.
+- [`RollbackResult`](exports/memoryjs/agent/RollbackResult.md) (type) — Result of {@link KnowledgeRepository.rollbackTo}.
+- [`RubricAudit`](exports/memoryjs/agent/RubricAudit.md) (class) — Class wrapper over {@link auditRubrics} with default options, for symmetry with the other manager classes.
+- [`RubricAuditOptions`](exports/memoryjs/agent/RubricAuditOptions.md) (interface) — Options for {@link auditRubrics}.
+- [`RubricIssue`](exports/memoryjs/agent/RubricIssue.md) (interface) — One rubric defect for human review.
+- [`RubricIssueKind`](exports/memoryjs/agent/RubricIssueKind.md) (type) — Kind of rubric defect reported by {@link auditRubrics}.
+- [`RubricJudge`](exports/memoryjs/agent/RubricJudge.md) (interface) — Judge of one answer against a task's rubric.
+- [`Rule`](exports/memoryjs/agent/Rule.md) (interface) — Condition-action rule that `extractFromContrastivePairs` derives from successful and failed trajectories.
+- [`RuleEvaluator`](exports/memoryjs/agent/RuleEvaluator.md) (class) — Evaluates rule conditions against entities.
+- [`runAll`](exports/memoryjs/agent/runAll.md) (function) — Run `fn` over `items` with at most `concurrency` calls in flight.
+- [`RunAllOptions`](exports/memoryjs/agent/RunAllOptions.md) (interface) — Options for `runAll` and `runAllWithStats`.
+- [`runAllWithStats`](exports/memoryjs/agent/runAllWithStats.md) (function) — Same as `runAll`, also returning the run's counters.
+- [`RunResult`](exports/memoryjs/agent/RunResult.md) (type) — Per-item outcome of `runAll`.
+- [`safeApplyOp`](exports/memoryjs/agent/safeApplyOp.md) (function) — {@link applyOp} that never throws: an exception from a malformed op becomes its rejection reason, so `applyRevision` keeps its never-throws contract.
+- [`SalienceEngine`](exports/memoryjs/agent/SalienceEngine.md) (class) — Calculates multi-factor salience scores for memories.
+- [`ScheduleOptions`](exports/memoryjs/agent/ScheduleOptions.md) (interface) — Options shared across all `schedule*` methods.
+- [`ScoreOptions`](exports/memoryjs/agent/ScoreOptions.md) (interface) — Optional text that `score` compares with the new content to measure token overlap.
+- [`SearchFunction`](exports/memoryjs/agent/SearchFunction.md) (type) — Search function type for flexibility in search implementation.
+- [`SearchHit`](exports/memoryjs/agent/SearchHit.md) (interface) — One ranked search result.
+- [`SearchOptions`](exports/memoryjs/agent/SearchOptions.md) (interface) — Options for {@link InteractionLog.search }.
+- [`SelectOptions`](exports/memoryjs/agent/SelectOptions.md) (interface) — Options for {@link InteractionLog.select }.
+- [`SelectResult`](exports/memoryjs/agent/SelectResult.md) (interface) — Excerpt returned by {@link InteractionLog.select }.
+- [`SemanticDuplicateGroup`](exports/memoryjs/agent/SemanticDuplicateGroup.md) (interface) — A same-pair cluster of semantically equivalent relations (tier 2).
+- [`SemanticSimilarityProvider`](exports/memoryjs/agent/SemanticSimilarityProvider.md) (interface) — Structural view of `SemanticSearch` used for the optional blended search. Only `calculateSimilarity` is needed.
+- [`serializeFullGraph`](exports/memoryjs/agent/serializeFullGraph.md) (function) — Writes all nodes and edges of a graph as prompt text, in a stable sorted order.
+- [`serializeGraphJson`](exports/memoryjs/agent/serializeGraphJson.md) (function) — Writes the nodes and edges of a graph as canonical JSON with sorted keys.
+- [`serializeLocalContext`](exports/memoryjs/agent/serializeLocalContext.md) (function) — Writes the active node and its nearby transitions as prompt text.
+- [`serializeRejections`](exports/memoryjs/agent/serializeRejections.md) (function) — Serialize rejection memory for `{rejected_block}` (feature plan 9.8).
+- [`serializeSkillMarkdown`](exports/memoryjs/agent/serializeSkillMarkdown.md) (function) — Serialize a skill to SKILL.md text using the subset grammar. Empty optional lists and absent lineage are omitted. `extra` is not written.
+- [`SESSION_CHECKPOINT_ENTITY_TYPE`](exports/memoryjs/agent/SESSION_CHECKPOINT_ENTITY_TYPE.md) (const) — Entity type for decomposed checkpoint entities.
+- [`SessionCheckpointData`](exports/memoryjs/agent/SessionCheckpointData.md) (interface) — Data captured in a session checkpoint.
+- [`SessionCheckpointManager`](exports/memoryjs/agent/SessionCheckpointManager.md) (class) — Manages session checkpoints for crash recovery and sleep/wake.
+- [`SessionConfig`](exports/memoryjs/agent/SessionConfig.md) (interface) — Configuration for SessionManager.
+- [`SessionHistoryOptions`](exports/memoryjs/agent/SessionHistoryOptions.md) (interface) — Options for querying session history.
+- [`SessionManager`](exports/memoryjs/agent/SessionManager.md) (class) — Manages session lifecycle for conversations and tasks.
+- [`SessionMemoryFilter`](exports/memoryjs/agent/SessionMemoryFilter.md) (interface) — Filter options for session memory queries.
+- [`SessionQueryBuilder`](exports/memoryjs/agent/SessionQueryBuilder.md) (class) — Builds session-scoped queries with fluent API.
+- [`SessionSearchOptions`](exports/memoryjs/agent/SessionSearchOptions.md) (interface) — Session search options for filtering results.
+- [`shortId`](exports/memoryjs/agent/shortId.md) (function) — Eight hex characters drawn from a random UUID.
+- [`SKILL_FRONT_MATTER_KEYS`](exports/memoryjs/agent/SKILL_FRONT_MATTER_KEYS.md) (const) — Keys the subset grammar accepts in front matter, in write order.
+- [`SKILL_KIND_VALUES`](exports/memoryjs/agent/SKILL_KIND_VALUES.md) (const) — Accepted `SkillRecord.kind` values.
+- [`SKILL_MARKER_FILE`](exports/memoryjs/agent/SKILL_MARKER_FILE.md) (const) — Name of the change marker written at the root of a published tree.
+- [`skillContentHash`](exports/memoryjs/agent/skillContentHash.md) (function) — Stable SHA-256 of a skill's serialized file text. Used as the publish and import baseline.
+- [`SkillContextOptions`](exports/memoryjs/agent/SkillContextOptions.md) (interface) — Options for {@link SkillManager.loadForContext}.
+- [`skillDedupHash`](exports/memoryjs/agent/skillDedupHash.md) (function) — Dedup hash of a skill: SHA-256 of `name + '\0' + body`. The separator keeps `('ab', 'c')` and `('a', 'bc')` apart.
+- [`SkillListOptions`](exports/memoryjs/agent/SkillListOptions.md) (interface) — Filters for {@link SkillManager.list}.
+- [`SkillManager`](exports/memoryjs/agent/SkillManager.md) (class) — Skill registry facade over graph storage.
+- [`SkillManagerLike`](exports/memoryjs/agent/SkillManagerLike.md) (interface) — Structural view of the RS-2 `SkillManager` API (only `match` is called; the rest is declared for an explicit contract).
+- [`SkillMatch`](exports/memoryjs/agent/SkillMatch.md) (interface) — Result of {@link SkillManager.match}.
+- [`SkillMatchLike`](exports/memoryjs/agent/SkillMatchLike.md) (interface) — A skill retrieved for a task, as returned by `SkillManager.match`.
+- [`SkillMatchOptions`](exports/memoryjs/agent/SkillMatchOptions.md) (interface) — Options for {@link SkillManager.match}.
+- [`skillNameFor`](exports/memoryjs/agent/skillNameFor.md) (function) — Skill name for a corpus label (at most 80 characters).
+- [`skillObservations`](exports/memoryjs/agent/skillObservations.md) (function) — Searchable observations for a skill entity (name, kind, scope, description).
+- [`SkillOutcome`](exports/memoryjs/agent/SkillOutcome.md) (type) — Outcome kinds recorded by {@link SkillManager.recordOutcome}.
+- [`SkillOutcomeResult`](exports/memoryjs/agent/SkillOutcomeResult.md) (type) — Result of {@link SkillManager.recordOutcome}.
+- [`SkillParseFailure`](exports/memoryjs/agent/SkillParseFailure.md) (interface) — Failed parse: the first construct the parser cannot accept.
+- [`SkillParseResult`](exports/memoryjs/agent/SkillParseResult.md) (type) — Result of {@link parseSkillMarkdown}.
+- [`SkillPatch`](exports/memoryjs/agent/SkillPatch.md) (type) — Mutable fields accepted by {@link SkillManager.update}.
+- [`SkillPublisher`](exports/memoryjs/agent/SkillPublisher.md) (class) — Publishes and imports the SKILL.md tree for a storage. Directories are confined to the publisher's root: `..`, absolute paths outside the root, the root itself, symlink escapes and `/proc`, `/sys`, `/dev` are refused with a `ValidationError` (`errors[0]` is `dir:<reason>`) before anything is created.
+- [`SkillPublishMarker`](exports/memoryjs/agent/SkillPublishMarker.md) (interface) — Contents of {@link SKILL_MARKER_FILE}.
+- [`SkillRetireResult`](exports/memoryjs/agent/SkillRetireResult.md) (type) — Result of {@link SkillManager.retire}.
+- [`SkillSimilarityProvider`](exports/memoryjs/agent/SkillSimilarityProvider.md) (interface) — Minimal similarity surface used for the semantic half of `match`. `SemanticSearch.calculateSimilarity` satisfies it.
+- [`SkillUpdateResult`](exports/memoryjs/agent/SkillUpdateResult.md) (type) — Result of {@link SkillManager.update}.
+- [`slugify`](exports/memoryjs/agent/slugify.md) (function) — Lower-case ASCII slug (at most 40 characters, never empty).
+- [`SNAPSHOTS_RELATION`](exports/memoryjs/agent/SNAPSHOTS_RELATION.md) (const) — Relation type: checkpoint —snapshots→ working-memory entity.
+- [`Solver`](exports/memoryjs/agent/Solver.md) (type) — Solver: produces an answer for one task.
+- [`sourceEntityName`](exports/memoryjs/agent/sourceEntityName.md) (function) — Name of the `source` entity a leaf points at.
+- [`SpilloverResult`](exports/memoryjs/agent/SpilloverResult.md) (interface) — Spillover tracking result.
+- [`split`](exports/memoryjs/agent/split.md) (function) — Partition tasks with a named strategy.
+- [`SplitContext`](exports/memoryjs/agent/SplitContext.md) (interface) — Optional evidence a split strategy may consult.
+- [`SplitFn`](exports/memoryjs/agent/SplitFn.md) (type) — Split function used for each round (the 5A strategies by default).
+- [`SQLiteBackend`](exports/memoryjs/agent/SQLiteBackend.md) (class) — Durable `IMemoryBackend` that stores turns as graph entities through `MemoryEngine`.
+- [`SQLiteBackendOptions`](exports/memoryjs/agent/SQLiteBackendOptions.md) (interface) — Options for `SQLiteBackend`.
+- [`SqliteProceduralGraphBacking`](exports/memoryjs/agent/SqliteProceduralGraphBacking.md) (class) — Procedural Graph backing that stores state in dedicated `pg_*` SQLite tables.
+- [`StageResult`](exports/memoryjs/agent/StageResult.md) (interface) — Result from a single pipeline stage.
+- [`StartSessionOptions`](exports/memoryjs/agent/StartSessionOptions.md) (interface) — Options for starting a new session.
+- [`StepRequest`](exports/memoryjs/agent/StepRequest.md) (type) — One unit of external work requested from a harness by a resumable learner (spec RS-18). `done` carries the final result; `solve` and `judge` ask the caller to do work and `submit` it.
+- [`StepSequencer`](exports/memoryjs/agent/StepSequencer.md) (class) — Tracks the position in the steps of one procedure.
+- [`stratifiedSplit`](exports/memoryjs/agent/stratifiedSplit.md) (function) — Split tasks into train and test sets, stratified and reproducible for a seed.
+- [`StratifiedSplitOptions`](exports/memoryjs/agent/StratifiedSplitOptions.md) (interface) — Options for {@link stratifiedSplit}.
+- [`StratifiedSplitResult`](exports/memoryjs/agent/StratifiedSplitResult.md) (interface) — Result of {@link stratifiedSplit}.
+- [`SubagentHandler`](exports/memoryjs/agent/SubagentHandler.md) (type) — Handler for one subagent kind, used by `InProcessSubagentRunner`.
+- [`SubagentRunner`](exports/memoryjs/agent/SubagentRunner.md) (interface) — Runs subagent tasks, possibly in another process.
+- [`SubagentTask`](exports/memoryjs/agent/SubagentTask.md) (interface) — Work unit handed to a subagent runner.
+- [`SubsetRecord`](exports/memoryjs/agent/SubsetRecord.md) (interface) — One subset of a round's split, as stored in the state.
+- [`SuggestToolOptions`](exports/memoryjs/agent/SuggestToolOptions.md) (interface) — Options for `suggestTool`.
+- [`SummarizationConfig`](exports/memoryjs/agent/SummarizationConfig.md) (interface) — Configuration for SummarizationService.
+- [`SummarizationService`](exports/memoryjs/agent/SummarizationService.md) (class) — Service for summarizing text using LLM or fallback algorithms.
+- [`SummarizationServiceOptions`](exports/memoryjs/agent/SummarizationServiceOptions.md) (interface) — Options for SummarizationService (kept apart from SummarizationConfig).
+- [`summarizeCoverage`](exports/memoryjs/agent/summarizeCoverage.md) (function) — One line per region, absent regions first, then partial, then present (alphabetical within a status). Lines beyond the token budget are dropped and counted in a final line.
+- [`SupersedeDecisionResult`](exports/memoryjs/agent/SupersedeDecisionResult.md) (type) — Discriminated return from `supersede()`. - `'illegal-transition'`: target is not in `accepted` state. - `'not-found'`: either target or replacement is missing.
+- [`SynthesisResult`](exports/memoryjs/agent/SynthesisResult.md) (interface) — Result of a collaborative synthesis operation.
+- [`TARGETED_RELATION`](exports/memoryjs/agent/TARGETED_RELATION.md) (const) — `<event> —targeted→ <target>`.
+- [`TaskSourceLike`](exports/memoryjs/agent/TaskSourceLike.md) (interface) — Source shape the generator reads (metadata drives enumerate tasks).
+- [`TaskSubset`](exports/memoryjs/agent/TaskSubset.md) (interface) — One subset of a partition.
+- [`TimelineOptions`](exports/memoryjs/agent/TimelineOptions.md) (interface) — Options for timeline queries.
+- [`tokenTail`](exports/memoryjs/agent/tokenTail.md) (function) — Keep the final `maxTokens` tokens of `text`, order preserved. Input that already encodes to `maxTokens` tokens or fewer is returned unchanged.
+- [`ToolAffordanceManager`](exports/memoryjs/agent/ToolAffordanceManager.md) (class) — Records rolling outcome statistics for each tool and suggests tools for a task hint.
+- [`ToolAffordanceManagerConfig`](exports/memoryjs/agent/ToolAffordanceManagerConfig.md) (interface) — Configuration for `ToolAffordanceManager`.
+- [`ToolAffordanceStats`](exports/memoryjs/agent/ToolAffordanceStats.md) (interface) — Flat stats shape returned by `rollingStats`. Snake-case mirrors the catalog.
+- [`ToolCallEvent`](exports/memoryjs/agent/ToolCallEvent.md) (type) — Names of the events that `ToolCallObserver.events` emits.
+- [`ToolCallObserver`](exports/memoryjs/agent/ToolCallObserver.md) (class) — Times tool calls and records their outcomes in `ToolAffordanceManager`.
+- [`toolCatalogHash`](exports/memoryjs/agent/toolCatalogHash.md) (function) — SHA-256 of the canonical JSON of the sorted unique tool names.
+- [`ToolSuggestion`](exports/memoryjs/agent/ToolSuggestion.md) (interface) — A single ranked suggestion from `suggestTool`.
+- [`TOPIC_SUMMARIZES`](exports/memoryjs/agent/TOPIC_SUMMARIZES.md) (const) — Relation type connecting a topic entity to one of its episodes.
+- [`TraceTree`](exports/memoryjs/agent/TraceTree.md) (interface) — A trace with its child traces, as rebuilt by {@link LearningTrace.load}.
+- [`Trajectory`](exports/memoryjs/agent/Trajectory.md) (interface) — One recorded attempt at a task: its observations, actions, outcome and context.
+- [`TrajectoryCluster`](exports/memoryjs/agent/TrajectoryCluster.md) (interface) — Group of similar trajectories that `clusterTrajectories` returns.
+- [`TrajectoryCompressor`](exports/memoryjs/agent/TrajectoryCompressor.md) (class) — Compresses observation histories and merges redundant entities.
+- [`TrajectoryCompressorConfig`](exports/memoryjs/agent/TrajectoryCompressorConfig.md) (interface) — Configuration for `TrajectoryCompressor`.
+- [`TrajectoryMergeStrategy`](exports/memoryjs/agent/TrajectoryMergeStrategy.md) (type) — Named `TrajectoryMergeStrategy` to avoid collision with the existing `MergeStrategy` re-exported under `src/features/`.
+- [`validateConfig`](exports/memoryjs/agent/validateConfig.md) (function) — Validate configuration values. Throws on invalid ranges.
+- [`ValidateOptions`](exports/memoryjs/agent/ValidateOptions.md) (interface) — Options for {@link RevisionValidator.validate}.
+- [`validateSnapshot`](exports/memoryjs/agent/validateSnapshot.md) (function) — Validate a snapshot. Accepts an already-built {@link ProceduralGraph} so callers that hold one (candidate preparation, the manager) do not pay for a second clone + digest.
+- [`ValidationPlan`](exports/memoryjs/agent/ValidationPlan.md) (interface) — What to solve and judge for one validation, with the scratch knowledge for each task.
+- [`ValidationPlanOptions`](exports/memoryjs/agent/ValidationPlanOptions.md) (interface) — Inputs shared by planning and validation.
+- [`ValidationPlanResult`](exports/memoryjs/agent/ValidationPlanResult.md) (type) — Result of {@link planValidation}. A rejected plan means the revision does not apply.
+- [`ValidationVerdictResult`](exports/memoryjs/agent/ValidationVerdictResult.md) (interface) — Outcome of validating one revision.
+- [`VisibilityResolver`](exports/memoryjs/agent/VisibilityResolver.md) (class) — Determines whether a requesting agent may access a given memory.
+- [`WakeUpOptions`](exports/memoryjs/agent/WakeUpOptions.md) (interface) — Options for the wakeUp method.
+- [`WakeUpResult`](exports/memoryjs/agent/WakeUpResult.md) (interface) — Result from the wakeUp method.
+- [`WeightedTurn`](exports/memoryjs/agent/WeightedTurn.md) (interface) — Result row returned by `get_weighted`: a turn plus its decay-weighted score.
+- [`withDataHandlingNote`](exports/memoryjs/agent/withDataHandlingNote.md) (function) — Append {@link DATA_HANDLING_NOTE} unless paper-compatible mode is on.
+- [`WORK_THREAD_ENTITY_TYPE`](exports/memoryjs/agent/WORK_THREAD_ENTITY_TYPE.md) (const) — Entity type for work thread entities
+- [`workFrom`](exports/memoryjs/agent/workFrom.md) (function) — Working copy of the live payload.
+- [`WorkingMemoryConfig`](exports/memoryjs/agent/WorkingMemoryConfig.md) (interface) — Configuration for WorkingMemoryManager.
+- [`WorkingMemoryManager`](exports/memoryjs/agent/WorkingMemoryManager.md) (class) — Manages session-scoped working memories with TTL expiration.
+- [`WorkState`](exports/memoryjs/agent/WorkState.md) (interface) — Mutable working copy of `K` used while a revision is validated.
+- [`WorkThread`](exports/memoryjs/agent/WorkThread.md) (interface) — Represents a unit of work that can be assigned, tracked, and coordinated.
+- [`WorkThreadFilter`](exports/memoryjs/agent/WorkThreadFilter.md) (interface) — Filter criteria for listing work threads.
+- [`WorkThreadManager`](exports/memoryjs/agent/WorkThreadManager.md) (class) — Manages work thread lifecycle and coordination.
+- [`WorkThreadStatus`](exports/memoryjs/agent/WorkThreadStatus.md) (type) — Valid statuses for a work thread. - open: Available for claiming - active: Currently being worked on - blocked: Waiting on other threads - done: Completed (terminal) - cancelled: Cancelled (terminal)
+- [`WorldModelManager`](exports/memoryjs/agent/WorldModelManager.md) (class) — Gives a world-state view over existing services.
+- [`WorldModelManagerOptions`](exports/memoryjs/agent/WorldModelManagerOptions.md) (interface) — Options for {@link WorldModelManager}.
+- [`WorldStateChange`](exports/memoryjs/agent/WorldStateChange.md) (interface) — Diff between two snapshots.
+- [`WorldStateEntity`](exports/memoryjs/agent/WorldStateEntity.md) (interface) — Snapshot of one entity's state — only the fields that drive change detection.
+- [`WorldStateSnapshot`](exports/memoryjs/agent/WorldStateSnapshot.md) (class) — Immutable set of entity states at one time, indexed by entity name.
+- [`WriteNotesInput`](exports/memoryjs/agent/WriteNotesInput.md) (interface) — Input of {@link ExplorationNotes.write}.
+- [`YamlModuleLike`](exports/memoryjs/agent/YamlModuleLike.md) (interface) — Minimal surface of the optional `yaml` package this module uses.
+
+## core
+
+- [`BatchTransaction`](exports/memoryjs/core/BatchTransaction.md) (class) — Fluent API for building and executing batch transactions.
+- [`canTransition`](exports/memoryjs/core/canTransition.md) (function) — Whether `from → to` is a legal status transition.
+- [`createStorage`](exports/memoryjs/core/createStorage.md) (function) — Create a storage instance based on configuration.
+- [`createStorageFromPath`](exports/memoryjs/core/createStorageFromPath.md) (function) — Create a storage instance from a file path.
+- [`DEFAULT_ENTITY_STATUS`](exports/memoryjs/core/DEFAULT_ENTITY_STATUS.md) (const) — Default status for entities that predate the state-machine field.
+- [`DeltaCapableStorage`](exports/memoryjs/core/DeltaCapableStorage.md) (type) — Storage whose five batch delta primitives are all present.
+- [`effectiveStatus`](exports/memoryjs/core/effectiveStatus.md) (function) — Coerce a possibly-undefined status (e.g. from a pre-Phase-1 entity) to a concrete `EntityStatus`. Centralised so back-compat behaviour can be changed in one place.
+- [`EntityManager`](exports/memoryjs/core/EntityManager.md) (class) — Creates, reads and lists the entities of a knowledge graph, and updates their stored fields.
+- [`EntityManagerOptions`](exports/memoryjs/core/EntityManagerOptions.md) (interface) — Options for constructing an EntityManager.
+- [`EntityStateMachine`](exports/memoryjs/core/EntityStateMachine.md) (class) — Stateless validator for entity status transitions. Stateless on purpose — the source of truth for an entity's status lives in storage; this class just enforces the rules around what `from → to` pairs are valid.
+- [`GraphEventEmitter`](exports/memoryjs/core/GraphEventEmitter.md) (class) — Phase 10 Sprint 2: Event emitter for graph change notifications.
+- [`GraphStorage`](exports/memoryjs/core/GraphStorage.md) (class) — GraphStorage manages persistence of the knowledge graph to disk.
+- [`GraphTraversal`](exports/memoryjs/core/GraphTraversal.md) (class) — Graph traversal algorithms for knowledge graph analysis.
+- [`hasDeltaPrimitives`](exports/memoryjs/core/hasDeltaPrimitives.md) (function) — True when the storage implements all five batch delta primitives. Both first-party backends do; minimal fakes typically do not.
+- [`hasWriteLock`](exports/memoryjs/core/hasWriteLock.md) (function) — True when the storage exposes a `graphMutex` with an `acquire` method.
+- [`HierarchyManager`](exports/memoryjs/core/HierarchyManager.md) (class) — Manages hierarchical relationships between entities.
+- [`IllegalStatusTransitionError`](exports/memoryjs/core/IllegalStatusTransitionError.md) (class) — Thrown when `EntityStateMachine.transition` rejects an illegal transition.
+- [`KnowledgeGraphManager`](exports/memoryjs/core/KnowledgeGraphManager.md) (class) — Holds every manager instance; each is built on first read, apart from the storage, the cache-pressure coordinator, the facades and the observation manager that the constructor builds.
+- [`ManagerContext`](exports/memoryjs/core/ManagerContext.md) (class) — Holds the storage and the manager instances for one knowledge graph. Each manager is built on first read, apart from the storage, the cache-pressure coordinator, the facades and the observation manager, which the constructor builds.
+- [`ManagerContextOptions`](exports/memoryjs/core/ManagerContextOptions.md) (interface) — Options for constructing a {@link ManagerContext}.
+- [`ObservationManager`](exports/memoryjs/core/ObservationManager.md) (class) — Manages observation operations for entities in the knowledge graph.
+- [`ObservationStore`](exports/memoryjs/core/ObservationStore.md) (class) — Content-addressable string store with reference counting.
+- [`ObservationStoreStats`](exports/memoryjs/core/ObservationStoreStats.md) (interface) — Statistics snapshot.
+- [`OperationType`](exports/memoryjs/core/OperationType.md) (enum) — *Unverified: no doc comment*
+- [`preloadSQLiteStorage`](exports/memoryjs/core/preloadSQLiteStorage.md) (function) — Explicitly load and register the SQLiteStorage backend via dynamic `import()`.
+- [`ProceduralGraphConfig`](exports/memoryjs/core/ProceduralGraphConfig.md) (interface) — Config of `createProceduralGraph`: a backing spec (built and owned) or an injected backing (not owned).
+- [`RefEntry`](exports/memoryjs/core/RefEntry.md) (interface) — A single registered alias entry.
+- [`RefIndex`](exports/memoryjs/core/RefIndex.md) (class) — Maintains the alias → entity-name map with O(1) lookups.
+- [`RefIndexStats`](exports/memoryjs/core/RefIndexStats.md) (interface) — Statistics about the ref index.
+- [`RelationManager`](exports/memoryjs/core/RelationManager.md) (class) — Manages relation operations with automatic timestamp handling.
+- [`SQLiteStorage`](exports/memoryjs/core/SQLiteStorage.md) (class) — SQLiteStorage manages persistence of the knowledge graph using native SQLite.
+- [`TransactionManager`](exports/memoryjs/core/TransactionManager.md) (class) — Manages atomic transactions with backup-based rollback.
+- [`TransactionManagerOptions`](exports/memoryjs/core/TransactionManagerOptions.md) (interface) — Options of a {@link TransactionManager}.
+- [`TransactionOperation`](exports/memoryjs/core/TransactionOperation.md) (type) — One staged operation in a {@link TransactionManager} transaction.
+- [`TransactionResult`](exports/memoryjs/core/TransactionResult.md) (interface) — Outcome of {@link TransactionManager.commit}.
+- [`TransitionEvent`](exports/memoryjs/core/TransitionEvent.md) (interface) — Represents a single state transition event in the ledger.
+- [`TransitionFilter`](exports/memoryjs/core/TransitionFilter.md) (interface) — Filter criteria for querying transition events.
+- [`TransitionLedger`](exports/memoryjs/core/TransitionLedger.md) (class) — Append-only audit trail for knowledge graph state changes.
+- [`withStorageWriteLock`](exports/memoryjs/core/withStorageWriteLock.md) (function) — Run `fn` while holding the storage's manager-level write lock. Storages without `graphMutex` run `fn` directly. The lock is released in `finally` even when `fn` throws.
+- [`WriteLockableStorage`](exports/memoryjs/core/WriteLockableStorage.md) (type) — Storage that exposes a manager-level write lock.
+
+## features
+
+- [`AMR_COMMIT_MESSAGE_MAX_CHARS`](exports/memoryjs/features/AMR_COMMIT_MESSAGE_MAX_CHARS.md) (const) — Longest commit message of the AMR tool and CLI surfaces, in characters.
+- [`AMR_GIT_DEFAULTS`](exports/memoryjs/features/AMR_GIT_DEFAULTS.md) (const) — The one place for every git runner default.
+- [`AMR_READER_DEFAULTS`](exports/memoryjs/features/AMR_READER_DEFAULTS.md) (const) — The one place for every reader default.
+- [`AMR_SYNC_DEFAULTS`](exports/memoryjs/features/AMR_SYNC_DEFAULTS.md) (const) — The one place for the sync defaults.
+- [`AmrBatchResult`](exports/memoryjs/features/AmrBatchResult.md) (type) — Result of {@link writeAmrFiles}. A refusal of one file names that file in `path`. A refusal of the repository (root, clean tree, git) has no `path`. `left` lists the files that a restore could not put back, because their folder moved.
+- [`AmrCheckOptions`](exports/memoryjs/features/AmrCheckOptions.md) (interface) — Options of {@link checkAmr}: the reader options plus the secret patterns.
+- [`AmrCheckReport`](exports/memoryjs/features/AmrCheckReport.md) (interface) — Result of {@link checkAmr}.
+- [`AmrContext`](exports/memoryjs/features/AmrContext.md) (interface) — Result of {@link loadAmrContext}.
+- [`AmrDocument`](exports/memoryjs/features/AmrDocument.md) (interface) — A parsed AMR document.
+- [`AmrEditOptions`](exports/memoryjs/features/AmrEditOptions.md) (interface) — Options of {@link commitAmrEdits}.
+- [`AmrEntry`](exports/memoryjs/features/AmrEntry.md) (interface) — Parsed content of a bullet entry.
+- [`AmrEntryEdit`](exports/memoryjs/features/AmrEntryEdit.md) (interface) — One entry edit for {@link setEntries}.
+- [`AmrEol`](exports/memoryjs/features/AmrEol.md) (type) — Line terminator that a physical line can store.
+- [`AmrExportReport`](exports/memoryjs/features/AmrExportReport.md) (interface) — Report of {@link exportAmr}. Dry and real runs return deep-equal reports.
+- [`AmrFileRefusal`](exports/memoryjs/features/AmrFileRefusal.md) (type) — A refusal of one file, before any write.
+- [`AmrFileReport`](exports/memoryjs/features/AmrFileReport.md) (interface) — Result of a sync: a graph change or an export write.
+- [`AmrFileText`](exports/memoryjs/features/AmrFileText.md) (interface) — One file of a batch write.
+- [`AmrGitError`](exports/memoryjs/features/AmrGitError.md) (class) — Error of the git runner. The message never holds an absolute path.
+- [`AmrGitErrorCode`](exports/memoryjs/features/AmrGitErrorCode.md) (type) — Code of an {@link AmrGitError}.
+- [`AmrImportEntity`](exports/memoryjs/features/AmrImportEntity.md) (interface) — One entity entry of {@link importAmr}.
+- [`AmrImportOptions`](exports/memoryjs/features/AmrImportOptions.md) (interface) — Options of {@link importAmr}.
+- [`AmrImportReport`](exports/memoryjs/features/AmrImportReport.md) (interface) — Report of {@link importAmr}. Dry and real runs return deep-equal reports.
+- [`AmrIssue`](exports/memoryjs/features/AmrIssue.md) (interface) — One problem that {@link checkAmr} found.
+- [`AmrIssueCode`](exports/memoryjs/features/AmrIssueCode.md) (type) — Code of one {@link AmrIssue}.
+- [`AmrLine`](exports/memoryjs/features/AmrLine.md) (interface) — One physical line of an AMR document.
+- [`AmrLineKind`](exports/memoryjs/features/AmrLineKind.md) (type) — Kind of one physical line in an AMR document.
+- [`AmrLinkCheck`](exports/memoryjs/features/AmrLinkCheck.md) (type) — Result of {@link checkAmrLink}.
+- [`AmrLinkReason`](exports/memoryjs/features/AmrLinkReason.md) (type) — Why a link or a path is refused.
+- [`amrPathForEntity`](exports/memoryjs/features/amrPathForEntity.md) (function) — Give the base path of an entity that has no file.
+- [`AmrReaderOptions`](exports/memoryjs/features/AmrReaderOptions.md) (interface) — Limits for the reader. Every function takes a partial object over these defaults.
+- [`AmrReadResult`](exports/memoryjs/features/AmrReadResult.md) (type) — Result of {@link readAmrFile}. `code` is a short error code (for example `EBUSY`), never a path.
+- [`AmrSyncDefaults`](exports/memoryjs/features/AmrSyncDefaults.md) (interface) — Defaults of the sync. One place.
+- [`AmrSyncMode`](exports/memoryjs/features/AmrSyncMode.md) (type) — Export and import mode for observations.
+- [`AmrSyncOptions`](exports/memoryjs/features/AmrSyncOptions.md) (interface) — Options of the sync. Every field has a default in {@link AMR_SYNC_DEFAULTS}.
+- [`AmrWriteOptions`](exports/memoryjs/features/AmrWriteOptions.md) (interface) — Options of {@link writeAmrFile}.
+- [`AmrWriteReason`](exports/memoryjs/features/AmrWriteReason.md) (type) — Why a write is refused or fails.
+- [`AmrWriteResult`](exports/memoryjs/features/AmrWriteResult.md) (type) — Result of {@link writeAmrFile}.
+- [`AnalyticsManager`](exports/memoryjs/features/AnalyticsManager.md) (class) — Manages analytics operations for the knowledge graph.
+- [`ArchiveCriteria`](exports/memoryjs/features/ArchiveCriteria.md) (interface) — Criteria for archiving entities.
+- [`ArchiveManager`](exports/memoryjs/features/ArchiveManager.md) (class) — Manages archive operations for the knowledge graph.
+- [`ArchiveOptions`](exports/memoryjs/features/ArchiveOptions.md) (interface) — Options for archive operations. Phase 9B: Extended with LongRunningOperationOptions.
+- [`ArchiveResult`](exports/memoryjs/features/ArchiveResult.md) (interface) — Result of archive operation. Extends ArchiveResultExtended with compression statistics.
+- [`AuditEntry`](exports/memoryjs/features/AuditEntry.md) (interface) — A single audit log entry capturing before/after state of an operation.
+- [`AuditFilter`](exports/memoryjs/features/AuditFilter.md) (interface) — Filter options for querying audit entries.
+- [`AuditLog`](exports/memoryjs/features/AuditLog.md) (class) — Manages the persistent audit log for knowledge graph operations.
+- [`AuditOperation`](exports/memoryjs/features/AuditOperation.md) (type) — Operations that can be audited.
+- [`AuditStats`](exports/memoryjs/features/AuditStats.md) (interface) — Summary statistics for the audit log.
+- [`AutoLinker`](exports/memoryjs/features/AutoLinker.md) (class) — Automatically detects entity mentions in observation text and creates relations.
+- [`AutoLinkOptions`](exports/memoryjs/features/AutoLinkOptions.md) (interface) — Configuration options for auto-linking behavior.
+- [`AutoLinkResult`](exports/memoryjs/features/AutoLinkResult.md) (interface) — Result of an auto-link operation.
+- [`BackupInfo`](exports/memoryjs/features/BackupInfo.md) (interface) — One backup file on disk, with its path, metadata and size.
+- [`BackupMetadata`](exports/memoryjs/features/BackupMetadata.md) (interface) — Metadata that a backup file records: time, graph counts, size and compression.
+- [`checkAmr`](exports/memoryjs/features/checkAmr.md) (function) — Check a whole memory repo and report every problem with its file and line. `checkAmr` reads each walked file once. `checkAmr` resolves link targets without a read. It scans each walked file for secret patterns and reports the pattern id only.
+- [`checkAmrLink`](exports/memoryjs/features/checkAmrLink.md) (function) — Check one raw link before any path work. The first failing rule gives the reason.
+- [`checkAmrWritePath`](exports/memoryjs/features/checkAmrWritePath.md) (function) — Check where one file would go, without a write: the segment spelling, the confinement of the deepest existing ancestor, the ignored names and the type of the existing target. The check reads the file system and never changes the file system.
+- [`checkFileText`](exports/memoryjs/features/checkFileText.md) (function) — Check one file and its commit message: path rules, size and secret scan. It writes nothing and reads nothing. The writers and the export use it.
+- [`commitAmrEdits`](exports/memoryjs/features/commitAmrEdits.md) (function) — Commit the hand edits of a repository in one commit. Every changed file (modified, added or untracked) must pass the guards of {@link writeAmrFiles}. One bad path refuses the whole commit and stages nothing. A deletion, a rename, a copy or an unmerged path refuses too. A file with a staged change and a later worktree change refuses with `not-clean`. A failed commit unstages the files, so a change staged before the call is not staged after the call. After `git add`, each staged entry is checked against the bytes that were scanned. An entry with the same blob id passes. Any other entry is read again with `git cat-file`, its size first, and scanned again. A symlink, a gitlink or a secret in the staged text refuses the commit, and the files are unstaged. Not covered: a process that writes the index between that check and `git commit`. An empty changed set is a no-op. The root must be the repository top.
+- [`CompressionManager`](exports/memoryjs/features/CompressionManager.md) (class) — Manages compression operations for the knowledge graph.
+- [`Contradiction`](exports/memoryjs/features/Contradiction.md) (interface) — A pair of observations that are semantically close but not identical.
+- [`ContradictionDetector`](exports/memoryjs/features/ContradictionDetector.md) (class) — Finds new observations that contradict existing observations on an entity.
+- [`createObservableDataModelFromGraph`](exports/memoryjs/features/createObservableDataModelFromGraph.md) (function) — Create an `ObservableDataModel`-compatible adapter that reads its state from a memoryjs `GraphStorage` via a caller-provided `GraphProjection`.
+- [`DEFAULT_SECRET_PATTERNS`](exports/memoryjs/features/DEFAULT_SECRET_PATTERNS.md) (const) — Built-in patterns. Each source is anchored on a fixed prefix and has no nested repeat, so a match runs in linear time. The scan works line by line: a key that a line break or a zero-width character splits is not found.
+- [`exportAmr`](exports/memoryjs/features/exportAmr.md) (function) — Export graph entities to the memory repo. The write is one commit, and the commit runs only when `dryRun` is false. Every refusal is decided before any write (the text checks and the read-only path check of the writer run in both modes), so a dry run and a real run return the same report.
+- [`ExportFormat`](exports/memoryjs/features/ExportFormat.md) (type) — Output formats that the export operations support.
+- [`ExtractedFact`](exports/memoryjs/features/ExtractedFact.md) (interface) — A structured fact extracted from observation text.
+- [`extractLinks`](exports/memoryjs/features/extractLinks.md) (function) — Lists wiki link targets. Code spans are skipped. A link target is the text before `|` and before `#`, trimmed. Empty targets are dropped.
+- [`FactExtractionOptions`](exports/memoryjs/features/FactExtractionOptions.md) (interface) — Options for fact extraction.
+- [`FactExtractionResult`](exports/memoryjs/features/FactExtractionResult.md) (interface) — Result of extracting and persisting facts.
+- [`FactExtractor`](exports/memoryjs/features/FactExtractor.md) (class) — Fact Extractor extracts structured facts from observation text.
+- [`findCaseDuplicates`](exports/memoryjs/features/findCaseDuplicates.md) (function) — Group paths that are equal after NFC normalisation and lower case.
+- [`formatEntryText`](exports/memoryjs/features/formatEntryText.md) (function) — Escapes entry text and writes metadata as one trailing group.
+- [`FreshnessManager`](exports/memoryjs/features/FreshnessManager.md) (class) — Manages temporal governance and freshness auditing for knowledge-graph entities.
+- [`FreshnessManagerConfig`](exports/memoryjs/features/FreshnessManagerConfig.md) (interface) — Configuration for FreshnessManager.
+- [`FreshnessReport`](exports/memoryjs/features/FreshnessReport.md) (interface) — A freshness report categorising all entities in storage.
+- [`FrontMatterParse`](exports/memoryjs/features/FrontMatterParse.md) (interface) — Result of {@link parseFrontMatter}.
+- [`FrontMatterValues`](exports/memoryjs/features/FrontMatterValues.md) (type) — Values of a front matter block: scalars or lists of strings.
+- [`GitCleanCheck`](exports/memoryjs/features/GitCleanCheck.md) (type) — Result of {@link GitRunner.checkClean}.
+- [`GitCommitResult`](exports/memoryjs/features/GitCommitResult.md) (type) — Result of {@link GitRunner.commitFiles}.
+- [`GitRunner`](exports/memoryjs/features/GitRunner.md) (class) — Runs the allow-listed git commands of one repository root.
+- [`GitRunnerConfig`](exports/memoryjs/features/GitRunnerConfig.md) (interface) — Settings of a {@link GitRunner}. Every field has one default in {@link AMR_GIT_DEFAULTS}.
+- [`GitRunResult`](exports/memoryjs/features/GitRunResult.md) (interface) — Result of one git child.
+- [`GovernanceActor`](exports/memoryjs/features/GovernanceActor.md) (interface) — The identity on whose behalf a governed write runs.
+- [`GovernanceError`](exports/memoryjs/features/GovernanceError.md) (class) — Thrown when a {@link GovernancePolicy} blocks an operation.
+- [`GovernanceManager`](exports/memoryjs/features/GovernanceManager.md) (class) — Applies governance policy, audit logging and rollback to graph mutations.
+- [`GovernanceManagerOptions`](exports/memoryjs/features/GovernanceManagerOptions.md) (interface) — Manages policy enforcement, audit logging, and operation rollback for the Dynamic Memory Governance system.
+- [`GovernanceOperationOptions`](exports/memoryjs/features/GovernanceOperationOptions.md) (interface) — Options for operations performed within a governance transaction.
+- [`GovernancePolicy`](exports/memoryjs/features/GovernancePolicy.md) (interface) — Governance policy that controls which operations are permitted.
+- [`GovernanceTransaction`](exports/memoryjs/features/GovernanceTransaction.md) (class) — A governance-wrapped transaction providing audited, policy-checked operations.
+- [`GovernanceWriteContext`](exports/memoryjs/features/GovernanceWriteContext.md) (interface) — The context that a governed write passes to a policy as its last argument. Writes through `EntityManager`, `RelationManager` and `ObservationManager` pass no context.
+- [`GraphProjection`](exports/memoryjs/features/GraphProjection.md) (type) — A projection function that maps a memoryjs graph state (entities + relations) into a flat `Record<string, JSONValue>` view consumable by JSON-UI's `DataProvider`.
+- [`importAmr`](exports/memoryjs/features/importAmr.md) (function) — Import the memory repo into the graph. Each entity runs on its own. Relations are created in a second pass.
+- [`ImportFormat`](exports/memoryjs/features/ImportFormat.md) (type) — Input formats that the import operations support.
+- [`IngestInput`](exports/memoryjs/features/IngestInput.md) (interface) — Conversation input for an ingest run: an ordered list of role-tagged messages.
+- [`IngestOptions`](exports/memoryjs/features/IngestOptions.md) (interface) — Options that control how an ingest run maps messages to entities and observations.
+- [`IngestProduced`](exports/memoryjs/features/IngestProduced.md) (interface) — Artifacts produced by an ingest run, handed to the accurate-mode validator.
+- [`IngestResult`](exports/memoryjs/features/IngestResult.md) (interface) — Counts and details that an ingest run returns.
+- [`IOManager`](exports/memoryjs/features/IOManager.md) (class) — Imports, exports, ingests and backs up the knowledge graph; writes use the supplied managers and governance hooks.
+- [`JSONValue`](exports/memoryjs/features/JSONValue.md) (type) — A JSON round-trippable value. Matches `@json-ui/core`'s `JSONValue` shape exactly; declared inline here to avoid a hard dependency on JSON-UI.
+- [`KeywordExtractor`](exports/memoryjs/features/KeywordExtractor.md) (class) — Keyword Extractor extracts and scores keywords from text.
+- [`loadAmrContext`](exports/memoryjs/features/loadAmrContext.md) (function) — Load `MEMORY.md` and the files that its bullet links reach, breadth first, into one labelled block. A `MEMORY.md` above `maxTotalBytes` is cut on a UTF-8 boundary and ends with the line `[truncated]`. When a budget is full, the loader reads no more files but still reports the unsafe links it sees.
+- [`loadSecretPatterns`](exports/memoryjs/features/loadSecretPatterns.md) (function) — Load the secret patterns. The defaults are used when the environment variable is unset or empty.
+- [`MergeStrategy`](exports/memoryjs/features/MergeStrategy.md) (type) — Conflict rule for an import: replace, skip or merge the existing entity, or fail.
+- [`NormalizationOptions`](exports/memoryjs/features/NormalizationOptions.md) (interface) — Options for observation normalization.
+- [`NormalizationResult`](exports/memoryjs/features/NormalizationResult.md) (interface) — Result of normalizing an observation.
+- [`normalizeObservation`](exports/memoryjs/features/normalizeObservation.md) (function) — Normalise an observation for matching. Each run of whitespace and line separators becomes one space, and the result is trimmed.
+- [`ObservableDataModelAdapterOptions`](exports/memoryjs/features/ObservableDataModelAdapterOptions.md) (interface) — Options for `createObservableDataModelFromGraph`.
+- [`ObservableDataModelShape`](exports/memoryjs/features/ObservableDataModelShape.md) (interface) — Structural match for JSON-UI's `ObservableDataModel` interface from `@json-ui/core`'s `runtime.ts`. Declared locally so the adapter does not import `@json-ui/core` at runtime. Any consumer passing the adapter into `<DataProvider store={adapter} />` gets structural type-compatibility automatically — TypeScript's structural typing matches on method shapes.
+- [`ObservationNormalizer`](exports/memoryjs/features/ObservationNormalizer.md) (class) — Observation Normalizer transforms observations to self-contained facts.
+- [`parseAmrDocument`](exports/memoryjs/features/parseAmrDocument.md) (function) — Parses an AMR Markdown file into physical lines. Front matter starts on line 1 with `---` and ends at the next `---` line. Trailing spaces are allowed on both lines. The YAML closer `...` is not supported.
+- [`ParsedEntryText`](exports/memoryjs/features/ParsedEntryText.md) (interface) — Result of reading the metadata and escapes of one entry text.
+- [`parseEntryText`](exports/memoryjs/features/parseEntryText.md) (function) — Reads the metadata groups and escapes of one entry text. Groups are read right to left while they are consecutive. A group is metadata only when every key and value passes the rules that formatEntryText applies. A malformed group stays in the text.
+- [`parseFrontMatter`](exports/memoryjs/features/parseFrontMatter.md) (function) — Parse the raw front matter body of an AMR document. A line `key: value` gives a scalar. A line `key: [a, b, "c, d"]` gives a list. Blank lines and lines that start with `#` are skipped. Any other line gives one warning and is skipped.
+- [`PiiRedactionOption`](exports/memoryjs/features/PiiRedactionOption.md) (interface) — Opt-in PII redaction for export and backup surfaces; the live graph is never mutated.
+- [`readAmrFile`](exports/memoryjs/features/readAmrFile.md) (function) — Read one file below `root`. The path must pass the segment rules of {@link checkAmrLink}. A symlink or junction never leaves the root, and no path below `.git` or an `ignore` name is read. No fs error escapes: it becomes a reason.
+- [`ReadOnlyMemoryGraphDataError`](exports/memoryjs/features/ReadOnlyMemoryGraphDataError.md) (class) — Thrown by the adapter's `set()` and `delete()` methods. Durable state writes go through memoryjs's own transaction API (`ctx.governanceManager. withTransaction`), not through `DataProvider`. The error message names the alternative so callers know where to route the write.
+- [`renderAmrDocument`](exports/memoryjs/features/renderAmrDocument.md) (function) — Renders a document back to file text.
+- [`renderFrontMatter`](exports/memoryjs/features/renderFrontMatter.md) (function) — Write a front matter block. Keys keep insertion order, one per line.
+- [`scanForSecrets`](exports/memoryjs/features/scanForSecrets.md) (function) — Scan text for secret patterns. Lines start at 1. Hits come in line order, then in pattern order.
+- [`ScoredKeyword`](exports/memoryjs/features/ScoredKeyword.md) (interface) — A keyword with importance score.
+- [`SecretHit`](exports/memoryjs/features/SecretHit.md) (interface) — One line that matches a secret pattern.
+- [`SecretPattern`](exports/memoryjs/features/SecretPattern.md) (interface) — One secret pattern. `source` is the text of a regular expression.
+- [`SemanticForget`](exports/memoryjs/features/SemanticForget.md) (class) — Deletes an observation by its content.
+- [`SemanticForgetOptions`](exports/memoryjs/features/SemanticForgetOptions.md) (interface) — Options for a forget call: similarity threshold, project scope, dry run and audit agent ID.
+- [`SemanticForgetResult`](exports/memoryjs/features/SemanticForgetResult.md) (interface) — Result of a forget call: the match method, the deleted observations and entities, and the similarity for a semantic match.
+- [`setEntries`](exports/memoryjs/features/setEntries.md) (function) — Replaces the entries of several bullet lines in one pass, with the rules of {@link setEntry}. The result is parsed once, so the cost is linear in the document size.
+- [`setEntry`](exports/memoryjs/features/setEntry.md) (function) — Replaces the entry on one bullet line. The new entry keeps the indent characters, the marker, the whitespace after the marker and the task prefix. The function removes the continuation lines of that entry. The result is parsed again, so its entries and warnings match the new text.
+- [`SplitOptions`](exports/memoryjs/features/SplitOptions.md) (interface) — Options for splitting a transcript into sessions (`minMessages` defaults to 2).
+- [`SplitResult`](exports/memoryjs/features/SplitResult.md) (interface) — Result of a transcript split: session counts and a preview of each kept session.
+- [`StreamingExporter`](exports/memoryjs/features/StreamingExporter.md) (class) — Writes a knowledge graph to a file as JSONL or CSV, one item at a time.
+- [`StreamingExportOptions`](exports/memoryjs/features/StreamingExportOptions.md) (type) — Per-call options for streaming exports; `redactPii` masks PII in a per-entity copy and never changes the graph; `importable` makes `streamCSV` write the CSV that `IOManager.importGraph` reads; `includeRestricted: true` lets `streamCSV` write restricted entities (`isRestricted`).
+- [`StreamResult`](exports/memoryjs/features/StreamResult.md) (interface) — Result summary of a streaming export: bytes written, entity and relation counts, duration.
+- [`SYSTEM_WRITER_PREFIX`](exports/memoryjs/features/SYSTEM_WRITER_PREFIX.md) (const) — The prefix of every system-writer actor id. A policy matches it to allow or deny maintenance writes.
+- [`TagManager`](exports/memoryjs/features/TagManager.md) (class) — Manages tag alias system for synonym mapping.
+- [`validateSecretPatterns`](exports/memoryjs/features/validateSecretPatterns.md) (function) — Check a parsed list of secret patterns.
+- [`VisualizeOptions`](exports/memoryjs/features/VisualizeOptions.md) (interface) — Options for the HTML graph visualization; without `outputPath` the HTML is only returned, and a `..` segment in it is refused.
+- [`walkAmrMarkdown`](exports/memoryjs/features/walkAmrMarkdown.md) (function) — List every Markdown file below a memory root, with no file budget. The walk skips the ignored names and symbolic links, and reports each path that the reader refuses and each folder that it cannot list to `onSkip`. The `.md` suffix matches in any case. It never reads file text.
+- [`writeAmrFile`](exports/memoryjs/features/writeAmrFile.md) (function) — Write one AMR file, check it for secrets, and commit it alone. It is a batch of one file through {@link writeAmrFiles}, so both writers share one write and restore path. The tree must be clean. A failure before the rename changes no file. A failure after the rename restores the previous state and the index. Calls for the same root run one at a time in this process; a second process that holds the index lock gives `git-failed` and the restore.
+- [`writeAmrFiles`](exports/memoryjs/features/writeAmrFiles.md) (function) — Write several AMR files and commit them together, with one commit. The guards are those of {@link writeAmrFile}. Every file is checked and planned before the first rename. A failure after a rename restores every file this call touched and unstages them. After `git add`, each staged entry is checked against the scanned bytes, as {@link commitAmrEdits} does. The restore checks the folder of each file again before the restore writes or removes anything.
+
+## search
+
+- [`AdaptiveDepthConfig`](exports/memoryjs/search/AdaptiveDepthConfig.md) (interface) — Adaptive depth calculation parameters.
+- [`AdequacyCheck`](exports/memoryjs/search/AdequacyCheck.md) (interface) — The adequacy verdict for a set of results.
+- [`BasicSearch`](exports/memoryjs/search/BasicSearch.md) (class) — Performs basic text search with optional filters and caching.
+- [`BloomFilter`](exports/memoryjs/search/BloomFilter.md) (class) — A bit-array-backed Bloom filter. Backed by `Uint8Array` so each bit costs 1/8 byte. Supports `add` / `mayContain` / `clear` / `size`.
+- [`BloomPreScreener`](exports/memoryjs/search/BloomPreScreener.md) (class) — Pre-screener that maintains a per-entity term filter plus per-type and per-tag global filters. The intent is to make `mayContainQuery` cheap enough to call before any fuzzy or semantic search.
+- [`BloomPreScreenerOptions`](exports/memoryjs/search/BloomPreScreenerOptions.md) (interface) — Pre-screen options.
+- [`BM25Config`](exports/memoryjs/search/BM25Config.md) (interface) — BM25 configuration parameters.
+- [`BM25DocumentEntry`](exports/memoryjs/search/BM25DocumentEntry.md) (interface) — BM25 index entry for a single document.
+- [`BM25Index`](exports/memoryjs/search/BM25Index.md) (interface) — BM25 index structure.
+- [`BM25Search`](exports/memoryjs/search/BM25Search.md) (class) — BM25 Search implementation.
+- [`BooleanSearch`](exports/memoryjs/search/BooleanSearch.md) (class) — Performs boolean search with query parsing and AST evaluation.
+- [`BrotliColdTier`](exports/memoryjs/search/BrotliColdTier.md) (class) — Brotli-compressed cold tier. The whole shard is a single brotli-compressed JSONL stream. Mutations recompress + rewrite the entire file; reads decompress once and cache the parsed map.
+- [`BrotliColdTierOptions`](exports/memoryjs/search/BrotliColdTierOptions.md) (interface) — Configuration for `BrotliColdTier`.
+- [`buildTieredIndex`](exports/memoryjs/search/buildTieredIndex.md) (function) — Build a `TieredIndex` with the eviction chain wired: hot evicts to warm, warm evicts to cold.
+- [`CachedQueryEntry`](exports/memoryjs/search/CachedQueryEntry.md) (interface) — A cached analysis, with its optional plan and access metadata.
+- [`createEmbeddingService`](exports/memoryjs/search/createEmbeddingService.md) (function) — Create an embedding service based on configuration.
+- [`createVectorStore`](exports/memoryjs/search/createVectorStore.md) (function) — Create a vector store based on storage type.
+- [`DEFAULT_BM25_CONFIG`](exports/memoryjs/search/DEFAULT_BM25_CONFIG.md) (const) — Default BM25 parameters based on research recommendations.
+- [`DEFAULT_EMBEDDING_CACHE_OPTIONS`](exports/memoryjs/search/DEFAULT_EMBEDDING_CACHE_OPTIONS.md) (const) — Default cache options.
+- [`DEFAULT_EVIDENCE_MAX_DEPTH`](exports/memoryjs/search/DEFAULT_EVIDENCE_MAX_DEPTH.md) (const) — Default maximum path length in hops.
+- [`DEFAULT_EVIDENCE_MAX_PATHS_PER_RESULT`](exports/memoryjs/search/DEFAULT_EVIDENCE_MAX_PATHS_PER_RESULT.md) (const) — Default maximum number of evidence paths per result.
+- [`DEFAULT_HYBRID_WEIGHTS`](exports/memoryjs/search/DEFAULT_HYBRID_WEIGHTS.md) (const) — *Unverified: no doc comment*
+- [`DEFAULT_INDEXER_OPTIONS`](exports/memoryjs/search/DEFAULT_INDEXER_OPTIONS.md) (const) — Default indexer options.
+- [`DEFAULT_MAX_PAGERANK_ENTITIES`](exports/memoryjs/search/DEFAULT_MAX_PAGERANK_ENTITIES.md) (const) — Default entity-count threshold for skipping PageRank.
+- [`DEFAULT_NEIGHBOR_DAMPING`](exports/memoryjs/search/DEFAULT_NEIGHBOR_DAMPING.md) (const) — Default damping applied to a neighbor's inherited combined score.
+- [`DEFAULT_NEIGHBOR_TOP_K`](exports/memoryjs/search/DEFAULT_NEIGHBOR_TOP_K.md) (const) — Default number of top results whose neighbors are expanded.
+- [`DEFAULT_SCORER_WEIGHTS`](exports/memoryjs/search/DEFAULT_SCORER_WEIGHTS.md) (const) — *Unverified: no doc comment*
+- [`DiskWarmTier`](exports/memoryjs/search/DiskWarmTier.md) (class) — Durable JSONL-backed warm tier.
+- [`DiskWarmTierOptions`](exports/memoryjs/search/DiskWarmTierOptions.md) (interface) — Options for `DiskWarmTier`: sidecar file path, name, entry bound and eviction callback.
+- [`DOCUMENT_PREFIX`](exports/memoryjs/search/DOCUMENT_PREFIX.md) (const) — *Unverified: no doc comment*
+- [`EarlyTerminationManager`](exports/memoryjs/search/EarlyTerminationManager.md) (class) — Runs search layers cheapest first and stops as soon as the results are adequate.
+- [`EarlyTerminationOptions`](exports/memoryjs/search/EarlyTerminationOptions.md) (interface) — Options of early termination; an unset field takes its default.
+- [`EarlyTerminationResult`](exports/memoryjs/search/EarlyTerminationResult.md) (interface) — The outcome of a search with early termination.
+- [`EmbeddingCache`](exports/memoryjs/search/EmbeddingCache.md) (class) — LRU cache for embedding vectors with hit/miss tracking.
+- [`EmbeddingCacheOptions`](exports/memoryjs/search/EmbeddingCacheOptions.md) (interface) — Options for EmbeddingCache.
+- [`EmbeddingCacheStats`](exports/memoryjs/search/EmbeddingCacheStats.md) (interface) — Statistics for the embedding cache.
+- [`EmbeddingProgressCallback`](exports/memoryjs/search/EmbeddingProgressCallback.md) (type) — Phase 12 Sprint 5: Callback for batch embedding progress.
+- [`entityToText`](exports/memoryjs/search/entityToText.md) (function) — Convert an entity to a text representation for embedding.
+- [`EvidenceAnchor`](exports/memoryjs/search/EvidenceAnchor.md) (interface) — An anchor entity: a direct query match to trace evidence paths from.
+- [`EvidencePathBuilder`](exports/memoryjs/search/EvidencePathBuilder.md) (class) — Builds traceable evidence paths from query-anchor entities to result entities over a graph snapshot.
+- [`EvidencePathSet`](exports/memoryjs/search/EvidencePathSet.md) (interface) — Evidence paths for a single result plus a truncation marker.
+- [`ExecutorGraphSource`](exports/memoryjs/search/ExecutorGraphSource.md) (interface) — A source of the graph snapshot that evidence paths are traced over.
+- [`ExplainedEntityResult`](exports/memoryjs/search/ExplainedEntityResult.md) (interface) — An entity result with the evidence paths that lead to it.
+- [`ExplainedHybridSearchResult`](exports/memoryjs/search/ExplainedHybridSearchResult.md) (interface) — HybridSearchResult variant carrying the R2/R7 optional annotations. All fields are optional, so every ExplainedHybridSearchResult is a valid HybridSearchResult (same extension precedent as GraphHybridSearchResult).
+- [`ExplainHybridOptions`](exports/memoryjs/search/ExplainHybridOptions.md) (interface) — R2/R7 additive options for hybrid search. All default off — when absent, search behavior and result shapes are byte-identical to before these options existed.
+- [`ExplainPlanResult`](exports/memoryjs/search/ExplainPlanResult.md) (interface) — The result of `SearchManager.explainPlan`: a printable tree and the plan it renders.
+- [`ExtendedQueryCostEstimate`](exports/memoryjs/search/ExtendedQueryCostEstimate.md) (interface) — Extended cost estimate with layer recommendations.
+- [`FilterObservation`](exports/memoryjs/search/FilterObservation.md) (interface) — A single filter observation.
+- [`FlushResult`](exports/memoryjs/search/FlushResult.md) (interface) — Result of a flush operation.
+- [`formatQueryPlanAscii`](exports/memoryjs/search/formatQueryPlanAscii.md) (function) — Renders a QueryPlan as a multi-line ASCII tree without a trailing newline.
+- [`FuzzySearch`](exports/memoryjs/search/FuzzySearch.md) (class) — Performs fuzzy search with configurable similarity threshold.
+- [`FuzzySearchOptions`](exports/memoryjs/search/FuzzySearchOptions.md) (interface) — Options for FuzzySearch constructor.
+- [`GraphHybridOptions`](exports/memoryjs/search/GraphHybridOptions.md) (interface) — Additive graph-channel options for hybrid search. All default off.
+- [`GraphHybridSearchResult`](exports/memoryjs/search/GraphHybridSearchResult.md) (interface) — HybridSearchResult variant whose scores may carry the normalized graph-connectivity score. Now that the canonical `matchedLayers` union includes `'graph'`, this type differs from HybridSearchResult only by the optional `scores.graph` field, so every GraphHybridSearchResult is a valid HybridSearchResult (and vice versa when the graph layer did not run). Results produced with the graph channel enabled conform to this shape.
+- [`GraphLayerResult`](exports/memoryjs/search/GraphLayerResult.md) (type) — Result from the graph-connectivity layer (e.g. normalized PageRank from GraphRankPrior). Same shape as the symbolic layer results.
+- [`GraphRankPrior`](exports/memoryjs/search/GraphRankPrior.md) (class) — Provides cached graph-connectivity ranking signals (PageRank + degree).
+- [`GraphRankPriorOptions`](exports/memoryjs/search/GraphRankPriorOptions.md) (interface) — Options for {@link GraphRankPrior}.
+- [`HybridScorer`](exports/memoryjs/search/HybridScorer.md) (class) — Combines multiple search signals using min-max normalization and configurable weights.
+- [`HybridScorerOptions`](exports/memoryjs/search/HybridScorerOptions.md) (interface) — Options for `HybridScorer`: layer weights, minimum combined score, and weight normalization.
+- [`HybridSearchLayer`](exports/memoryjs/search/HybridSearchLayer.md) (type) — Matched-layer union including the graph-connectivity channel.
+- [`HybridSearchManager`](exports/memoryjs/search/HybridSearchManager.md) (class) — Combines semantic, lexical, symbolic, and (optionally) graph-connectivity search layers with configurable weights.
+- [`HybridWeights`](exports/memoryjs/search/HybridWeights.md) (interface) — Weight of each layer in the combined score.
+- [`IIndexTier`](exports/memoryjs/search/IIndexTier.md) (interface) — Single tier of storage. Hot, warm, and cold tiers all implement this — the composer wires them together. Implementations don't know they're part of a tiered chain; they just answer get/put/delete/has/size/clear.
+- [`IncrementalIndexer`](exports/memoryjs/search/IncrementalIndexer.md) (class) — Incremental indexer for embedding vectors.
+- [`IncrementalIndexerOptions`](exports/memoryjs/search/IncrementalIndexerOptions.md) (interface) — Options for IncrementalIndexer.
+- [`IndexMemoryUsage`](exports/memoryjs/search/IndexMemoryUsage.md) (interface) — Statistics about memory usage.
+- [`IndexOperation`](exports/memoryjs/search/IndexOperation.md) (interface) — Queued index operation.
+- [`IndexOperationType`](exports/memoryjs/search/IndexOperationType.md) (type) — Types of index operations.
+- [`IndexRecommendation`](exports/memoryjs/search/IndexRecommendation.md) (interface) — A recommendation worth materialising as a partial index.
+- [`InMemoryVectorStore`](exports/memoryjs/search/InMemoryVectorStore.md) (class) — In-Memory Vector Store
+- [`isPrefixPattern`](exports/memoryjs/search/isPrefixPattern.md) (function) — Returns true when the pattern is a plain prefix such as `foo*`.
+- [`ITieredIndex`](exports/memoryjs/search/ITieredIndex.md) (interface) — Composer interface — what callers see. Implementations decide how many tiers they wrap and the promotion/demotion policy.
+- [`l2Normalize`](exports/memoryjs/search/l2Normalize.md) (function) — Phase 12 Sprint 5: L2 normalize a vector for cosine similarity.
+- [`LayerRecommendationOptions`](exports/memoryjs/search/LayerRecommendationOptions.md) (interface) — Layer recommendation options.
+- [`LayerTiming`](exports/memoryjs/search/LayerTiming.md) (interface) — Timing and outcome of one search layer.
+- [`LexicalSearchResult`](exports/memoryjs/search/LexicalSearchResult.md) (interface) — One result from the lexical layer, with its raw lexical score.
+- [`LlamaCppEmbeddingOptions`](exports/memoryjs/search/LlamaCppEmbeddingOptions.md) (interface) — llama.cpp Embedding Service
+- [`LlamaCppEmbeddingService`](exports/memoryjs/search/LlamaCppEmbeddingService.md) (class) — Embedding service that calls a llama.cpp server over HTTP.
+- [`LLMExecuteOptions`](exports/memoryjs/search/LLMExecuteOptions.md) (interface) — Per-call options; with `explain`, each result carries its evidence paths.
+- [`LLMProvider`](exports/memoryjs/search/LLMProvider.md) (interface) — Provider of LLM text completion; implement it to use any LLM backend.
+- [`LLMQueryPlanner`](exports/memoryjs/search/LLMQueryPlanner.md) (class) — Decomposes natural language queries into StructuredQuery objects; an LLM failure falls back to keywords.
+- [`LLMQueryPlannerConfig`](exports/memoryjs/search/LLMQueryPlannerConfig.md) (interface) — Configuration of the LLM query planner.
+- [`LLMSearchExecutor`](exports/memoryjs/search/LLMSearchExecutor.md) (class) — Runs a StructuredQuery: date range, ranked keyword search with a basic-search fallback, then post-filters.
+- [`LLMSearchExecutorOptions`](exports/memoryjs/search/LLMSearchExecutorOptions.md) (interface) — Options of the executor.
+- [`LocalEmbeddingService`](exports/memoryjs/search/LocalEmbeddingService.md) (class) — Local Embedding Service
+- [`LRUHotTier`](exports/memoryjs/search/LRUHotTier.md) (class) — In-memory index tier with least-recently-used eviction.
+- [`LRUHotTierOptions`](exports/memoryjs/search/LRUHotTierOptions.md) (interface) — Options for `LRUHotTier`: entry and byte bounds, size estimator, name and eviction callback.
+- [`LSHVectorStore`](exports/memoryjs/search/LSHVectorStore.md) (class) — Approximate retrieval with exact cosine reranking of candidates. Small corpora and queries with fewer than k candidates use an exact fallback. Recall is not guaranteed: choose tables/bits using a representative recall@k benchmark. Vectors are copied on add/get so caller mutation cannot corrupt bucket keys.
+- [`LSHVectorStoreOptions`](exports/memoryjs/search/LSHVectorStoreOptions.md) (interface) — Tuning controls for opt-in approximate angular nearest-neighbor retrieval.
+- [`matchesPhrase`](exports/memoryjs/search/matchesPhrase.md) (function) — Returns true when the lowercased text holds the terms as consecutive words.
+- [`matchesPrefix`](exports/memoryjs/search/matchesPrefix.md) (function) — Returns true when the text starts with the pattern minus its last character, ignoring case.
+- [`MaterializedViewsManager`](exports/memoryjs/search/MaterializedViewsManager.md) (class) — Manages a small number of named materialised views over the graph.
+- [`MockEmbeddingService`](exports/memoryjs/search/MockEmbeddingService.md) (class) — Mock Embedding Service for testing
+- [`NeighborExpansionOptions`](exports/memoryjs/search/NeighborExpansionOptions.md) (interface) — One-hop neighbor expansion options (only a single hop is supported).
+- [`NGramIndex`](exports/memoryjs/search/NGramIndex.md) (class) — In-memory n-gram index for approximate string matching.
+- [`NGramIndexStats`](exports/memoryjs/search/NGramIndexStats.md) (interface) — Statistics for the NGramIndex.
+- [`OpenAIEmbeddingService`](exports/memoryjs/search/OpenAIEmbeddingService.md) (class) — OpenAI Embedding Service
+- [`OptimizedInvertedIndex`](exports/memoryjs/search/OptimizedInvertedIndex.md) (class) — Optimized Inverted Index using integer document IDs.
+- [`ParallelSearchExecutor`](exports/memoryjs/search/ParallelSearchExecutor.md) (class) — Executes search layers concurrently; a failing layer never fails the others.
+- [`ParallelSearchOptions`](exports/memoryjs/search/ParallelSearchOptions.md) (interface) — Options of a parallel search; `signal` stops the wait on a layer, not the layer's own work.
+- [`ParallelSearchResult`](exports/memoryjs/search/ParallelSearchResult.md) (interface) — The results of all layers with their timings.
+- [`ParsedTemporalRange`](exports/memoryjs/search/ParsedTemporalRange.md) (interface) — A resolved temporal range with concrete Date boundaries.
+- [`PartialIndexAdvisor`](exports/memoryjs/search/PartialIndexAdvisor.md) (class) — Per-pattern frequency tracker plus partial-index materialiser.
+- [`PartialIndexAdvisorOptions`](exports/memoryjs/search/PartialIndexAdvisorOptions.md) (interface) — Options for the advisor.
+- [`PostingListResult`](exports/memoryjs/search/PostingListResult.md) (interface) — Result from a posting list lookup.
+- [`ProximityMatch`](exports/memoryjs/search/ProximityMatch.md) (interface) — Result of a proximity match.
+- [`ProximityMatchLocation`](exports/memoryjs/search/ProximityMatchLocation.md) (interface) — Location where proximity match was found.
+- [`ProximitySearch`](exports/memoryjs/search/ProximitySearch.md) (class) — Proximity search implementation.
+- [`QuantizationParams`](exports/memoryjs/search/QuantizationParams.md) (interface) — Quantization parameters for a vector set.
+- [`QuantizedSearchResult`](exports/memoryjs/search/QuantizedSearchResult.md) (interface) — Search result from quantized vector store.
+- [`QuantizedVectorStore`](exports/memoryjs/search/QuantizedVectorStore.md) (class) — Quantized Vector Store with 8-bit scalar quantization.
+- [`QuantizedVectorStoreOptions`](exports/memoryjs/search/QuantizedVectorStoreOptions.md) (interface) — Configuration options for QuantizedVectorStore.
+- [`QuantizedVectorStoreStats`](exports/memoryjs/search/QuantizedVectorStoreStats.md) (interface) — Statistics for the quantized vector store.
+- [`QUERY_PREFIX`](exports/memoryjs/search/QUERY_PREFIX.md) (const) — Phase 12 Sprint 5: Prefixes for query-optimized embedding encoding.
+- [`QueryAnalyzer`](exports/memoryjs/search/QueryAnalyzer.md) (class) — Extracts structured information from natural language queries with rule-based heuristics.
+- [`QueryCostEstimator`](exports/memoryjs/search/QueryCostEstimator.md) (class) — Estimates search query costs and recommends optimal methods.
+- [`QueryLogger`](exports/memoryjs/search/QueryLogger.md) (class) — Query logger that drops events below its level and never lets an output failure reach the search.
+- [`QueryLoggerConfig`](exports/memoryjs/search/QueryLoggerConfig.md) (interface) — Configuration of a QueryLogger; unset fields read the MEMORY_QUERY_LOG* environment variables.
+- [`QueryParser`](exports/memoryjs/search/QueryParser.md) (class) — Parses search query strings into QueryNode trees.
+- [`QueryPlanCache`](exports/memoryjs/search/QueryPlanCache.md) (class) — Query plan cache; it also satisfies the pressure-aware cache shape of CachePressureCoordinator.
+- [`QueryPlanCacheOptions`](exports/memoryjs/search/QueryPlanCacheOptions.md) (interface) — Options of the query plan cache.
+- [`QueryPlanCacheStats`](exports/memoryjs/search/QueryPlanCacheStats.md) (interface) — Cache statistics for monitoring.
+- [`QueryPlanner`](exports/memoryjs/search/QueryPlanner.md) (class) — Generates execution plans from query analysis by selecting layers and strategies.
+- [`RankedSearch`](exports/memoryjs/search/RankedSearch.md) (class) — Performs TF-IDF ranked search with optional pre-calculated indexes.
+- [`RefinementHistoryEntry`](exports/memoryjs/search/RefinementHistoryEntry.md) (interface) — One iteration of the refinement history.
+- [`ReflectionManager`](exports/memoryjs/search/ReflectionManager.md) (class) — Retrieves results iteratively, refining the query and raising the limit until the results are adequate.
+- [`ReflectionOptions`](exports/memoryjs/search/ReflectionOptions.md) (interface) — Options of reflection-based retrieval; an unset field takes its default.
+- [`ReflectionResult`](exports/memoryjs/search/ReflectionResult.md) (interface) — The outcome of reflection-based retrieval.
+- [`SavedSearchManager`](exports/memoryjs/search/SavedSearchManager.md) (class) — Manages saved search queries with usage tracking.
+- [`ScoredResult`](exports/memoryjs/search/ScoredResult.md) (interface) — One combined result: normalized per-layer scores, raw scores and the weighted total.
+- [`SearchFilterChain`](exports/memoryjs/search/SearchFilterChain.md) (class) — Centralized filter chain for all search implementations. Ensures consistent filtering behavior across search types.
+- [`SearchFilters`](exports/memoryjs/search/SearchFilters.md) (interface) — Search filter configuration options. All filters are optional - entities pass if filter is not specified.
+- [`SearchLayer`](exports/memoryjs/search/SearchLayer.md) (type) — Layer type for hybrid search.
+- [`SearchManager`](exports/memoryjs/search/SearchManager.md) (class) — Provides the search operations over a knowledge graph, including node search.
+- [`SearchSuggestions`](exports/memoryjs/search/SearchSuggestions.md) (class) — Generates "did you mean?" suggestions and auto-corrects queries against a vocabulary built from the graph.
+- [`SemanticLayerResult`](exports/memoryjs/search/SemanticLayerResult.md) (interface) — One result from the semantic layer, with its cosine similarity.
+- [`SemanticSearch`](exports/memoryjs/search/SemanticSearch.md) (class) — Semantic Search Manager
+- [`SemanticSearchOptions`](exports/memoryjs/search/SemanticSearchOptions.md) (interface) — Optional collaborators for `SemanticSearch`, such as the embedding cache.
+- [`SpellChecker`](exports/memoryjs/search/SpellChecker.md) (class) — Suggests vocabulary terms that are close to a possibly misspelled query.
+- [`SpellCheckerConfig`](exports/memoryjs/search/SpellCheckerConfig.md) (interface) — Configuration for `SpellChecker`.
+- [`SpellSuggestion`](exports/memoryjs/search/SpellSuggestion.md) (interface) — A single ranked correction.
+- [`SQLiteStorageWithEmbeddings`](exports/memoryjs/search/SQLiteStorageWithEmbeddings.md) (interface) — Interface for SQLite storage with embedding support.
+- [`SQLiteVectorStore`](exports/memoryjs/search/SQLiteVectorStore.md) (class) — SQLite Vector Store
+- [`STOPWORDS`](exports/memoryjs/search/STOPWORDS.md) (const) — Common English stopwords to filter from queries and documents. These words are too common to provide meaningful ranking signal.
+- [`StructuredQuery`](exports/memoryjs/search/StructuredQuery.md) (interface) — A structured query; `keywords` holds at least one term unless the input was empty.
+- [`SuggestOptions`](exports/memoryjs/search/SuggestOptions.md) (interface) — Options for `suggest()`.
+- [`SymbolicResult`](exports/memoryjs/search/SymbolicResult.md) (interface) — Result from symbolic search with match score.
+- [`SymbolicSearch`](exports/memoryjs/search/SymbolicSearch.md) (class) — Filters entities using structured metadata predicates (tags, types, dates, importance, hierarchy).
+- [`SymbolicSearchResult`](exports/memoryjs/search/SymbolicSearchResult.md) (interface) — One result from the symbolic (metadata filter) layer, with its raw score.
+- [`TemporalFilterField`](exports/memoryjs/search/TemporalFilterField.md) (type) — Which timestamp field(s) to filter against.
+- [`TemporalQueryParser`](exports/memoryjs/search/TemporalQueryParser.md) (class) — Parses natural language temporal expressions into concrete date ranges.
+- [`TemporalSearch`](exports/memoryjs/search/TemporalSearch.md) (class) — Searches entities by time range.
+- [`TemporalSearchOptions`](exports/memoryjs/search/TemporalSearchOptions.md) (interface) — Options for temporal search.
+- [`TFIDFEventSync`](exports/memoryjs/search/TFIDFEventSync.md) (class) — Phase 10 Sprint 3: Synchronizes TF-IDF index with graph changes via events.
+- [`TFIDFIndexManager`](exports/memoryjs/search/TFIDFIndexManager.md) (class) — Manages TF-IDF index lifecycle: building, updating, and persistence.
+- [`TierAccessStats`](exports/memoryjs/search/TierAccessStats.md) (interface) — Per-tier access counters. Reset by `ITieredIndex.clear()` and monotonically increase otherwise. Used by `ctx.diagnostics()` to report tier hit rates.
+- [`TieredIndex`](exports/memoryjs/search/TieredIndex.md) (class) — Three-tier (hot, warm, optional cold) composer. Implementations of the tier interfaces are caller-provided so this module stays decoupled from the concrete tier classes — tests use `InMemoryTier` everywhere; production wires `LRUHotTier` + `DiskWarmTier` + `BrotliColdTier`.
+- [`TieredIndexBuildOptions`](exports/memoryjs/search/TieredIndexBuildOptions.md) (interface) — Build a 3-tier composer with eviction callbacks wired correctly. Pass the tier *factories* rather than constructed instances, since the `onEvict` callback needs to reference the next tier — a chicken-and-egg problem that's cleanest to resolve with deferred construction.
+- [`TieredIndexOptions`](exports/memoryjs/search/TieredIndexOptions.md) (interface) — The tier instances that a `TieredIndex` composes: hot, warm and an optional cold tier.
+- [`TokenEstimationOptions`](exports/memoryjs/search/TokenEstimationOptions.md) (interface) — Token estimation options.
+- [`ViewDefinition`](exports/memoryjs/search/ViewDefinition.md) (interface) — A registered view's stable identifier and its filter predicate.
+- [`ViewSnapshot`](exports/memoryjs/search/ViewSnapshot.md) (interface) — Snapshot returned by `query()`.
+
+## security
+
+- [`ABACCondition`](exports/memoryjs/security/ABACCondition.md) (interface) — A single rule condition. `attribute` is a dotted path (e.g. `subject.clearance` or `resource.tags`) into the `ABACContext`.
+- [`ABACContext`](exports/memoryjs/security/ABACContext.md) (interface) — All evaluation context flattened into one object.
+- [`ABACDecision`](exports/memoryjs/security/ABACDecision.md) (type) — Outcome of a policy evaluation.
+- [`ABACEffect`](exports/memoryjs/security/ABACEffect.md) (type) — Effect a rule produces when its conditions match.
+- [`ABACOp`](exports/memoryjs/security/ABACOp.md) (type) — Comparison operators understood by rule conditions.
+- [`ABACPolicy`](exports/memoryjs/security/ABACPolicy.md) (class) — Attribute-based policy engine. Evaluates rules against an `ABACContext` and returns `permit` / `deny` / `not-applicable`.
+- [`ABACRule`](exports/memoryjs/security/ABACRule.md) (interface) — An attribute-based access rule.
+- [`APIKeyStore`](exports/memoryjs/security/APIKeyStore.md) (class) — In-memory API-key store with constant-time validation. Persisting the underlying records is the caller's responsibility — `serialize` / `load` round-trip the store as JSON. Persisting only the `KeyRecord[]` array is sufficient; the plaintext is never written.
+- [`APIKeyStoreOptions`](exports/memoryjs/security/APIKeyStoreOptions.md) (interface) — Constructor options for {@link APIKeyStore}.
+- [`APIKeyValidationResult`](exports/memoryjs/security/APIKeyValidationResult.md) (interface) — Result of a `validate()` call.
+- [`DEFAULT_PII_PATTERNS`](exports/memoryjs/security/DEFAULT_PII_PATTERNS.md) (const) — Default pattern bank. ASCII-only, conservative — false positives are preferred over false negatives for PII. Callers exporting to a regulated environment should layer additional patterns.
+- [`IssueOptions`](exports/memoryjs/security/IssueOptions.md) (interface) — Options for {@link APIKeyStore.issue}.
+- [`IssueResult`](exports/memoryjs/security/IssueResult.md) (interface) — Result of {@link APIKeyStore.issue}.
+- [`KeyRecord`](exports/memoryjs/security/KeyRecord.md) (interface) — Internal representation of a stored key.
+- [`PiiPattern`](exports/memoryjs/security/PiiPattern.md) (interface) — Single redaction rule.
+- [`PiiRedactor`](exports/memoryjs/security/PiiRedactor.md) (class) — Replaces personally identifiable information in text with placeholder tokens.
+- [`PiiRedactorOptions`](exports/memoryjs/security/PiiRedactorOptions.md) (interface) — Options that select the pattern bank for a `PiiRedactor`.
+- [`RedactionResult`](exports/memoryjs/security/RedactionResult.md) (interface) — Result returned by `redactWithStats`.
+- [`RedactionStats`](exports/memoryjs/security/RedactionStats.md) (interface) — Per-call redaction stats.
+- [`RowLevelFilter`](exports/memoryjs/security/RowLevelFilter.md) (class) — Composable row-level filter. Predicates are AND-ed together so stacking `byTenant` + `byClassificationCap` produces the strictest union.
+- [`RowPredicate`](exports/memoryjs/security/RowPredicate.md) (type) — A predicate that decides whether `subject` may see `row`.
+
+## types
+
+- [`AccessContext`](exports/memoryjs/types/AccessContext.md) (interface) — Context provided when recording a memory access. Used to track how and why a memory was retrieved.
+- [`AccessContextBuilder`](exports/memoryjs/types/AccessContextBuilder.md) (class) — Builder for constructing AccessContext objects.
+- [`AccessPattern`](exports/memoryjs/types/AccessPattern.md) (type) — Classification of memory access frequency. Used for decay calculations and retrieval ranking.
+- [`AdaptiveReductionResult`](exports/memoryjs/types/AdaptiveReductionResult.md) (interface) — Result of an adaptive reduction operation that removes high-load memories.
+- [`AgentEntity`](exports/memoryjs/types/AgentEntity.md) (interface) — Extended entity interface for agent memory systems.
+- [`AgentObservation`](exports/memoryjs/types/AgentObservation.md) (interface) — Extended observation with confidence, temporal validity, and provenance.
+- [`AgentRole`](exports/memoryjs/types/AgentRole.md) (type) — Role identifier for built-in agent profiles.
+- [`ArchiveResultExtended`](exports/memoryjs/types/ArchiveResultExtended.md) (interface) — Extended archive result with compression information.
+- [`ArtifactEntity`](exports/memoryjs/types/ArtifactEntity.md) (interface) — An entity that represents a discrete agent artifact.
+- [`ArtifactFilter`](exports/memoryjs/types/ArtifactFilter.md) (interface) — Filter options for listing artifacts.
+- [`ArtifactType`](exports/memoryjs/types/ArtifactType.md) (type) — Discriminated union of supported artifact categories.
+- [`AutoSearchResult`](exports/memoryjs/types/AutoSearchResult.md) (interface) — Phase 10 Sprint 4: Result of automatic search method selection.
+- [`BackupInfoExtended`](exports/memoryjs/types/BackupInfoExtended.md) (interface) — Extended backup info with compression details.
+- [`BackupMetadataExtended`](exports/memoryjs/types/BackupMetadataExtended.md) (interface) — Extended backup metadata with compression information.
+- [`BackupOptions`](exports/memoryjs/types/BackupOptions.md) (interface) — Options for backup creation.
+- [`BackupResult`](exports/memoryjs/types/BackupResult.md) (interface) — Result of a backup creation operation.
+- [`BatchOperation`](exports/memoryjs/types/BatchOperation.md) (type) — Phase 10 Sprint 1: A single operation in a batch transaction.
+- [`BatchOperationType`](exports/memoryjs/types/BatchOperationType.md) (type) — Phase 10 Sprint 1: Types of operations supported in a batch transaction.
+- [`BatchOptions`](exports/memoryjs/types/BatchOptions.md) (interface) — Phase 10 Sprint 1: Options for batch transaction execution.
+- [`BatchResult`](exports/memoryjs/types/BatchResult.md) (interface) — Phase 10 Sprint 1: Result of executing a batch transaction.
+- [`BidirectionalRelation`](exports/memoryjs/types/BidirectionalRelation.md) (interface) — A bidirectional relation (symmetric: A->B implies B->A). Use for symmetric relationships like "married_to", "sibling_of".
+- [`BooleanCacheEntry`](exports/memoryjs/types/BooleanCacheEntry.md) (interface) — Phase 4 Sprint 4: Cache entry for Boolean search results.
+- [`BooleanOpNode`](exports/memoryjs/types/BooleanOpNode.md) (interface) — A boolean operator node in the query parser. Note: Different from BooleanQueryNode in types.ts which is for AST representation.
+- [`BooleanQueryNode`](exports/memoryjs/types/BooleanQueryNode.md) (type) — Abstract Syntax Tree node types for boolean search queries.
+- [`CacheCompressionStats`](exports/memoryjs/types/CacheCompressionStats.md) (interface) — Cache compression statistics.
+- [`CentralityResult`](exports/memoryjs/types/CentralityResult.md) (interface) — Phase 4 Sprint 8: Result of centrality analysis.
+- [`CognitiveLoadMetrics`](exports/memoryjs/types/CognitiveLoadMetrics.md) (interface) — Metrics measuring cognitive load of a set of agent memories.
+- [`ConflictInfo`](exports/memoryjs/types/ConflictInfo.md) (interface) — Information about a detected memory conflict.
+- [`ConflictStrategy`](exports/memoryjs/types/ConflictStrategy.md) (type) — Strategy for resolving conflicts between memories from different agents. - most_recent: Use the memory with most recent lastModified - highest_confidence: Use the memory with highest confidence score - most_confirmations: Use the memory with most confirmations - trusted_agent: Use the memory from agent with highest trustLevel - trust_level: Use the memory with highest categorical `TrustLevel`   (ground-truth > verified > inferred > unverified); recency tiebreak - merge_all: Combine observations from all conflicting memories
+- [`ConnectedComponentsResult`](exports/memoryjs/types/ConnectedComponentsResult.md) (interface) — Phase 4 Sprint 8: Result of connected components analysis.
+- [`ConsolidateOptions`](exports/memoryjs/types/ConsolidateOptions.md) (interface) — Options for memory consolidation operations.
+- [`ConsolidationAction`](exports/memoryjs/types/ConsolidationAction.md) (type) — Actions for consolidation rules.
+- [`ConsolidationResult`](exports/memoryjs/types/ConsolidationResult.md) (interface) — Result of a consolidation operation.
+- [`ConsolidationRule`](exports/memoryjs/types/ConsolidationRule.md) (interface) — Rule for automatic consolidation.
+- [`ConsolidationTrigger`](exports/memoryjs/types/ConsolidationTrigger.md) (type) — Trigger types for consolidation rules.
+- [`ContentLayer`](exports/memoryjs/types/ContentLayer.md) (type) — Multi-granular memory layers (paper §3.2).
+- [`ContentNode`](exports/memoryjs/types/ContentNode.md) (interface) — A memory content node — an episode, a semantic fact, or a topic abstraction.
+- [`ContextPackage`](exports/memoryjs/types/ContextPackage.md) (interface) — Result of context window memory retrieval.
+- [`ContextProfile`](exports/memoryjs/types/ContextProfile.md) (type) — Named context profiles that tune retrieval strategy based on task type.
+- [`ContextRetrievalOptions`](exports/memoryjs/types/ContextRetrievalOptions.md) (interface) — Options for retrieving memories within a token budget.
+- [`ContextWindowManagerConfig`](exports/memoryjs/types/ContextWindowManagerConfig.md) (interface) — Configuration for the context window manager.
+- [`ConversationDistillationResult`](exports/memoryjs/types/ConversationDistillationResult.md) (interface) — Result of running the LLM distillation pipeline over a dialogue.
+- [`CoverageEntity`](exports/memoryjs/types/CoverageEntity.md) (interface) — Entity wrapper for a {@link CoverageRecord}. `name` follows `coverage-<region-slug>`.
+- [`CoverageRecord`](exports/memoryjs/types/CoverageRecord.md) (interface) — Recorded coverage status of a region of the corpus.
+- [`CreateArtifactOptions`](exports/memoryjs/types/CreateArtifactOptions.md) (interface) — Options for creating a new artifact.
+- [`createDetailedProgressReporter`](exports/memoryjs/types/createDetailedProgressReporter.md) (function) — Create a detailed progress reporter with automatic throttling. Returns an object with report/complete/cancel methods. (Note: utils/operationUtils.ts exports a simpler createProgressReporter function)
+- [`createProgressInfo`](exports/memoryjs/types/createProgressInfo.md) (function) — Helper to create progress info.
+- [`createThrottledProgress`](exports/memoryjs/types/createThrottledProgress.md) (function) — Throttle progress callbacks to avoid overwhelming consumers.
+- [`Criterion`](exports/memoryjs/types/Criterion.md) (interface) — One rubric criterion of a task.
+- [`CriterionResult`](exports/memoryjs/types/CriterionResult.md) (interface) — Pass/fail outcome for one criterion of a task.
+- [`CTCGraphSnapshot`](exports/memoryjs/types/CTCGraphSnapshot.md) (interface) — Serialisable snapshot of a {@link CueTagContentGraph }.
+- [`CTCTriple`](exports/memoryjs/types/CTCTriple.md) (interface) — A `(cue, tag, content)` association — one edge of the relation set `R`.
+- [`CueNode`](exports/memoryjs/types/CueNode.md) (interface) — A fine-grained retrieval cue (entity, attribute, or salient descriptor).
+- [`DecayOptions`](exports/memoryjs/types/DecayOptions.md) (interface) — Options for decay operations.
+- [`DecayResult`](exports/memoryjs/types/DecayResult.md) (interface) — Result of batch decay operation.
+- [`DeduplicationOptions`](exports/memoryjs/types/DeduplicationOptions.md) (interface) — Options for observation deduplication at write time.
+- [`Diagnosis`](exports/memoryjs/types/Diagnosis.md) (interface) — Diagnosis of one failed task.
+- [`DiagnosisKind`](exports/memoryjs/types/DiagnosisKind.md) (type) — Classification of why a task failed.
+- [`DialogueTurn`](exports/memoryjs/types/DialogueTurn.md) (interface) — Raw dialogue input accepted by the distiller.
+- [`DistilledLesson`](exports/memoryjs/types/DistilledLesson.md) (interface) — A lesson distilled from a failure session's causal chain.
+- [`DistilledSentence`](exports/memoryjs/types/DistilledSentence.md) (interface) — A single processed/rewritten dialogue sentence produced by distillation.
+- [`DocumentVector`](exports/memoryjs/types/DocumentVector.md) (interface) — Document vector for TF-IDF index.
+- [`DuplicatePair`](exports/memoryjs/types/DuplicatePair.md) (interface) — Result of duplicate detection.
+- [`EmbeddingConfig`](exports/memoryjs/types/EmbeddingConfig.md) (interface) — Phase 4 Sprint 10: Configuration for embedding services.
+- [`EmbeddingMode`](exports/memoryjs/types/EmbeddingMode.md) (type) — Phase 12 Sprint 5: Embedding mode for query-optimized encoding.
+- [`EmbeddingService`](exports/memoryjs/types/EmbeddingService.md) (interface) — Phase 4 Sprint 10: Embedding service interface for vector embeddings.
+- [`Entity`](exports/memoryjs/types/Entity.md) (interface) — A knowledge-graph node: a uniquely named item with a type and observations.
+- [`ENTITY_STATUS_TRANSITIONS`](exports/memoryjs/types/ENTITY_STATUS_TRANSITIONS.md) (const) — Allowed status transitions. Each entry is `[from, to]`. Used by both the runtime guard in `EntityStateMachine` and any caller that needs to gate UI on whether a transition is legal.
+- [`EntityCreatedEvent`](exports/memoryjs/types/EntityCreatedEvent.md) (interface) — Phase 10 Sprint 2: Event emitted when an entity is created.
+- [`EntityDeletedEvent`](exports/memoryjs/types/EntityDeletedEvent.md) (interface) — Phase 10 Sprint 2: Event emitted when an entity is deleted.
+- [`EntityRenamedEvent`](exports/memoryjs/types/EntityRenamedEvent.md) (interface) — Event emitted when an entity is renamed via `renameEntity`.
+- [`EntityStatus`](exports/memoryjs/types/EntityStatus.md) (type) — Lifecycle state for an `Entity`. See `EntityStateMachine` for transitions.
+- [`EntityUpdatedEvent`](exports/memoryjs/types/EntityUpdatedEvent.md) (interface) — Phase 10 Sprint 2: Event emitted when an entity is updated.
+- [`EpisodicMemoryEntity`](exports/memoryjs/types/EpisodicMemoryEntity.md) (type) — Utility type for episodic memory entities.
+- [`err`](exports/memoryjs/types/err.md) (function) — Construct a failure `Result`.
+- [`EvalMetrics`](exports/memoryjs/types/EvalMetrics.md) (interface) — Aggregate evaluation metrics over a set of tasks.
+- [`EventQueryFilter`](exports/memoryjs/types/EventQueryFilter.md) (interface) — Filter for `EventManager.queryEvents()`. All criteria are ANDed.
+- [`EventRecord`](exports/memoryjs/types/EventRecord.md) (interface) — Decoded view of a reified event — the hub entity plus its role-typed relation endpoints joined into one record.
+- [`EventTimeInput`](exports/memoryjs/types/EventTimeInput.md) (type) — Accepted forms for a point in time: ISO 8601 string or `Date`.
+- [`EventTimeRange`](exports/memoryjs/types/EventTimeRange.md) (interface) — Inclusive time range filter. Either bound may be omitted for an open-ended range. Events are matched on `occurredAt` when present, falling back to `createdAt`.
+- [`EvidenceLayer`](exports/memoryjs/types/EvidenceLayer.md) (type) — Search layer through which an evidence-path anchor matched the query.
+- [`EvidencePath`](exports/memoryjs/types/EvidencePath.md) (interface) — A traceable graph path from a query-matched anchor entity to a result entity — the "why" behind a search hit (R2).
+- [`EvidencePathOptions`](exports/memoryjs/types/EvidencePathOptions.md) (interface) — Caps for evidence-path construction.
+- [`EvidencePathRelation`](exports/memoryjs/types/EvidencePathRelation.md) (interface) — A single relation hop inside an evidence path.
+- [`ExcludedEntity`](exports/memoryjs/types/ExcludedEntity.md) (interface) — Entity excluded from context package with reason.
+- [`ExplainedSearchResult`](exports/memoryjs/types/ExplainedSearchResult.md) (interface) — Search result with explanation attached.
+- [`ExportFilter`](exports/memoryjs/types/ExportFilter.md) (interface) — Export filter criteria for filtering graph exports by date, type, or tags.
+- [`ExportOptions`](exports/memoryjs/types/ExportOptions.md) (interface) — Options for export operations with optional compression.
+- [`ExportResult`](exports/memoryjs/types/ExportResult.md) (interface) — Result of an export operation with compression metadata.
+- [`ExtractedEntity`](exports/memoryjs/types/ExtractedEntity.md) (interface) — An extracted entity from query analysis.
+- [`Feedback`](exports/memoryjs/types/Feedback.md) (interface) — Judged feedback for one task.
+- [`FieldNode`](exports/memoryjs/types/FieldNode.md) (interface) — A field-specific search node.
+- [`ForgetOptions`](exports/memoryjs/types/ForgetOptions.md) (interface) — Options for forgetting weak memories.
+- [`ForgetResult`](exports/memoryjs/types/ForgetResult.md) (interface) — Result of forget operation.
+- [`FuzzyCacheKey`](exports/memoryjs/types/FuzzyCacheKey.md) (interface) — Phase 4 Sprint 3: Cache key for fuzzy search results.
+- [`GraphCompressionResult`](exports/memoryjs/types/GraphCompressionResult.md) (interface) — Result summary from graph compression operations.
+- [`GraphEvent`](exports/memoryjs/types/GraphEvent.md) (type) — Phase 10 Sprint 2: Union type of all possible graph events.
+- [`GraphEventBase`](exports/memoryjs/types/GraphEventBase.md) (interface) — Phase 10 Sprint 2: Base interface for all graph events.
+- [`GraphEventListener`](exports/memoryjs/types/GraphEventListener.md) (type) — Phase 10 Sprint 2: Listener function type for graph events.
+- [`GraphEventMap`](exports/memoryjs/types/GraphEventMap.md) (interface) — Phase 10 Sprint 2: Map of event types to their corresponding event interfaces.
+- [`GraphEventType`](exports/memoryjs/types/GraphEventType.md) (type) — Phase 10 Sprint 2: Types of graph events that can be emitted.
+- [`GraphLoadedEvent`](exports/memoryjs/types/GraphLoadedEvent.md) (interface) — Phase 10 Sprint 2: Event emitted when the graph is loaded from storage.
+- [`GraphSavedEvent`](exports/memoryjs/types/GraphSavedEvent.md) (interface) — Phase 10 Sprint 2: Event emitted when the entire graph is saved.
+- [`GraphStats`](exports/memoryjs/types/GraphStats.md) (interface) — Comprehensive statistics about the knowledge graph.
+- [`GroupMembership`](exports/memoryjs/types/GroupMembership.md) (interface) — Group membership for an agent, used by VisibilityResolver for org/team access control.
+- [`HybridSearchOptions`](exports/memoryjs/types/HybridSearchOptions.md) (interface) — Options for hybrid search combining multiple signals.
+- [`HybridSearchResult`](exports/memoryjs/types/HybridSearchResult.md) (interface) — Result from hybrid search with per-layer scores.
+- [`IGraphEventEmitter`](exports/memoryjs/types/IGraphEventEmitter.md) (interface) — Structural contract of the graph event emitter (S10 — types-layer leaf).
+- [`IGraphStorage`](exports/memoryjs/types/IGraphStorage.md) (interface) — Interface for graph storage implementations.
+- [`ImportResult`](exports/memoryjs/types/ImportResult.md) (interface) — Result summary from importing a knowledge graph.
+- [`InstructionSection`](exports/memoryjs/types/InstructionSection.md) (interface) — One heading-addressed section of an instruction set.
+- [`InstructionSetEntity`](exports/memoryjs/types/InstructionSetEntity.md) (interface) — Entity wrapper for an {@link InstructionSetRecord}.
+- [`InstructionSetRecord`](exports/memoryjs/types/InstructionSetRecord.md) (interface) — Editable, versioned, source-linked instructions for a role.
+- [`InstructionSetRole`](exports/memoryjs/types/InstructionSetRole.md) (type) — Role an instruction set applies to.
+- [`isAgentEntity`](exports/memoryjs/types/isAgentEntity.md) (function) — Type guard to check if an entity is an AgentEntity.
+- [`isArtifactEntity`](exports/memoryjs/types/isArtifactEntity.md) (function) — Type guard to check if an entity is an ArtifactEntity.
+- [`isCoverageEntity`](exports/memoryjs/types/isCoverageEntity.md) (function) — Type guard for coverage entities (`coverageRecord`).
+- [`isEpisodicMemory`](exports/memoryjs/types/isEpisodicMemory.md) (function) — Type guard to check if an entity is episodic memory.
+- [`isErr`](exports/memoryjs/types/isErr.md) (function) — Type guard: narrows a `Result` to its failure variant.
+- [`isInstructionSetEntity`](exports/memoryjs/types/isInstructionSetEntity.md) (function) — Type guard for instruction-set entities (`instructionSetRecord`).
+- [`isKnowledgeRevisionEntity`](exports/memoryjs/types/isKnowledgeRevisionEntity.md) (function) — Type guard for knowledge-revision entities (`knowledgeRevisionRecord`).
+- [`isKnowledgeSnapshotEntity`](exports/memoryjs/types/isKnowledgeSnapshotEntity.md) (function) — Type guard for knowledge-snapshot entities (`knowledgeSnapshotRecord`).
+- [`isLearningTraceEntity`](exports/memoryjs/types/isLearningTraceEntity.md) (function) — Type guard for learning-trace entities (`learningTraceRecord`).
+- [`isNavigationNodeEntity`](exports/memoryjs/types/isNavigationNodeEntity.md) (function) — Type guard for navigation-node entities (`navigationNodeRecord`).
+- [`isOk`](exports/memoryjs/types/isOk.md) (function) — Type guard: narrows a `Result` to its success variant.
+- [`isProceduralMemory`](exports/memoryjs/types/isProceduralMemory.md) (function) — Type guard to check if an entity is procedural memory.
+- [`isProfileEntity`](exports/memoryjs/types/isProfileEntity.md) (function) — Type guard to check if an entity is a ProfileEntity.
+- [`isSemanticMemory`](exports/memoryjs/types/isSemanticMemory.md) (function) — Type guard to check if an entity is semantic memory.
+- [`isSessionEntity`](exports/memoryjs/types/isSessionEntity.md) (function) — Type guard to check if an entity is a SessionEntity.
+- [`isSkillEntity`](exports/memoryjs/types/isSkillEntity.md) (function) — Type guard for skill entities (`skillRecord`).
+- [`isTaskEntity`](exports/memoryjs/types/isTaskEntity.md) (function) — Type guard for task entities (`taskRecord`).
+- [`isWorkingMemory`](exports/memoryjs/types/isWorkingMemory.md) (function) — Type guard to check if an entity is working memory.
+- [`IVectorStore`](exports/memoryjs/types/IVectorStore.md) (interface) — Phase 4 Sprint 11: Vector store interface for embedding storage and retrieval.
+- [`KnowledgeGraph`](exports/memoryjs/types/KnowledgeGraph.md) (interface) — Represents the complete knowledge graph structure.
+- [`KnowledgeRevisionEntity`](exports/memoryjs/types/KnowledgeRevisionEntity.md) (interface) — Entity wrapper for a {@link KnowledgeRevisionRecord}.
+- [`KnowledgeRevisionRecord`](exports/memoryjs/types/KnowledgeRevisionRecord.md) (interface) — A proposed, validated batch of edits to the knowledge repository.
+- [`KnowledgeSnapshotEntity`](exports/memoryjs/types/KnowledgeSnapshotEntity.md) (interface) — Entity wrapper for a {@link KnowledgeSnapshotRecord}.
+- [`KnowledgeSnapshotRecord`](exports/memoryjs/types/KnowledgeSnapshotRecord.md) (interface) — Full-payload snapshot of the knowledge repository `K`. `digest` is a SHA-256 over the canonical JSON of `instructionSets` and `skills`.
+- [`LeafPhase`](exports/memoryjs/types/LeafPhase.md) (type) — Phase of the leaf learner state machine.
+- [`LeafState`](exports/memoryjs/types/LeafState.md) (interface) — Persisted state of a leaf learner, stored on its learning trace.
+- [`LearningBudget`](exports/memoryjs/types/LearningBudget.md) (interface) — Resource limits for a learning run.
+- [`LearningReport`](exports/memoryjs/types/LearningReport.md) (interface) — Snapshot of learning waste, signal, cost and time (spec RS-23).
+- [`LearningTraceAction`](exports/memoryjs/types/LearningTraceAction.md) (interface) — One action recorded on a learning trace.
+- [`LearningTraceEntity`](exports/memoryjs/types/LearningTraceEntity.md) (interface) — Entity wrapper for a {@link LearningTraceRecord}.
+- [`LearningTraceRecord`](exports/memoryjs/types/LearningTraceRecord.md) (interface) — Persisted learning trace node. Solver output is referenced by address, never copied.
+- [`LearnOptions`](exports/memoryjs/types/LearnOptions.md) (interface) — Options accepted by a learning run.
+- [`LearnResult`](exports/memoryjs/types/LearnResult.md) (interface) — Summary returned by a completed learning run.
+- [`LearnStopReason`](exports/memoryjs/types/LearnStopReason.md) (type) — Reason a learning run stopped.
+- [`LogLevel`](exports/memoryjs/types/LogLevel.md) (type) — Log level for query logging.
+- [`LongRunningOperationOptions`](exports/memoryjs/types/LongRunningOperationOptions.md) (interface) — Phase 9B: Options for long-running operations supporting progress and cancellation.
+- [`LowercaseData`](exports/memoryjs/types/LowercaseData.md) (interface) — Pre-computed lowercase data for search optimization. Avoids repeated toLowerCase() calls during search operations.
+- [`mapOk`](exports/memoryjs/types/mapOk.md) (function) — Map the success value with `fn`, passing failures through unchanged.
+- [`MatchedTerm`](exports/memoryjs/types/MatchedTerm.md) (interface) — Information about a matched term.
+- [`MEMORY_TYPES`](exports/memoryjs/types/MEMORY_TYPES.md) (const) — Single source of truth for the set of memory-type slots. `MemoryType` is derived from this tuple, and runtime guards (`isAgentEntity`) check membership against it — so adding a slot here updates the type, the guard, and every drift-guard test in one edit. Previously the union and the `isAgentEntity` allowlist were hand-maintained separately and fell out of sync twice ('plan', 'reflection').
+- [`MemoryAcquisitionMethod`](exports/memoryjs/types/MemoryAcquisitionMethod.md) (type) — How a memory was acquired. - observed: Directly perceived/received - inferred: Derived through reasoning - told: Communicated by another agent - consolidated: Created by merging other memories
+- [`MemoryMergeStrategy`](exports/memoryjs/types/MemoryMergeStrategy.md) (type) — Strategy for merging duplicate memories. - newest: Keep the most recently modified entity - strongest: Keep entity with highest confidence * confirmations - merge_observations: Combine all observations into first entity
+- [`MemorySource`](exports/memoryjs/types/MemorySource.md) (interface) — Provenance tracking for memory origin.
+- [`MemoryType`](exports/memoryjs/types/MemoryType.md) (type) — Kind of agent memory. The values come from `MEMORY_TYPES`.
+- [`MemoryVisibility`](exports/memoryjs/types/MemoryVisibility.md) (type) — Memory visibility for multi-agent scenarios. - private: Only owning agent can access - team: Agents in the same team can access - org: Agents in the same organisation can access - shared: Any registered agent can access - public: All agents can access
+- [`MergeResult`](exports/memoryjs/types/MergeResult.md) (interface) — Result of a memory merge operation.
+- [`NavigationNodeEntity`](exports/memoryjs/types/NavigationNodeEntity.md) (interface) — Entity wrapper for a {@link NavigationNodeRecord}.
+- [`NavigationNodeRecord`](exports/memoryjs/types/NavigationNodeRecord.md) (interface) — A node of the corpus navigation tree (leaf = one source, higher levels = summaries).
+- [`ObservationAddedEvent`](exports/memoryjs/types/ObservationAddedEvent.md) (interface) — Phase 10 Sprint 2: Event emitted when observations are added to an entity.
+- [`ObservationDeletedEvent`](exports/memoryjs/types/ObservationDeletedEvent.md) (interface) — Phase 10 Sprint 2: Event emitted when observations are deleted from an entity.
+- [`ObservationSource`](exports/memoryjs/types/ObservationSource.md) (interface) — Source tracking for observation provenance.
+- [`ok`](exports/memoryjs/types/ok.md) (function) — Construct a success `Result`.
+- [`OperationResult`](exports/memoryjs/types/OperationResult.md) (interface) — Result of a single operation within a batch transaction.
+- [`PaginatedCacheEntry`](exports/memoryjs/types/PaginatedCacheEntry.md) (interface) — Phase 4 Sprint 5: Cache entry for paginated search results.
+- [`PathResult`](exports/memoryjs/types/PathResult.md) (interface) — Phase 4 Sprint 7: Result of a path finding operation.
+- [`PatternResult`](exports/memoryjs/types/PatternResult.md) (interface) — Result of pattern detection in observations.
+- [`PersonalFact`](exports/memoryjs/types/PersonalFact.md) (interface) — A person-anchored semantic fact extracted during distillation.
+- [`PG_BUILT_IN_RELATIONS`](exports/memoryjs/types/PG_BUILT_IN_RELATIONS.md) (const) — Built-in relation labels: LEADS_TO, TRIGGERS, PROVIDES_INPUT_FOR, CONVERGES_TO.
+- [`PGBuiltInRelation`](exports/memoryjs/types/PGBuiltInRelation.md) (type) — Paper-attested initial relation vocabulary.
+- [`PGConstructionMode`](exports/memoryjs/types/PGConstructionMode.md) (type) — Construction strategy for a graph. `fixed_expert` uses an expert graph without refinement.
+- [`PGCyclePolicy`](exports/memoryjs/types/PGCyclePolicy.md) (type) — Action to take when a graph contains a cycle: keep it, repair it, or reject the graph.
+- [`PGDiagnostic`](exports/memoryjs/types/PGDiagnostic.md) (interface) — One validation finding, with its severity, code and the graph element it refers to.
+- [`PGEdge`](exports/memoryjs/types/PGEdge.md) (interface) — A directed, labelled edge between two procedural graph nodes.
+- [`PGEditSet`](exports/memoryjs/types/PGEditSet.md) (interface) — Paper's four edit arrays (PG-06).
+- [`PGEvaluationReport`](exports/memoryjs/types/PGEvaluationReport.md) (interface) — Scores of one graph revision across a task set.
+- [`PGGuidanceMode`](exports/memoryjs/types/PGGuidanceMode.md) (type) — Guidance source: generated by a provider, taken from edge attributes, or turned off.
+- [`PGGuidanceResult`](exports/memoryjs/types/PGGuidanceResult.md) (type) — Result of a guidance request.
+- [`PGHead`](exports/memoryjs/types/PGHead.md) (interface) — The current accepted revision of a graph, with its digest and validation score.
+- [`PGLocalization`](exports/memoryjs/types/PGLocalization.md) (interface) — Result of locating the current step in the graph, with the neighbouring edges per hop.
+- [`PGNode`](exports/memoryjs/types/PGNode.md) (interface) — A node in a procedural graph: one action, skill, reasoning step or state.
+- [`PGNodeType`](exports/memoryjs/types/PGNodeType.md) (type) — Node kinds: ACTION is paper-attested; SKILL/REASONING/STATE are MemoryJS labels.
+- [`PGRefinementMode`](exports/memoryjs/types/PGRefinementMode.md) (type) — Refinement strategy: start from a static or an empty graph, and refine one time or incrementally.
+- [`PGRejectionRecord`](exports/memoryjs/types/PGRejectionRecord.md) (interface) — A record of a rejected edit proposal, with the reason and the diagnostics.
+- [`PGRoundRecord`](exports/memoryjs/types/PGRoundRecord.md) (interface) — The outcome of one refinement round: the retained and candidate revisions and their scores.
+- [`PGSnapshot`](exports/memoryjs/types/PGSnapshot.md) (interface) — An immutable revision of a procedural graph, with its nodes, edges and validation settings.
+- [`PGTask`](exports/memoryjs/types/PGTask.md) (interface) — A task that evaluation runs against a graph revision.
+- [`PGTraceStep`](exports/memoryjs/types/PGTraceStep.md) (interface) — One step of an agent trajectory: the action, the matched node and the observation.
+- [`PGTrajectory`](exports/memoryjs/types/PGTrajectory.md) (interface) — The recorded steps and score of one task run against one graph revision.
+- [`PGValidationReport`](exports/memoryjs/types/PGValidationReport.md) (interface) — Result of graph validation, with the diagnostics it produced.
+- [`PhraseNode`](exports/memoryjs/types/PhraseNode.md) (interface) — An exact phrase node.
+- [`PreparedEntity`](exports/memoryjs/types/PreparedEntity.md) (interface) — Phase 12 Sprint 1: Entity data pre-processed for efficient similarity comparisons. Pre-computes normalized Sets once to avoid repeated creation during O(n^2) comparisons.
+- [`ProceduralMemoryEntity`](exports/memoryjs/types/ProceduralMemoryEntity.md) (type) — Utility type for procedural memory entities (future).
+- [`Procedure`](exports/memoryjs/types/Procedure.md) (interface) — Full procedure record. Identified by `id` (caller-supplied or auto-generated by `ProcedureManager.addProcedure`).
+- [`ProcedureFeedback`](exports/memoryjs/types/ProcedureFeedback.md) (interface) — Caller feedback from a single execution, used by `refineProcedure`.
+- [`ProcedureMatch`](exports/memoryjs/types/ProcedureMatch.md) (interface) — Result of a `matchProcedure` call.
+- [`ProcedureStep`](exports/memoryjs/types/ProcedureStep.md) (interface) — Atomic step in a procedure. Steps are ordered by `order` (1-indexed) and may carry parameters consumed by the executor.
+- [`ProfileEntity`](exports/memoryjs/types/ProfileEntity.md) (interface) — Entity representing an agent's profile with static and dynamic facts.
+- [`ProgressCallback`](exports/memoryjs/types/ProgressCallback.md) (type) — Progress callback for batch operations.
+- [`ProgressInfo`](exports/memoryjs/types/ProgressInfo.md) (interface) — Progress information for batch operations.
+- [`ProgressInfoCallback`](exports/memoryjs/types/ProgressInfoCallback.md) (type) — Callback for receiving detailed progress updates. Uses ProgressInfo for rich progress information. (Note: utils/taskScheduler.ts exports a simpler ProgressInfoCallback type)
+- [`ProgressOptions`](exports/memoryjs/types/ProgressOptions.md) (interface) — Options for operations that support progress reporting.
+- [`ProspectiveEntity`](exports/memoryjs/types/ProspectiveEntity.md) (interface) — Prospective memory — intention-to-act / future-tense memory.
+- [`ProximityNode`](exports/memoryjs/types/ProximityNode.md) (interface) — A proximity search node.
+- [`QueryAnalysis`](exports/memoryjs/types/QueryAnalysis.md) (interface) — Result of analyzing a search query.
+- [`QueryCostEstimate`](exports/memoryjs/types/QueryCostEstimate.md) (interface) — Phase 10 Sprint 4: Result of query cost estimation.
+- [`QueryCostEstimatorOptions`](exports/memoryjs/types/QueryCostEstimatorOptions.md) (interface) — Phase 10 Sprint 4: Options for the QueryCostEstimator.
+- [`QueryLogEntry`](exports/memoryjs/types/QueryLogEntry.md) (interface) — Entry in the query log.
+- [`QueryNode`](exports/memoryjs/types/QueryNode.md) (type) — Union of all query node types.
+- [`QueryPlan`](exports/memoryjs/types/QueryPlan.md) (interface) — Execution plan for a query.
+- [`QueryStage`](exports/memoryjs/types/QueryStage.md) (interface) — A single stage in query execution.
+- [`QueryTrace`](exports/memoryjs/types/QueryTrace.md) (interface) — Complete trace of a search query execution.
+- [`QueryTraceBuilder`](exports/memoryjs/types/QueryTraceBuilder.md) (class) — Builder for creating QueryTrace objects.
+- [`ReadonlyKnowledgeGraph`](exports/memoryjs/types/ReadonlyKnowledgeGraph.md) (type) — Read-only version of KnowledgeGraph for safe cache access. Prevents accidental mutation of cached data.
+- [`ReconstructionDistillationResult`](exports/memoryjs/types/ReconstructionDistillationResult.md) (interface) — Result of running the LLM distillation pipeline over a dialogue.
+- [`ReconstructionOptions`](exports/memoryjs/types/ReconstructionOptions.md) (interface) — Tunables for the reconstruction loop.
+- [`ReconstructionResult`](exports/memoryjs/types/ReconstructionResult.md) (interface) — Final output of an active reconstruction run (Algorithm 1).
+- [`RecordEventInput`](exports/memoryjs/types/RecordEventInput.md) (interface) — Input to `EventManager.recordEvent()`.
+- [`Relation`](exports/memoryjs/types/Relation.md) (interface) — Represents a directed relation between two entities.
+- [`RelationCreatedEvent`](exports/memoryjs/types/RelationCreatedEvent.md) (interface) — Phase 10 Sprint 2: Event emitted when a relation is created.
+- [`RelationDeletedEvent`](exports/memoryjs/types/RelationDeletedEvent.md) (interface) — Phase 10 Sprint 2: Event emitted when a relation is deleted.
+- [`RelationProperties`](exports/memoryjs/types/RelationProperties.md) (interface) — Typed properties for relations. Use this for structured access to common relation attributes. For arbitrary key-value pairs, use the `metadata` field instead.
+- [`RestoreResult`](exports/memoryjs/types/RestoreResult.md) (interface) — Result of a backup restoration operation.
+- [`Result`](exports/memoryjs/types/Result.md) (type) — A value that is either a success (`ok: true` carrying `value`) or a failure (`ok: false` carrying `error`). `E` defaults to `Error`.
+- [`RevisionOp`](exports/memoryjs/types/RevisionOp.md) (type) — A single edit inside a knowledge revision.
+- [`RoleProfile`](exports/memoryjs/types/RoleProfile.md) (interface) — A role profile encapsulates salience weight overrides and context window budget percentages optimised for a specific agent role.
+- [`RuleConditions`](exports/memoryjs/types/RuleConditions.md) (interface) — Conditions for rule evaluation.
+- [`RuleEvaluationResult`](exports/memoryjs/types/RuleEvaluationResult.md) (interface) — Result of rule evaluation.
+- [`SalienceComponents`](exports/memoryjs/types/SalienceComponents.md) (interface) — Component breakdown of salience score.
+- [`SalienceContext`](exports/memoryjs/types/SalienceContext.md) (interface) — Context for salience calculation.
+- [`SalienceEngineConfig`](exports/memoryjs/types/SalienceEngineConfig.md) (interface) — Configuration options for SalienceEngine. All weights should sum to ~1.0 for normalized scores.
+- [`SalienceWeights`](exports/memoryjs/types/SalienceWeights.md) (interface) — Weights for salience calculation components.
+- [`SavedSearch`](exports/memoryjs/types/SavedSearch.md) (interface) — Represents a saved search query that can be executed repeatedly.
+- [`ScoreBoost`](exports/memoryjs/types/ScoreBoost.md) (interface) — A boost factor applied to the score.
+- [`ScoredEntity`](exports/memoryjs/types/ScoredEntity.md) (interface) — Entity with calculated salience score.
+- [`ScoringSignal`](exports/memoryjs/types/ScoringSignal.md) (interface) — A single scoring signal contributing to the total score.
+- [`SearchExplanation`](exports/memoryjs/types/SearchExplanation.md) (interface) — Explanation of why an entity matched a search query.
+- [`SearchMethod`](exports/memoryjs/types/SearchMethod.md) (type) — Phase 10 Sprint 4: Search method types for cost estimation.
+- [`SearchResult`](exports/memoryjs/types/SearchResult.md) (interface) — Represents a search result with relevance scoring and match details.
+- [`SemanticIndexOptions`](exports/memoryjs/types/SemanticIndexOptions.md) (interface) — Phase 4 Sprint 12: Options for semantic search indexing.
+- [`SemanticMemoryEntity`](exports/memoryjs/types/SemanticMemoryEntity.md) (type) — Utility type for semantic memory entities.
+- [`SemanticSearchResult`](exports/memoryjs/types/SemanticSearchResult.md) (interface) — Phase 4 Sprint 10: Result from semantic search operations.
+- [`SessionEntity`](exports/memoryjs/types/SessionEntity.md) (interface) — Entity representing a conversation or task session.
+- [`SessionOutcome`](exports/memoryjs/types/SessionOutcome.md) (type) — Outcome of a completed session. - success: Session achieved its goal - failure: Session failed to achieve its goal - partial: Session partially achieved its goal - unknown: Session outcome could not be determined
+- [`SessionStatus`](exports/memoryjs/types/SessionStatus.md) (type) — Session lifecycle status. - active: Session is currently in progress - completed: Session ended normally - abandoned: Session ended without proper closure
+- [`SkillEntity`](exports/memoryjs/types/SkillEntity.md) (interface) — Entity wrapper for a {@link SkillRecord}. `name` follows `skill-<slug>-<shortId>`.
+- [`SkillEvent`](exports/memoryjs/types/SkillEvent.md) (interface) — Recursa (spec RS-2): event emitted by `SkillManager` after a skill write commits. `skill:added` follows a new skill entity, `skill:updated` an edit or outcome counter change, `skill:retired` a retirement.
+- [`SkillId`](exports/memoryjs/types/SkillId.md) (type) — Branded identifier for a skill record.
+- [`SkillKind`](exports/memoryjs/types/SkillKind.md) (type) — Kind of knowledge a skill captures.
+- [`SkillRecord`](exports/memoryjs/types/SkillRecord.md) (interface) — Persisted skill: an Agent-Skills-style unit of retrievable knowledge. `body` is the Markdown instruction text (the SKILL.md body).
+- [`SkillResource`](exports/memoryjs/types/SkillResource.md) (interface) — A bundled file that accompanies a skill (script, reference doc or template).
+- [`SkillSource`](exports/memoryjs/types/SkillSource.md) (interface) — Provenance link retained by every skill, instruction section and navigation node.
+- [`SolveResult`](exports/memoryjs/types/SolveResult.md) (interface) — Output of one solver call.
+- [`SplitStrategyName`](exports/memoryjs/types/SplitStrategyName.md) (type) — Named strategy used to partition tasks into subsets.
+- [`StorageConfig`](exports/memoryjs/types/StorageConfig.md) (interface) — Storage configuration options.
+- [`SubQuery`](exports/memoryjs/types/SubQuery.md) (interface) — A sub-query within a query plan.
+- [`SummarizationResult`](exports/memoryjs/types/SummarizationResult.md) (interface) — Result of observation summarization.
+- [`SymbolicFilters`](exports/memoryjs/types/SymbolicFilters.md) (interface) — Symbolic/metadata filters for search.
+- [`TagAlias`](exports/memoryjs/types/TagAlias.md) (interface) — Represents a tag alias (synonym) mapping.
+- [`TagNode`](exports/memoryjs/types/TagNode.md) (interface) — An associative tag — a short phrase summarising the relational pattern that links a cue to memory content. Tags are the controllable intermediate that lets the agent prune traversal branches before touching expensive content.
+- [`TaskEntity`](exports/memoryjs/types/TaskEntity.md) (interface) — Entity wrapper for a {@link TaskRecord}.
+- [`TaskPriority`](exports/memoryjs/types/TaskPriority.md) (enum) — Task priority levels. Higher priority tasks are executed first.
+- [`TaskRecord`](exports/memoryjs/types/TaskRecord.md) (interface) — Persisted task: an input plus the rubric used to judge its answer.
+- [`TemporalFocus`](exports/memoryjs/types/TemporalFocus.md) (type) — Temporal focus for salience calculation.
+- [`TemporalRange`](exports/memoryjs/types/TemporalRange.md) (interface) — Temporal range extracted from query.
+- [`TemporalRelation`](exports/memoryjs/types/TemporalRelation.md) (interface) — A relation with temporal validity. Use for time-varying knowledge that has a valid date range.
+- [`TermNode`](exports/memoryjs/types/TermNode.md) (interface) — A simple term node.
+- [`TFIDFIndex`](exports/memoryjs/types/TFIDFIndex.md) (interface) — Pre-calculated TF-IDF index for fast ranked search.
+- [`TokenBreakdown`](exports/memoryjs/types/TokenBreakdown.md) (interface) — Token breakdown by memory type.
+- [`TokenizedEntity`](exports/memoryjs/types/TokenizedEntity.md) (interface) — Phase 4 Sprint 2: Represents a pre-tokenized entity for search optimization.
+- [`TokenTotals`](exports/memoryjs/types/TokenTotals.md) (interface) — Input and output token totals.
+- [`TraversalActionType`](exports/memoryjs/types/TraversalActionType.md) (type) — A traversal action the agent may take over the memory graph (paper §4.1).
+- [`TraversalOptions`](exports/memoryjs/types/TraversalOptions.md) (interface) — Phase 4 Sprint 6: Options for graph traversal algorithms.
+- [`TraversalResult`](exports/memoryjs/types/TraversalResult.md) (interface) — Phase 4 Sprint 6: Result of a graph traversal operation.
+- [`TraversalStep`](exports/memoryjs/types/TraversalStep.md) (interface) — One executed traversal action and the candidates it produced.
+- [`unwrap`](exports/memoryjs/types/unwrap.md) (function) — Return the success value, or **throw** the error.
+- [`unwrapOr`](exports/memoryjs/types/unwrapOr.md) (function) — Return the success value, or `fallback` on failure.
+- [`ValidationIssue`](exports/memoryjs/types/ValidationIssue.md) (interface) — Represents a critical issue found during graph validation. Note: Named ValidationIssue to avoid collision with ValidationError class in utils/errors.ts
+- [`ValidationReport`](exports/memoryjs/types/ValidationReport.md) (interface) — Complete validation report for the knowledge graph.
+- [`ValidationWarning`](exports/memoryjs/types/ValidationWarning.md) (interface) — Represents a non-critical warning found during graph validation.
+- [`VectorSearchResult`](exports/memoryjs/types/VectorSearchResult.md) (interface) — Phase 4 Sprint 11: Result from vector similarity search.
+- [`WeightedRelation`](exports/memoryjs/types/WeightedRelation.md) (interface) — A relation that has a weight value (required). Useful for weighted graph algorithms (e.g., shortest path with weights).
+- [`WhoDidWhatEntry`](exports/memoryjs/types/WhoDidWhatEntry.md) (interface) — One row of the `whoDidWhat()` convenience join.
+- [`WhoDidWhatFilter`](exports/memoryjs/types/WhoDidWhatFilter.md) (interface) — Filter for `EventManager.whoDidWhat()`. All criteria are ANDed.
+- [`WildcardNode`](exports/memoryjs/types/WildcardNode.md) (interface) — A wildcard pattern node.
+- [`WorkingMemoryEntity`](exports/memoryjs/types/WorkingMemoryEntity.md) (type) — Utility type for working memory entities.
+- [`WorkingMemoryOptions`](exports/memoryjs/types/WorkingMemoryOptions.md) (interface) — Options for creating working memory.
+
+## utils
+
+- [`AcquireOptions`](exports/memoryjs/utils/AcquireOptions.md) (interface) — Options for a single {@link AsyncMutex.acquire} call.
+- [`AddObservationInput`](exports/memoryjs/utils/AddObservationInput.md) (type) — Validated input for observations to add. The type comes from its Zod schema.
+- [`AddObservationInputSchema`](exports/memoryjs/utils/AddObservationInputSchema.md) (const) — Single observation input for add operations. Empty contents array is allowed (no-op).
+- [`AddObservationsInputSchema`](exports/memoryjs/utils/AddObservationsInputSchema.md) (const) — Batch observation addition validation. Empty array is allowed (no-op).
+- [`addToSetBucket`](exports/memoryjs/utils/addToSetBucket.md) (function) — Adds `value` to the Set stored under `key`, creating the Set when the key is absent.
+- [`addUniqueTags`](exports/memoryjs/utils/addUniqueTags.md) (function) — Adds new tags to an existing tag array, avoiding duplicates. All tags are normalized to lowercase.
+- [`all`](exports/memoryjs/utils/all.md) (function) — Combine multiple rules for the same field.
+- [`allRelationsValidMetadata`](exports/memoryjs/utils/allRelationsValidMetadata.md) (function) — Check if all relations are valid.
+- [`applyPagination`](exports/memoryjs/utils/applyPagination.md) (function) — Applies pagination to an array of items.
+- [`ArchiveCriteriaInput`](exports/memoryjs/utils/ArchiveCriteriaInput.md) (type) — Validated input for archive criteria. The type comes from its Zod schema.
+- [`ArchiveCriteriaSchema`](exports/memoryjs/utils/ArchiveCriteriaSchema.md) (const) — Archive criteria validation. All fields are optional - the manager handles the case when no criteria provided.
+- [`assertNonEmptyString`](exports/memoryjs/utils/assertNonEmptyString.md) (function) — Assert that a value is a string with at least one non-whitespace character.
+- [`asWarning`](exports/memoryjs/utils/asWarning.md) (function) — Create a warning (non-blocking) version of a rule.
+- [`AsyncMutex`](exports/memoryjs/utils/AsyncMutex.md) (class) — FIFO promise mutex with a bounded queue, a head-of-queue timeout, per-request cancellation and idempotent release functions.
+- [`AsyncMutexOptions`](exports/memoryjs/utils/AsyncMutexOptions.md) (interface) — Async Mutex
+- [`AttributionRequiredError`](exports/memoryjs/utils/AttributionRequiredError.md) (class) — Error thrown when a write through `CollaborationAuditEnforcer` is attempted without an `agentId` while `MEMORY_AUDIT_ATTRIBUTION_REQUIRED=true` (η.5.5.d). Strict-attribution mode forces every mutation to name the agent that made it, so audit trails can never be silently anonymous.
+- [`BatchCreateEntitiesSchema`](exports/memoryjs/utils/BatchCreateEntitiesSchema.md) (const) — Batch entity creation validation. Validates array of entities with maximum constraints. Empty arrays are allowed (no-op).
+- [`BatchCreateRelationsSchema`](exports/memoryjs/utils/BatchCreateRelationsSchema.md) (const) — Batch relation creation validation. Validates array of relations with maximum constraints. Empty arrays are allowed (no-op).
+- [`BatchItemResult`](exports/memoryjs/utils/BatchItemResult.md) (interface) — Result for a single item in the batch.
+- [`batchProcess`](exports/memoryjs/utils/batchProcess.md) (function) — Process items in parallel batches with progress tracking.
+- [`BatchProcessor`](exports/memoryjs/utils/BatchProcessor.md) (class) — BatchProcessor - Generic batch processing with parallel execution
+- [`BatchProcessorOptions`](exports/memoryjs/utils/BatchProcessorOptions.md) (interface) — Options for batch processing.
+- [`BatchProcessResult`](exports/memoryjs/utils/BatchProcessResult.md) (interface) — Overall result of batch processing.
+- [`batchProcessViaWorkers`](exports/memoryjs/utils/batchProcessViaWorkers.md) (function) — Batch-process `items` by submitting one task per item to the named worker pool. Tasks share the manager's priority queue so a higher-priority batch elsewhere doesn't get blocked.
+- [`BatchProgress`](exports/memoryjs/utils/BatchProgress.md) (interface) — Progress information for batch processing.
+- [`BatchProgressCallback`](exports/memoryjs/utils/BatchProgressCallback.md) (type) — Progress callback function type.
+- [`borrowGraphView`](exports/memoryjs/utils/borrowGraphView.md) (function) — Return the read view of a live cached graph.
+- [`buildTFVector`](exports/memoryjs/utils/buildTFVector.md) (function) — Build a term frequency vector from tokens.
+- [`CachePressureCoordinator`](exports/memoryjs/utils/CachePressureCoordinator.md) (class) — Coordinates eviction across registered caches when the global entry budget is exceeded.
+- [`CachePressureSnapshot`](exports/memoryjs/utils/CachePressureSnapshot.md) (interface) — Read-only snapshot of coordinator state.
+- [`CacheStats`](exports/memoryjs/utils/CacheStats.md) (interface) — Cache statistics for monitoring.
+- [`calculateIDF`](exports/memoryjs/utils/calculateIDF.md) (function) — Calculate Inverse Document Frequency (IDF) for a term across documents.
+- [`calculateIDFFromTokenSets`](exports/memoryjs/utils/calculateIDFFromTokenSets.md) (function) — Calculate Inverse Document Frequency (IDF) from pre-tokenized documents.
+- [`calculateTextSimilarity`](exports/memoryjs/utils/calculateTextSimilarity.md) (function) — Calculate text similarity between two strings using TF-IDF cosine similarity.
+- [`calculateTF`](exports/memoryjs/utils/calculateTF.md) (function) — Calculate Term Frequency (TF) for a term in a document.
+- [`calculateTFFromTokens`](exports/memoryjs/utils/calculateTFFromTokens.md) (function) — Calculate Term Frequency (TF) from pre-tokenized documents.
+- [`calculateTFIDF`](exports/memoryjs/utils/calculateTFIDF.md) (function) — Calculate TF-IDF score for a term in a document.
+- [`checkCancellation`](exports/memoryjs/utils/checkCancellation.md) (function) — Check if an operation has been cancelled via AbortSignal. Throws OperationCancelledError if the signal is aborted.
+- [`chunkArray`](exports/memoryjs/utils/chunkArray.md) (function) — Chunk an array into smaller arrays of specified size.
+- [`cleanupAllCaches`](exports/memoryjs/utils/cleanupAllCaches.md) (function) — Clean up expired entries in all caches.
+- [`clearAllSearchCaches`](exports/memoryjs/utils/clearAllSearchCaches.md) (function) — Clear all search caches.
+- [`clearMapWithFlushRollback`](exports/memoryjs/utils/clearMapWithFlushRollback.md) (function) — Clears `cache` and flushes. On flush failure, puts the snapshotted entries back in their previous order and rethrows. An empty cache returns before flush.
+- [`CommonSearchFilters`](exports/memoryjs/utils/CommonSearchFilters.md) (interface) — Common search filters that can be applied to entities.
+- [`ComponentMemoryUsage`](exports/memoryjs/utils/ComponentMemoryUsage.md) (interface) — Memory usage for a single component.
+- [`compress`](exports/memoryjs/utils/compress.md) (function) — Compress data using brotli algorithm.
+- [`CompressedCache`](exports/memoryjs/utils/CompressedCache.md) (class) — LRU cache with automatic compression of old entries.
+- [`CompressedCacheOptions`](exports/memoryjs/utils/CompressedCacheOptions.md) (interface) — Options for CompressedCache configuration.
+- [`CompressedCacheStats`](exports/memoryjs/utils/CompressedCacheStats.md) (interface) — Statistics about the cache state.
+- [`CompressedMap`](exports/memoryjs/utils/CompressedMap.md) (class) — A map that keeps recent entries uncompressed and compresses older entries.
+- [`CompressedMapOptions`](exports/memoryjs/utils/CompressedMapOptions.md) (interface) — Options for a `CompressedMap`.
+- [`compressFile`](exports/memoryjs/utils/compressFile.md) (function) — Compress a file and write the result to disk.
+- [`COMPRESSION_CONFIG`](exports/memoryjs/utils/COMPRESSION_CONFIG.md) (const) — Brotli compression configuration constants. Brotli is built into Node.js >=11.7.0 via the zlib module. No external dependencies required.
+- [`CompressionMetadata`](exports/memoryjs/utils/CompressionMetadata.md) (interface) — Metadata about a compressed file for storage alongside the compressed data.
+- [`CompressionOptions`](exports/memoryjs/utils/CompressionOptions.md) (interface) — Options for compression operations.
+- [`CompressionQuality`](exports/memoryjs/utils/CompressionQuality.md) (type) — Type representing valid brotli quality levels used in the application.
+- [`CompressionResult`](exports/memoryjs/utils/CompressionResult.md) (interface) — Result of a compression operation.
+- [`compressToBase64`](exports/memoryjs/utils/compressToBase64.md) (function) — Compress a string and return base64-encoded result. Useful for embedding compressed data in JSON responses.
+- [`cosineSimilarity`](exports/memoryjs/utils/cosineSimilarity.md) (function) — Calculate cosine similarity between two numeric vectors.
+- [`CreateEntityInput`](exports/memoryjs/utils/CreateEntityInput.md) (type) — Validated input for an entity to create. The type comes from its Zod schema.
+- [`CreateEntitySchema`](exports/memoryjs/utils/CreateEntitySchema.md) (const) — Entity creation input schema. Used for validating user input when creating new entities. Timestamps are optional and will be auto-generated if not provided.
+- [`createMetadata`](exports/memoryjs/utils/createMetadata.md) (function) — Create metadata object for a compression result. This metadata should be stored alongside compressed files for integrity verification and restoration.
+- [`createProgress`](exports/memoryjs/utils/createProgress.md) (function) — Create a progress object for reporting.
+- [`createProgressReporter`](exports/memoryjs/utils/createProgressReporter.md) (function) — Create a throttled progress reporter to avoid excessive callback invocations. Returns undefined if no callback is provided.
+- [`CreateRelationInput`](exports/memoryjs/utils/CreateRelationInput.md) (type) — Validated input for a relation to create. The type comes from its Zod schema.
+- [`CreateRelationSchema`](exports/memoryjs/utils/CreateRelationSchema.md) (const) — Relation creation input schema. Used for validating user input when creating new relations. Timestamps are optional and will be auto-generated if not provided.
+- [`createUncompressedMetadata`](exports/memoryjs/utils/createUncompressedMetadata.md) (function) — Create metadata for uncompressed data. Useful for consistent metadata format when compression is disabled.
+- [`custom`](exports/memoryjs/utils/custom.md) (function) — Custom validator with user-provided function.
+- [`customSync`](exports/memoryjs/utils/customSync.md) (function) — Synchronous custom validator.
+- [`CycleDetectedError`](exports/memoryjs/utils/CycleDetectedError.md) (class) — Error thrown when a cycle is detected in hierarchies.
+- [`DateRange`](exports/memoryjs/utils/DateRange.md) (type) — Validated input for a date range. The type comes from its Zod schema.
+- [`DateRangeSchema`](exports/memoryjs/utils/DateRangeSchema.md) (const) — Date range validation for search filters.
+- [`debounce`](exports/memoryjs/utils/debounce.md) (function) — Create a debounced version of a function.
+- [`decompress`](exports/memoryjs/utils/decompress.md) (function) — Decompress brotli-compressed data.
+- [`decompressFile`](exports/memoryjs/utils/decompressFile.md) (function) — Decompress a file and write the result to disk.
+- [`decompressFromBase64`](exports/memoryjs/utils/decompressFromBase64.md) (function) — Decompress base64-encoded compressed data. Counterpart to compressToBase64.
+- [`deepCopyPlain`](exports/memoryjs/utils/deepCopyPlain.md) (function) — Deep-copy plain JSON-shaped data.
+- [`deepFreeze`](exports/memoryjs/utils/deepFreeze.md) (function) — Recursively freeze `value` and every nested object.
+- [`DEFAULT_BASE_DIR`](exports/memoryjs/utils/DEFAULT_BASE_DIR.md) (const) — Default base directory relative to the compiled code.
+- [`DEFAULT_DUPLICATE_THRESHOLD`](exports/memoryjs/utils/DEFAULT_DUPLICATE_THRESHOLD.md) (const) — Default threshold for duplicate detection (80% similarity required).
+- [`DEFAULT_FILE_NAMES`](exports/memoryjs/utils/DEFAULT_FILE_NAMES.md) (const) — Default file names used by the memory system.
+- [`defaultMemoryPath`](exports/memoryjs/utils/defaultMemoryPath.md) (const) — Default memory file path (in current working directory). Uses process.cwd() to ensure the path is relative to the consuming project, not the library's installed location.
+- [`deleteFromMapWithFlushRollback`](exports/memoryjs/utils/deleteFromMapWithFlushRollback.md) (function) — Removes `key` from `cache` and flushes. Returns `false` without flushing when the key is absent. On flush failure, clears `cache`, restores the snapshotted entries in their previous order and rethrows.
+- [`DeleteObservationInput`](exports/memoryjs/utils/DeleteObservationInput.md) (type) — Validated input for observations to delete. The type comes from its Zod schema.
+- [`DeleteObservationInputSchema`](exports/memoryjs/utils/DeleteObservationInputSchema.md) (const) — Single observation deletion input. Empty observations array is allowed (no-op). Non-existent entities are silently skipped by the manager.
+- [`DeleteObservationsInputSchema`](exports/memoryjs/utils/DeleteObservationsInputSchema.md) (const) — Batch observation deletion validation. Empty array is allowed (no-op).
+- [`DeleteRelationsSchema`](exports/memoryjs/utils/DeleteRelationsSchema.md) (const) — *Unverified: no doc comment*
+- [`DiagnosticsOptions`](exports/memoryjs/utils/DiagnosticsOptions.md) (interface) — Options for `ctx.diagnostics()`. Everything is opt-in; the no-argument call keeps the report shape it had before these options existed.
+- [`DiagnosticsReport`](exports/memoryjs/utils/DiagnosticsReport.md) (interface) — A diagnostics snapshot: index health, entity counts and optional tier statistics.
+- [`DuplicateEntityError`](exports/memoryjs/utils/DuplicateEntityError.md) (class) — Error thrown when attempting to create a duplicate entity.
+- [`email`](exports/memoryjs/utils/email.md) (function) — Require a field to be a valid email address.
+- [`ENGLISH_STOPWORDS_SMALL`](exports/memoryjs/utils/ENGLISH_STOPWORDS_SMALL.md) (const) — Common English stopwords (conservative list). Retains short but meaningful tokens such as "PR", "AI" and "go", and drops function words such as "is" and "the".
+- [`ensureMemoryFilePath`](exports/memoryjs/utils/ensureMemoryFilePath.md) (function) — Ensure memory file path with backward compatibility migration.
+- [`entityExists`](exports/memoryjs/utils/entityExists.md) (function) — Checks if an entity exists in the graph.
+- [`EntityInput`](exports/memoryjs/utils/EntityInput.md) (type) — Validated input for an entity. The type comes from its Zod schema.
+- [`EntityNamesSchema`](exports/memoryjs/utils/EntityNamesSchema.md) (const) — Entity name array validation for batch deletion.
+- [`EntityNotFoundError`](exports/memoryjs/utils/EntityNotFoundError.md) (class) — Error thrown when an entity is not found.
+- [`entityPassesFilters`](exports/memoryjs/utils/entityPassesFilters.md) (function) — Checks if an entity passes all the specified filters. Short-circuits on first failing filter for performance.
+- [`EntityRuleResult`](exports/memoryjs/utils/EntityRuleResult.md) (interface) — Result of a single rule validation.
+- [`EntitySchema`](exports/memoryjs/utils/EntitySchema.md) (const) — Complete Entity schema with all fields. Used for validating full entity objects including timestamps.
+- [`EntityValidationIssue`](exports/memoryjs/utils/EntityValidationIssue.md) (interface) — A validation issue found during entity validation. Named distinctly from ValidationIssue in types.ts (which is for graph validation).
+- [`EntityValidationResult`](exports/memoryjs/utils/EntityValidationResult.md) (interface) — Complete validation result for an entity.
+- [`EntityValidationRule`](exports/memoryjs/utils/EntityValidationRule.md) (interface) — A validation rule for entities.
+- [`EntityValidator`](exports/memoryjs/utils/EntityValidator.md) (class) — Validates entities against configurable rules.
+- [`EntityValidatorConfig`](exports/memoryjs/utils/EntityValidatorConfig.md) (interface) — Configuration for an `EntityValidator`.
+- [`ENV_VARS`](exports/memoryjs/utils/ENV_VARS.md) (const) — Environment variable names used for configuration.
+- [`EnvNumberBounds`](exports/memoryjs/utils/EnvNumberBounds.md) (interface) — Bounds accepted by {@link readEnvNumber}.
+- [`EnvStrictIntBounds`](exports/memoryjs/utils/EnvStrictIntBounds.md) (interface) — Inclusive bounds accepted by {@link readEnvStrictInt}.
+- [`ErrorCode`](exports/memoryjs/utils/ErrorCode.md) (enum) — Custom error types for knowledge graph operations.
+- [`ErrorOptions`](exports/memoryjs/utils/ErrorOptions.md) (interface) — Optional details for a `KnowledgeGraphError`: context, suggestions and the cause.
+- [`escapeCsvFormula`](exports/memoryjs/utils/escapeCsvFormula.md) (function) — Escapes a CSV field to prevent formula injection attacks. Prepends a single quote to values that start with dangerous characters. A value that starts with apostrophes and then a dangerous character gets one more apostrophe, so that `unescapeCsvFormula` can tell a value that has the guard from one that does not.
+- [`estimateTokensFromText`](exports/memoryjs/utils/estimateTokensFromText.md) (function) — Estimate the token count of a text as `ceil(wordCount * multiplier)`.
+- [`executeWithPhases`](exports/memoryjs/utils/executeWithPhases.md) (function) — Execute an operation with multiple distinct phases. Useful when an operation has multiple distinct phases with different weights.
+- [`ExportError`](exports/memoryjs/utils/ExportError.md) (class) — Error thrown when an export operation fails.
+- [`ExportFilterInput`](exports/memoryjs/utils/ExportFilterInput.md) (type) — Validated input for an export filter. The type comes from its Zod schema.
+- [`ExportFilterSchema`](exports/memoryjs/utils/ExportFilterSchema.md) (const) — Export filter validation.
+- [`ExportFormatSchema`](exports/memoryjs/utils/ExportFormatSchema.md) (const) — Export format validation.
+- [`ExtendedExportFormatInput`](exports/memoryjs/utils/ExtendedExportFormatInput.md) (type) — Validated input for an export format. The type comes from its Zod schema.
+- [`ExtendedExportFormatSchema`](exports/memoryjs/utils/ExtendedExportFormatSchema.md) (const) — Export format validation (includes all output formats).
+- [`ExtendedPoolStats`](exports/memoryjs/utils/ExtendedPoolStats.md) (interface) — Runtime statistics of a pool, with the execution totals that the manager records.
+- [`FILE_EXTENSIONS`](exports/memoryjs/utils/FILE_EXTENSIONS.md) (const) — File extensions used by the memory system.
+- [`FILE_SUFFIXES`](exports/memoryjs/utils/FILE_SUFFIXES.md) (const) — File name suffixes for auxiliary data files. These suffixes are appended to the base memory file name.
+- [`FileOperationError`](exports/memoryjs/utils/FileOperationError.md) (class) — Error thrown when a file operation fails.
+- [`filterByCreatedDate`](exports/memoryjs/utils/filterByCreatedDate.md) (function) — Filters entities by creation date range.
+- [`filterByEntityType`](exports/memoryjs/utils/filterByEntityType.md) (function) — Filters entities by entity type.
+- [`filterByImportance`](exports/memoryjs/utils/filterByImportance.md) (function) — Filters entities by importance range. Returns all entities if no importance filters are specified.
+- [`filterByModifiedDate`](exports/memoryjs/utils/filterByModifiedDate.md) (function) — Filters entities by last modified date range.
+- [`filterByTags`](exports/memoryjs/utils/filterByTags.md) (function) — Filters entities by tag match. Returns all entities if searchTags is empty or undefined.
+- [`filterParallel`](exports/memoryjs/utils/filterParallel.md) (function) — Filter items in parallel with a concurrency limit.
+- [`findEntitiesByNames`](exports/memoryjs/utils/findEntitiesByNames.md) (function) — Finds multiple entities by name.
+- [`findEntityByName`](exports/memoryjs/utils/findEntityByName.md) (function) — Finds an entity by name in the graph. Overloaded to provide type-safe returns based on throwIfNotFound parameter. Finds an entity by exact name.
+- [`fnv1aHash`](exports/memoryjs/utils/fnv1aHash.md) (function) — FNV-1a hash function for fast string hashing.
+- [`forEachSearchCache`](exports/memoryjs/utils/forEachSearchCache.md) (function) — Calls `fn` once for each global search cache, in the order basic, ranked, boolean, fuzzy.
+- [`formatErrorResponse`](exports/memoryjs/utils/formatErrorResponse.md) (function) — Formats an error as an MCP tool response with isError flag.
+- [`formatRawResponse`](exports/memoryjs/utils/formatRawResponse.md) (function) — Formats raw string content as an MCP tool response. Use for export formats that return pre-formatted strings (markdown, CSV, etc.)
+- [`formatTextResponse`](exports/memoryjs/utils/formatTextResponse.md) (function) — Formats a simple text message as an MCP tool response. Use for success messages that don't need JSON formatting.
+- [`formatToolResponse`](exports/memoryjs/utils/formatToolResponse.md) (function) — Formats data as an MCP tool response with JSON content. Centralizes the response format to ensure consistency and reduce duplication.
+- [`formatZodErrors`](exports/memoryjs/utils/formatZodErrors.md) (function) — Formats the issues of a failed parse into human-readable strings.
+- [`generateSuggestions`](exports/memoryjs/utils/generateSuggestions.md) (function) — Generate context-specific suggestions based on error code and context.
+- [`getAllCacheStats`](exports/memoryjs/utils/getAllCacheStats.md) (function) — Get combined statistics for all caches.
+- [`getCompressionRatio`](exports/memoryjs/utils/getCompressionRatio.md) (function) — Calculate compression ratio.
+- [`getCurrentTimestamp`](exports/memoryjs/utils/getCurrentTimestamp.md) (function) — Get current timestamp in ISO 8601 format.
+- [`getEntityIndex`](exports/memoryjs/utils/getEntityIndex.md) (function) — Gets the index of an entity in the graph's entities array.
+- [`getEntityNameSet`](exports/memoryjs/utils/getEntityNameSet.md) (function) — Gets all entity names as a Set for fast lookup.
+- [`getPaginationMeta`](exports/memoryjs/utils/getPaginationMeta.md) (function) — Calculates pagination metadata for a result set.
+- [`getPoolStats`](exports/memoryjs/utils/getPoolStats.md) (function) — Get statistics about the worker pool.
+- [`getQuickHint`](exports/memoryjs/utils/getQuickHint.md) (function) — Get a single-line recovery hint for an error code.
+- [`getWorkerPoolManager`](exports/memoryjs/utils/getWorkerPoolManager.md) (function) — Convenience function to get the WorkerPoolManager singleton.
+- [`getWorkerTaskManager`](exports/memoryjs/utils/getWorkerTaskManager.md) (function) — Returns the shared default `WorkerTaskManager`.
+- [`globalMemoryMonitor`](exports/memoryjs/utils/globalMemoryMonitor.md) (const) — Singleton instance for global memory monitoring.
+- [`GRAPH_LIMITS`](exports/memoryjs/utils/GRAPH_LIMITS.md) (const) — Graph size limits to prevent resource exhaustion and ensure performance. These limits help maintain system stability and responsiveness.
+- [`groupEntitiesByType`](exports/memoryjs/utils/groupEntitiesByType.md) (function) — Groups entities by their type.
+- [`hasAllTags`](exports/memoryjs/utils/hasAllTags.md) (function) — Checks if entity tags include ALL of the specified required tags.
+- [`hasBrotliExtension`](exports/memoryjs/utils/hasBrotliExtension.md) (function) — Check if a file path indicates brotli compression based on extension.
+- [`hasConfidence`](exports/memoryjs/utils/hasConfidence.md) (function) — Check if a relation has a confidence score.
+- [`hasMatchingTag`](exports/memoryjs/utils/hasMatchingTag.md) (function) — Checks if an entity's tags include any of the specified search tags. Both inputs are normalized before comparison.
+- [`ICompressionAdapter`](exports/memoryjs/utils/ICompressionAdapter.md) (interface) — Synchronous compress / decompress pair. Implementations are expected to round-trip every byte sequence: `decompress(compress(x)) === x` for any input `x`. Throwing on malformed input is correct behavior — callers handle it as data corruption.
+- [`IIndexHealth`](exports/memoryjs/utils/IIndexHealth.md) (interface) — Implemented by anything that can report its current health.
+- [`IMPORTANCE_RANGE`](exports/memoryjs/utils/IMPORTANCE_RANGE.md) (const) — Entity importance range validation constants. Importance is used to prioritize entities (0 = lowest, 10 = highest).
+- [`ImportError`](exports/memoryjs/utils/ImportError.md) (class) — Error thrown when an import operation fails.
+- [`ImportFormatInput`](exports/memoryjs/utils/ImportFormatInput.md) (type) — Validated input for an import format. The type comes from its Zod schema.
+- [`ImportFormatSchema`](exports/memoryjs/utils/ImportFormatSchema.md) (const) — Import format validation.
+- [`IndexHealthMonitor`](exports/memoryjs/utils/IndexHealthMonitor.md) (class) — Collects health snapshots from configured index sources.
+- [`IndexHealthReport`](exports/memoryjs/utils/IndexHealthReport.md) (interface) — Aggregate health report covering every index `ManagerContext` knows about.
+- [`IndexHealthSnapshot`](exports/memoryjs/utils/IndexHealthSnapshot.md) (interface) — A single index's health snapshot. Implementers may add provider-specific fields via the `extras` bag without breaking the aggregator.
+- [`IndexHealthSources`](exports/memoryjs/utils/IndexHealthSources.md) (interface) — Sources the monitor reads. Each is optional so callers can wire only the subsystems they have available.
+- [`InsufficientEntitiesError`](exports/memoryjs/utils/InsufficientEntitiesError.md) (class) — Error thrown when insufficient entities are provided.
+- [`InvalidImportanceError`](exports/memoryjs/utils/InvalidImportanceError.md) (class) — Error thrown when an invalid importance value is provided.
+- [`isBidirectionalRelation`](exports/memoryjs/utils/isBidirectionalRelation.md) (function) — Type guard to check if a relation is bidirectional.
+- [`isCurrentlyValid`](exports/memoryjs/utils/isCurrentlyValid.md) (function) — Check if a relation is currently valid based on temporal properties.
+- [`isoDate`](exports/memoryjs/utils/isoDate.md) (function) — Require a field to be a valid ISO 8601 date string.
+- [`isReadViewGuardEnabled`](exports/memoryjs/utils/isReadViewGuardEnabled.md) (function) — True when read views must be guarded against mutation.
+- [`isTemporalRelation`](exports/memoryjs/utils/isTemporalRelation.md) (function) — Type guard to check if a relation has temporal validity.
+- [`isValidISODate`](exports/memoryjs/utils/isValidISODate.md) (function) — Validate if a string is a valid ISO 8601 date.
+- [`isWeightedRelation`](exports/memoryjs/utils/isWeightedRelation.md) (function) — Type guard to check if a relation has a weight.
+- [`isWithinDateRange`](exports/memoryjs/utils/isWithinDateRange.md) (function) — Check if a date falls within a specified range.
+- [`isWithinImportanceRange`](exports/memoryjs/utils/isWithinImportanceRange.md) (function) — Checks if an entity's importance is within the specified range. Entities without importance are treated as not matching if any filter is set.
+- [`JsonSchema`](exports/memoryjs/utils/JsonSchema.md) (interface) — JSON Schema type definition (simplified).
+- [`KnowledgeGraphError`](exports/memoryjs/utils/KnowledgeGraphError.md) (class) — Base error class for all knowledge graph errors.
+- [`levenshteinDistance`](exports/memoryjs/utils/levenshteinDistance.md) (function) — Calculate Levenshtein distance between two strings.
+- [`LOG_PREFIXES`](exports/memoryjs/utils/LOG_PREFIXES.md) (const) — Log message prefixes for consistent logging.
+- [`logger`](exports/memoryjs/utils/logger.md) (const) — Simple logging utility for the Memory MCP Server
+- [`LowEntropyContentError`](exports/memoryjs/utils/LowEntropyContentError.md) (class) — Error thrown when content is rejected because its Shannon entropy is too low.
+- [`LowercaseCache`](exports/memoryjs/utils/LowercaseCache.md) (class) — Pre-computes lowercase versions of all searchable fields for O(1) lookup.
+- [`mapParallel`](exports/memoryjs/utils/mapParallel.md) (function) — Map over items in parallel with a concurrency limit.
+- [`max`](exports/memoryjs/utils/max.md) (function) — Require a numeric field to be at most a maximum value.
+- [`MAX_SEGMENT_COUNT`](exports/memoryjs/utils/MAX_SEGMENT_COUNT.md) (const) — Maximum segment count accepted for segment-mode JSONL storage.
+- [`maxItems`](exports/memoryjs/utils/maxItems.md) (function) — Require array field to have maximum items.
+- [`maxLength`](exports/memoryjs/utils/maxLength.md) (function) — Require a string field to have maximum length.
+- [`MemoryAlert`](exports/memoryjs/utils/MemoryAlert.md) (interface) — Memory alert.
+- [`MemoryChangeCallback`](exports/memoryjs/utils/MemoryChangeCallback.md) (type) — Callback for memory change events.
+- [`MemoryMonitor`](exports/memoryjs/utils/MemoryMonitor.md) (class) — Memory Monitor for tracking usage across components.
+- [`MemoryThresholds`](exports/memoryjs/utils/MemoryThresholds.md) (interface) — Memory threshold configuration.
+- [`MemoryUsageStats`](exports/memoryjs/utils/MemoryUsageStats.md) (interface) — Aggregate memory usage statistics.
+- [`MergeStrategyInput`](exports/memoryjs/utils/MergeStrategyInput.md) (type) — Validated input for an import merge strategy. The type comes from its Zod schema.
+- [`MergeStrategySchema`](exports/memoryjs/utils/MergeStrategySchema.md) (const) — Merge strategy validation for imports.
+- [`min`](exports/memoryjs/utils/min.md) (function) — Require a numeric field to be at least a minimum value.
+- [`minItems`](exports/memoryjs/utils/minItems.md) (function) — Require array field to have minimum items.
+- [`minLength`](exports/memoryjs/utils/minLength.md) (function) — Require a string field to have minimum length.
+- [`mutateMapWithFlushRollback`](exports/memoryjs/utils/mutateMapWithFlushRollback.md) (function) — Updates a map entry and flushes; restores the prior entry if flush fails.
+- [`NameIndex`](exports/memoryjs/utils/NameIndex.md) (class) — O(1) entity lookup by name.
+- [`normalizeTag`](exports/memoryjs/utils/normalizeTag.md) (function) — Normalizes a single tag to lowercase and trimmed.
+- [`normalizeTags`](exports/memoryjs/utils/normalizeTags.md) (function) — Normalizes an array of tags to lowercase. Handles undefined/null input gracefully.
+- [`oneOf`](exports/memoryjs/utils/oneOf.md) (function) — Require a field to be one of specified values.
+- [`OperationCancelledError`](exports/memoryjs/utils/OperationCancelledError.md) (class) — Phase 9B: Error thrown when an operation is cancelled via AbortSignal.
+- [`OptionalEntityNamesSchema`](exports/memoryjs/utils/OptionalEntityNamesSchema.md) (const) — Optional entity names array validation.
+- [`OptionalTagsSchema`](exports/memoryjs/utils/OptionalTagsSchema.md) (const) — Tags array validation (optional, for search filters).
+- [`paginateArray`](exports/memoryjs/utils/paginateArray.md) (function) — Applies pagination using raw offset and limit values. Combines validation and application in one call.
+- [`parallelFilter`](exports/memoryjs/utils/parallelFilter.md) (function) — Filter items in parallel using workerpool.
+- [`parallelLimit`](exports/memoryjs/utils/parallelLimit.md) (function) — Execute async functions in parallel with a concurrency limit.
+- [`parallelMap`](exports/memoryjs/utils/parallelMap.md) (function) — Map items in parallel using workerpool.
+- [`parseDateRange`](exports/memoryjs/utils/parseDateRange.md) (function) — Parse and validate date range strings.
+- [`parseSegmentCount`](exports/memoryjs/utils/parseSegmentCount.md) (function) — Resolve a raw `MEMORY_STORAGE_SEGMENT_COUNT` value. Returns the segment count when it is a strict decimal integer in `[2, MAX_SEGMENT_COUNT]`, and `null` otherwise (segment mode stays off). Floats (`3.7`), exponents (`1e3`), hex (`0x10`), leading zeros (`007`), signs, and whitespace fail closed so the misconfiguration is visible.
+- [`parseStrictDecimalInt`](exports/memoryjs/utils/parseStrictDecimalInt.md) (function) — Parse a raw string as a strict decimal integer with optional inclusive bounds. Returns `undefined` for `undefined`, `''`, any non-matching literal, or an out-of-bounds value. Never throws and never logs.
+- [`pathExists`](exports/memoryjs/utils/pathExists.md) (function) — Whether `p` exists. The check does not follow a final symlink.
+- [`pattern`](exports/memoryjs/utils/pattern.md) (function) — Require a string field to match a pattern.
+- [`PhaseDefinition`](exports/memoryjs/utils/PhaseDefinition.md) (interface) — Phase definition for executeWithPhases.
+- [`PoolEventCallback`](exports/memoryjs/utils/PoolEventCallback.md) (type) — Listener for pool lifecycle events.
+- [`PressureAwareCache`](exports/memoryjs/utils/PressureAwareCache.md) (interface) — A registered cache participating in coordinated eviction.
+- [`processBatch`](exports/memoryjs/utils/processBatch.md) (function) — Process items in parallel batches (convenience function).
+- [`processBatchesWithProgress`](exports/memoryjs/utils/processBatchesWithProgress.md) (function) — Execute an operation in batches with progress tracking and cancellation support.
+- [`processWithRetry`](exports/memoryjs/utils/processWithRetry.md) (function) — Process items with automatic retry on failure (convenience function).
+- [`pruneExpiredEntries`](exports/memoryjs/utils/pruneExpiredEntries.md) (function) — Removes every entry for which `isExpired` returns true. Deletion during iteration is safe for a Map.
+- [`QUERY_LIMITS`](exports/memoryjs/utils/QUERY_LIMITS.md) (const) — Query complexity limits to prevent expensive query operations. These limits protect against denial-of-service through complex queries.
+- [`QueueStats`](exports/memoryjs/utils/QueueStats.md) (interface) — Task queue statistics.
+- [`range`](exports/memoryjs/utils/range.md) (function) — Require a numeric field to be within range.
+- [`rateLimitedProcess`](exports/memoryjs/utils/rateLimitedProcess.md) (function) — Execute tasks with rate limiting.
+- [`readEnvLooseFlag`](exports/memoryjs/utils/readEnvLooseFlag.md) (function) — Loose flag: enabled when the variable equals `'true'` ignoring case. Returns `defaultValue` when the variable is unset.
+- [`readEnvNonNegativeIntOrDefault`](exports/memoryjs/utils/readEnvNonNegativeIntOrDefault.md) (function) — Lenient `parseInt` for a value that must be at least 0. `'10abc'` -> 10, `'0'` -> 0, `'-5'`, `'abc'`, and unset fall back to `defaultValue`.
+- [`readEnvNumber`](exports/memoryjs/utils/readEnvNumber.md) (function) — Read a finite number with optional bounds. Unset or blank values return `defaultValue` silently. Malformed, non-finite, or out-of-bounds values log a warning and return `defaultValue`.
+- [`readEnvNumberOrUndefined`](exports/memoryjs/utils/readEnvNumberOrUndefined.md) (function) — Read a finite number, or `undefined` when the variable is unset, empty, or not a finite number. Does not trim and does not log.
+- [`readEnvPositiveIntOrDefault`](exports/memoryjs/utils/readEnvPositiveIntOrDefault.md) (function) — Lenient `parseInt` for a value that must be at least 1. `'10abc'` -> 10, `'0'`, `'-5'`, `'abc'`, and unset fall back to `defaultValue`.
+- [`readEnvStrictFlag`](exports/memoryjs/utils/readEnvStrictFlag.md) (function) — Strict flag: enabled only when the variable is exactly `'true'`. Unset, empty, `'TRUE'`, `'1'`, and `'yes'` all read as disabled.
+- [`readEnvStrictInt`](exports/memoryjs/utils/readEnvStrictInt.md) (function) — Read an environment variable as a strict decimal integer. See {@link parseStrictDecimalInt} for the accepted grammar.
+- [`RefConflictError`](exports/memoryjs/utils/RefConflictError.md) (class) — Error thrown when a ref alias is already registered.
+- [`RefNotFoundError`](exports/memoryjs/utils/RefNotFoundError.md) (class) — Error thrown when a ref alias cannot be found.
+- [`RelationBuilder`](exports/memoryjs/utils/RelationBuilder.md) (class) — Fluent builder for constructing relations.
+- [`RelationIndex`](exports/memoryjs/utils/RelationIndex.md) (class) — O(1) lookup of relations by entity name (fromIndex + toIndex).
+- [`RelationInput`](exports/memoryjs/utils/RelationInput.md) (type) — Validated input for a relation. The type comes from its Zod schema.
+- [`RelationNotFoundError`](exports/memoryjs/utils/RelationNotFoundError.md) (class) — Error thrown when a relation is not found.
+- [`RelationSchema`](exports/memoryjs/utils/RelationSchema.md) (const) — Complete Relation schema with all fields. Used for validating full relation objects including timestamps.
+- [`RelationValidationError`](exports/memoryjs/utils/RelationValidationError.md) (interface) — A validation error for relation fields. Named distinctly from ValidationIssue in types.ts which is for graph validation.
+- [`RelationValidationResult`](exports/memoryjs/utils/RelationValidationResult.md) (interface) — Result of relation validation.
+- [`RelationValidationWarning`](exports/memoryjs/utils/RelationValidationWarning.md) (interface) — A validation warning for relation fields. Warnings don't make a relation invalid, but may indicate potential issues.
+- [`removeEntityByName`](exports/memoryjs/utils/removeEntityByName.md) (function) — Removes an entity from the graph by name. Mutates the graph's entities array in place.
+- [`removeFromSetBucket`](exports/memoryjs/utils/removeFromSetBucket.md) (function) — Removes `value` from the Set stored under `key`. When the Set becomes empty, the key is removed too. A missing key or value does nothing.
+- [`removeTags`](exports/memoryjs/utils/removeTags.md) (function) — Removes specified tags from an existing tag array. Comparison is case-insensitive.
+- [`required`](exports/memoryjs/utils/required.md) (function) — Require a field to have a value.
+- [`SafeParseFailure`](exports/memoryjs/utils/SafeParseFailure.md) (interface) — The failed part of a `safeParse` result, as the validators read it. The error of a MemoryJS schema and a `ZodError` of the `zod` package both have this shape.
+- [`SafeParseSchema`](exports/memoryjs/utils/SafeParseSchema.md) (interface) — A schema that `validateWithSchema`, `validateSafe` and `validateArrayWithSchema` accept: any object with a Zod-style `safeParse` method. A schema that MemoryJS exports, a schema of the `zod` package and a schema that you write by hand all fit. The package root does not export a schema builder, so use your own schema library or a hand-written object.
+- [`sanitizeObject`](exports/memoryjs/utils/sanitizeObject.md) (function) — Sanitizes an object by removing potentially dangerous keys. This prevents prototype pollution attacks when using Object.assign() or spread operators.
+- [`SavedSearchInput`](exports/memoryjs/utils/SavedSearchInput.md) (type) — Validated input for a saved search. The type comes from its Zod schema.
+- [`SavedSearchInputSchema`](exports/memoryjs/utils/SavedSearchInputSchema.md) (const) — Saved search creation input validation.
+- [`SavedSearchUpdateInput`](exports/memoryjs/utils/SavedSearchUpdateInput.md) (type) — Validated input for a saved search update. The type comes from its Zod schema.
+- [`SavedSearchUpdateSchema`](exports/memoryjs/utils/SavedSearchUpdateSchema.md) (const) — Saved search update validation. All fields are optional for partial updates.
+- [`SchemaValidator`](exports/memoryjs/utils/SchemaValidator.md) (class) — Validates entities against JSON Schemas. Requires ajv to be installed as optional peer dependency.
+- [`SEARCH_LIMITS`](exports/memoryjs/utils/SEARCH_LIMITS.md) (const) — Search result limits to prevent resource exhaustion.
+- [`SearchCache`](exports/memoryjs/utils/SearchCache.md) (class) — Simple LRU cache implementation for search results.
+- [`searchCaches`](exports/memoryjs/utils/searchCaches.md) (const) — Global search caches for different search types.
+- [`SearchQuery`](exports/memoryjs/utils/SearchQuery.md) (type) — Validated input for a search query. The type comes from its Zod schema.
+- [`SearchQuerySchema`](exports/memoryjs/utils/SearchQuerySchema.md) (const) — Search query validation. Validates text search queries with reasonable length constraints.
+- [`shutdownParallelUtils`](exports/memoryjs/utils/shutdownParallelUtils.md) (function) — Shutdown the shared worker pool and clean up resources. Should be called when parallel utilities are no longer needed.
+- [`SIMILARITY_WEIGHTS`](exports/memoryjs/utils/SIMILARITY_WEIGHTS.md) (const) — Similarity scoring weights for duplicate detection. These weights determine the relative importance of each factor when calculating entity similarity for duplicate detection. Total weights must sum to 1.0 (100%).
+- [`StorageNotLoadedError`](exports/memoryjs/utils/StorageNotLoadedError.md) (class) — Error thrown when a sync index read runs on a storage that cannot load itself synchronously and has not loaded yet.
+- [`STREAMING_CONFIG`](exports/memoryjs/utils/STREAMING_CONFIG.md) (const) — Streaming export configuration.
+- [`TagAliasInput`](exports/memoryjs/utils/TagAliasInput.md) (type) — Validated input for a tag alias. The type comes from its Zod schema.
+- [`TagAliasSchema`](exports/memoryjs/utils/TagAliasSchema.md) (const) — Tag alias validation for TagManager.
+- [`Task`](exports/memoryjs/utils/Task.md) (interface) — Task definition for the queue.
+- [`TaskBatchOptions`](exports/memoryjs/utils/TaskBatchOptions.md) (interface) — Batch processing options.
+- [`TaskHandle`](exports/memoryjs/utils/TaskHandle.md) (interface) — Handle returned by `submitWithHandle`. The `result` promise settles when the task finishes; `cancel()` performs two-tier cancellation:
+- [`TaskQueue`](exports/memoryjs/utils/TaskQueue.md) (class) — Priority Task Queue with advanced scheduling.
+- [`TaskResult`](exports/memoryjs/utils/TaskResult.md) (interface) — Task result after execution.
+- [`TaskStatus`](exports/memoryjs/utils/TaskStatus.md) (enum) — Task status in the queue.
+- [`TaskSubmitOptions`](exports/memoryjs/utils/TaskSubmitOptions.md) (interface) — Options for a single task submission. `priority`/`timeout` flow to `TaskQueue`; `poolConfig` is applied if the named pool doesn't yet exist.
+- [`textCosineSimilarity`](exports/memoryjs/utils/textCosineSimilarity.md) (function) — Calculate cosine similarity between two numeric vectors.
+- [`textTokenize`](exports/memoryjs/utils/textTokenize.md) (function) — Tokenize text into lowercase alphanumeric words, STRIPPING punctuation in place (e.g. 'foo-bar' -> 'foobar'). Distinct from `utils/searchAlgorithms.tokenize`, which substitutes punctuation with spaces ('foo-bar' -> ['foo', 'bar']) and keeps the `tokenize` name.
+- [`throttle`](exports/memoryjs/utils/throttle.md) (function) — Create a throttled version of a function.
+- [`TieredIndexStatsSnapshot`](exports/memoryjs/utils/TieredIndexStatsSnapshot.md) (interface) — Phase 9 task 74: optional tier-stats snapshot from `ITieredIndex.stats()`. Present when `MEMORY_TIERED_INDEX=true` activated a posting-list cache; otherwise `undefined`.
+- [`tokenize`](exports/memoryjs/utils/tokenize.md) (function) — Tokenize text into lowercase words.
+- [`tokenizeStripped`](exports/memoryjs/utils/tokenizeStripped.md) (function) — Tokenize text into lowercase alphanumeric words, STRIPPING punctuation in place (e.g. 'foo-bar' -> 'foobar'). Distinct from `utils/searchAlgorithms.tokenize`, which substitutes punctuation with spaces ('foo-bar' -> ['foo', 'bar']) and keeps the `tokenize` name.
+- [`tokenizeUnicodeToSet`](exports/memoryjs/utils/tokenizeUnicodeToSet.md) (function) — Tokenize text into a set of lowercase Unicode words. Letters (`\p{L}`) and digits (`\p{N}`) are kept; every other character (punctuation, symbols) is replaced by a space, so 'naïve, café-30' yields {'naïve', 'café', '30'}.
+- [`tokenSetWithoutStopwords`](exports/memoryjs/utils/tokenSetWithoutStopwords.md) (function) — Lowercase the text, split on runs of non-ASCII-alphanumeric characters, and return the set of tokens that are at least `minLength` characters long and not in `stopwords`.
+- [`ToolResponse`](exports/memoryjs/utils/ToolResponse.md) (type) — MCP Tool Response type - uses the exact shape expected by the SDK. The 'as const' assertion ensures the type literal is preserved.
+- [`touchEntity`](exports/memoryjs/utils/touchEntity.md) (function) — Updates the lastModified timestamp on an entity. Mutates the entity in place.
+- [`TypeIndex`](exports/memoryjs/utils/TypeIndex.md) (class) — O(1) lookup of entities by type (case-insensitive).
+- [`typeOf`](exports/memoryjs/utils/typeOf.md) (function) — Require a field to be of a specific type.
+- [`UpdateEntityInput`](exports/memoryjs/utils/UpdateEntityInput.md) (type) — Validated input for an entity update. The type comes from its Zod schema.
+- [`UpdateEntitySchema`](exports/memoryjs/utils/UpdateEntitySchema.md) (const) — Entity update input schema. All fields are optional for partial updates. Name cannot be updated (it's the unique identifier) — a `name` key in the patch is silently dropped, as is the stable opaque `id`.
+- [`url`](exports/memoryjs/utils/url.md) (function) — Require a field to be a valid URL.
+- [`validateArrayWithSchema`](exports/memoryjs/utils/validateArrayWithSchema.md) (function) — Validates an array of items against a schema. Returns detailed information about which items failed validation.
+- [`ValidatedPagination`](exports/memoryjs/utils/ValidatedPagination.md) (interface) — Validated pagination parameters with helper methods.
+- [`validateEntity`](exports/memoryjs/utils/validateEntity.md) (function) — Validate an entity object.
+- [`validateFilePath`](exports/memoryjs/utils/validateFilePath.md) (function) — Validate and normalize a file path to prevent path traversal attacks.
+- [`validateImportance`](exports/memoryjs/utils/validateImportance.md) (function) — Validate importance level (must be 0-10).
+- [`validateNonEmpty`](exports/memoryjs/utils/validateNonEmpty.md) (function) — Validate a non-empty string with detailed error reporting.
+- [`validateNonEmptyArray`](exports/memoryjs/utils/validateNonEmptyArray.md) (function) — Validate a non-empty array with detailed error reporting.
+- [`validatePagination`](exports/memoryjs/utils/validatePagination.md) (function) — Validates and normalizes pagination parameters. Ensures offset is non-negative and limit is within configured bounds.
+- [`validateRelation`](exports/memoryjs/utils/validateRelation.md) (function) — Validate a relation object.
+- [`validateRelationMetadata`](exports/memoryjs/utils/validateRelationMetadata.md) (function) — Validate relation properties.
+- [`validateRelationsMetadata`](exports/memoryjs/utils/validateRelationsMetadata.md) (function) — Validate multiple relations at once.
+- [`validateSafe`](exports/memoryjs/utils/validateSafe.md) (function) — Validates data and returns a result object instead of throwing. Useful when you want to handle validation errors gracefully.
+- [`validateTags`](exports/memoryjs/utils/validateTags.md) (function) — Validate an array of tags.
+- [`validateWithSchema`](exports/memoryjs/utils/validateWithSchema.md) (function) — Validates data against a schema and returns the typed result. Throws ValidationError with formatted error messages on failure.
+- [`ValidationError`](exports/memoryjs/utils/ValidationError.md) (class) — Error thrown when validation fails.
+- [`ValidationResult`](exports/memoryjs/utils/ValidationResult.md) (interface) — Validation result with status and error messages.
+- [`VersionConflictError`](exports/memoryjs/utils/VersionConflictError.md) (class) — Error thrown when an optimistic-concurrency-controlled update fails because the live entity's `version` field doesn't match the caller-supplied `expectedVersion` (η.5.5.c).
+- [`when`](exports/memoryjs/utils/when.md) (function) — Conditionally apply a rule based on a predicate.
+- [`withRetry`](exports/memoryjs/utils/withRetry.md) (function) — Retry a function with exponential backoff.
+- [`WorkerPoolConfig`](exports/memoryjs/utils/WorkerPoolConfig.md) (interface) — Options for a worker pool that the manager creates.
+- [`WorkerPoolManager`](exports/memoryjs/utils/WorkerPoolManager.md) (class) — Centralized management of named worker pools with lifecycle and statistics tracking.
+- [`WorkerTaskManager`](exports/memoryjs/utils/WorkerTaskManager.md) (class) — Unified worker + task manager.
+- [`WorkerTaskManagerStats`](exports/memoryjs/utils/WorkerTaskManagerStats.md) (interface) — Aggregated stats across the priority queue + all worker pools the manager has touched.
+- [`ZlibCompressionAdapter`](exports/memoryjs/utils/ZlibCompressionAdapter.md) (class) — Zlib-backed reference implementation. Uses Node's built-in `deflateSync` / `inflateSync` (raw deflate, not gzip framing) for minimal overhead. The deflate format is wire-compatible with `pako` / `zlib` libraries in other languages, so a compressed blob produced here can be decompressed by any zlib-capable consumer.
+
+<!-- END GENERATED -->
