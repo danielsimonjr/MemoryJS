@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ObservationDedupManager.ts:84`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ObservationDedupManager.ts#L84)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ObservationDedupManager.ts:84`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ObservationDedupManager.ts#L84)
 
 **Usage**
 
 ```ts
-new ObservationDedupManager(storage, config)
+new ObservationDedupManager(storage, config?)
 ```
 
 Finds observations that repeat across different entities.
@@ -26,7 +26,7 @@ import { ObservationDedupManager } from '@danielsimonjr/memoryjs';
 
 - The manager reports exact and near-duplicate groups. It does not write to storage.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ObservationDedupManager
@@ -49,6 +49,6 @@ new ObservationDedupManager(storage: IGraphStorage, config?: ObservationDedupMan
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ObservationDedupManager.ts#L84`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ObservationDedupManager.ts#L84)
+- Source [`src/agent/ObservationDedupManager.ts#L84`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ObservationDedupManager.ts#L84)
 
 <!-- END GENERATED -->

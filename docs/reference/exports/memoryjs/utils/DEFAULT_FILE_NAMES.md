@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:33`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L33)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:33`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L33)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Default file names used by the memory system.
 import { DEFAULT_FILE_NAMES } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-const DEFAULT_FILE_NAMES: { readonly MEMORY: "memory"; readonly MEMORY_LEGACY: "memory"; }
+const DEFAULT_FILE_NAMES: { readonly MEMORY: 'memory'; readonly MEMORY_LEGACY: 'memory'; }
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ const DEFAULT_FILE_NAMES: { readonly MEMORY: "memory"; readonly MEMORY_LEGACY: "
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/constants.ts#L33`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L33)
+- Source [`src/utils/constants.ts#L33`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L33)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/evaluation/DeterministicJudge.ts:214`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/DeterministicJudge.ts#L214)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/evaluation/DeterministicJudge.ts:214`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/DeterministicJudge.ts#L214)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 new DeterministicJudge()
 ```
 
-Rule-based {@link RubricJudge}. Never passes `free` criteria.
+Rule-based RubricJudge. Never passes `free` criteria.
 
 ## Import
 
@@ -22,7 +22,9 @@ Rule-based {@link RubricJudge}. Never passes `free` criteria.
 import { DeterministicJudge } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class DeterministicJudge
@@ -43,6 +45,6 @@ new DeterministicJudge(): DeterministicJudge
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/evaluation/DeterministicJudge.ts#L214`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/DeterministicJudge.ts#L214)
+- Source [`src/agent/evaluation/DeterministicJudge.ts#L214`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/DeterministicJudge.ts#L214)
 
 <!-- END GENERATED -->

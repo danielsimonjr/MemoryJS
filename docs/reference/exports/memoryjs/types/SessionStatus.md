@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:337`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L337)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:337`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L337)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type SessionStatus
 ```
 
-Session lifecycle status. - active: Session is currently in progress - completed: Session ended normally - abandoned: Session ended without proper closure
+Session lifecycle status.
 
 ## Import
 
@@ -22,7 +22,13 @@ Session lifecycle status. - active: Session is currently in progress - completed
 import type { SessionStatus } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+- active: Session is currently in progress
+- completed: Session ended normally
+- abandoned: Session ended without proper closure
+
+### TypeScript signatures
 
 ```ts
 type SessionStatus = 'active' | 'completed' | 'abandoned' | 'suspended';
@@ -37,6 +43,6 @@ type SessionStatus = 'active' | 'completed' | 'abandoned' | 'suspended';
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L337`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L337)
+- Source [`src/types/agent-memory.ts#L337`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L337)
 
 <!-- END GENERATED -->

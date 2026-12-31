@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:85`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L85)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:85`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L85)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Default threshold for duplicate detection (80% similarity required).
 import { DEFAULT_DUPLICATE_THRESHOLD } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const DEFAULT_DUPLICATE_THRESHOLD: 0.8
@@ -37,6 +39,6 @@ const DEFAULT_DUPLICATE_THRESHOLD: 0.8
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/constants.ts#L85`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L85)
+- Source [`src/utils/constants.ts#L85`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L85)
 
 <!-- END GENERATED -->

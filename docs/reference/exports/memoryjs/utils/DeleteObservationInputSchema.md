@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:542`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L542)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:542`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L542)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Single observation deletion input. Empty observations array is allowed (no-op). 
 import { DeleteObservationInputSchema } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-const DeleteObservationInputSchema: ObjectSchema<{ entityName: StringSchema; observations: ArraySchem...
+const DeleteObservationInputSchema: ObjectSchema<{ entityName: StringSchema; observations: ArraySchema<StringSchema>; }>
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ const DeleteObservationInputSchema: ObjectSchema<{ entityName: StringSchema; obs
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L542`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L542)
+- Source [`src/utils/schemas.ts#L542`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L542)
 
 <!-- END GENERATED -->

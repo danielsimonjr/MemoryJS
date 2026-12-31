@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/security/ABACPolicy.ts:137`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/ABACPolicy.ts#L137)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/security/ABACPolicy.ts:137`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/ABACPolicy.ts#L137)
 
 **Usage**
 
 ```ts
-new ABACPolicy(rules)
+new ABACPolicy(rules?)
 ```
 
 Attribute-based policy engine. Evaluates rules against an `ABACContext` and returns `permit` / `deny` / `not-applicable`.
@@ -26,7 +26,7 @@ import { ABACPolicy } from '@danielsimonjr/memoryjs';
 
 - **Combining algorithm:** highest-priority matching rule wins; ties resolve to `deny` (deny-overrides). When no rule matches the action, returns `not-applicable` — the caller decides whether the default is allow-or-deny.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ABACPolicy
@@ -82,6 +82,6 @@ policy.evaluate({
 - [Public API index](../../../API.md)
 - [security category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/security/ABACPolicy.ts#L137`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/ABACPolicy.ts#L137)
+- Source [`src/security/ABACPolicy.ts#L137`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/ABACPolicy.ts#L137)
 
 <!-- END GENERATED -->

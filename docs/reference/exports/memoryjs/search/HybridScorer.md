@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/HybridScorer.ts:92`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridScorer.ts#L92)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/HybridScorer.ts:92`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridScorer.ts#L92)
 
 **Usage**
 
 ```ts
-new HybridScorer(options)
+new HybridScorer(options?)
 ```
 
 Combines multiple search signals using min-max normalization and configurable weights.
@@ -22,7 +22,9 @@ Combines multiple search signals using min-max normalization and configurable we
 import { HybridScorer } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class HybridScorer
@@ -55,6 +57,6 @@ new HybridScorer(options?: HybridScorerOptions): HybridScorer
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/HybridScorer.ts#L92`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridScorer.ts#L92)
+- Source [`src/search/HybridScorer.ts#L92`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridScorer.ts#L92)
 
 <!-- END GENERATED -->

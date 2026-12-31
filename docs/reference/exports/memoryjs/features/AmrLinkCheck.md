@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/features/amr/AmrReader.ts:63`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrReader.ts#L63)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/features/amr/AmrReader.ts:63`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrReader.ts#L63)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type AmrLinkCheck
 ```
 
-Result of {@link checkAmrLink}.
+Result of checkAmrLink.
 
 ## Import
 
@@ -22,7 +22,9 @@ Result of {@link checkAmrLink}.
 import type { AmrLinkCheck } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type AmrLinkCheck =
@@ -39,6 +41,6 @@ type AmrLinkCheck =
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrReader.ts#L63`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrReader.ts#L63)
+- Source [`src/features/amr/AmrReader.ts#L63`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrReader.ts#L63)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:143`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L143)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:143`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L143)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Query complexity limits to prevent expensive query operations. These limits prot
 import { QUERY_LIMITS } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const QUERY_LIMITS: { readonly MAX_DEPTH: 10; readonly MAX_TERMS: 50; readonly MAX_OPERATORS: 20; readonly MAX_QUERY_LENGTH: 5000; }
@@ -37,6 +39,6 @@ const QUERY_LIMITS: { readonly MAX_DEPTH: 10; readonly MAX_TERMS: 50; readonly M
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/constants.ts#L143`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L143)
+- Source [`src/utils/constants.ts#L143`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L143)
 
 <!-- END GENERATED -->

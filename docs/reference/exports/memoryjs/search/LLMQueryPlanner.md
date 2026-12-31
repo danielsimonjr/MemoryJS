@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/LLMQueryPlanner.ts:162`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/LLMQueryPlanner.ts#L162)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/LLMQueryPlanner.ts:162`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/LLMQueryPlanner.ts#L162)
 
 **Usage**
 
 ```ts
-new LLMQueryPlanner(config)
+new LLMQueryPlanner(config?)
 ```
 
 Decomposes natural language queries into StructuredQuery objects; an LLM failure falls back to keywords.
@@ -22,7 +22,9 @@ Decomposes natural language queries into StructuredQuery objects; an LLM failure
 import { LLMQueryPlanner } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class LLMQueryPlanner
@@ -47,6 +49,6 @@ new LLMQueryPlanner(config?: LLMQueryPlannerConfig): LLMQueryPlanner
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/LLMQueryPlanner.ts#L162`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/LLMQueryPlanner.ts#L162)
+- Source [`src/search/LLMQueryPlanner.ts#L162`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/LLMQueryPlanner.ts#L162)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:179`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L179)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:179`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L179)
 
 **Usage**
 
@@ -22,7 +22,9 @@ The outcome of one refinement round: the retained and candidate revisions and th
 import type { PGRoundRecord } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface PGRoundRecord
@@ -39,11 +41,11 @@ interface PGRoundRecord
 <a id="member-candidaterevisionid"></a>
 - `candidateRevisionId?: string` — *Unverified: no doc comment*
 <a id="member-outcome"></a>
-- `outcome: "accepted" | "rejected-validation" | "rejected-structural" | "evaluation-error" | "conflict"` — *Unverified: no doc comment*
+- `outcome: "accepted" | "conflict" | "evaluation-error" | "rejected-structural" | "rejected-validation"` — *Unverified: no doc comment*
 <a id="member-baselinemean"></a>
-- `baselineMean: number` — *Unverified: no doc comment*
+- `baselineMean: number | null` — *Unverified: no doc comment*
 <a id="member-candidatemean"></a>
-- `candidateMean: number` — *Unverified: no doc comment*
+- `candidateMean: number | null` — *Unverified: no doc comment*
 <a id="member-diagnostics"></a>
 - `diagnostics: PGDiagnostic[]` — *Unverified: no doc comment*
 <a id="member-repairs"></a>
@@ -64,6 +66,6 @@ interface PGRoundRecord
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/proceduralGraph.ts#L179`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L179)
+- Source [`src/types/proceduralGraph.ts#L179`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L179)
 
 <!-- END GENERATED -->

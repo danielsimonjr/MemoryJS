@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/types/artifact.ts:136`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/artifact.ts#L136)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/types/artifact.ts:136`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/artifact.ts#L136)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { isArtifactEntity } from '@danielsimonjr/memoryjs';
 - **Param:** entity - Value to check
 - **Returns:** True if entity has all required ArtifactEntity fields
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function isArtifactEntity(entity: unknown): entity is ArtifactEntity
@@ -52,6 +52,6 @@ if (isArtifactEntity(entity)) {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/artifact.ts#L136`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/artifact.ts#L136)
+- Source [`src/types/artifact.ts#L136`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/artifact.ts#L136)
 
 <!-- END GENERATED -->

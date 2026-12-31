@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/RoleProfiles.ts:172`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/RoleProfiles.ts#L172)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/RoleProfiles.ts:172`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/RoleProfiles.ts#L172)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { listRoleProfiles } from '@danielsimonjr/memoryjs';
 
 - **Returns:** Array of all role profiles
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function listRoleProfiles(): RoleProfile[]
@@ -41,6 +41,6 @@ function listRoleProfiles(): RoleProfile[]
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/RoleProfiles.ts#L172`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/RoleProfiles.ts#L172)
+- Source [`src/agent/RoleProfiles.ts#L172`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/RoleProfiles.ts#L172)
 
 <!-- END GENERATED -->

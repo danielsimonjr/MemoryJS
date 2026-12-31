@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/RateLimiter.ts:41`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RateLimiter.ts#L41)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/RateLimiter.ts:41`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RateLimiter.ts#L41)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface RateLimitVerdict
 ```
 
-Outcome of {@link RateLimiter.check} or {@link RateLimiter.peek}.
+Outcome of RateLimiter.check or RateLimiter.peek.
 
 ## Import
 
@@ -22,7 +22,9 @@ Outcome of {@link RateLimiter.check} or {@link RateLimiter.peek}.
 import type { RateLimitVerdict } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface RateLimitVerdict
@@ -46,6 +48,6 @@ interface RateLimitVerdict
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/RateLimiter.ts#L41`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RateLimiter.ts#L41)
+- Source [`src/adapters/RateLimiter.ts#L41`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RateLimiter.ts#L41)
 
 <!-- END GENERATED -->

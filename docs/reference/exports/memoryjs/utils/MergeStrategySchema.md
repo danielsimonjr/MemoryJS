@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:617`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L617)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:617`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L617)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Merge strategy validation for imports.
 import { MergeStrategySchema } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const MergeStrategySchema: EnumSchema<readonly ["replace", "skip", "merge", "fail"]>
@@ -37,6 +39,6 @@ const MergeStrategySchema: EnumSchema<readonly ["replace", "skip", "merge", "fai
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L617`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L617)
+- Source [`src/utils/schemas.ts#L617`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L617)
 
 <!-- END GENERATED -->

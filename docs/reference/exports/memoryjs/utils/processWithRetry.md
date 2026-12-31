@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/BatchProcessor.ts:380`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/BatchProcessor.ts#L380)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/BatchProcessor.ts:380`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/BatchProcessor.ts#L380)
 
 **Usage**
 
 ```ts
-processWithRetry(items, processor, maxRetries, onProgress)
+processWithRetry(items, processor, maxRetries?, onProgress?)
 ```
 
 Process items with automatic retry on failure (convenience function).
@@ -30,7 +30,7 @@ import { processWithRetry } from '@danielsimonjr/memoryjs';
 - **Param:** onProgress - Optional progress callback
 - **Returns:** Batch processing result
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function processWithRetry<TInput, TOutput>(items: TInput[], processor: (item: TInput, index: number) => Promise<TOutput>, maxRetries?: number, onProgress?: BatchProgressCallback): Promise<BatchProcessResult<TOutput>>
@@ -58,6 +58,6 @@ const result = await processWithRetry(
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/BatchProcessor.ts#L380`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/BatchProcessor.ts#L380)
+- Source [`src/utils/BatchProcessor.ts#L380`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/BatchProcessor.ts#L380)
 
 <!-- END GENERATED -->

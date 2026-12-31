@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/features/amr/AmrFrontMatter.ts:12`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrFrontMatter.ts#L12)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/features/amr/AmrFrontMatter.ts:12`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrFrontMatter.ts#L12)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Values of a front matter block: scalars or lists of strings.
 import type { FrontMatterValues } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type FrontMatterValues = Record<string, string | string[]>;
@@ -37,6 +39,6 @@ type FrontMatterValues = Record<string, string | string[]>;
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrFrontMatter.ts#L12`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrFrontMatter.ts#L12)
+- Source [`src/features/amr/AmrFrontMatter.ts#L12`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrFrontMatter.ts#L12)
 
 <!-- END GENERATED -->

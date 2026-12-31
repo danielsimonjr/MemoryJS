@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2569`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2569)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2569`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2569)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Result of analyzing a search query.
 import type { QueryAnalysis } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface QueryAnalysis
@@ -41,11 +43,11 @@ interface QueryAnalysis
 <a id="member-organizations"></a>
 - `organizations: string[]` — Extracted organization names
 <a id="member-temporalrange"></a>
-- `temporalRange: TemporalRange` — Temporal range if detected
+- `temporalRange: TemporalRange | null` — Temporal range if detected
 <a id="member-questiontype"></a>
-- `questionType: "factual" | "temporal" | "comparative" | "aggregation" | "multi-hop" | "conceptual"` — Type of question
+- `questionType: "aggregation" | "comparative" | "conceptual" | "factual" | "multi-hop" | "temporal"` — Type of question
 <a id="member-complexity"></a>
-- `complexity: "low" | "medium" | "high"` — Query complexity level
+- `complexity: "high" | "low" | "medium"` — Query complexity level
 <a id="member-confidence"></a>
 - `confidence: number` — Confidence in the analysis (0-1)
 <a id="member-requiredinfotypes"></a>
@@ -62,6 +64,6 @@ interface QueryAnalysis
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L2569`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2569)
+- Source [`src/types/types.ts#L2569`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2569)
 
 <!-- END GENERATED -->

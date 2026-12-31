@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/LLMQueryPlanner.ts:9`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/LLMQueryPlanner.ts#L9)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/LLMQueryPlanner.ts:9`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/LLMQueryPlanner.ts#L9)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Provider of LLM text completion; implement it to use any LLM backend.
 import type { LLMProvider } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface LLMProvider
@@ -42,6 +44,6 @@ interface LLMProvider
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/LLMQueryPlanner.ts#L9`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/LLMQueryPlanner.ts#L9)
+- Source [`src/search/LLMQueryPlanner.ts#L9`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/LLMQueryPlanner.ts#L9)
 
 <!-- END GENERATED -->

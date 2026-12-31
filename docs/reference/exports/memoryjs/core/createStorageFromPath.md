@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/core/StorageFactory.ts:173`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/StorageFactory.ts#L173)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/core/StorageFactory.ts:173`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/StorageFactory.ts#L173)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { createStorageFromPath } from '@danielsimonjr/memoryjs';
 - **Param:** path - Path to storage file
 - **Returns:** IGraphStorage implementation
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createStorageFromPath(path: string): IGraphStorage
@@ -43,6 +43,6 @@ function createStorageFromPath(path: string): IGraphStorage
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/StorageFactory.ts#L173`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/StorageFactory.ts#L173)
+- Source [`src/core/StorageFactory.ts#L173`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/StorageFactory.ts#L173)
 
 <!-- END GENERATED -->

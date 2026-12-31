@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/MemoryEngine.ts:83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryEngine.ts#L83)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/MemoryEngine.ts:83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryEngine.ts#L83)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { AddTurnResult } from '@danielsimonjr/memoryjs';
 
 - **v2.0.x change**: `entity` became optional in v2.0.x to support the Phase 3 `do_not_remember` write-block path. Callers should narrow on `result.blocked` (or `result.entity != null`) before dereferencing fields that only exist on the success path.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface AddTurnResult
@@ -60,6 +60,6 @@ interface AddTurnResult
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/MemoryEngine.ts#L83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryEngine.ts#L83)
+- Source [`src/agent/MemoryEngine.ts#L83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryEngine.ts#L83)
 
 <!-- END GENERATED -->

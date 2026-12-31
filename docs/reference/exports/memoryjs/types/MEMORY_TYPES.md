@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:171`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L171)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:171`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L171)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Single source of truth for the set of memory-type slots. `MemoryType` is derived
 import { MEMORY_TYPES } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-const MEMORY_TYPES: readonly ["working", "episodic", "semantic", "procedural", "prospective", "failure", "plan", "reflection", "heuristic", "exclusion", "decision", "project_context", "tool_affordance", ... 7 more ..., "learning_trace"]
+const MEMORY_TYPES: readonly ["working", "episodic", "semantic", "procedural", "prospective", "failure", "plan", "reflection", "heuristic", "exclusion", "decision", "project_context", "tool_affordance", "skill", "instruction_set", "knowledge_snapshot", "knowledge_revision", "navigation_node", "coverage", "task", "learning_trace"]
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ const MEMORY_TYPES: readonly ["working", "episodic", "semantic", "procedural", "
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L171`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L171)
+- Source [`src/types/agent-memory.ts#L171`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L171)
 
 <!-- END GENERATED -->

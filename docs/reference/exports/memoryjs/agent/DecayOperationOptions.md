@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/DecayEngine.ts:110`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DecayEngine.ts#L110)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/DecayEngine.ts:110`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DecayEngine.ts#L110)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Options for batch decay operations. Extends DecayEngineConfig with operation-spe
 import type { DecayOperationOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface DecayOperationOptions
@@ -45,7 +47,7 @@ interface DecayOperationOptions
 <a id="member-applyconfidencetoimportance"></a>
 - `applyConfidenceToImportance?: boolean` — Whether to fold the confidence factor into effective importance (default: false). When false, confidence is tracked separately via calculateConfidenceFactor() but does not affect calculateEffectiveImportance(). Enable to make low-confidence memories decay faster in importance.
 <a id="member-connectivityprotection"></a>
-- `connectivityProtection?: number` — Connectivity protection strength in [0, 1] (default: 0 = off). Well-connected entities decay slower: `effectiveDecayFactor = decayFactor + (1 - decayFactor) × connectivityProtection × normalizedDegree` where `normalizedDegree` is the entity's relation degree divided by the maximum degree in the graph. At protection 1 a max-degree entity does not decay at all; at 0 behavior is unchanged. Values outside [0, 1] are clamped. Applies only to the legacy `calculateEffectiveImportance` path, never to `calculatePrdEffectiveImportance`.  Because `calculateEffectiveImportance` is synchronous, degrees are read from a cached snapshot that is refreshed by the batch operations (`applyDecay`, `getDecayedMemories`, `getMemoriesAtRisk`, `forgetWeakMemories`) or explicitly via `refreshConnectivitySnapshot()`. Before the first refresh no protection is applied.
+- `connectivityProtection?: number` — Connectivity protection strength in [0, 1] (default: 0 = off). Well-connected entities decay slower: `effectiveDecayFactor = decayFactor + (1 - decayFactor) × connectivityProtection × normalizedDegree` where `normalizedDegree` is the entity's relation degree divided by the maximum degree in the graph. At protection 1 a max-degree entity does not decay at all; at 0 behavior is unchanged. Values outside [0, 1] are clamped. Applies only to the legacy `calculateEffectiveImportance` path, never to `calculatePrdEffectiveImportance`. Because `calculateEffectiveImportance` is synchronous, degrees are read from a cached snapshot that is refreshed by the batch operations (`applyDecay`, `getDecayedMemories`, `getMemoriesAtRisk`, `forgetWeakMemories`) or explicitly via `refreshConnectivitySnapshot()`. Before the first refresh no protection is applied.
 <a id="member-decayrate"></a>
 - `decayRate?: number` — PRD `decay_rate`: exponential decay rate per second for the recency term in `calculatePrdEffectiveImportance`. When absent, derived from `halfLifeHours` via `ln(2) / (halfLifeHours * 3600)`. Distinct from the legacy half-life formula used by `calculateEffectiveImportance`.
 <a id="member-freshnesscoefficient"></a>
@@ -64,6 +66,6 @@ interface DecayOperationOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/DecayEngine.ts#L110`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DecayEngine.ts#L110)
+- Source [`src/agent/DecayEngine.ts#L110`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DecayEngine.ts#L110)
 
 <!-- END GENERATED -->

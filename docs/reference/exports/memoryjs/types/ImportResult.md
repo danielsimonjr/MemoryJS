@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:815`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L815)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:815`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L815)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { ImportResult } from '@danielsimonjr/memoryjs';
 
 - Provides detailed statistics about what was imported, skipped, updated, and any errors encountered.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface ImportResult
@@ -73,6 +73,6 @@ const result: ImportResult = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L815`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L815)
+- Source [`src/types/types.ts#L815`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L815)
 
 <!-- END GENERATED -->

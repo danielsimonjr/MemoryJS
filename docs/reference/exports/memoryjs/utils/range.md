@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validators.ts:185`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validators.ts#L185)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validators.ts:185`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validators.ts#L185)
 
 **Usage**
 
 ```ts
-range(field, min, max, message)
+range(field, min, max, message?)
 ```
 
 Require a numeric field to be within range.
@@ -22,7 +22,9 @@ Require a numeric field to be within range.
 import { range } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function range(field: string, min: number, max: number, message?: string): EntityValidationRule
@@ -37,6 +39,6 @@ function range(field: string, min: number, max: number, message?: string): Entit
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/validators.ts#L185`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validators.ts#L185)
+- Source [`src/utils/validators.ts#L185`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validators.ts#L185)
 
 <!-- END GENERATED -->

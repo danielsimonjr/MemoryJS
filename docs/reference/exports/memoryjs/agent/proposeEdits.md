@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphRefiner.ts:152`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphRefiner.ts#L152)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphRefiner.ts:152`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphRefiner.ts#L152)
 
 **Usage**
 
@@ -30,7 +30,7 @@ import { proposeEdits } from '@danielsimonjr/memoryjs';
 - **Param:** budget - Time limit and maximum output length for the call.
 - **Returns:** The parsed edits with usage and diagnostics, or the failure diagnostics.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function proposeEdits(provider: PGCompletionProvider, input: PGRefinerInput, budget: { timeoutMs: number; maxOutputChars: number; }): Promise<{ ok: true; raw: string; edits: PGEditSet; usage: PGRefinerUsage; diagnostics: PGDiagnostic[]; } | { ok: false; raw?: string; diagnostics: PGDiagnostic[]; usage?: PGRefinerUsage; }>
@@ -45,6 +45,6 @@ function proposeEdits(provider: PGCompletionProvider, input: PGRefinerInput, bud
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphRefiner.ts#L152`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphRefiner.ts#L152)
+- Source [`src/agent/procedural/graph/ProceduralGraphRefiner.ts#L152`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphRefiner.ts#L152)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:131`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L131)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:131`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L131)
 
 **Usage**
 
 ```ts
-findEntitiesByNames(graph, names, throwIfAnyNotFound)
+findEntitiesByNames(graph, names, throwIfAnyNotFound?)
 ```
 
 Finds multiple entities by name.
@@ -28,8 +28,9 @@ import { findEntitiesByNames } from '@danielsimonjr/memoryjs';
 - **Param:** names - Array of entity names to find
 - **Param:** throwIfAnyNotFound - Whether to throw if any entity doesn't exist (default: true)
 - **Returns:** Array of found entities (may be shorter than names if throwIfAnyNotFound is false)
+- **Throws:** EntityNotFoundError if any entity not found and throwIfAnyNotFound is true
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function findEntitiesByNames(graph: KnowledgeGraph, names: string[], throwIfAnyNotFound?: boolean): Entity[]
@@ -44,6 +45,6 @@ function findEntitiesByNames(graph: KnowledgeGraph, names: string[], throwIfAnyN
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L131`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L131)
+- Source [`src/utils/entityUtils.ts#L131`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L131)
 
 <!-- END GENERATED -->

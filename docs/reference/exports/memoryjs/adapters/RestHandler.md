@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/adapters/RestRouter.ts:100`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RestRouter.ts#L100)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/adapters/RestRouter.ts:100`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RestRouter.ts#L100)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Handler signature. Async; thrown errors become a 500 unless they carry an intege
 import type { RestHandler } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type RestHandler = (
@@ -40,6 +42,6 @@ type RestHandler = (
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/RestRouter.ts#L100`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RestRouter.ts#L100)
+- Source [`src/adapters/RestRouter.ts#L100`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RestRouter.ts#L100)
 
 <!-- END GENERATED -->

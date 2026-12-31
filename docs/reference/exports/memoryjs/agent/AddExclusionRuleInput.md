@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/ExclusionManager.ts:38`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ExclusionManager.ts#L38)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/ExclusionManager.ts:38`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ExclusionManager.ts#L38)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Input shape for `add`.
 import type { AddExclusionRuleInput } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AddExclusionRuleInput
@@ -50,6 +52,6 @@ interface AddExclusionRuleInput
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ExclusionManager.ts#L38`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ExclusionManager.ts#L38)
+- Source [`src/agent/ExclusionManager.ts#L38`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ExclusionManager.ts#L38)
 
 <!-- END GENERATED -->

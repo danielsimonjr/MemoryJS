@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/learning.ts:238`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/learning.ts#L238)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/learning.ts:238`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/learning.ts#L238)
 
 **Usage**
 
@@ -22,7 +22,9 @@ One action recorded on a learning trace.
 import type { LearningTraceAction } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface LearningTraceAction
@@ -31,7 +33,7 @@ interface LearningTraceAction
 ## Public Members
 
 <a id="member-kind"></a>
-- `kind: "merge" | "solve" | "diagnose" | "edit" | "validate" | "split" | "reflect"` — Kind of action performed.
+- `kind: "diagnose" | "edit" | "merge" | "reflect" | "solve" | "split" | "validate"` — Kind of action performed.
 <a id="member-startedat"></a>
 - `startedAt: IsoDateTime` — Start timestamp.
 <a id="member-endedat"></a>
@@ -50,6 +52,6 @@ interface LearningTraceAction
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/learning.ts#L238`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/learning.ts#L238)
+- Source [`src/types/learning.ts#L238`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/learning.ts#L238)
 
 <!-- END GENERATED -->

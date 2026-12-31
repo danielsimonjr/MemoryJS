@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/GovernanceManager.ts:59`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/GovernanceManager.ts#L59)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/GovernanceManager.ts:59`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/GovernanceManager.ts#L59)
 
 **Usage**
 
@@ -24,9 +24,10 @@ import type { GovernanceActor } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- `caller`: a write for a caller-supplied identity, for example the `agentId` of a working memory. - `system`: a maintenance write that no caller asked for (decay, consolidation, dream cycles, index upkeep).   Its `id` is `system:<Component>`, for example `system:DecayEngine`. See {@link SYSTEM_WRITER_PREFIX}.
+- `caller`: a write for a caller-supplied identity, for example the `agentId` of a working memory.
+- `system`: a maintenance write that no caller asked for (decay, consolidation, dream cycles, index upkeep). Its `id` is `system:<Component>`, for example `system:DecayEngine`. See SYSTEM_WRITER_PREFIX.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface GovernanceActor
@@ -35,7 +36,7 @@ interface GovernanceActor
 ## Public Members
 
 <a id="member-kind"></a>
-- `kind: "system" | "caller"` — `caller` for a write on behalf of a caller identity, `system` for a maintenance write.
+- `kind: "caller" | "system"` — `caller` for a write on behalf of a caller identity, `system` for a maintenance write.
 <a id="member-id"></a>
 - `id: string` — The caller identity, or `system:<Component>` for a system write.
 
@@ -48,6 +49,6 @@ interface GovernanceActor
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/GovernanceManager.ts#L59`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/GovernanceManager.ts#L59)
+- Source [`src/features/GovernanceManager.ts#L59`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/GovernanceManager.ts#L59)
 
 <!-- END GENERATED -->

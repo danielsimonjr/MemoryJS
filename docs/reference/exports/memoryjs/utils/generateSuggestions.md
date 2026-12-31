@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/errorSuggestions.ts:29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errorSuggestions.ts#L29)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/errorSuggestions.ts:29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errorSuggestions.ts#L29)
 
 **Usage**
 
 ```ts
-generateSuggestions(code, context)
+generateSuggestions(code, context?)
 ```
 
 Generate context-specific suggestions based on error code and context.
@@ -22,7 +22,9 @@ Generate context-specific suggestions based on error code and context.
 import { generateSuggestions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function generateSuggestions(code: ErrorCode | string, context?: Record<string, unknown>): string[]
@@ -37,6 +39,6 @@ function generateSuggestions(code: ErrorCode | string, context?: Record<string, 
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/errorSuggestions.ts#L29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errorSuggestions.ts#L29)
+- Source [`src/utils/errorSuggestions.ts#L29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errorSuggestions.ts#L29)
 
 <!-- END GENERATED -->

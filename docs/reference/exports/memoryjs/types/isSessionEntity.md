@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:1044`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L1044)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:1044`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L1044)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { isSessionEntity } from '@danielsimonjr/memoryjs';
 - **Param:** entity - Entity to check
 - **Returns:** True if entity is a session
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function isSessionEntity(entity: unknown): entity is SessionEntity
@@ -52,6 +52,6 @@ if (isSessionEntity(entity)) {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L1044`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L1044)
+- Source [`src/types/agent-memory.ts#L1044`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L1044)
 
 <!-- END GENERATED -->

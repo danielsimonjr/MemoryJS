@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/reconstruction/ReconstructiveMemory.ts:51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/reconstruction/ReconstructiveMemory.ts#L51)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/reconstruction/ReconstructiveMemory.ts:51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/reconstruction/ReconstructiveMemory.ts#L51)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface ReconstructiveMemoryConfig
 ```
 
-Configuration for {@link ReconstructiveMemory}.
+Configuration for ReconstructiveMemory.
 
 ## Import
 
@@ -22,7 +22,9 @@ Configuration for {@link ReconstructiveMemory}.
 import type { ReconstructiveMemoryConfig } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ReconstructiveMemoryConfig
@@ -46,6 +48,6 @@ interface ReconstructiveMemoryConfig
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/reconstruction/ReconstructiveMemory.ts#L51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/reconstruction/ReconstructiveMemory.ts#L51)
+- Source [`src/agent/reconstruction/ReconstructiveMemory.ts#L51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/reconstruction/ReconstructiveMemory.ts#L51)
 
 <!-- END GENERATED -->

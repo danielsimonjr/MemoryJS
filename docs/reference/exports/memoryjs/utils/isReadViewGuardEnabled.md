@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/graphCopy.ts:145`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/graphCopy.ts#L145)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/graphCopy.ts:145`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/graphCopy.ts#L145)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { isReadViewGuardEnabled } from '@danielsimonjr/memoryjs';
 
 - The guard is on unless `NODE_ENV` is `production`. The environment is read on each call, so a process can change it at runtime.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function isReadViewGuardEnabled(): boolean
@@ -41,6 +41,6 @@ function isReadViewGuardEnabled(): boolean
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/graphCopy.ts#L145`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/graphCopy.ts#L145)
+- Source [`src/utils/graphCopy.ts#L145`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/graphCopy.ts#L145)
 
 <!-- END GENERATED -->

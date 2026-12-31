@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:157`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L157)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:157`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L157)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { entityExists } from '@danielsimonjr/memoryjs';
 - **Param:** name - The entity name to check
 - **Returns:** true if entity exists, false otherwise
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function entityExists(graph: KnowledgeGraph, name: string): boolean
@@ -43,6 +43,6 @@ function entityExists(graph: KnowledgeGraph, name: string): boolean
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L157`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L157)
+- Source [`src/utils/entityUtils.ts#L157`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L157)
 
 <!-- END GENERATED -->

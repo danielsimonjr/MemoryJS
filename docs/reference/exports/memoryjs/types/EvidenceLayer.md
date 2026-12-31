@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/types/search.ts:226`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/search.ts#L226)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/types/search.ts:226`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/search.ts#L226)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Search layer through which an evidence-path anchor matched the query.
 import type { EvidenceLayer } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type EvidenceLayer = 'semantic' | 'lexical' | 'symbolic' | 'graph';
@@ -37,6 +39,6 @@ type EvidenceLayer = 'semantic' | 'lexical' | 'symbolic' | 'graph';
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/search.ts#L226`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/search.ts#L226)
+- Source [`src/types/search.ts#L226`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/search.ts#L226)
 
 <!-- END GENERATED -->

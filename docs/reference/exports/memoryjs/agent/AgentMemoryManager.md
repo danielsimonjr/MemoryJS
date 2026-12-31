@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/AgentMemoryManager.ts:95`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/AgentMemoryManager.ts#L95)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/AgentMemoryManager.ts:95`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/AgentMemoryManager.ts#L95)
 
 **Usage**
 
 ```ts
-new AgentMemoryManager(storage, config)
+new AgentMemoryManager(storage, config?)
 ```
 
 Unified API for agent memory operations. Component managers are accessible directly via public getters.
@@ -22,7 +22,9 @@ Unified API for agent memory operations. Component managers are accessible direc
 import { AgentMemoryManager } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class AgentMemoryManager
@@ -66,7 +68,7 @@ new AgentMemoryManager(storage: IGraphStorage, config?: AgentMemoryConfig): Agen
 <a id="member-profilemanager"></a>
 - `profileManager: ProfileManager` — Profile manager for persistent user/agent profile facts
 <a id="member-setdistillationpolicy"></a>
-- `setDistillationPolicy(policy: IDistillationPolicy | undefined): void` — Set a distillation policy on the underlying ContextWindowManager.  When set, all calls to `retrieveForContext` will first filter the candidate memories through this policy before salience scoring.
+- `setDistillationPolicy(policy: IDistillationPolicy | undefined): void` — Set a distillation policy on the underlying ContextWindowManager. When set, all calls to `retrieveForContext` will first filter the candidate memories through this policy before salience scoring.
 <a id="member-setknowledgerepository"></a>
 - `setKnowledgeRepository(repo?: KnowledgeRepositoryLike): void` — Repository `wakeUp` uses when `options.knowledge` is absent; undefined clears it.
 <a id="member-wakeup"></a>
@@ -78,7 +80,7 @@ new AgentMemoryManager(storage: IGraphStorage, config?: AgentMemoryConfig): Agen
 <a id="member-startsession"></a>
 - `startSession(options?: StartSessionOptions): Promise<SessionEntity>` — *Unverified: no doc comment*
 <a id="member-endsession"></a>
-- `endSession(sessionId: string, status?: "completed" | "abandoned"): Promise<EndSessionResult>` — *Unverified: no doc comment*
+- `endSession(sessionId: string, status?: 'completed' | 'abandoned'): Promise<EndSessionResult>` — *Unverified: no doc comment*
 <a id="member-getactivesession"></a>
 - `getActiveSession(): Promise<SessionEntity | undefined>` — *Unverified: no doc comment*
 <a id="member-addworkingmemory"></a>
@@ -90,7 +92,7 @@ new AgentMemoryManager(storage: IGraphStorage, config?: AgentMemoryConfig): Agen
 <a id="member-confirmmemory"></a>
 - `confirmMemory(memoryName: string, confidenceBoost?: number): Promise<ConfirmationResult>` — *Unverified: no doc comment*
 <a id="member-promotememory"></a>
-- `promoteMemory(memoryName: string, targetType?: "episodic" | "semantic"): Promise<PromotionResult>` — *Unverified: no doc comment*
+- `promoteMemory(memoryName: string, targetType?: 'episodic' | 'semantic'): Promise<PromotionResult>` — *Unverified: no doc comment*
 <a id="member-createepisode"></a>
 - `createEpisode(content: string, options?: CreateEpisodeOptions): Promise<AgentEntity>` — *Unverified: no doc comment*
 <a id="member-gettimeline"></a>
@@ -112,7 +114,7 @@ new AgentMemoryManager(storage: IGraphStorage, config?: AgentMemoryConfig): Agen
 <a id="member-rundecaycycle"></a>
 - `runDecayCycle(): Promise<DecayCycleResult>` — *Unverified: no doc comment*
 <a id="member-registeragent"></a>
-- `registerAgent(agentId: string, metadata: Omit<AgentMetadata, "createdAt" | "lastActiveAt">): void` — Register an agent. Sync API for back-compat — the underlying call is async and runs fire-and-forget. The `'agent:registered'` event fires synchronously (immediately after this method returns), regardless of whether the underlying registration ultimately succeeds.  Known limitation: a rejection from the underlying async call (e.g. a duplicate agentId) is logged via `logger.error` but the success event has already been emitted. Tightening this requires changing the wrapper to `Promise<void>`, which is a SemVer-breaking change deferred to the API-tiering work in Phase 2.
+- `registerAgent(agentId: string, metadata: Omit<AgentMetadata, 'createdAt' | 'lastActiveAt'>): void` — Register an agent. Sync API for back-compat — the underlying call is async and runs fire-and-forget. The `'agent:registered'` event fires synchronously (immediately after this method returns), regardless of whether the underlying registration ultimately succeeds. Known limitation: a rejection from the underlying async call (e.g. a duplicate agentId) is logged via `logger.error` but the success event has already been emitted. Tightening this requires changing the wrapper to `Promise<void>`, which is a SemVer-breaking change deferred to the API-tiering work in Phase 2.
 <a id="member-getsharedmemories"></a>
 - `getSharedMemories(agentIds: string[]): Promise<AgentEntity[]>` — *Unverified: no doc comment*
 <a id="member-searchcrossagent"></a>
@@ -138,9 +140,9 @@ new AgentMemoryManager(storage: IGraphStorage, config?: AgentMemoryConfig): Agen
 <a id="member-getconfig"></a>
 - `getConfig(): AgentMemoryConfig` — *Unverified: no doc comment*
 <a id="member-createroleawaresalienceengine"></a>
-- `createRoleAwareSalienceEngine(agentId: string): SalienceEngine` — Create a SalienceEngine tuned to the registered agent's role profile.  Looks up the agent's roleProfile (attached at registration time by MultiAgentMemoryManager) and merges its salience weight overrides on top of the global configuration. Falls back to the 'default' profile when the agent is unknown.
+- `createRoleAwareSalienceEngine(agentId: string): SalienceEngine` — Create a SalienceEngine tuned to the registered agent's role profile. Looks up the agent's roleProfile (attached at registration time by MultiAgentMemoryManager) and merges its salience weight overrides on top of the global configuration. Falls back to the 'default' profile when the agent is unknown.
 <a id="member-createroleawarecontextwindowmanager"></a>
-- `createRoleAwareContextWindowManager(agentId: string): ContextWindowManager` — Create a ContextWindowManager tuned to the registered agent's role profile.  Uses a role-aware SalienceEngine (see {@link createRoleAwareSalienceEngine}) and applies the role's context budget percentages for working / episodic / semantic memory split.
+- `createRoleAwareContextWindowManager(agentId: string): ContextWindowManager` — Create a ContextWindowManager tuned to the registered agent's role profile. Uses a role-aware SalienceEngine (see createRoleAwareSalienceEngine) and applies the role's context budget percentages for working / episodic / semantic memory split.
 <a id="member-startdreaming"></a>
 - `startDreaming(config?: DreamEngineConfig): void` — Start the DreamEngine periodic maintenance timer.
 <a id="member-stopdreaming"></a>
@@ -167,6 +169,6 @@ new AgentMemoryManager(storage: IGraphStorage, config?: AgentMemoryConfig): Agen
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/AgentMemoryManager.ts#L95`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/AgentMemoryManager.ts#L95)
+- Source [`src/agent/AgentMemoryManager.ts#L95`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/AgentMemoryManager.ts#L95)
 
 <!-- END GENERATED -->

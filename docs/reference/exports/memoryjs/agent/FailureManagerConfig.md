@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/FailureManager.ts:55`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/FailureManager.ts#L55)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/FailureManager.ts:55`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/FailureManager.ts#L55)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Configuration for `FailureManager`.
 import type { FailureManagerConfig } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface FailureManagerConfig
@@ -33,7 +35,7 @@ interface FailureManagerConfig
 <a id="member-defaultlookuplimit"></a>
 - `defaultLookupLimit?: number` — Default limit for `lookupForTask` results. Default: 5.
 <a id="member-findplannodeowners"></a>
-- `findPlanNodeOwners?: (nodeId: string) => Promise<readonly string[]>` — Required only when a record blames a `plan-node`. Return every plan id whose tree contains the node id.
+- `findPlanNodeOwners?: ((nodeId: string) => Promise<readonly string[]>)` — Required only when a record blames a `plan-node`. Return every plan id whose tree contains the node id.
 
 ## See Also
 
@@ -44,6 +46,6 @@ interface FailureManagerConfig
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/FailureManager.ts#L55`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/FailureManager.ts#L55)
+- Source [`src/agent/FailureManager.ts#L55`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/FailureManager.ts#L55)
 
 <!-- END GENERATED -->

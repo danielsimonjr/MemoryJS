@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearner.ts:101`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearner.ts#L101)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearner.ts:101`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearner.ts#L101)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface MergeOutcome
 ```
 
-Outcome of {@link RecursiveLearner.merge}.
+Outcome of RecursiveLearner.merge.
 
 ## Import
 
@@ -22,7 +22,9 @@ Outcome of {@link RecursiveLearner.merge}.
 import type { MergeOutcome } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface MergeOutcome
@@ -31,7 +33,7 @@ interface MergeOutcome
 ## Public Members
 
 <a id="member-verdict"></a>
-- `verdict: "none" | "reject" | "accept"` — Validation verdict (`none` when there was no revision).
+- `verdict: "accept" | "none" | "reject"` — Validation verdict (`none` when there was no revision).
 <a id="member-applied"></a>
 - `applied: boolean` — Whether the merged revision was applied to the repository.
 <a id="member-fixed"></a>
@@ -52,6 +54,6 @@ interface MergeOutcome
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/RecursiveLearner.ts#L101`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearner.ts#L101)
+- Source [`src/agent/learning/RecursiveLearner.ts#L101`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearner.ts#L101)
 
 <!-- END GENERATED -->

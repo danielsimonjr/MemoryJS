@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:967`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L967)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:967`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L967)
 
 **Usage**
 
 ```ts
-validateNonEmpty(value, fieldName, contextName)
+validateNonEmpty(value, fieldName, contextName?)
 ```
 
 Validate a non-empty string with detailed error reporting.
@@ -22,7 +22,9 @@ Validate a non-empty string with detailed error reporting.
 import { validateNonEmpty } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function validateNonEmpty(value: unknown, fieldName: string, contextName?: string): void
@@ -37,6 +39,6 @@ function validateNonEmpty(value: unknown, fieldName: string, contextName?: strin
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L967`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L967)
+- Source [`src/utils/schemas.ts#L967`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L967)
 
 <!-- END GENERATED -->

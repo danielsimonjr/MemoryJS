@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/security/APIKeyStore.ts:85`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/APIKeyStore.ts#L85)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/security/APIKeyStore.ts:85`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/APIKeyStore.ts#L85)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface APIKeyStoreOptions
 ```
 
-Constructor options for {@link APIKeyStore}.
+Constructor options for APIKeyStore.
 
 ## Import
 
@@ -22,7 +22,9 @@ Constructor options for {@link APIKeyStore}.
 import type { APIKeyStoreOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface APIKeyStoreOptions
@@ -31,7 +33,7 @@ interface APIKeyStoreOptions
 ## Public Members
 
 <a id="member-onmutate"></a>
-- `onMutate?: (kind: "issue" | "revoke" | "load") => void` — Called synchronously after every state mutation (`issue`, `revoke`, `load`) with the mutation kind. Enables auto-persist wiring — e.g. `onMutate: () => fs.writeFileSync(path, JSON.stringify(store.serialize()))` — so the durability requirement documented on {@link APIKeyStore.issue} / {@link APIKeyStore.revoke} is met without every call site remembering to persist.
+- `onMutate?: ((kind: 'issue' | 'revoke' | 'load') => void)` — Called synchronously after every state mutation (`issue`, `revoke`, `load`) with the mutation kind. Enables auto-persist wiring — e.g. `onMutate: () => fs.writeFileSync(path, JSON.stringify(store.serialize()))` — so the durability requirement documented on APIKeyStore.issue / APIKeyStore.revoke is met without every call site remembering to persist.
 
 ## See Also
 
@@ -42,6 +44,6 @@ interface APIKeyStoreOptions
 - [Public API index](../../../API.md)
 - [security category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/security/APIKeyStore.ts#L85`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/APIKeyStore.ts#L85)
+- Source [`src/security/APIKeyStore.ts#L85`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/APIKeyStore.ts#L85)
 
 <!-- END GENERATED -->

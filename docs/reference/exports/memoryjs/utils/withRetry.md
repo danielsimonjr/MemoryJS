@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/taskScheduler.ts:551`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/taskScheduler.ts#L551)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/taskScheduler.ts:551`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/taskScheduler.ts#L551)
 
 **Usage**
 
 ```ts
-withRetry(fn, options)
+withRetry(fn, options?)
 ```
 
 Retry a function with exponential backoff.
@@ -28,7 +28,7 @@ import { withRetry } from '@danielsimonjr/memoryjs';
 - **Param:** options - Retry options
 - **Returns:** Result of the function
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function withRetry<T>(fn: () => T | Promise<T>, options?: { maxRetries?: number; baseDelay?: number; maxDelay?: number; onRetry?: (error: Error, attempt: number) => void; }): Promise<T>
@@ -54,6 +54,6 @@ const result = await withRetry(
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/taskScheduler.ts#L551`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/taskScheduler.ts#L551)
+- Source [`src/utils/taskScheduler.ts#L551`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/taskScheduler.ts#L551)
 
 <!-- END GENERATED -->

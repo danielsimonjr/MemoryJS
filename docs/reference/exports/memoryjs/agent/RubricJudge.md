@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/evaluation/DeterministicJudge.ts:27`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/DeterministicJudge.ts#L27)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/evaluation/DeterministicJudge.ts:27`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/DeterministicJudge.ts#L27)
 
 **Usage**
 
@@ -24,9 +24,9 @@ import type { RubricJudge } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Implementations return one result per criterion they could judge. Missing criteria are treated as failing by the {@link Evaluator }.
+- Implementations return one result per criterion they could judge. Missing criteria are treated as failing by the Evaluator.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface RubricJudge
@@ -46,6 +46,6 @@ interface RubricJudge
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/evaluation/DeterministicJudge.ts#L27`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/DeterministicJudge.ts#L27)
+- Source [`src/agent/evaluation/DeterministicJudge.ts#L27`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/DeterministicJudge.ts#L27)
 
 <!-- END GENERATED -->

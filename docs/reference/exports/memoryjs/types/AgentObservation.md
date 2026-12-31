@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:590`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L590)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:590`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L590)
 
 **Usage**
 
@@ -24,9 +24,15 @@ import type { AgentObservation } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Agent observations go beyond simple strings to include: - Confidence scoring for belief strength - Confirmation counting for verification tracking - Contradiction references for conflicting information - Temporal scoping for time-bounded facts - Source provenance for audit trails - Consolidation metadata for summarization tracking
+- Agent observations go beyond simple strings to include:
+- Confidence scoring for belief strength
+- Confirmation counting for verification tracking
+- Contradiction references for conflicting information
+- Temporal scoping for time-bounded facts
+- Source provenance for audit trails
+- Consolidation metadata for summarization tracking
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface AgentObservation
@@ -79,6 +85,6 @@ const observation: AgentObservation = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L590`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L590)
+- Source [`src/types/agent-memory.ts#L590`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L590)
 
 <!-- END GENERATED -->

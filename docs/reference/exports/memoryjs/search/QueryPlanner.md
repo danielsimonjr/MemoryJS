@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/QueryPlanner.ts:36`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryPlanner.ts#L36)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/QueryPlanner.ts:36`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryPlanner.ts#L36)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Generates execution plans from query analysis by selecting layers and strategies
 import { QueryPlanner } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class QueryPlanner
@@ -43,6 +45,6 @@ new QueryPlanner(): QueryPlanner
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/QueryPlanner.ts#L36`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryPlanner.ts#L36)
+- Source [`src/search/QueryPlanner.ts#L36`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryPlanner.ts#L36)
 
 <!-- END GENERATED -->

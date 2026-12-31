@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/agent/WorkThreadManager.ts:118`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/WorkThreadManager.ts#L118)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/agent/WorkThreadManager.ts:118`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/WorkThreadManager.ts#L118)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Entity type for work thread entities
 import { WORK_THREAD_ENTITY_TYPE } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const WORK_THREAD_ENTITY_TYPE: "work_thread"
@@ -37,6 +39,6 @@ const WORK_THREAD_ENTITY_TYPE: "work_thread"
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/WorkThreadManager.ts#L118`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/WorkThreadManager.ts#L118)
+- Source [`src/agent/WorkThreadManager.ts#L118`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/WorkThreadManager.ts#L118)
 
 <!-- END GENERATED -->

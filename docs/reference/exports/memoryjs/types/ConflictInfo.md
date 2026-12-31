@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:374`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L374)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:374`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L374)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Information about a detected memory conflict.
 import type { ConflictInfo } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ConflictInfo
@@ -35,7 +37,7 @@ interface ConflictInfo
 <a id="member-conflictingmemories"></a>
 - `conflictingMemories: string[]` — Conflicting memory names
 <a id="member-detectionmethod"></a>
-- `detectionMethod: "manual" | "similarity" | "negation"` — How conflict was detected
+- `detectionMethod: "manual" | "negation" | "similarity"` — How conflict was detected
 <a id="member-similarityscore"></a>
 - `similarityScore?: number` — Similarity score between memories (0-1)
 <a id="member-suggestedstrategy"></a>
@@ -52,6 +54,6 @@ interface ConflictInfo
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L374`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L374)
+- Source [`src/types/agent-memory.ts#L374`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L374)
 
 <!-- END GENERATED -->

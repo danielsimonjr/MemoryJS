@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:163`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L163)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:163`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L163)
 
 **Usage**
 
@@ -24,12 +24,14 @@ import { COMPRESSION_CONFIG } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Quality levels determine compression ratio vs speed tradeoff: - Lower values (0-4): Faster compression, lower ratio - Higher values (9-11): Slower compression, higher ratio
+- Quality levels determine compression ratio vs speed tradeoff:
+- Lower values (0-4): Faster compression, lower ratio
+- Higher values (9-11): Slower compression, higher ratio
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
-const COMPRESSION_CONFIG: { readonly BROTLI_QUALITY_REALTIME: 4; readonly BROTLI_QUALITY_BATCH: 6; readonly BROTLI_QUALITY_ARCHIVE: 11; readonly BROTLI_QUALITY_CACHE: 5; readonly AUTO_COMPRESS_EXPORT_SIZE: number; ... 4 more ...; readonly COMPRESSION_WINDOW_SIZE: 22; }
+const COMPRESSION_CONFIG: { readonly BROTLI_QUALITY_REALTIME: 4; readonly BROTLI_QUALITY_BATCH: 6; readonly BROTLI_QUALITY_ARCHIVE: 11; readonly BROTLI_QUALITY_CACHE: 5; readonly AUTO_COMPRESS_EXPORT_SIZE: number; readonly AUTO_COMPRESS_RESPONSE_SIZE: number; readonly AUTO_COMPRESS_BACKUP: true; readonly BROTLI_EXTENSION: '.br'; readonly COMPRESSION_CHUNK_SIZE: 65536; readonly COMPRESSION_WINDOW_SIZE: 22; }
 ```
 
 ## See Also
@@ -41,6 +43,6 @@ const COMPRESSION_CONFIG: { readonly BROTLI_QUALITY_REALTIME: 4; readonly BROTLI
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/constants.ts#L163`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L163)
+- Source [`src/utils/constants.ts#L163`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L163)
 
 <!-- END GENERATED -->

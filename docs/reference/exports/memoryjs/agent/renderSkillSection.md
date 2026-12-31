@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:380`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L380)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:380`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L380)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { renderSkillSection } from '@danielsimonjr/memoryjs';
 - **Param:** body - Body text to place in the fence.
 - **Returns:** Section text ending in a newline.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function renderSkillSection(skill: SkillRecord, body: string): string
@@ -43,6 +43,6 @@ function renderSkillSection(skill: SkillRecord, body: string): string
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/SkillFormat.ts#L380`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L380)
+- Source [`src/agent/skills/SkillFormat.ts#L380`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L380)
 
 <!-- END GENERATED -->

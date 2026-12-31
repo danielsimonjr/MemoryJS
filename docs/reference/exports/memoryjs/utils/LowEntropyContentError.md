@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/errors.ts:410`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errors.ts#L410)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/errors.ts:410`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errors.ts#L410)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { LowEntropyContentError } from '@danielsimonjr/memoryjs';
 
 - Low entropy typically means the content is highly repetitive or contains very little information (e.g. a string of repeated characters).
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class LowEntropyContentError
@@ -37,14 +37,6 @@ new LowEntropyContentError(message: string): LowEntropyContentError
 
 <a id="member-code"></a>
 - `readonly code: "LOW_ENTROPY_CONTENT"` — Stable error code for programmatic handling
-<a id="member-name"></a>
-- `name: string` — *Unverified: no doc comment*
-<a id="member-message"></a>
-- `message: string` — *Unverified: no doc comment*
-<a id="member-stack"></a>
-- `stack?: string` — *Unverified: no doc comment*
-<a id="member-cause"></a>
-- `cause?: unknown` — *Unverified: no doc comment*
 
 ## Examples
 
@@ -63,6 +55,6 @@ throw new LowEntropyContentError('Content rejected: entropy 0.8 below threshold 
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/errors.ts#L410`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errors.ts#L410)
+- Source [`src/utils/errors.ts#L410`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errors.ts#L410)
 
 <!-- END GENERATED -->

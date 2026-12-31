@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/LSHVectorStore.ts:27`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/LSHVectorStore.ts#L27)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/LSHVectorStore.ts:27`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/LSHVectorStore.ts#L27)
 
 **Usage**
 
 ```ts
-new LSHVectorStore(options)
+new LSHVectorStore(options?)
 ```
 
 Approximate retrieval with exact cosine reranking of candidates. Small corpora and queries with fewer than k candidates use an exact fallback. Recall is not guaranteed: choose tables/bits using a representative recall@k benchmark. Vectors are copied on add/get so caller mutation cannot corrupt bucket keys.
@@ -22,7 +22,9 @@ Approximate retrieval with exact cosine reranking of candidates. Small corpora a
 import { LSHVectorStore } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class LSHVectorStore
@@ -59,6 +61,6 @@ new LSHVectorStore(options?: LSHVectorStoreOptions): LSHVectorStore
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/LSHVectorStore.ts#L27`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/LSHVectorStore.ts#L27)
+- Source [`src/search/LSHVectorStore.ts#L27`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/LSHVectorStore.ts#L27)
 
 <!-- END GENERATED -->

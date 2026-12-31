@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/security/RowLevelFilter.ts:36`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/RowLevelFilter.ts#L36)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/security/RowLevelFilter.ts:36`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/RowLevelFilter.ts#L36)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Composable row-level filter. Predicates are AND-ed together so stacking `byTenan
 import { RowLevelFilter } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-class RowLevelFilter
+class RowLevelFilter<TRow>
 new RowLevelFilter<TRow>(): RowLevelFilter<TRow>
 ```
 
@@ -36,7 +38,7 @@ new RowLevelFilter<TRow>(): RowLevelFilter<TRow>
 <a id="member-static-relations"></a>
 - `static relations(): RowLevelFilter<Relation>` — *Unverified: no doc comment*
 <a id="member-static-byattribute"></a>
-- `static byAttribute<TRow extends Record<string, unknown>>(attribute: string, options?: { denyOnMissing?: boolean; }): RowPredicate<TRow>` — Allow rows whose `attribute` equals the subject's `attribute`. If the row carries no value for the attribute, deny by default (callers can opt into permissive behavior via `denyOnMissing: false`).  Use for: tenant isolation, owner-scoped reads.
+- `static byAttribute<TRow extends Record<string, unknown>>(attribute: string, options?: { denyOnMissing?: boolean; }): RowPredicate<TRow>` — Allow rows whose `attribute` equals the subject's `attribute`. If the row carries no value for the attribute, deny by default (callers can opt into permissive behavior via `denyOnMissing: false`). Use for: tenant isolation, owner-scoped reads.
 <a id="member-static-bytenant"></a>
 - `static byTenant<TRow extends Record<string, unknown>>(attribute?: string): RowPredicate<TRow>` — Sugar for the common `tenantId` case.
 <a id="member-static-byclassificationcap"></a>
@@ -71,6 +73,6 @@ const visible = filter.apply({ tenantId: 't1', clearance: 'secret' }, allEntitie
 - [Public API index](../../../API.md)
 - [security category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/security/RowLevelFilter.ts#L36`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/RowLevelFilter.ts#L36)
+- Source [`src/security/RowLevelFilter.ts#L36`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/RowLevelFilter.ts#L36)
 
 <!-- END GENERATED -->

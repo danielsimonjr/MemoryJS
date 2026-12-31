@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/LeafLearnerDeps.ts:44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/LeafLearnerDeps.ts#L44)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/LeafLearnerDeps.ts:44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/LeafLearnerDeps.ts#L44)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface LeafLearnerDeps
 ```
 
-The two callback adapters a {@link LeafLearner } is constructed with.
+The two callback adapters a LeafLearner is constructed with.
 
 ## Import
 
@@ -22,7 +22,9 @@ The two callback adapters a {@link LeafLearner } is constructed with.
 import type { LeafLearnerDeps } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface LeafLearnerDeps
@@ -31,9 +33,9 @@ interface LeafLearnerDeps
 ## Public Members
 
 <a id="member-diagnoser"></a>
-- `diagnoser: DiagnoserLike` — Diagnoser adapter over {@link Diagnoser.diagnose}.
+- `diagnoser: DiagnoserLike` — Diagnoser adapter over Diagnoser.diagnose.
 <a id="member-editor"></a>
-- `editor: KnowledgeEditorLike` — Editor adapter over {@link KnowledgeEditor.edit}.
+- `editor: KnowledgeEditorLike` — Editor adapter over KnowledgeEditor.edit.
 
 ## See Also
 
@@ -44,6 +46,6 @@ interface LeafLearnerDeps
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/LeafLearnerDeps.ts#L44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/LeafLearnerDeps.ts#L44)
+- Source [`src/agent/learning/LeafLearnerDeps.ts#L44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/LeafLearnerDeps.ts#L44)
 
 <!-- END GENERATED -->

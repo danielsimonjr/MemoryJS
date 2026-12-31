@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/bootstrap/CorpusMapper.ts:116`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/CorpusMapper.ts#L116)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/bootstrap/CorpusMapper.ts:116`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/CorpusMapper.ts#L116)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { navigationLeafName } from '@danielsimonjr/memoryjs';
 - **Param:** ref - Source reference.
 - **Returns:** Entity name.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function navigationLeafName(ref: string): string
@@ -42,6 +42,6 @@ function navigationLeafName(ref: string): string
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/bootstrap/CorpusMapper.ts#L116`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/CorpusMapper.ts#L116)
+- Source [`src/agent/bootstrap/CorpusMapper.ts#L116`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/CorpusMapper.ts#L116)
 
 <!-- END GENERATED -->

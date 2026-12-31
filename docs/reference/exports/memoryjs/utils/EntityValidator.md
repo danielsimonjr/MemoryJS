@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/EntityValidator.ts:111`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/EntityValidator.ts#L111)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/EntityValidator.ts:111`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/EntityValidator.ts#L111)
 
 **Usage**
 
 ```ts
-new EntityValidator(config)
+new EntityValidator(config?)
 ```
 
 Validates entities against configurable rules.
@@ -22,7 +22,9 @@ Validates entities against configurable rules.
 import { EntityValidator } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class EntityValidator
@@ -76,6 +78,6 @@ if (!result.isValid) {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/EntityValidator.ts#L111`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/EntityValidator.ts#L111)
+- Source [`src/utils/EntityValidator.ts#L111`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/EntityValidator.ts#L111)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/errors.ts:154`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errors.ts#L154)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/errors.ts:154`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errors.ts#L154)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Error thrown when validation fails.
 import { ValidationError } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class ValidationError
@@ -43,14 +45,6 @@ new ValidationError(message: string, errors: string[]): ValidationError
 - `getDetailedMessage(): string` — Get a formatted error message with suggestions.
 <a id="member-tojson"></a>
 - `toJSON(): Record<string, unknown>` — Convert to a plain object for serialization.
-<a id="member-name"></a>
-- `name: string` — *Unverified: no doc comment*
-<a id="member-message"></a>
-- `message: string` — *Unverified: no doc comment*
-<a id="member-stack"></a>
-- `stack?: string` — *Unverified: no doc comment*
-<a id="member-cause"></a>
-- `cause?: unknown` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -61,6 +55,6 @@ new ValidationError(message: string, errors: string[]): ValidationError
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/errors.ts#L154`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errors.ts#L154)
+- Source [`src/utils/errors.ts#L154`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errors.ts#L154)
 
 <!-- END GENERATED -->

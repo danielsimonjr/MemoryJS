@@ -6,15 +6,15 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/evaluation/RubricAudit.ts:201`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/RubricAudit.ts#L201)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/evaluation/RubricAudit.ts:201`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/RubricAudit.ts#L201)
 
 **Usage**
 
 ```ts
-new RubricAudit(defaults)
+new RubricAudit(defaults?)
 ```
 
-Class wrapper over {@link auditRubrics} with default options, for symmetry with the other manager classes.
+Class wrapper over auditRubrics with default options, for symmetry with the other manager classes.
 
 ## Import
 
@@ -22,7 +22,9 @@ Class wrapper over {@link auditRubrics} with default options, for symmetry with 
 import { RubricAudit } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class RubricAudit
@@ -32,7 +34,7 @@ new RubricAudit(defaults?: RubricAuditOptions): RubricAudit
 ## Public Members
 
 <a id="member-auditrubrics"></a>
-- `auditRubrics(tasks: readonly TaskRecord[], opts?: RubricAuditOptions): RubricIssue[]` — Audit task rubrics. Same semantics as the module-level {@link auditRubrics}.
+- `auditRubrics(tasks: readonly TaskRecord[], opts?: RubricAuditOptions): RubricIssue[]` — Audit task rubrics. Same semantics as the module-level auditRubrics.
 
 ## Examples
 
@@ -52,6 +54,6 @@ const issues = audit.auditRubrics(tasks);
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/evaluation/RubricAudit.ts#L201`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/RubricAudit.ts#L201)
+- Source [`src/agent/evaluation/RubricAudit.ts#L201`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/RubricAudit.ts#L201)
 
 <!-- END GENERATED -->

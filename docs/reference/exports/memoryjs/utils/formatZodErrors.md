@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:771`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L771)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:771`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L771)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { formatZodErrors } from '@danielsimonjr/memoryjs';
 - **Param:** error - Zod error object, or any object with an `issues` array
 - **Returns:** Array of formatted error messages
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function formatZodErrors(error: SafeParseFailure): string[]
@@ -42,6 +42,6 @@ function formatZodErrors(error: SafeParseFailure): string[]
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L771`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L771)
+- Source [`src/utils/schemas.ts#L771`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L771)
 
 <!-- END GENERATED -->

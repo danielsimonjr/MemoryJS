@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validation.ts:20`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validation.ts#L20)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validation.ts:20`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validation.ts#L20)
 
 **Usage**
 
@@ -28,8 +28,9 @@ import { assertNonEmptyString } from '@danielsimonjr/memoryjs';
 - **Param:** value - Value to check
 - **Param:** label - Argument name shown in the message (e.g. `sessionId`)
 - **Param:** context - Qualified caller name shown as the message prefix (e.g. `ReflectionStage.runOnSessionEnd`)
+- **Throws:** Error when `value` is not a string or is blank after trimming
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function assertNonEmptyString(value: unknown, label: string, context: string): asserts value is string
@@ -44,6 +45,6 @@ function assertNonEmptyString(value: unknown, label: string, context: string): a
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/validation.ts#L20`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validation.ts#L20)
+- Source [`src/utils/validation.ts#L20`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validation.ts#L20)
 
 <!-- END GENERATED -->

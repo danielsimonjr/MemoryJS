@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationHelpers.ts:48`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationHelpers.ts#L48)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationHelpers.ts:48`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationHelpers.ts#L48)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { isTemporalRelation } from '@danielsimonjr/memoryjs';
 - **Param:** relation - The relation to check
 - **Returns:** True if the relation has a validFrom property
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function isTemporalRelation(relation: Relation): relation is TemporalRelation
@@ -52,6 +52,6 @@ if (isTemporalRelation(rel)) {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/relationHelpers.ts#L48`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationHelpers.ts#L48)
+- Source [`src/utils/relationHelpers.ts#L48`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationHelpers.ts#L48)
 
 <!-- END GENERATED -->

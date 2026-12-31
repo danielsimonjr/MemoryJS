@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SearchManager.ts:53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SearchManager.ts#L53)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SearchManager.ts:53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SearchManager.ts#L53)
 
 **Usage**
 
 ```ts
-new SearchManager(storage, savedSearchesFilePath, cachePressure)
+new SearchManager(storage, savedSearchesFilePath, cachePressure?)
 ```
 
 Provides the search operations over a knowledge graph, including node search.
@@ -27,7 +27,7 @@ import { SearchManager } from '@danielsimonjr/memoryjs';
 - `searchNodes(query)` returns a result whose `entities` array holds the matching entities.
 - Reach it through `ManagerContext.searchManager` rather than constructing it directly.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class SearchManager
@@ -51,11 +51,11 @@ new SearchManager(storage: GraphStorage, savedSearchesFilePath: string, cachePre
 <a id="member-queryestimator"></a>
 - `readonly queryEstimator: QueryCostEstimator` — *Unverified: no doc comment*
 <a id="member-explainplan"></a>
-- `explainPlan(query: string): ExplainPlanResult` — Build and render the execution plan that `SearchManager` would use for a given query. Useful for debugging slow queries and surfacing the plan choices in the CLI.  Reuses the existing `QueryAnalyzer` -> `QueryPlanner` pipeline; does not introduce a parallel plan model. The returned `json` is the same `QueryPlan` shape consumed by the rest of the search subsystem.
+- `explainPlan(query: string): ExplainPlanResult` — Build and render the execution plan that `SearchManager` would use for a given query. Useful for debugging slow queries and surfacing the plan choices in the CLI. Reuses the existing `QueryAnalyzer` -> `QueryPlanner` pipeline; does not introduce a parallel plan model. The returned `json` is the same `QueryPlan` shape consumed by the rest of the search subsystem.
 <a id="member-setaccesstracker"></a>
 - `setAccessTracker(tracker: AccessTracker): void` — Set the AccessTracker for optional access tracking. When set, search methods can track access to returned entities.
 <a id="member-clearallcaches"></a>
-- `clearAllCaches(): void` — Phase 4 Sprint 5: Clear all search caches.  Clears caches in all search types: fuzzy, boolean, and ranked token cache. Call this when the graph has been modified to ensure fresh results.
+- `clearAllCaches(): void` — Phase 4 Sprint 5: Clear all search caches. Clears caches in all search types: fuzzy, boolean, and ranked token cache. Call this when the graph has been modified to ensure fresh results.
 <a id="member-clearfuzzycache"></a>
 - `clearFuzzyCache(): void` — Phase 4 Sprint 5: Clear fuzzy search cache.
 <a id="member-clearbooleancache"></a>
@@ -69,7 +69,8 @@ new SearchManager(storage: GraphStorage, savedSearchesFilePath: string, cachePre
 <a id="member-searchbydaterange"></a>
 - `searchByDateRange(startDate?: string, endDate?: string, entityType?: string, tags?: string[]): Promise<KnowledgeGraph>` — Search entities by date range.
 <a id="member-searchnodesranked"></a>
-- `searchNodesRanked(query: string, tags?: string[], minImportance?: number, maxImportance?: number, limit?: number): Promise<SearchResult[]>` — Perform TF-IDF ranked search with relevance scoring.  Uses Term Frequency-Inverse Document Frequency algorithm to rank results by relevance to the query. Results are sorted by score (highest first). This is ideal for finding the most relevant entities for a search query. Shared implementation of the two `searchNodesRanked` overloads.
+- `searchNodesRanked(query: string, tags?: string[], minImportance?: number, maxImportance?: number, limit?: number): Promise<SearchResult[]>` — Perform TF-IDF ranked search with relevance scoring. Uses Term Frequency-Inverse Document Frequency algorithm to rank results by relevance to the query. Results are sorted by score (highest first). This is ideal for finding the most relevant entities for a search query. Shared implementation of the two `searchNodesRanked` overloads.
+- `searchNodesRanked(query: string, options: SearchOptionsWithTracking): Promise<KnowledgeGraph>` — *Overload*
 <a id="member-booleansearch"></a>
 - `booleanSearch(query: string, tagsOrOptions?: string[] | SearchOptionsWithTracking, minImportance?: number, maxImportance?: number): Promise<KnowledgeGraph>` — Perform boolean search with AND, OR, NOT operators.
 <a id="member-fuzzysearch"></a>
@@ -77,7 +78,7 @@ new SearchManager(storage: GraphStorage, savedSearchesFilePath: string, cachePre
 <a id="member-getsearchsuggestions"></a>
 - `getSearchSuggestions(query: string, maxSuggestions?: number): Promise<string[]>` — Get search suggestions for a query.
 <a id="member-savesearch"></a>
-- `saveSearch(search: Omit<SavedSearch, "createdAt" | "useCount" | "lastUsed">): Promise<SavedSearch>` — Save a search query for later reuse.
+- `saveSearch(search: Omit<SavedSearch, 'createdAt' | 'useCount' | 'lastUsed'>): Promise<SavedSearch>` — Save a search query for later reuse.
 <a id="member-listsavedsearches"></a>
 - `listSavedSearches(): Promise<SavedSearch[]>` — List all saved searches.
 <a id="member-getsavedsearch"></a>
@@ -87,7 +88,7 @@ new SearchManager(storage: GraphStorage, savedSearchesFilePath: string, cachePre
 <a id="member-deletesavedsearch"></a>
 - `deleteSavedSearch(name: string): Promise<boolean>` — Delete a saved search.
 <a id="member-updatesavedsearch"></a>
-- `updateSavedSearch(name: string, updates: Partial<Omit<SavedSearch, "name" | "createdAt" | "useCount" | "lastUsed">>): Promise<SavedSearch>` — Update a saved search.
+- `updateSavedSearch(name: string, updates: Partial<Omit<SavedSearch, 'name' | 'createdAt' | 'useCount' | 'lastUsed'>>): Promise<SavedSearch>` — Update a saved search.
 <a id="member-autosearch"></a>
 - `autoSearch(query: string, limit?: number): Promise<AutoSearchResult>` — Automatically select and execute the best search method based on query analysis.
 <a id="member-getsearchcostestimates"></a>
@@ -95,7 +96,7 @@ new SearchManager(storage: GraphStorage, savedSearchesFilePath: string, cachePre
 <a id="member-getqueryestimator"></a>
 - `getQueryEstimator(): QueryCostEstimator` — Phase 10 Sprint 4: Get the query cost estimator instance.
 <a id="member-searchbytime"></a>
-- `searchByTime(query: string, options?: TemporalSearchOptions): Promise<Entity[]>` — Feature 3 (Must-Have): Search entities by a natural language time expression.  Parses the query with the in-repo English date parser and returns entities whose `createdAt` or `lastModified` timestamp falls within the resolved range.  Returns an empty array if the expression cannot be parsed.
+- `searchByTime(query: string, options?: TemporalSearchOptions): Promise<Entity[]>` — Feature 3 (Must-Have): Search entities by a natural language time expression. Parses the query with the in-repo English date parser and returns entities whose `createdAt` or `lastModified` timestamp falls within the resolved range. Returns an empty array if the expression cannot be parsed.
 
 ## Examples
 
@@ -128,6 +129,6 @@ await ctx.closeAsync();
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/SearchManager.ts#L53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SearchManager.ts#L53)
+- Source [`src/search/SearchManager.ts#L53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SearchManager.ts#L53)
 
 <!-- END GENERATED -->

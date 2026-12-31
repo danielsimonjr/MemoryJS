@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/EmbeddingService.ts:778`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EmbeddingService.ts#L778)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/EmbeddingService.ts:778`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EmbeddingService.ts#L778)
 
 **Usage**
 
 ```ts
-new MockEmbeddingService(dimensions)
+new MockEmbeddingService(dimensions?)
 ```
 
 Mock Embedding Service for testing
@@ -26,7 +26,7 @@ import { MockEmbeddingService } from '@danielsimonjr/memoryjs';
 
 - Generates deterministic mock embeddings for testing purposes. Useful for unit tests that don't need real embeddings. Phase 12 Sprint 5: Added mode parameter and progress callback support.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class MockEmbeddingService
@@ -36,11 +36,11 @@ new MockEmbeddingService(dimensions?: number): MockEmbeddingService
 ## Public Members
 
 <a id="member-dimensions"></a>
-- `readonly dimensions: number` — Number of dimensions in the embedding vectors
+- `readonly dimensions: number` — *Unverified: no doc comment*
 <a id="member-provider"></a>
-- `readonly provider: "mock"` — Provider name for identification
+- `readonly provider: "mock"` — *Unverified: no doc comment*
 <a id="member-model"></a>
-- `readonly model: "mock-model"` — Model name being used
+- `readonly model: "mock-model"` — *Unverified: no doc comment*
 <a id="member-isready"></a>
 - `isReady(): Promise<boolean>` — Check if the service is ready.
 <a id="member-embed"></a>
@@ -48,7 +48,7 @@ new MockEmbeddingService(dimensions?: number): MockEmbeddingService
 <a id="member-embedbatch"></a>
 - `embedBatch(texts: string[], mode?: EmbeddingMode): Promise<number[][]>` — Generate mock embeddings for multiple texts.
 <a id="member-embedbatchwithprogress"></a>
-- `embedBatchWithProgress(texts: string[], mode?: EmbeddingMode, onProgress?: EmbeddingProgressCallback): Promise<number[][]>` — Generate mock embeddings with progress callback support.  Phase 12 Sprint 5: Added for tracking progress on large batch operations.
+- `embedBatchWithProgress(texts: string[], mode?: EmbeddingMode, onProgress?: EmbeddingProgressCallback): Promise<number[][]>` — Generate mock embeddings with progress callback support. Phase 12 Sprint 5: Added for tracking progress on large batch operations.
 
 ## See Also
 
@@ -59,6 +59,6 @@ new MockEmbeddingService(dimensions?: number): MockEmbeddingService
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/EmbeddingService.ts#L778`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EmbeddingService.ts#L778)
+- Source [`src/search/EmbeddingService.ts#L778`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EmbeddingService.ts#L778)
 
 <!-- END GENERATED -->

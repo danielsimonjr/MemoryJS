@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/knowledge/KnowledgeRepository.ts:109`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/KnowledgeRepository.ts#L109)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/knowledge/KnowledgeRepository.ts:109`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/KnowledgeRepository.ts#L109)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface KnowledgeRepositoryOptions
 ```
 
-Dependencies of a {@link KnowledgeRepository}.
+Dependencies of a KnowledgeRepository.
 
 ## Import
 
@@ -22,7 +22,9 @@ Dependencies of a {@link KnowledgeRepository}.
 import type { KnowledgeRepositoryOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface KnowledgeRepositoryOptions
@@ -52,6 +54,6 @@ interface KnowledgeRepositoryOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/knowledge/KnowledgeRepository.ts#L109`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/KnowledgeRepository.ts#L109)
+- Source [`src/agent/knowledge/KnowledgeRepository.ts#L109`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/KnowledgeRepository.ts#L109)
 
 <!-- END GENERATED -->

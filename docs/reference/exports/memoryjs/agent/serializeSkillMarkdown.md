@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:120`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L120)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:120`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L120)
 
 **Usage**
 
@@ -27,10 +27,10 @@ import { serializeSkillMarkdown } from '@danielsimonjr/memoryjs';
 - **Param:** skill - Skill fields to write (identifiers and stats are ignored).
 - **Returns:** Complete file text ending in a newline.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
-function serializeSkillMarkdown(skill: Pick<SkillRecord, "name" | "description" | "kind" | "scope" | "uncertainty" | "sources" | "resources" | "lineage" | "body">): string
+function serializeSkillMarkdown(skill: Pick<SkillRecord, 'name' | 'description' | 'kind' | 'scope' | 'uncertainty' | 'sources' | 'resources' | 'lineage' | 'body'>): string
 ```
 
 ## See Also
@@ -42,6 +42,6 @@ function serializeSkillMarkdown(skill: Pick<SkillRecord, "name" | "description" 
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/SkillFormat.ts#L120`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L120)
+- Source [`src/agent/skills/SkillFormat.ts#L120`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L120)
 
 <!-- END GENERATED -->

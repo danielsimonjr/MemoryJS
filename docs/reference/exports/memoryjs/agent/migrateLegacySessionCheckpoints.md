@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/SessionCheckpoint.ts:484`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SessionCheckpoint.ts#L484)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/SessionCheckpoint.ts:484`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SessionCheckpoint.ts#L484)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { migrateLegacySessionCheckpoints } from '@danielsimonjr/memoryjs';
 
 - **Returns:** Number of checkpoints migrated.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function migrateLegacySessionCheckpoints(entityManager: EntityManager, relationManager: RelationManager): Promise<number>
@@ -41,6 +41,6 @@ function migrateLegacySessionCheckpoints(entityManager: EntityManager, relationM
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/SessionCheckpoint.ts#L484`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SessionCheckpoint.ts#L484)
+- Source [`src/agent/SessionCheckpoint.ts#L484`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SessionCheckpoint.ts#L484)
 
 <!-- END GENERATED -->

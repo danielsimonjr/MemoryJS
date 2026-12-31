@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:723`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L723)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:723`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L723)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { ValidationReport } from '@danielsimonjr/memoryjs';
 
 - Contains errors (critical issues) and warnings (non-critical issues) along with summary statistics.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface ValidationReport
@@ -74,6 +74,6 @@ const report: ValidationReport = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L723`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L723)
+- Source [`src/types/types.ts#L723`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L723)
 
 <!-- END GENERATED -->

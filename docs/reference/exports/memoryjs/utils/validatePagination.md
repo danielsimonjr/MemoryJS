@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:111`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L111)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:111`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L111)
 
 **Usage**
 
 ```ts
-validatePagination(offset, limit)
+validatePagination(offset?, limit?)
 ```
 
 Validates and normalizes pagination parameters. Ensures offset is non-negative and limit is within configured bounds.
@@ -28,7 +28,7 @@ import { validatePagination } from '@danielsimonjr/memoryjs';
 - **Param:** limit - Maximum results to return (default: SEARCH_LIMITS.DEFAULT)
 - **Returns:** Validated pagination parameters with helper methods
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function validatePagination(offset?: number, limit?: number): ValidatedPagination
@@ -55,6 +55,6 @@ if (pagination.hasMore(items.length)) {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/formatters.ts#L111`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L111)
+- Source [`src/utils/formatters.ts#L111`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L111)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/prompts.ts:88`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/prompts.ts#L88)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/prompts.ts:88`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/prompts.ts#L88)
 
 **Usage**
 
@@ -22,7 +22,11 @@ Replace `{identifier}` tokens whose names appear in `bindings`. Literal JSON bra
 import { pgRenderTemplate } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+- **Throws:** when a matched placeholder is not present in `bindings` (programmer error)
+
+### TypeScript signatures
 
 ```ts
 function pgRenderTemplate(template: string, bindings: Record<string, string>): string
@@ -37,6 +41,6 @@ function pgRenderTemplate(template: string, bindings: Record<string, string>): s
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/prompts.ts#L88`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/prompts.ts#L88)
+- Source [`src/agent/procedural/graph/prompts.ts#L88`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/prompts.ts#L88)
 
 <!-- END GENERATED -->

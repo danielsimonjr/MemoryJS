@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/SalienceEngine.ts:78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SalienceEngine.ts#L78)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/SalienceEngine.ts:78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SalienceEngine.ts#L78)
 
 **Usage**
 
 ```ts
-new SalienceEngine(storage, accessTracker, decayEngine, config)
+new SalienceEngine(storage, accessTracker, decayEngine, config?)
 ```
 
 Calculates multi-factor salience scores for memories.
@@ -25,9 +25,13 @@ import { SalienceEngine } from '@danielsimonjr/memoryjs';
 ## Details
 
 - The SalienceEngine combines multiple signals to produce a single relevance score that accounts for both intrinsic memory importance and contextual relevance:
-- Base importance (from DecayEngine effective importance) - Recency boost (time since last access) - Frequency boost (access count normalized) - Context relevance (task/session/query matching) - Novelty bonus (inversely related to recent access)
+- Base importance (from DecayEngine effective importance)
+- Recency boost (time since last access)
+- Frequency boost (access count normalized)
+- Context relevance (task/session/query matching)
+- Novelty bonus (inversely related to recent access)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class SalienceEngine
@@ -37,7 +41,7 @@ new SalienceEngine(storage: IGraphStorage, accessTracker: AccessTracker, decayEn
 ## Public Members
 
 <a id="member-calculatesalience"></a>
-- `calculateSalience(entity: AgentEntity, context: SalienceContext): Promise<ScoredEntity>` — Calculate salience score for an entity in the given context.  Combines multiple factors with configurable weights: - Base importance: DecayEngine effective importance normalized to 0-1 - Recency: Exponential decay from last access time - Frequency: Log-normalized access count relative to max - Context: Text similarity to current task/session/query - Novelty: Inverse of recency (rewards less recently accessed) - Connectivity: Relation degree normalized by max degree (opt-in, weight 0 by default)
+- `calculateSalience(entity: AgentEntity, context: SalienceContext): Promise<ScoredEntity>` — Calculate salience score for an entity in the given context. Combines multiple factors with configurable weights: - Base importance: DecayEngine effective importance normalized to 0-1 - Recency: Exponential decay from last access time - Frequency: Log-normalized access count relative to max - Context: Text similarity to current task/session/query - Novelty: Inverse of recency (rewards less recently accessed) - Connectivity: Relation degree normalized by max degree (opt-in, weight 0 by default)
 <a id="member-rankentitiesbysalience"></a>
 - `rankEntitiesBySalience(entities: AgentEntity[], context: SalienceContext): Promise<ScoredEntity[]>` — Rank multiple entities by salience score.
 <a id="member-gettopsalient"></a>
@@ -77,6 +81,6 @@ console.log(`Salience: ${scored.salienceScore}`);
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/SalienceEngine.ts#L78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SalienceEngine.ts#L78)
+- Source [`src/agent/SalienceEngine.ts#L78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SalienceEngine.ts#L78)
 
 <!-- END GENERATED -->

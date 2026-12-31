@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrCodec.ts:505`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrCodec.ts#L505)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrCodec.ts:505`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrCodec.ts#L505)
 
 **Usage**
 
@@ -29,8 +29,9 @@ import { setEntry } from '@danielsimonjr/memoryjs';
 - **Param:** text - New entry text without metadata.
 - **Param:** meta - New metadata. The result holds a copy.
 - **Returns:** A new document.
+- **Throws:** ValidationError when the document is not parseable, line `index` is not a bullet, or the text or metadata is invalid.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function setEntry(doc: AmrDocument, index: number, text: string, meta: Record<string, string[]>): AmrDocument
@@ -45,6 +46,6 @@ function setEntry(doc: AmrDocument, index: number, text: string, meta: Record<st
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrCodec.ts#L505`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrCodec.ts#L505)
+- Source [`src/features/amr/AmrCodec.ts#L505`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrCodec.ts#L505)
 
 <!-- END GENERATED -->

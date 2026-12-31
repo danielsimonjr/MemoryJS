@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/skills/SkillManager.ts:93`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillManager.ts#L93)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/skills/SkillManager.ts:93`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillManager.ts#L93)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type SkillRetireResult
 ```
 
-Result of {@link SkillManager.retire}.
+Result of SkillManager.retire.
 
 ## Import
 
@@ -22,7 +22,9 @@ Result of {@link SkillManager.retire}.
 import type { SkillRetireResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type SkillRetireResult = 'retired' | 'not-found' | 'already-retired';
@@ -37,6 +39,6 @@ type SkillRetireResult = 'retired' | 'not-found' | 'already-retired';
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/SkillManager.ts#L93`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillManager.ts#L93)
+- Source [`src/agent/skills/SkillManager.ts#L93`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillManager.ts#L93)
 
 <!-- END GENERATED -->

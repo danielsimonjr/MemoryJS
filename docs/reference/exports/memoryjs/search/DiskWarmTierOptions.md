@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/tiered/DiskWarmTier.ts:67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/DiskWarmTier.ts#L67)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/tiered/DiskWarmTier.ts:67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/DiskWarmTier.ts#L67)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Options for `DiskWarmTier`: sidecar file path, name, entry bound and eviction ca
 import type { DiskWarmTierOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface DiskWarmTierOptions<V>
@@ -37,7 +39,7 @@ interface DiskWarmTierOptions<V>
 <a id="member-maxentries"></a>
 - `maxEntries?: number` — Optional bound on entries kept in the warm tier. When set, `put` evicts the oldest (by insertion order) entries via `onEvict` once over the bound. Default: unbounded.
 <a id="member-onevict"></a>
-- `onEvict?: (key: string, value: V) => void` — Eviction callback (wires to cold tier).
+- `onEvict?: ((key: string, value: V) => void)` — Eviction callback (wires to cold tier).
 <a id="member-compactevery"></a>
 - `compactEvery?: number` — Append mode. When set to a positive integer, writes append one record and a full rewrite runs once `compactEvery` records have been appended since the last rewrite. Default: `undefined`, which rewrites the whole file on every mutation.
 
@@ -50,6 +52,6 @@ interface DiskWarmTierOptions<V>
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/tiered/DiskWarmTier.ts#L67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/DiskWarmTier.ts#L67)
+- Source [`src/search/tiered/DiskWarmTier.ts#L67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/DiskWarmTier.ts#L67)
 
 <!-- END GENERATED -->

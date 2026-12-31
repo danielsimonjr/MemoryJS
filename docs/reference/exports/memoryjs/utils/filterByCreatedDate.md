@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:540`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L540)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:540`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L540)
 
 **Usage**
 
 ```ts
-filterByCreatedDate(entities, startDate, endDate)
+filterByCreatedDate(entities, startDate?, endDate?)
 ```
 
 Filters entities by creation date range.
@@ -29,7 +29,7 @@ import { filterByCreatedDate } from '@danielsimonjr/memoryjs';
 - **Param:** endDate - End of date range (inclusive)
 - **Returns:** Filtered entities created within the date range
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function filterByCreatedDate(entities: Entity[], startDate?: string, endDate?: string): Entity[]
@@ -44,6 +44,6 @@ function filterByCreatedDate(entities: Entity[], startDate?: string, endDate?: s
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L540`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L540)
+- Source [`src/utils/entityUtils.ts#L540`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L540)
 
 <!-- END GENERATED -->

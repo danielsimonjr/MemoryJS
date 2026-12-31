@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/BatchProcessor.ts:403`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/BatchProcessor.ts#L403)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/BatchProcessor.ts:403`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/BatchProcessor.ts#L403)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { chunkArray } from '@danielsimonjr/memoryjs';
 - **Param:** size - Size of each chunk
 - **Returns:** Array of chunks
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function chunkArray<T>(array: readonly T[], size: number): T[][]
@@ -52,6 +52,6 @@ const chunks = chunkArray([1, 2, 3, 4, 5], 2);
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/BatchProcessor.ts#L403`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/BatchProcessor.ts#L403)
+- Source [`src/utils/BatchProcessor.ts#L403`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/BatchProcessor.ts#L403)
 
 <!-- END GENERATED -->

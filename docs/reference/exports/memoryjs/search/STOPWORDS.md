@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/search/BM25Search.ts:33`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BM25Search.ts#L33)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/search/BM25Search.ts:33`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BM25Search.ts#L33)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Common English stopwords to filter from queries and documents. These words are t
 import { STOPWORDS } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const STOPWORDS: Set<string>
@@ -37,6 +39,6 @@ const STOPWORDS: Set<string>
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/BM25Search.ts#L33`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BM25Search.ts#L33)
+- Source [`src/search/BM25Search.ts#L33`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BM25Search.ts#L33)
 
 <!-- END GENERATED -->

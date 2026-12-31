@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:143`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L143)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:143`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L143)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Complete Entity schema with all fields. Used for validating full entity objects 
 import { EntitySchema } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-const EntitySchema: ObjectSchema<{ id: OptionalSchema<StringSchema>; ... 8 more ...; ...
+const EntitySchema: ObjectSchema<{ id: OptionalSchema<StringSchema>; name: StringSchema; entityType: StringSchema; observations: ArraySchema<StringSchema>; createdAt: OptionalSchema<StringSchema>; lastModified: OptionalSchema<StringSchema>; tags: OptionalSchema<ArraySchema<StringSchema>>; importance: OptionalSchema<NumberSchema>; parentId: OptionalSchema<StringSchema>; contentHash: OptionalSchema<StringSchema>; }>
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ const EntitySchema: ObjectSchema<{ id: OptionalSchema<StringSchema>; ... 8 more 
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L143`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L143)
+- Source [`src/utils/schemas.ts#L143`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L143)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/relationHelpers.ts:125`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationHelpers.ts#L125)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/relationHelpers.ts:125`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationHelpers.ts#L125)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { RelationBuilder } from '@danielsimonjr/memoryjs';
 
 - Provides a convenient way to build relations with validation.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class RelationBuilder
@@ -48,11 +48,11 @@ new RelationBuilder(from: string, to: string, relationType: string): RelationBui
 <a id="member-withsource"></a>
 - `withSource(source: string): RelationBuilder` — Set the source/provenance of this relation.
 <a id="member-withmethod"></a>
-- `withMethod(method: RelationProperties["method"]): RelationBuilder` — Set how this relation was established.
+- `withMethod(method: RelationProperties['method']): RelationBuilder` — Set how this relation was established.
 <a id="member-withmetadata"></a>
 - `withMetadata(metadata: Record<string, unknown>): RelationBuilder` — Add arbitrary metadata to the relation.
 <a id="member-build"></a>
-- `build(): Relation` — Build the final relation object.  Automatically sets createdAt timestamp if not already set.
+- `build(): Relation` — Build the final relation object. Automatically sets createdAt timestamp if not already set.
 
 ## Examples
 
@@ -76,6 +76,6 @@ const relation = new RelationBuilder('Alice', 'Bob', 'knows')
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/relationHelpers.ts#L125`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationHelpers.ts#L125)
+- Source [`src/utils/relationHelpers.ts#L125`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationHelpers.ts#L125)
 
 <!-- END GENERATED -->

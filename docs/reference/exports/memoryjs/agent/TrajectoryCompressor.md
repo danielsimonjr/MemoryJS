@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/TrajectoryCompressor.ts:98`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/TrajectoryCompressor.ts#L98)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/TrajectoryCompressor.ts:98`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/TrajectoryCompressor.ts#L98)
 
 **Usage**
 
 ```ts
-new TrajectoryCompressor(contextWindow, config)
+new TrajectoryCompressor(contextWindow, config?)
 ```
 
 Compresses observation histories and merges redundant entities.
@@ -26,7 +26,7 @@ import { TrajectoryCompressor } from '@danielsimonjr/memoryjs';
 
 - Context folding delegates to `ContextWindowManager.compressForContext`. The other methods use token overlap.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class TrajectoryCompressor
@@ -42,7 +42,7 @@ new TrajectoryCompressor(contextWindow: ContextWindowManager, config?: Trajector
 <a id="member-foldcontext"></a>
 - `foldContext(working: string, maxTokens: number): Promise<string>` — Compress a working-memory text blob to fit within `maxTokens`. Delegates to `ContextWindowManager.compressForContext` and chooses the compression level based on how aggressively we need to shrink. The `working` parameter is intentionally typed `string` here — the spec talks about `WorkingMemory` but in practice the compressor operates on serialized text.
 <a id="member-findredundancies"></a>
-- `findRedundancies(entities: Entity[]): Promise<RedundancyGroup[]>` — Identify groups of entities whose observation sets are largely duplicates. Pairs entities whose union-of-observations Jaccard exceeds the configured threshold. O(n²) pairwise; suitable for graphs up to ~1k entities — beyond that, a candidate-blocking pass on tags/projectId would be the natural extension.  Algorithmic caveat (greedy single-link): an entity is absorbed into the FIRST seed it overlaps with above threshold; results therefore depend on input ordering when an entity would qualify for multiple seeds. For correctness-critical clustering, use union-find or complete-link clustering instead.
+- `findRedundancies(entities: Entity[]): Promise<RedundancyGroup[]>` — Identify groups of entities whose observation sets are largely duplicates. Pairs entities whose union-of-observations Jaccard exceeds the configured threshold. O(n²) pairwise; suitable for graphs up to ~1k entities — beyond that, a candidate-blocking pass on tags/projectId would be the natural extension. Algorithmic caveat (greedy single-link): an entity is absorbed into the FIRST seed it overlaps with above threshold; results therefore depend on input ordering when an entity would qualify for multiple seeds. For correctness-critical clustering, use union-find or complete-link clustering instead.
 <a id="member-mergeredundant"></a>
 - `mergeRedundant(group: RedundancyGroup, strategy: TrajectoryMergeStrategy): Promise<Entity>` — Collapse a redundancy group into a single canonical entity per strategy. Doesn't persist — caller is responsible for the actual `EntityManager.deleteEntities(...)` + `createEntity(merged)` dance if they want the change durable.
 
@@ -55,6 +55,6 @@ new TrajectoryCompressor(contextWindow: ContextWindowManager, config?: Trajector
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/TrajectoryCompressor.ts#L98`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/TrajectoryCompressor.ts#L98)
+- Source [`src/agent/TrajectoryCompressor.ts#L98`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/TrajectoryCompressor.ts#L98)
 
 <!-- END GENERATED -->

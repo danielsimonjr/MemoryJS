@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/amr/AmrReader.ts:17`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrReader.ts#L17)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/amr/AmrReader.ts:17`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrReader.ts#L17)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Limits for the reader. Every function takes a partial object over these defaults
 import type { AmrReaderOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AmrReaderOptions
@@ -41,7 +43,7 @@ interface AmrReaderOptions
 <a id="member-maxindexbytes"></a>
 - `maxIndexBytes: number` — Largest `MEMORY.md` that `checkAmr` accepts, in bytes.
 <a id="member-maxlinkchars"></a>
-- `maxLinkChars: number` — Longest link text that {@link checkAmrLink} accepts, in UTF-16 code units.
+- `maxLinkChars: number` — Longest link text that checkAmrLink accepts, in UTF-16 code units.
 <a id="member-ignore"></a>
 - `ignore: string[]` — Names that the reader refuses and the walk skips, in any case.
 
@@ -54,6 +56,6 @@ interface AmrReaderOptions
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrReader.ts#L17`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrReader.ts#L17)
+- Source [`src/features/amr/AmrReader.ts#L17`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrReader.ts#L17)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:162`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L162)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:162`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L162)
 
 **Usage**
 
@@ -28,8 +28,9 @@ import { textCosineSimilarity } from '@danielsimonjr/memoryjs';
 - **Param:** vec1 - First vector
 - **Param:** vec2 - Second vector
 - **Returns:** Cosine similarity score (-1 to 1; 0-1 for non-negative vectors)
+- **Throws:** Error when vector dimensions differ
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function textCosineSimilarity(vec1: number[], vec2: number[]): number
@@ -44,6 +45,6 @@ function textCosineSimilarity(vec1: number[], vec2: number[]): number
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/textSimilarity.ts#L162`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L162)
+- Source [`src/utils/textSimilarity.ts#L162`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L162)
 
 <!-- END GENERATED -->

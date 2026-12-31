@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/IOManager.ts:83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/IOManager.ts#L83)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/IOManager.ts:83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/IOManager.ts#L83)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Options that control how an ingest run maps messages to entities and observation
 import type { IngestOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface IngestOptions
@@ -37,7 +39,7 @@ interface IngestOptions
 <a id="member-tags"></a>
 - `tags?: string[]` — *Unverified: no doc comment*
 <a id="member-chunkby"></a>
-- `chunkBy?: "exchange" | "paragraph" | "fixed"` — *Unverified: no doc comment*
+- `chunkBy?: "exchange" | "fixed" | "paragraph"` — *Unverified: no doc comment*
 <a id="member-maxchunksize"></a>
 - `maxChunkSize?: number` — *Unverified: no doc comment*
 <a id="member-deduplicatethreshold"></a>
@@ -51,7 +53,7 @@ interface IngestOptions
 <a id="member-llmprovider"></a>
 - `llmProvider?: LLMProvider` — *Unverified: no doc comment*
 <a id="member-validate"></a>
-- `validate?: (produced: IngestProduced) => Promise<IngestValidationFeedback>` — *Unverified: no doc comment*
+- `validate?: ((produced: IngestProduced) => Promise<IngestValidationFeedback>)` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -62,6 +64,6 @@ interface IngestOptions
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/IOManager.ts#L83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/IOManager.ts#L83)
+- Source [`src/features/IOManager.ts#L83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/IOManager.ts#L83)
 
 <!-- END GENERATED -->

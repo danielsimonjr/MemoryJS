@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/DecisionManager.ts:98`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DecisionManager.ts#L98)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/DecisionManager.ts:98`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DecisionManager.ts#L98)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { DecisionManager } from '@danielsimonjr/memoryjs';
 
 - Mutations use optimistic concurrency through `EntityManager.updateEntity`. An illegal transition returns a discriminated result and does not throw.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class DecisionManager
@@ -36,11 +36,11 @@ new DecisionManager(storage: IGraphStorage, entityManager: EntityManager): Decis
 ## Public Members
 
 <a id="member-static-parseadrmarkdown"></a>
-- `static parseAdrMarkdown(text: string): DecisionInput | null` — Parse a hand-written or previously-exported ADR into a `DecisionInput` shape. Returns `null` when the required `## Context` and `## Decision` sections are missing or empty — callers should branch on null rather than catch.  Static so callers can parse without instantiating a manager. Status / supersedes-link in the markdown are informational only; imports flow through `propose()` and start as `'proposed'`.
+- `static parseAdrMarkdown(text: string): DecisionInput | null` — Parse a hand-written or previously-exported ADR into a `DecisionInput` shape. Returns `null` when the required `## Context` and `## Decision` sections are missing or empty — callers should branch on null rather than catch. Static so callers can parse without instantiating a manager. Status / supersedes-link in the markdown are informational only; imports flow through `propose()` and start as `'proposed'`.
 <a id="member-propose"></a>
 - `propose(input: DecisionInput, options?: DecisionEntityOptions): Promise<DecisionRecord>` — Register a new proposed decision. Validates non-empty `context` and `decision`. Default `importance` is 8 (decisions are high-importance by nature; one step above `FailureRecord`'s 7).
 <a id="member-get"></a>
-- `get(id: DecisionId | string): DecisionRecord | undefined` — Sync lookup by id.  On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+- `get(id: DecisionId | string): DecisionRecord | undefined` — Sync lookup by id. On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
 <a id="member-list"></a>
 - `list(options?: ListDecisionsOptions): Promise<DecisionRecord[]>` — All decisions, optionally filtered.
 <a id="member-findbycontext"></a>
@@ -65,6 +65,6 @@ new DecisionManager(storage: IGraphStorage, entityManager: EntityManager): Decis
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/DecisionManager.ts#L98`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DecisionManager.ts#L98)
+- Source [`src/agent/DecisionManager.ts#L98`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DecisionManager.ts#L98)
 
 <!-- END GENERATED -->

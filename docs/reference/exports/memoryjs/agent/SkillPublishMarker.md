@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/skills/SkillPublisher.ts:47`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillPublisher.ts#L47)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/skills/SkillPublisher.ts:47`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillPublisher.ts#L47)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface SkillPublishMarker
 ```
 
-Contents of {@link SKILL_MARKER_FILE}.
+Contents of SKILL_MARKER_FILE.
 
 ## Import
 
@@ -22,7 +22,9 @@ Contents of {@link SKILL_MARKER_FILE}.
 import type { SkillPublishMarker } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface SkillPublishMarker
@@ -33,7 +35,7 @@ interface SkillPublishMarker
 <a id="member-publishedat"></a>
 - `publishedAt: string` — ISO timestamp of the publish.
 <a id="member-snapshotid"></a>
-- `snapshotId: string` — Knowledge snapshot the tree was built from, or `null` when not supplied.
+- `snapshotId: string | null` — Knowledge snapshot the tree was built from, or `null` when not supplied.
 <a id="member-skills"></a>
 - `skills: Record<string, string>` — Publish baseline: SHA-256 of each published SKILL.md, keyed by skill id.
 
@@ -46,6 +48,6 @@ interface SkillPublishMarker
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/SkillPublisher.ts#L47`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillPublisher.ts#L47)
+- Source [`src/agent/skills/SkillPublisher.ts#L47`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillPublisher.ts#L47)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/Diagnostics.ts:54`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/Diagnostics.ts#L54)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/Diagnostics.ts:54`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/Diagnostics.ts#L54)
 
 **Usage**
 
@@ -22,7 +22,9 @@ A diagnostics snapshot: index health, entity counts and optional tier statistics
 import type { DiagnosticsReport } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface DiagnosticsReport
@@ -50,6 +52,6 @@ interface DiagnosticsReport
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/Diagnostics.ts#L54`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/Diagnostics.ts#L54)
+- Source [`src/utils/Diagnostics.ts#L54`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/Diagnostics.ts#L54)
 
 <!-- END GENERATED -->

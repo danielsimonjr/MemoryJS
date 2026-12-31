@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/RateLimiter.ts:26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RateLimiter.ts#L26)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/RateLimiter.ts:26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RateLimiter.ts#L26)
 
 **Usage**
 
@@ -29,7 +29,7 @@ import type { RateLimiterConfig } from '@danielsimonjr/memoryjs';
 - **Single-process scope.** State lives in this process. Each process (and each host) keeps its own buckets, so N processes allow N times the rate. Multi-process deployments need a shared backend (Redis, etc.).
 - **Clock steps.** Time comes from `Date.now`. When the clock steps back, the elapsed time counts as zero and the bucket refills from the new time on, so a client is not locked out. A step back and then forward can add at most `capacity` tokens.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface RateLimiterConfig
@@ -55,6 +55,6 @@ interface RateLimiterConfig
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/RateLimiter.ts#L26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RateLimiter.ts#L26)
+- Source [`src/adapters/RateLimiter.ts#L26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RateLimiter.ts#L26)
 
 <!-- END GENERATED -->

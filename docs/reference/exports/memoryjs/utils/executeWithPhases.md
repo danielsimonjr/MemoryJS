@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:127`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L127)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:127`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L127)
 
 **Usage**
 
 ```ts
-executeWithPhases(phases, onProgress, signal)
+executeWithPhases(phases, onProgress?, signal?)
 ```
 
 Execute an operation with multiple distinct phases. Useful when an operation has multiple distinct phases with different weights.
@@ -28,8 +28,9 @@ import { executeWithPhases } from '@danielsimonjr/memoryjs';
 - **Param:** onProgress - Optional progress callback
 - **Param:** signal - Optional abort signal
 - **Returns:** Array of results from each phase
+- **Throws:** OperationCancelledError if cancelled during any phase
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function executeWithPhases<T>(phases: PhaseDefinition<T>[], onProgress?: ProgressCallback, signal?: AbortSignal): Promise<T[]>
@@ -56,6 +57,6 @@ const [parseResult, processResult, saveResult] = await executeWithPhases([
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/operationUtils.ts#L127`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L127)
+- Source [`src/utils/operationUtils.ts#L127`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L127)
 
 <!-- END GENERATED -->

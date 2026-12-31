@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/skills.ts:267`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/skills.ts#L267)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/skills.ts:267`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/skills.ts#L267)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Recorded coverage status of a region of the corpus.
 import type { CoverageRecord } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface CoverageRecord
@@ -33,7 +35,7 @@ interface CoverageRecord
 <a id="member-region"></a>
 - `region: string` — Region name or slug.
 <a id="member-status"></a>
-- `status: "partial" | "present" | "absent"` — Whether the material is present, absent or only partly present.
+- `status: "absent" | "partial" | "present"` — Whether the material is present, absent or only partly present.
 <a id="member-evidence"></a>
 - `evidence: SkillSource[]` — Sources supporting the status.
 <a id="member-note"></a>
@@ -50,6 +52,6 @@ interface CoverageRecord
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/skills.ts#L267`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/skills.ts#L267)
+- Source [`src/types/skills.ts#L267`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/skills.ts#L267)
 
 <!-- END GENERATED -->

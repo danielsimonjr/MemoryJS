@@ -2650,8 +2650,8 @@ Regenerate: `repo-tools map . --out=<dir>` · Check: `repo-tools check . --docs=
 
 | Claim | Value | Source |
 |---|---|---|
-| totalExports | 4631 | repo-tools map |
-| totalSourceFiles | 1273 | repo-tools map |
+| totalExports | 4626 | repo-tools map |
+| totalSourceFiles | 1270 | repo-tools map |
 
 The figures below come from `bun run tools:deps` and `bun run tools:deps:full`. The dependency graph covers `src/`. The test report also reads the tests. The gate does not check these figures. Read them in `dependency-summary.compact.json` and `TEST_COVERAGE.md`.
 

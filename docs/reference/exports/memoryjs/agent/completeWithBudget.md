@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/CompletionProvider.ts:78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/CompletionProvider.ts#L78)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/CompletionProvider.ts:78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/CompletionProvider.ts#L78)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { completeWithBudget } from '@danielsimonjr/memoryjs';
 
 - A response that arrives after `timeoutMs` is discarded (`ok: false`). When `getLastUsage` is absent or returns undefined, usage is `ceil(chars / 4)` marked `approximate: true`. Output longer than `maxOutputChars` is truncated to that prefix and reported with `truncated: true` so a downstream JSON parse failure can be attributed to the budget rather than to the model.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function completeWithBudget(p: PGCompletionProvider, prompt: string, opts: { timeoutMs: number; maxOutputChars: number; signal?: AbortSignal; }): Promise<{ ok: true; text: string; truncated: boolean; usage: { input: number; output: number; approximate: boolean; }; } | { ok: false; error: string; usage?: { input: number; output: number; approximate: boolean; }; }>
@@ -41,6 +41,6 @@ function completeWithBudget(p: PGCompletionProvider, prompt: string, opts: { tim
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/CompletionProvider.ts#L78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/CompletionProvider.ts#L78)
+- Source [`src/agent/procedural/graph/CompletionProvider.ts#L78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/CompletionProvider.ts#L78)
 
 <!-- END GENERATED -->

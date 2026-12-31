@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/learning/RevisionValidator.ts:79`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RevisionValidator.ts#L79)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/learning/RevisionValidator.ts:79`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RevisionValidator.ts#L79)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type ValidationPlanResult
 ```
 
-Result of {@link planValidation}. A rejected plan means the revision does not apply.
+Result of planValidation. A rejected plan means the revision does not apply.
 
 ## Import
 
@@ -22,7 +22,9 @@ Result of {@link planValidation}. A rejected plan means the revision does not ap
 import type { ValidationPlanResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type ValidationPlanResult = { ok: true; plan: ValidationPlan } | { ok: false; reason: string };
@@ -37,6 +39,6 @@ type ValidationPlanResult = { ok: true; plan: ValidationPlan } | { ok: false; re
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/RevisionValidator.ts#L79`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RevisionValidator.ts#L79)
+- Source [`src/agent/learning/RevisionValidator.ts#L79`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RevisionValidator.ts#L79)
 
 <!-- END GENERATED -->

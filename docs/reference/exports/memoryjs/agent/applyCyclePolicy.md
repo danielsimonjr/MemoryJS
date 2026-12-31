@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphValidator.ts:213`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphValidator.ts#L213)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphValidator.ts:213`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphValidator.ts#L213)
 
 **Usage**
 
@@ -29,7 +29,7 @@ import { applyCyclePolicy } from '@danielsimonjr/memoryjs';
 - **Param:** policy - Cycle policy to apply.
 - **Returns:** The resulting graph, the removed edges, and the diagnostics.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function applyCyclePolicy(graph: ProceduralGraph, policy: PGCyclePolicy): { graph: ProceduralGraph; repairs: PGEdge[]; diagnostics: PGDiagnostic[]; }
@@ -44,6 +44,6 @@ function applyCyclePolicy(graph: ProceduralGraph, policy: PGCyclePolicy): { grap
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphValidator.ts#L213`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphValidator.ts#L213)
+- Source [`src/agent/procedural/graph/ProceduralGraphValidator.ts#L213`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphValidator.ts#L213)
 
 <!-- END GENERATED -->

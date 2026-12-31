@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L83)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L83)
 
 **Usage**
 
 ```ts
-createProgress(completed, total, currentTaskId)
+createProgress(completed, total, currentTaskId?)
 ```
 
 Create a progress object for reporting.
@@ -29,7 +29,7 @@ import { createProgress } from '@danielsimonjr/memoryjs';
 - **Param:** currentTaskId - Optional current task identifier
 - **Returns:** Progress object suitable for ProgressCallback
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createProgress(completed: number, total: number, currentTaskId?: string): { completed: number; total: number; percentage: number; currentTaskId?: string; }
@@ -53,6 +53,6 @@ reportProgress?.(createProgress(50, 100, 'processing entities'));
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/operationUtils.ts#L83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L83)
+- Source [`src/utils/operationUtils.ts#L83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L83)
 
 <!-- END GENERATED -->

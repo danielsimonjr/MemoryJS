@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1729`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1729)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1729`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1729)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { IVectorStore } from '@danielsimonjr/memoryjs';
 
 - Provides abstraction over different vector storage backends (in-memory, SQLite).
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface IVectorStore
@@ -37,9 +37,9 @@ interface IVectorStore
 <a id="member-add"></a>
 - `add(entityName: string, vector: number[], contentHash?: string): void` — Add a vector for an entity.
 <a id="member-initialize"></a>
-- `initialize(): Promise<void>` — Load persisted vectors. Callers await it before the first read.
+- `initialize?(): Promise<void>` — Load persisted vectors. Callers await it before the first read.
 <a id="member-getcontenthash"></a>
-- `getContentHash(entityName: string): string | undefined` — Get the content hash stored with a vector.
+- `getContentHash?(entityName: string): string | undefined` — Get the content hash stored with a vector.
 <a id="member-search"></a>
 - `search(queryVector: number[], k: number): VectorSearchResult[]` — Search for similar vectors.
 <a id="member-remove"></a>
@@ -72,6 +72,6 @@ const results = await store.search(queryVector, 10);
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L1729`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1729)
+- Source [`src/types/types.ts#L1729`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1729)
 
 <!-- END GENERATED -->

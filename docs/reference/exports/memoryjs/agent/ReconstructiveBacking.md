@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/reconstruction/MemoryGraphBridge.ts:40`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/reconstruction/MemoryGraphBridge.ts#L40)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/reconstruction/MemoryGraphBridge.ts:40`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/reconstruction/MemoryGraphBridge.ts#L40)
 
 **Usage**
 
@@ -22,7 +22,9 @@ The live-store dependencies the bridge writes through. Satisfied by the `Manager
 import type { ReconstructiveBacking } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ReconstructiveBacking
@@ -35,9 +37,9 @@ interface ReconstructiveBacking
 <a id="member-createrelations"></a>
 - `createRelations(relations: Relation[]): Promise<unknown>` — Persist relations.
 <a id="member-similarity"></a>
-- `similarity(a: string, b: string): Promise<number>` — Optional semantic similarity in `[0, 1]` for routing/answer ranking.
+- `similarity?(a: string, b: string): Promise<number>` — Optional semantic similarity in `[0, 1]` for routing/answer ranking.
 <a id="member-indexentity"></a>
-- `indexEntity(entity: Entity): Promise<unknown>` — Optional: index a freshly-created entity for semantic search.
+- `indexEntity?(entity: Entity): Promise<unknown>` — Optional: index a freshly-created entity for semantic search.
 <a id="member-sessionid"></a>
 - `sessionId?: string` — Session id used to scope episodes onto the timeline. Default `mragent`.
 
@@ -50,6 +52,6 @@ interface ReconstructiveBacking
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/reconstruction/MemoryGraphBridge.ts#L40`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/reconstruction/MemoryGraphBridge.ts#L40)
+- Source [`src/agent/reconstruction/MemoryGraphBridge.ts#L40`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/reconstruction/MemoryGraphBridge.ts#L40)
 
 <!-- END GENERATED -->

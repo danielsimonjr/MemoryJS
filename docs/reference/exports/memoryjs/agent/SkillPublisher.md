@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/skills/SkillPublisher.ts:123`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillPublisher.ts#L123)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/skills/SkillPublisher.ts:123`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillPublisher.ts#L123)
 
 **Usage**
 
 ```ts
-new SkillPublisher(storage, skills, options)
+new SkillPublisher(storage, skills, options?)
 ```
 
 Publishes and imports the SKILL.md tree for a storage. Directories are confined to the publisher's root: `..`, absolute paths outside the root, the root itself, symlink escapes and `/proc`, `/sys`, `/dev` are refused with a `ValidationError` (`errors[0]` is `dir:<reason>`) before anything is created.
@@ -22,7 +22,9 @@ Publishes and imports the SKILL.md tree for a storage. Directories are confined 
 import { SkillPublisher } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class SkillPublisher
@@ -45,6 +47,6 @@ new SkillPublisher(storage: IGraphStorage, skills: SkillManager, options?: Skill
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/SkillPublisher.ts#L123`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillPublisher.ts#L123)
+- Source [`src/agent/skills/SkillPublisher.ts#L123`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillPublisher.ts#L123)
 
 <!-- END GENERATED -->

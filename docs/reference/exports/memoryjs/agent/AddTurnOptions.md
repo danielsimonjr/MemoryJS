@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/MemoryEngine.ts:51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryEngine.ts#L51)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/MemoryEngine.ts:51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryEngine.ts#L51)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Input for `MemoryEngine.addTurn`: the session, the speaker role, optional owner 
 import type { AddTurnOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AddTurnOptions
@@ -33,7 +35,7 @@ interface AddTurnOptions
 <a id="member-sessionid"></a>
 - `sessionId: string` — *Unverified: no doc comment*
 <a id="member-role"></a>
-- `role: "user" | "assistant" | "system"` — *Unverified: no doc comment*
+- `role: "assistant" | "system" | "user"` — *Unverified: no doc comment*
 <a id="member-agentid"></a>
 - `agentId?: string` — *Unverified: no doc comment*
 <a id="member-projectid"></a>
@@ -58,6 +60,6 @@ interface AddTurnOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/MemoryEngine.ts#L51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryEngine.ts#L51)
+- Source [`src/agent/MemoryEngine.ts#L51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryEngine.ts#L51)
 
 <!-- END GENERATED -->

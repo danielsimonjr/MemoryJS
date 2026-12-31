@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/graphCopy.ts:159`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/graphCopy.ts#L159)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/graphCopy.ts:159`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/graphCopy.ts#L159)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { borrowGraphView } from '@danielsimonjr/memoryjs';
 - **Param:** live - The storage's live cached graph
 - **Returns:** The graph to hand to a `loadGraph` caller
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function borrowGraphView<T extends object>(live: T): T
@@ -43,6 +43,6 @@ function borrowGraphView<T extends object>(live: T): T
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/graphCopy.ts#L159`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/graphCopy.ts#L159)
+- Source [`src/utils/graphCopy.ts#L159`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/graphCopy.ts#L159)
 
 <!-- END GENERATED -->

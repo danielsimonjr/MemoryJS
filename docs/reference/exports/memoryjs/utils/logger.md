@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/logger.ts:10`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/logger.ts#L10)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/logger.ts:10`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/logger.ts#L10)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { logger } from '@danielsimonjr/memoryjs';
 - Provides consistent log formatting with levels: debug, info, warn, error
 - IMPORTANT: All log output goes to stderr to avoid interfering with JSON-RPC communication on stdout when running as an MCP server.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 const logger: { debug: (msg: string, ...args: unknown[]) => void; info: (msg: string, ...args: unknown[]) => void; warn: (msg: string, ...args: unknown[]) => void; error: (msg: string, ...args: unknown[]) => void; }
@@ -42,6 +42,6 @@ const logger: { debug: (msg: string, ...args: unknown[]) => void; info: (msg: st
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/logger.ts#L10`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/logger.ts#L10)
+- Source [`src/utils/logger.ts#L10`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/logger.ts#L10)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/ProcedureManager.ts:67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/ProcedureManager.ts#L67)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/ProcedureManager.ts:67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/ProcedureManager.ts#L67)
 
 **Usage**
 
 ```ts
-new ProcedureManager(entityManager, relationManager, config)
+new ProcedureManager(entityManager, relationManager, config?)
 ```
 
 Adds, loads, matches and refines stored procedures.
@@ -26,7 +26,7 @@ import { ProcedureManager } from '@danielsimonjr/memoryjs';
 
 - Uses `ProcedureStore` for persistence. Gives callers a `StepSequencer` to walk the steps of one procedure.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ProcedureManager
@@ -48,7 +48,7 @@ new ProcedureManager(entityManager: EntityManager, relationManager: RelationMana
 <a id="member-opensequencer"></a>
 - `openSequencer(procedureId: string): Promise<StepSequencer | null>` — Open a fresh `StepSequencer` for the named procedure. Returns null when the procedure doesn't exist. Multiple sequencers per procedure are independent — no shared cursor state.
 <a id="member-invoke"></a>
-- `invoke(procedureId: string): Promise<InvocationResult>` — Resolve a procedure id to an `InvocationResult` that callers can execute. Used by `ProspectiveMemoryManager` when a prospective intention fires with `action: 'invoke'` — the wired `procedureInvoker` throws on `found: false` and surfaces the error via `FiredEvent.invocationError`.  Does NOT execute steps — the library is action-agnostic. The caller drives iteration via the returned `openSequencer()` factory.
+- `invoke(procedureId: string): Promise<InvocationResult>` — Resolve a procedure id to an `InvocationResult` that callers can execute. Used by `ProspectiveMemoryManager` when a prospective intention fires with `action: 'invoke'` — the wired `procedureInvoker` throws on `found: false` and surfaces the error via `FiredEvent.invocationError`. Does NOT execute steps — the library is action-agnostic. The caller drives iteration via the returned `openSequencer()` factory.
 <a id="member-matchprocedure"></a>
 - `matchProcedure(contextDescription: string, candidates: Procedure[], threshold?: number): Promise<ProcedureMatch[]>` — Token-overlap match: scores each procedure by Jaccard-like overlap between the lowercased context tokens and the union of (`name`, `triggers`). Returns matches in score order, descending. `threshold` filters out matches below the cutoff (default 0.0 — return all).
 <a id="member-refineprocedure"></a>
@@ -63,6 +63,6 @@ new ProcedureManager(entityManager: EntityManager, relationManager: RelationMana
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/ProcedureManager.ts#L67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/ProcedureManager.ts#L67)
+- Source [`src/agent/procedural/ProcedureManager.ts#L67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/ProcedureManager.ts#L67)
 
 <!-- END GENERATED -->

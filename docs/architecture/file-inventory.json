@@ -7900,7 +7900,7 @@
       "package": "(root)",
       "area": "tools",
       "disposition": "tool",
-      "loc": 41
+      "loc": 35
     },
     {
       "file": "tests/unit/tools/observations-to-columns.test.ts",

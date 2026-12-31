@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearnerState.ts:40`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearnerState.ts#L40)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearnerState.ts:40`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearnerState.ts#L40)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Phases of the recursive state machine. `merge` is persisted while a merge runs.
 import type { RecursivePhase } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type RecursivePhase = 'plan' | 'children' | 'merge' | 'reflect' | 'done';
@@ -37,6 +39,6 @@ type RecursivePhase = 'plan' | 'children' | 'merge' | 'reflect' | 'done';
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/RecursiveLearnerState.ts#L40`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearnerState.ts#L40)
+- Source [`src/agent/learning/RecursiveLearnerState.ts#L40`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearnerState.ts#L40)
 
 <!-- END GENERATED -->

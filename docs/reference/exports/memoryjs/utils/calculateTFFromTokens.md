@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/searchAlgorithms.ts:267`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/searchAlgorithms.ts#L267)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/searchAlgorithms.ts:267`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/searchAlgorithms.ts#L267)
 
 **Usage**
 
@@ -30,7 +30,7 @@ import { calculateTFFromTokens } from '@danielsimonjr/memoryjs';
 - **Param:** tokens - Pre-tokenized lowercase tokens for the document
 - **Returns:** Term frequency (0.0 to 1.0)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function calculateTFFromTokens(term: string, tokens: string[]): number
@@ -45,6 +45,6 @@ function calculateTFFromTokens(term: string, tokens: string[]): number
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/searchAlgorithms.ts#L267`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/searchAlgorithms.ts#L267)
+- Source [`src/utils/searchAlgorithms.ts#L267`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/searchAlgorithms.ts#L267)
 
 <!-- END GENERATED -->

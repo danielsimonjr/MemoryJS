@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/core/ManagerContext.ts:82`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/ManagerContext.ts#L82)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/core/ManagerContext.ts:82`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/ManagerContext.ts#L82)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { ManagerContext } from '@danielsimonjr/memoryjs';
 - `entityManager`, `relationManager`, `observationManager` and `searchManager` are the managers used to write and query the graph.
 - Call `closeAsync()` when finished so the storage is closed.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ManagerContext
@@ -70,13 +70,13 @@ new ManagerContext(pathOrOptions: string | ManagerContextOptions): ManagerContex
 <a id="member-streamingexporter"></a>
 - `streamingExporter(filePath: string): StreamingExporter` — Returns a new exporter on every call: it is bound to one output file.
 <a id="member-observationcolumnstore"></a>
-- `observationColumnStore: IColumnStore<ObservationColumn>` — *Unverified: no doc comment*
+- `observationColumnStore: IColumnStore<ObservationColumn> | null` — *Unverified: no doc comment*
 <a id="member-tieredpostingsindex"></a>
-- `tieredPostingsIndex: TieredIndex<unknown>` — *Unverified: no doc comment*
+- `tieredPostingsIndex: TieredIndex<unknown> | null` — *Unverified: no doc comment*
 <a id="member-compressedentitycache"></a>
-- `compressedEntityCache: CompressedMap<string, Entity>` — *Unverified: no doc comment*
+- `compressedEntityCache: CompressedMap<string, Entity> | null` — *Unverified: no doc comment*
 <a id="member-bloomprescreener"></a>
-- `bloomPreScreener: BloomPreScreener` — *Unverified: no doc comment*
+- `bloomPreScreener: BloomPreScreener | null` — *Unverified: no doc comment*
 <a id="member-searchmanager"></a>
 - `searchManager: SearchManager` — *Unverified: no doc comment*
 <a id="member-temporalsearch"></a>
@@ -90,7 +90,7 @@ new ManagerContext(pathOrOptions: string | ManagerContextOptions): ManagerContex
 <a id="member-materializedviews"></a>
 - `materializedViews: MaterializedViewsManager` — *Unverified: no doc comment*
 <a id="member-semanticsearch"></a>
-- `semanticSearch: SemanticSearch` — *Unverified: no doc comment*
+- `semanticSearch: SemanticSearch | null` — *Unverified: no doc comment*
 <a id="member-autolinker"></a>
 - `autoLinker: AutoLinker` — *Unverified: no doc comment*
 <a id="member-factextractor"></a>
@@ -118,9 +118,9 @@ new ManagerContext(pathOrOptions: string | ManagerContextOptions): ManagerContex
 <a id="member-decayengine"></a>
 - `decayEngine: DecayEngine` — *Unverified: no doc comment*
 <a id="member-decayscheduler"></a>
-- `decayScheduler: DecayScheduler` — *Unverified: no doc comment*
+- `decayScheduler: DecayScheduler | undefined` — *Unverified: no doc comment*
 <a id="member-consolidationscheduler"></a>
-- `consolidationScheduler: ConsolidationScheduler` — *Unverified: no doc comment*
+- `consolidationScheduler: ConsolidationScheduler | undefined` — *Unverified: no doc comment*
 <a id="member-dreamengine"></a>
 - `dreamEngine(config?: DreamEngineConfig): DreamEngine` — *Unverified: no doc comment*
 <a id="member-salienceengine"></a>
@@ -130,7 +130,7 @@ new ManagerContext(pathOrOptions: string | ManagerContextOptions): ManagerContex
 <a id="member-memoryformatter"></a>
 - `memoryFormatter: MemoryFormatter` — *Unverified: no doc comment*
 <a id="member-observerpipeline"></a>
-- `observerPipeline: ObserverPipeline` — *Unverified: no doc comment*
+- `observerPipeline: ObserverPipeline | undefined` — *Unverified: no doc comment*
 <a id="member-proceduremanager"></a>
 - `procedureManager: ProcedureManager` — *Unverified: no doc comment*
 <a id="member-createproceduralgraph"></a>
@@ -180,7 +180,7 @@ new ManagerContext(pathOrOptions: string | ManagerContextOptions): ManagerContex
 <a id="member-auditlog"></a>
 - `auditLog: AuditLog` — Read from `governanceManager` on every access.
 <a id="member-transitionledger"></a>
-- `transitionLedger: TransitionLedger` — *Unverified: no doc comment*
+- `transitionLedger: TransitionLedger | null` — *Unverified: no doc comment*
 <a id="member-skillmanager"></a>
 - `skillManager: SkillManager` — *Unverified: no doc comment*
 <a id="member-instructionsets"></a>
@@ -208,7 +208,7 @@ new ManagerContext(pathOrOptions: string | ManagerContextOptions): ManagerContex
 <a id="member-close"></a>
 - `close(): void` — Disposes owned procedural graphs, detaches the Bloom pre-screener and closes the storage. Idempotent; stops no timers and waits for nothing. Use `await ctx.closeAsync()` to stop the timers and wait for the background work of the context.
 <a id="member-closeasync"></a>
-- `closeAsync(options?: { timeoutMs?: number; }): Promise<void>` — Closes the context and waits for the background work that the context itself started. Idempotent: every call returns the same promise, and the options of the first call apply.  At once, the decay and consolidation schedulers and the dream engines that run now stop. A scheduler or engine that is started after the call is not stopped. Then the promise waits for: the cycles of those schedulers and engines that already run, the fire-and-forget writes of the agent memory managers, the storage writes that were called before the close, the disposal of owned procedural graphs, the observation column-store mirror writes, the governance audit appends and the transition ledger appends. Then the storage closes, also after a `close()` call.  A call that the caller makes after the close is the caller's call: the context neither refuses it nor waits for it.
+- `closeAsync(options?: { timeoutMs?: number; }): Promise<void>` — Closes the context and waits for the background work that the context itself started. Idempotent: every call returns the same promise, and the options of the first call apply. At once, the decay and consolidation schedulers and the dream engines that run now stop. A scheduler or engine that is started after the call is not stopped. Then the promise waits for: the cycles of those schedulers and engines that already run, the fire-and-forget writes of the agent memory managers, the storage writes that were called before the close, the disposal of owned procedural graphs, the observation column-store mirror writes, the governance audit appends and the transition ledger appends. Then the storage closes, also after a `close()` call. A call that the caller makes after the close is the caller's call: the context neither refuses it nor waits for it.
 
 ## Examples
 
@@ -244,6 +244,6 @@ await ctx.closeAsync();
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/ManagerContext.ts#L82`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/ManagerContext.ts#L82)
+- Source [`src/core/ManagerContext.ts#L82`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/ManagerContext.ts#L82)
 
 <!-- END GENERATED -->

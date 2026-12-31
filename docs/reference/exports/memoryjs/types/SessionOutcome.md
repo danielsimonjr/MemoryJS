@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:346`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L346)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:346`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L346)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type SessionOutcome
 ```
 
-Outcome of a completed session. - success: Session achieved its goal - failure: Session failed to achieve its goal - partial: Session partially achieved its goal - unknown: Session outcome could not be determined
+Outcome of a completed session.
 
 ## Import
 
@@ -22,7 +22,14 @@ Outcome of a completed session. - success: Session achieved its goal - failure: 
 import type { SessionOutcome } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+- success: Session achieved its goal
+- failure: Session failed to achieve its goal
+- partial: Session partially achieved its goal
+- unknown: Session outcome could not be determined
+
+### TypeScript signatures
 
 ```ts
 type SessionOutcome = 'success' | 'failure' | 'partial' | 'unknown';
@@ -37,6 +44,6 @@ type SessionOutcome = 'success' | 'failure' | 'partial' | 'unknown';
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L346`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L346)
+- Source [`src/types/agent-memory.ts#L346`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L346)
 
 <!-- END GENERATED -->

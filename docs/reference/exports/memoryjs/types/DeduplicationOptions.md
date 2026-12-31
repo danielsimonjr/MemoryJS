@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:238`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L238)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:238`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L238)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import type { DeduplicationOptions } from '@danielsimonjr/memoryjs';
 - When enabled, new observations are compared against existing observations using TF-IDF cosine similarity. Near-duplicate observations are handled according to the specified merge strategy.
 - Can be enabled globally via the `MEMORY_OBSERVATION_DEDUP` environment variable or per-call by passing options to `addObservations()`.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface DeduplicationOptions
@@ -40,7 +40,7 @@ interface DeduplicationOptions
 <a id="member-similaritythreshold"></a>
 - `similarityThreshold: number` — Similarity threshold (0-1) above which observations are considered duplicates. Default: 0.85
 <a id="member-mergestrategy"></a>
-- `mergeStrategy: "keep_longest" | "keep_newest" | "keep_both"` — Strategy for handling near-duplicate observations
+- `mergeStrategy: "keep_both" | "keep_longest" | "keep_newest"` — Strategy for handling near-duplicate observations
 
 ## Examples
 
@@ -68,6 +68,6 @@ await observationManager.addObservations(
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L238`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L238)
+- Source [`src/types/types.ts#L238`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L238)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:351`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L351)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:351`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L351)
 
 **Usage**
 
 ```ts
-createMetadata(result, checksum)
+createMetadata(result, checksum?)
 ```
 
 Create metadata object for a compression result. This metadata should be stored alongside compressed files for integrity verification and restoration.
@@ -28,7 +28,7 @@ import { createMetadata } from '@danielsimonjr/memoryjs';
 - **Param:** checksum - Optional checksum of the original data
 - **Returns:** Compression metadata object
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createMetadata(result: CompressionResult, checksum?: string): CompressionMetadata
@@ -53,6 +53,6 @@ await fs.writeFile('backup.meta.json', JSON.stringify(metadata, null, 2));
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/compressionUtil.ts#L351`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L351)
+- Source [`src/utils/compressionUtil.ts#L351`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L351)
 
 <!-- END GENERATED -->

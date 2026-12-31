@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/SessionCheckpoint.ts:672`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SessionCheckpoint.ts#L672)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/SessionCheckpoint.ts:672`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SessionCheckpoint.ts#L672)
 
 **Usage**
 
@@ -24,11 +24,9 @@ import { decodeLegacyCheckpoint } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- **Deprecated:** Legacy decoder — kept for reading pre-decomposition
-observations. `SessionCheckpointManager` auto-migrates such blobs on
-read; new code should go through `SessionCheckpointManager`.
+- **Deprecated:** Legacy decoder — kept for reading pre-decomposition observations. `SessionCheckpointManager` auto-migrates such blobs on read; new code should go through `SessionCheckpointManager`.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function decodeLegacyCheckpoint(observation: string): SessionCheckpointData | null
@@ -43,6 +41,6 @@ function decodeLegacyCheckpoint(observation: string): SessionCheckpointData | nu
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/SessionCheckpoint.ts#L672`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SessionCheckpoint.ts#L672)
+- Source [`src/agent/SessionCheckpoint.ts#L672`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SessionCheckpoint.ts#L672)
 
 <!-- END GENERATED -->

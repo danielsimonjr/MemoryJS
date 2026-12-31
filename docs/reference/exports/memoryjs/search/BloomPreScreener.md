@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/BloomPreScreener.ts:45`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BloomPreScreener.ts#L45)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/BloomPreScreener.ts:45`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BloomPreScreener.ts#L45)
 
 **Usage**
 
 ```ts
-new BloomPreScreener(storage, options)
+new BloomPreScreener(storage, options?)
 ```
 
 Pre-screener that maintains a per-entity term filter plus per-type and per-tag global filters. The intent is to make `mayContainQuery` cheap enough to call before any fuzzy or semantic search.
@@ -22,7 +22,9 @@ Pre-screener that maintains a per-entity term filter plus per-type and per-tag g
 import { BloomPreScreener } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class BloomPreScreener
@@ -44,7 +46,7 @@ new BloomPreScreener(storage: GraphStorage, options?: BloomPreScreenerOptions): 
 <a id="member-clear"></a>
 - `clear(): void` — Drop every filter; next query throws unless `build()` runs again.
 <a id="member-snapshot"></a>
-- `snapshot(): { entityCount: number; typeFilterParams: ReturnType<BloomFilter["parameters"]> | null; tagFilterParams: ReturnType<BloomFilter["parameters"]> | null; }` — Internal-state snapshot for diagnostics and tests.
+- `snapshot(): { entityCount: number; typeFilterParams: ReturnType<BloomFilter['parameters']> | null; tagFilterParams: ReturnType<BloomFilter['parameters']> | null; }` — Internal-state snapshot for diagnostics and tests.
 
 ## See Also
 
@@ -55,6 +57,6 @@ new BloomPreScreener(storage: GraphStorage, options?: BloomPreScreenerOptions): 
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/BloomPreScreener.ts#L45`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BloomPreScreener.ts#L45)
+- Source [`src/search/BloomPreScreener.ts#L45`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BloomPreScreener.ts#L45)
 
 <!-- END GENERATED -->

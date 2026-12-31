@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/MemoryValidator.ts:31`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryValidator.ts#L31)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/MemoryValidator.ts:31`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryValidator.ts#L31)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Per-issue annotation produced by `validateConsistency` / `validateTemporalOrder`
 import type { MemoryValidationIssue } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface MemoryValidationIssue
@@ -31,7 +33,7 @@ interface MemoryValidationIssue
 ## Public Members
 
 <a id="member-kind"></a>
-- `kind: "semantic-contradiction" | "temporal-disorder" | "duplicate-observation" | "low-confidence"` — Stable kind identifier — useful for filtering in higher layers.
+- `kind: "duplicate-observation" | "low-confidence" | "semantic-contradiction" | "temporal-disorder"` — Stable kind identifier — useful for filtering in higher layers.
 <a id="member-message"></a>
 - `message: string` — Human-readable description (no localization yet).
 <a id="member-observation"></a>
@@ -46,6 +48,6 @@ interface MemoryValidationIssue
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/MemoryValidator.ts#L31`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryValidator.ts#L31)
+- Source [`src/agent/MemoryValidator.ts#L31`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryValidator.ts#L31)
 
 <!-- END GENERATED -->

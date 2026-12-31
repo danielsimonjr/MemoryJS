@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrCodec.ts:312`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrCodec.ts#L312)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrCodec.ts:312`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrCodec.ts#L312)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { extractLinks } from '@danielsimonjr/memoryjs';
 - **Param:** text - Entry or document text.
 - **Returns:** Link targets in document order.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function extractLinks(text: string): string[]
@@ -42,6 +42,6 @@ function extractLinks(text: string): string[]
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrCodec.ts#L312`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrCodec.ts#L312)
+- Source [`src/features/amr/AmrCodec.ts#L312`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrCodec.ts#L312)
 
 <!-- END GENERATED -->

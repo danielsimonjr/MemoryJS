@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/adapters/RateLimiter.ts:65`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RateLimiter.ts#L65)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/adapters/RateLimiter.ts:65`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RateLimiter.ts#L65)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Token-bucket limiter with idle expiry and a hard bucket cap (LRU eviction). Stat
 import { RateLimiter } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class RateLimiter
@@ -49,6 +51,6 @@ new RateLimiter(config: RateLimiterConfig): RateLimiter
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/RateLimiter.ts#L65`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RateLimiter.ts#L65)
+- Source [`src/adapters/RateLimiter.ts#L65`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RateLimiter.ts#L65)
 
 <!-- END GENERATED -->

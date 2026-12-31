@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/core/EntityStateMachine.ts:27`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/EntityStateMachine.ts#L27)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/core/EntityStateMachine.ts:27`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/EntityStateMachine.ts#L27)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Coerce a possibly-undefined status (e.g. from a pre-Phase-1 entity) to a concret
 import { effectiveStatus } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function effectiveStatus(status: EntityStatus | undefined): EntityStatus
@@ -37,6 +39,6 @@ function effectiveStatus(status: EntityStatus | undefined): EntityStatus
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/EntityStateMachine.ts#L27`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/EntityStateMachine.ts#L27)
+- Source [`src/core/EntityStateMachine.ts#L27`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/EntityStateMachine.ts#L27)
 
 <!-- END GENERATED -->

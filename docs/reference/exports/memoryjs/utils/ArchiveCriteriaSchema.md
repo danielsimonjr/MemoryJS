@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:560`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L560)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:560`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L560)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Archive criteria validation. All fields are optional - the manager handles the c
 import { ArchiveCriteriaSchema } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-const ArchiveCriteriaSchema: ObjectSchema<{ olderThan: OptionalSchema<StringSchema>; importanc...
+const ArchiveCriteriaSchema: ObjectSchema<{ olderThan: OptionalSchema<StringSchema>; importanceLessThan: OptionalSchema<NumberSchema>; tags: OptionalSchema<ArraySchema<StringSchema>>; }>
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ const ArchiveCriteriaSchema: ObjectSchema<{ olderThan: OptionalSchema<StringSche
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L560`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L560)
+- Source [`src/utils/schemas.ts#L560`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L560)
 
 <!-- END GENERATED -->

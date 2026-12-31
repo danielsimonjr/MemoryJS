@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/features/amr/AmrWriter.ts:362`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrWriter.ts#L362)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/features/amr/AmrWriter.ts:362`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrWriter.ts#L362)
 
 **Usage**
 
@@ -22,7 +22,9 @@ A refusal of one file, before any write.
 import type { AmrFileRefusal } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type AmrFileRefusal = { ok: false; reason: AmrWriteReason; hits?: SecretHit[] };
@@ -37,6 +39,6 @@ type AmrFileRefusal = { ok: false; reason: AmrWriteReason; hits?: SecretHit[] };
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrWriter.ts#L362`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrWriter.ts#L362)
+- Source [`src/features/amr/AmrWriter.ts#L362`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrWriter.ts#L362)
 
 <!-- END GENERATED -->

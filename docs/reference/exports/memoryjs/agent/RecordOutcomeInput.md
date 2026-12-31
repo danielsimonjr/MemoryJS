@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/ToolAffordanceManager.ts:42`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ToolAffordanceManager.ts#L42)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/ToolAffordanceManager.ts:42`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ToolAffordanceManager.ts#L42)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Input shape for `recordOutcome`. Subset of `ToolCallOutcome` — timestamp is ma
 import type { RecordOutcomeInput } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface RecordOutcomeInput
@@ -31,7 +33,7 @@ interface RecordOutcomeInput
 ## Public Members
 
 <a id="member-outcome"></a>
-- `outcome: "failure" | "success" | "partial"` — *Unverified: no doc comment*
+- `outcome: "failure" | "partial" | "success"` — *Unverified: no doc comment*
 <a id="member-errormessage"></a>
 - `errorMessage?: string` — *Unverified: no doc comment*
 <a id="member-durationms"></a>
@@ -46,6 +48,6 @@ interface RecordOutcomeInput
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ToolAffordanceManager.ts#L42`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ToolAffordanceManager.ts#L42)
+- Source [`src/agent/ToolAffordanceManager.ts#L42`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ToolAffordanceManager.ts#L42)
 
 <!-- END GENERATED -->

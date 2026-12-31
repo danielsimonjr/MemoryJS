@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGuidance.ts:147`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGuidance.ts#L147)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGuidance.ts:147`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGuidance.ts#L147)
 
 **Usage**
 
@@ -22,7 +22,9 @@ PG-03 locate + extract: exact-id match (plus optional action binding outside pap
 import { localizeForGuidance } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function localizeForGuidance(graph: ProceduralGraph, lastAction: string | undefined, hopLimit: number, paperCompatible: boolean): PGLocalization
@@ -37,6 +39,6 @@ function localizeForGuidance(graph: ProceduralGraph, lastAction: string | undefi
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGuidance.ts#L147`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGuidance.ts#L147)
+- Source [`src/agent/procedural/graph/ProceduralGuidance.ts#L147`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGuidance.ts#L147)
 
 <!-- END GENERATED -->

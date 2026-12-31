@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2609`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2609)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2609`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2609)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Execution plan for a query.
 import type { QueryPlan } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface QueryPlan
@@ -35,9 +37,9 @@ interface QueryPlan
 <a id="member-subqueries"></a>
 - `subQueries: SubQuery[]` — *Unverified: no doc comment*
 <a id="member-executionstrategy"></a>
-- `executionStrategy: "parallel" | "sequential" | "iterative"` — *Unverified: no doc comment*
+- `executionStrategy: "iterative" | "parallel" | "sequential"` — *Unverified: no doc comment*
 <a id="member-mergestrategy"></a>
-- `mergeStrategy: "union" | "intersection" | "weighted"` — *Unverified: no doc comment*
+- `mergeStrategy: "intersection" | "union" | "weighted"` — *Unverified: no doc comment*
 <a id="member-estimatedcomplexity"></a>
 - `estimatedComplexity: number` — *Unverified: no doc comment*
 
@@ -50,6 +52,6 @@ interface QueryPlan
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L2609`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2609)
+- Source [`src/types/types.ts#L2609`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2609)
 
 <!-- END GENERATED -->

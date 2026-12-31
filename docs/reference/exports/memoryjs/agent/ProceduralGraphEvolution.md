@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphEvolution.ts:134`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphEvolution.ts#L134)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphEvolution.ts:134`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphEvolution.ts#L134)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { ProceduralGraphEvolution } from '@danielsimonjr/memoryjs';
 
 - Each round proposes edits, validates the candidate, and evaluates it. A candidate becomes the retained revision only when its validation score improves. Expected outcomes are recorded in the result and are not thrown.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ProceduralGraphEvolution
@@ -47,6 +47,6 @@ new ProceduralGraphEvolution(backing: IProceduralGraphBacking, deps: PGEvolution
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphEvolution.ts#L134`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphEvolution.ts#L134)
+- Source [`src/agent/procedural/graph/ProceduralGraphEvolution.ts#L134`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphEvolution.ts#L134)
 
 <!-- END GENERATED -->

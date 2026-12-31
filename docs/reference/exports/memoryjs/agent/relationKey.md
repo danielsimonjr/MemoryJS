@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/RelationConsolidator.ts:235`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/RelationConsolidator.ts#L235)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/RelationConsolidator.ts:235`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/RelationConsolidator.ts#L235)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Stable identity key for a relation: `"<from>|<relationType>|<to>"`.
 import { relationKey } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-function relationKey(r: Pick<Relation, "from" | "to" | "relationType">): string
+function relationKey(r: Pick<Relation, 'from' | 'to' | 'relationType'>): string
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ function relationKey(r: Pick<Relation, "from" | "to" | "relationType">): string
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/RelationConsolidator.ts#L235`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/RelationConsolidator.ts#L235)
+- Source [`src/agent/RelationConsolidator.ts#L235`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/RelationConsolidator.ts#L235)
 
 <!-- END GENERATED -->

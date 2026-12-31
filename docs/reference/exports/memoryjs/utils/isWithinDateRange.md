@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:369`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L369)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:369`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L369)
 
 **Usage**
 
 ```ts
-isWithinDateRange(date, start, end)
+isWithinDateRange(date, start?, end?)
 ```
 
 Check if a date falls within a specified range.
@@ -29,7 +29,7 @@ import { isWithinDateRange } from '@danielsimonjr/memoryjs';
 - **Param:** end - Optional end date (inclusive)
 - **Returns:** True if date is within range or no filters are set
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function isWithinDateRange(date: string | undefined, start?: string, end?: string): boolean
@@ -55,6 +55,6 @@ isWithinDateRange(undefined, '2024-01-01T00:00:00Z'); // false (has filter but n
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L369`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L369)
+- Source [`src/utils/entityUtils.ts#L369`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L369)
 
 <!-- END GENERATED -->

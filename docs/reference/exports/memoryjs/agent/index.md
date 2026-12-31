@@ -15,15 +15,15 @@
 | [`AccessTrackerConfig`](AccessTrackerConfig.md) | interface | Configuration options for AccessTracker. |
 | [`AccountantState`](AccountantState.md) | interface | Serializable accountant state, persisted on a leaf-learner run so that rework, signal, stall and phase timing survive a resume. Produced by  |
 | [`Action`](Action.md) | interface | One action in a trajectory: the action name, optional parameters and an optional ok or error result. |
-| [`ActiveRetrievalConfig`](ActiveRetrievalConfig.md) | interface | Options for {@link ActiveRetrievalController}. |
+| [`ActiveRetrievalConfig`](ActiveRetrievalConfig.md) | interface | Options for ActiveRetrievalController. |
 | [`ActiveRetrievalController`](ActiveRetrievalController.md) | class | Decides whether to retrieve, then runs rounds of ranked search. |
 | [`ACTOR_OF_RELATION`](ACTOR_OF_RELATION.md) | const | `<actor> —actor_of→ <event>`. |
 | [`AdaptiveResult`](AdaptiveResult.md) | interface | Final result of `adaptiveRetrieve`. |
-| [`adaptLLMProvider`](adaptLLMProvider.md) | function | Adapt a search-layer {@link LLMProvider} (optional `getLastUsage`) to {@link PGCompletionProvider}. The base `complete(prompt)` signature ha |
+| [`adaptLLMProvider`](adaptLLMProvider.md) | function | Adapt a search-layer LLMProvider (optional `getLastUsage`) to PGCompletionProvider. The base `complete(prompt)` signature has no AbortSignal |
 | [`AddExclusionRuleInput`](AddExclusionRuleInput.md) | interface | Input shape for `add`. |
 | [`AddHeuristicOptions`](AddHeuristicOptions.md) | interface | Input shape for `add`. |
 | [`addrSpan`](addrSpan.md) | function | Smallest and largest valid `e<n>` address among `values`. Non-string and malformed values are ignored. |
-| [`AddSkillInput`](AddSkillInput.md) | interface | Input for {@link SkillManager.add}. |
+| [`AddSkillInput`](AddSkillInput.md) | interface | Input for SkillManager.add. |
 | [`AddTurnOptions`](AddTurnOptions.md) | interface | Input for `MemoryEngine.addTurn`: the session, the speaker role, optional owner ids and scoring hints. |
 | [`AddTurnResult`](AddTurnResult.md) | interface | Result of `addTurn`. `entity` is `undefined` when `blocked === true` (the write never happened); narrow on `!blocked` before accessing it. |
 | [`AgentMemoryConfig`](AgentMemoryConfig.md) | interface | All sub-configurations are optional — defaults applied by each component. |
@@ -32,21 +32,21 @@
 | [`applyCyclePolicy`](applyCyclePolicy.md) | function | Applies a cycle policy to a graph. |
 | [`applyGuardedEdit`](applyGuardedEdit.md) | function | Apply one guarded edit linked to an open failure's blamed component. |
 | [`applyOp`](applyOp.md) | function | Apply one revision op to the working state. Returns a rejection reason, or `undefined` on success. The caller writes nothing when any op rej |
-| [`ApplyResult`](ApplyResult.md) | type | Result of {@link KnowledgeRepository.applyRevision}. Never thrown. `conflict` also covers an unknown `expectedSnapshotId`. |
+| [`ApplyResult`](ApplyResult.md) | type | Result of KnowledgeRepository.applyRevision. Never thrown. `conflict` also covers an unknown `expectedSnapshotId`. |
 | [`ArchiveReflectionResult`](ArchiveReflectionResult.md) | type | Discriminated return from `archive`. Mirrors `MarkResolvedResult`. |
 | [`ArtifactManager`](ArtifactManager.md) | class | Manages artifact entities with stable RefIndex-backed naming. |
 | [`assertBudgetTokens`](assertBudgetTokens.md) | function | Validate a token budget. |
 | [`AttributionMode`](AttributionMode.md) | type | Mode controls whether missing agentId is rejected or auto-substituted. |
 | [`auditRubrics`](auditRubrics.md) | function | Audit every criterion of every task and return the defects found. Pure and deterministic: the same input always yields the same issues, in t |
 | [`BLOCKED_BY_RELATION`](BLOCKED_BY_RELATION.md) | const | Relation type for blocking relationships |
-| [`BootstrapLearner`](BootstrapLearner.md) | interface | Anything with the `learn` method of {@link LeafLearner}. |
+| [`BootstrapLearner`](BootstrapLearner.md) | interface | Anything with the `learn` method of LeafLearner. |
 | [`Bootstrapper`](Bootstrapper.md) | class | Runs the bootstrap pipeline over a corpus. |
-| [`BootstrapperDeps`](BootstrapperDeps.md) | interface | Dependencies of {@link Bootstrapper}. |
-| [`BootstrapResult`](BootstrapResult.md) | interface | Result of {@link Bootstrapper.run}. |
-| [`BootstrapRunInput`](BootstrapRunInput.md) | interface | Input of {@link Bootstrapper.run}. |
+| [`BootstrapperDeps`](BootstrapperDeps.md) | interface | Dependencies of Bootstrapper. |
+| [`BootstrapResult`](BootstrapResult.md) | interface | Result of Bootstrapper.run. |
+| [`BootstrapRunInput`](BootstrapRunInput.md) | interface | Input of Bootstrapper.run. |
 | [`BoundaryRecorder`](BoundaryRecorder.md) | class | Records and reads coverage of corpus regions. |
-| [`BoundaryRecorderDeps`](BoundaryRecorderDeps.md) | interface | Dependencies of {@link BoundaryRecorder}. |
-| [`BridgePersistResult`](BridgePersistResult.md) | interface | Summary of what a {@link MemoryGraphBridge.persist} call wrote. |
+| [`BoundaryRecorderDeps`](BoundaryRecorderDeps.md) | interface | Dependencies of BoundaryRecorder. |
+| [`BridgePersistResult`](BridgePersistResult.md) | interface | Summary of what a MemoryGraphBridge.persist call wrote. |
 | [`buildInstructionSetEntity`](buildInstructionSetEntity.md) | function | Build the persisted `instruction_set` entity for a record. Exported for `KnowledgeRepository`, which creates sets during rollback. |
 | [`buildJudgePrompt`](buildJudgePrompt.md) | function | Build the judge prompt. Task, answer and criteria are fenced as untrusted data. |
 | [`buildRefinerPrompt`](buildRefinerPrompt.md) | function | Builds the refiner prompt from the task, mode, tool catalog, attempts, current graph and rejected edits. |
@@ -54,11 +54,11 @@
 | [`CausalChain`](CausalChain.md) | interface | A single causal chain — sequence of entities + edges + composite score. |
 | [`CausalCycle`](CausalCycle.md) | interface | A detected causal cycle (entity name appears more than once). |
 | [`CausalReasoner`](CausalReasoner.md) | class | Finds causal chains, effects and cycles in the graph. |
-| [`CausalReasonerConfig`](CausalReasonerConfig.md) | interface | Options for {@link CausalReasoner}. |
+| [`CausalReasonerConfig`](CausalReasonerConfig.md) | interface | Options for CausalReasoner. |
 | [`CausalRelationType`](CausalRelationType.md) | type | Recognized causal relation types. Free-form `string` also accepted. |
 | [`CHILD_OF_RELATION`](CHILD_OF_RELATION.md) | const | Relation type for parent-child thread relationships |
 | [`ChildDriverSource`](ChildDriverSource.md) | interface | Anything that resolves a child trace id to its driver (the learning loop facade does). |
-| [`ChildOutcome`](ChildOutcome.md) | interface | Outcome of one child learner, as handed to {@link RevisionMerger.merge }. |
+| [`ChildOutcome`](ChildOutcome.md) | interface | Outcome of one child learner, as handed to RevisionMerger.merge. |
 | [`clone`](clone.md) | function | Deep copy of a JSON-compatible value (records hold no Dates or functions). |
 | [`ClusterMethod`](ClusterMethod.md) | type | Similarity basis that `clusterTrajectories` uses to group trajectories. |
 | [`CognitiveLoadAnalyzer`](CognitiveLoadAnalyzer.md) | class | Analyzes and reduces cognitive load for agent memory sets. |
@@ -74,7 +74,7 @@
 | [`computeEntropy`](computeEntropy.md) | function | Compute Shannon entropy of a string in bits. |
 | [`concatTrajectories`](concatTrajectories.md) | function | Concatenate trajectories in the given array order. Each block is `### Task <id> (score <score>)` followed by one `Action` / `Observation` pa |
 | [`ConcurrencyStats`](ConcurrencyStats.md) | interface | Counters from one `runAllWithStats` call. |
-| [`ConfinedRead`](ConfinedRead.md) | type | Outcome of {@link readConfinedSkillFile}. |
+| [`ConfinedRead`](ConfinedRead.md) | type | Outcome of readConfinedSkillFile. |
 | [`ConfirmationResult`](ConfirmationResult.md) | interface | Result of a confirmation operation. |
 | [`ConflictResolver`](ConflictResolver.md) | class | Resolves conflicts between memories from different agents. |
 | [`ConflictResolverConfig`](ConflictResolverConfig.md) | interface | Configuration for ConflictResolver. |
@@ -86,11 +86,11 @@
 | [`ConsolidationSchedulerConfig`](ConsolidationSchedulerConfig.md) | interface | Configuration for ConsolidationScheduler. |
 | [`ContextProfileManager`](ContextProfileManager.md) | class | Manages named context profiles for tuning retrieval strategy. |
 | [`ContextWindowManager`](ContextWindowManager.md) | class | Manages memory retrieval within LLM token budget constraints. |
-| [`CorpusMapOptions`](CorpusMapOptions.md) | interface | Options for {@link CorpusMapper.map}. |
+| [`CorpusMapOptions`](CorpusMapOptions.md) | interface | Options for CorpusMapper.map. |
 | [`CorpusMapper`](CorpusMapper.md) | class | Builds navigation maps over corpora. Deterministic for the same inputs: node names derive from source refs and child names, and summaries co |
-| [`CorpusMapperDeps`](CorpusMapperDeps.md) | interface | Storage and optional helpers used by {@link CorpusMapper}. |
+| [`CorpusMapperDeps`](CorpusMapperDeps.md) | interface | Storage and optional helpers used by CorpusMapper. |
 | [`CorpusSource`](CorpusSource.md) | interface | One document of the corpus. |
-| [`coverageEntityName`](coverageEntityName.md) | function | Entity name of a region's coverage record (`coverage-<region-slug>`). Two distinct regions with the same slug are rejected by {@link Boundar |
+| [`coverageEntityName`](coverageEntityName.md) | function | Entity name of a region's coverage record (`coverage-<region-slug>`). Two distinct regions with the same slug are rejected by BoundaryRecord |
 | [`createCustomProfile`](createCustomProfile.md) | function | Create a custom role profile by merging overrides onto a base profile. |
 | [`CreateEpisodeOptions`](CreateEpisodeOptions.md) | interface | Options for creating an episodic memory. |
 | [`createInProcessLearnHandler`](createInProcessLearnHandler.md) | function | Create a handler that drives a child run to completion in this process. |
@@ -118,18 +118,18 @@
 | [`DedupTier`](DedupTier.md) | type | Dedup check that matched a duplicate turn: exact, prefix, Jaccard or semantic. |
 | [`DEFAULT_CAUSAL_RELATION_TYPES`](DEFAULT_CAUSAL_RELATION_TYPES.md) | const | Default set of relation types treated as causal. |
 | [`DEFAULT_CHILD_CONCURRENCY`](DEFAULT_CHILD_CONCURRENCY.md) | const | Concurrency used when a leaf child is driven by the handler (matches `MEMORY_LEARNING_CONCURRENCY`). |
-| [`DEFAULT_COVERAGE_BUDGET_TOKENS`](DEFAULT_COVERAGE_BUDGET_TOKENS.md) | const | Default token budget of {@link summarizeCoverage}. |
+| [`DEFAULT_COVERAGE_BUDGET_TOKENS`](DEFAULT_COVERAGE_BUDGET_TOKENS.md) | const | Default token budget of summarizeCoverage. |
 | [`DEFAULT_MAP_CONCURRENCY`](DEFAULT_MAP_CONCURRENCY.md) | const | Default number of parallel loader, summary and fold calls. |
 | [`DEFAULT_PERMISSION_MATRIX`](DEFAULT_PERMISSION_MATRIX.md) | const | Default permission grants. Owner has every permission; admin can read/write/delete but not manage (manage = grant other agents the same role |
 | [`DEFAULT_SHARD_SIZE`](DEFAULT_SHARD_SIZE.md) | const | Default number of sources per shard (also the fold fan-in). |
 | [`DEFAULT_TASK_COUNT`](DEFAULT_TASK_COUNT.md) | const | Default number of tasks returned. |
 | [`DefaultDistillationPolicy`](DefaultDistillationPolicy.md) | class | Default distillation policy using recency + term overlap + importance. |
 | [`defaultPartitioner`](defaultPartitioner.md) | function | Default partitioner: one shard per `metadata.group` value when any source carries a group (ungrouped sources share one shard), otherwise fix |
-| [`DeterministicJudge`](DeterministicJudge.md) | class | Rule-based {@link RubricJudge}. Never passes `free` criteria. |
+| [`DeterministicJudge`](DeterministicJudge.md) | class | Rule-based RubricJudge. Never passes `free` criteria. |
 | [`DiagnoseItem`](DiagnoseItem.md) | interface | One failed task with its solve result and judged feedback. |
-| [`DiagnoseOptions`](DiagnoseOptions.md) | interface | Options for {@link Diagnoser.diagnose}. |
+| [`DiagnoseOptions`](DiagnoseOptions.md) | interface | Options for Diagnoser.diagnose. |
 | [`Diagnoser`](Diagnoser.md) | class | Diagnoses failed tasks and records failure memory for knowledge and behaviour failures. |
-| [`DiagnoserDeps`](DiagnoserDeps.md) | interface | Dependencies of {@link Diagnoser}. All optional; missing ones disable that evidence source. |
+| [`DiagnoserDeps`](DiagnoserDeps.md) | interface | Dependencies of Diagnoser. All optional; missing ones disable that evidence source. |
 | [`DiagnoserLike`](DiagnoserLike.md) | interface | Diagnoser (RS-15 or a stub). Receives failed tasks with their feedback and any solver answer, and returns diagnoses. |
 | [`diffSnapshots`](diffSnapshots.md) | function | Compare two snapshot payloads. Pure: no storage access. |
 | [`digestOf`](digestOf.md) | function | SHA-256 digest of the canonical JSON of a knowledge payload. |
@@ -155,8 +155,8 @@
 | [`EpisodicMemoryConfig`](EpisodicMemoryConfig.md) | interface | Configuration for EpisodicMemoryManager. |
 | [`EpisodicMemoryManager`](EpisodicMemoryManager.md) | class | Manages episodic memories with temporal and causal structure. |
 | [`EpisodicRelations`](EpisodicRelations.md) | const | Relation types for episodic memory structure. |
-| [`EvaluateOptions`](EvaluateOptions.md) | interface | Options for {@link Evaluator.evaluate}. |
-| [`EvaluateResult`](EvaluateResult.md) | interface | Result of {@link Evaluator.evaluate}. |
+| [`EvaluateOptions`](EvaluateOptions.md) | interface | Options for Evaluator.evaluate. |
+| [`EvaluateResult`](EvaluateResult.md) | interface | Result of Evaluator.evaluate. |
 | [`evaluationFingerprint`](evaluationFingerprint.md) | function | Computes a fingerprint for evaluation settings, so a cached evaluation is reused only for identical settings. |
 | [`Evaluator`](Evaluator.md) | class | Runs solvers and judges over tasks and aggregates the results. |
 | [`EvaluatorRule`](EvaluatorRule.md) | interface | Simple rule interface for demonstration. |
@@ -178,8 +178,8 @@
 | [`ExperienceExtractorConfig`](ExperienceExtractorConfig.md) | interface | Configuration for `ExperienceExtractor`. |
 | [`ExperienceType`](ExperienceType.md) | type | Category of a synthesized experience. |
 | [`ExplorationNotes`](ExplorationNotes.md) | class | Writes the exploration cheatsheet for a corpus. |
-| [`ExplorationNotesDeps`](ExplorationNotesDeps.md) | interface | Dependencies of {@link ExplorationNotes}. |
-| [`ExplorationSkillOps`](ExplorationSkillOps.md) | type | Skill operations used by {@link ExplorationNotes}. |
+| [`ExplorationNotesDeps`](ExplorationNotesDeps.md) | interface | Dependencies of ExplorationNotes. |
+| [`ExplorationSkillOps`](ExplorationSkillOps.md) | type | Skill operations used by ExplorationNotes. |
 | [`extractFirstNumber`](extractFirstNumber.md) | function | Extract the first number in a text. Accepts thousands separators (`1,234.5`), a trailing unit (`12 km`), a sign, and a unicode minus. A sign |
 | [`extractJson`](extractJson.md) | function | Extract the first JSON object/array from a possibly noisy LLM completion. |
 | [`extractSet`](extractSet.md) | function | Extract a set of normalized list items from text. Items are separated by semicolons, newlines, or the word "and"; commas also separate items |
@@ -201,18 +201,18 @@
 | [`formatEvictionLine`](formatEvictionLine.md) | function | Format a range as an `[evicted]` line. |
 | [`FULL_GRAPH_CONTEXT_DESC`](FULL_GRAPH_CONTEXT_DESC.md) | const | Full-graph `{graph_context_desc}` binding (paper text). |
 | [`FULL_GRAPH_SOURCE`](FULL_GRAPH_SOURCE.md) | const | Full-graph `{graph_source}` binding (paper text). |
-| [`GeneratedTasks`](GeneratedTasks.md) | interface | Result of {@link PracticeTaskGenerator.generate}. |
+| [`GeneratedTasks`](GeneratedTasks.md) | interface | Result of PracticeTaskGenerator.generate. |
 | [`generateGuidance`](generateGuidance.md) | function | Locate the active node, serialize local or full context, then generate or return attributes according to `options.guidanceMode`. |
-| [`GenerateTasksInput`](GenerateTasksInput.md) | interface | Input of {@link PracticeTaskGenerator.generate}. |
+| [`GenerateTasksInput`](GenerateTasksInput.md) | interface | Input of PracticeTaskGenerator.generate. |
 | [`getRoleProfile`](getRoleProfile.md) | function | Get a built-in role profile by role name. |
 | [`GetWeightedOptions`](GetWeightedOptions.md) | interface | Options for `get_weighted` retrieval. |
 | [`Granularity`](Granularity.md) | type | Detail level that `abstractAtLevel` produces. |
 | [`graphDigest`](graphDigest.md) | function | Semantic digest of a snapshot. Excludes `graphId`, `revisionId`, `parentRevisionId`, and any timestamps. |
 | [`GroupingResult`](GroupingResult.md) | interface | Result of grouping similar observations. |
 | [`GuardedChange`](GuardedChange.md) | interface | One bounded change; `targetId` must equal the failure's blamed component id. |
-| [`GuardedEditContext`](GuardedEditContext.md) | interface | Dependencies for {@link applyGuardedEdit}. |
+| [`GuardedEditContext`](GuardedEditContext.md) | interface | Dependencies for applyGuardedEdit. |
 | [`GuardedEditError`](GuardedEditError.md) | class | Thrown when a guarded edit is rejected before or during commit. |
-| [`GuardedEditErrorCode`](GuardedEditErrorCode.md) | type | Error codes returned by {@link applyGuardedEdit}. |
+| [`GuardedEditErrorCode`](GuardedEditErrorCode.md) | type | Error codes returned by applyGuardedEdit. |
 | [`GuardedEditResult`](GuardedEditResult.md) | type | Result of a successful guarded edit. |
 | [`GuardedScalarField`](GuardedScalarField.md) | type | Scalar entity fields that a guarded edit may patch. |
 | [`GUIDANCE_PROMPT_TEMPLATE`](GUIDANCE_PROMPT_TEMPLATE.md) | const | Paper guidance-generation prompt (local subgraph; default). |
@@ -227,26 +227,26 @@
 | [`idDelta`](idDelta.md) | function | Ids in `to` but not `from` (`added`) and in `from` but not `to` (`removed`). |
 | [`IdDelta`](IdDelta-interface-2.md) | interface | Added and removed identifiers between two sets (`removed` is the mirror of `added`). |
 | [`IDistillationPolicy`](IDistillationPolicy.md) | interface | Interface for custom distillation policies. Implement this to plug in domain-specific filtering logic. |
-| [`IMemoryBackend`](IMemoryBackend.md) | interface | The agent-memory-flavored backend contract. Adapters: - `InMemoryBackend` — ephemeral `Map<sessionId, MemoryTurn[]>`, default. - `SQLiteBack |
+| [`IMemoryBackend`](IMemoryBackend.md) | interface | The agent-memory-flavored backend contract. Adapters: |
 | [`ImportanceScorer`](ImportanceScorer.md) | class | Scores new content on the 0-10 importance scale. |
 | [`ImportanceScorerConfig`](ImportanceScorerConfig.md) | interface | Configuration for `ImportanceScorer`. The three weights combine the length, keyword and overlap signals. The defaults are 0.3, 0.4 and 0.3. |
 | [`ImportConflict`](ImportConflict.md) | interface | A file and entity that both changed since the last publish. |
 | [`ImportParseError`](ImportParseError.md) | interface | A file that could not be parsed. |
-| [`ImportReport`](ImportReport.md) | interface | Result of {@link SkillPublisher.importSkills}. |
+| [`ImportReport`](ImportReport.md) | interface | Result of SkillPublisher.importSkills. |
 | [`InMemoryBackend`](InMemoryBackend.md) | class | Ephemeral `IMemoryBackend` that keeps turns in a per-session in-process list. |
 | [`InMemoryProceduralGraphBacking`](InMemoryProceduralGraphBacking.md) | class | Procedural Graph backing that keeps all state in memory. The state is lost when the process exits. |
 | [`InProcessSubagentRunner`](InProcessSubagentRunner.md) | class | Runs subagent tasks by calling a handler map in the current process. |
 | [`InstructionHistorySource`](InstructionHistorySource.md) | interface | Read-only view of a transition ledger (structural; `TransitionLedger` satisfies it). |
 | [`InstructionItem`](InstructionItem.md) | interface | One section flattened for rendering, tagged with its owning set. |
 | [`instructionItemsFor`](instructionItemsFor.md) | function | Sections applicable to `role`: sets with that exact role plus `shared` sets. Sets are ordered by creation time then id; sections keep their  |
-| [`InstructionPatchResult`](InstructionPatchResult.md) | type | Outcome of {@link InstructionSetManager.patchSection}. |
+| [`InstructionPatchResult`](InstructionPatchResult.md) | type | Outcome of InstructionSetManager.patchSection. |
 | [`InstructionSetManager`](InstructionSetManager.md) | class | Storage-backed registry of instruction sets. |
-| [`InstructionSetManagerOptions`](InstructionSetManagerOptions.md) | interface | Options for {@link InstructionSetManager}. |
+| [`InstructionSetManagerOptions`](InstructionSetManagerOptions.md) | interface | Options for InstructionSetManager. |
 | [`InteractionAppendInput`](InteractionAppendInput.md) | interface | Caller input for `InteractionLog.append`. `addr`, `bytes` and `spill` are computed. |
-| [`InteractionKind`](InteractionKind.md) | type | One of the record kinds in {@link INTERACTION_KINDS}. |
+| [`InteractionKind`](InteractionKind.md) | type | One of the record kinds in INTERACTION_KINDS. |
 | [`InteractionLog`](InteractionLog.md) | class | Append-only interaction log with addressed records, spill to blobs, and excerpt-only selection. |
 | [`InteractionLogError`](InteractionLogError.md) | class | Error thrown by the InteractionLog for invalid input, a bad regex, a closed log, or an unsafe blob path. |
-| [`InteractionLogOptions`](InteractionLogOptions.md) | interface | Construction options for {@link InteractionLog }. |
+| [`InteractionLogOptions`](InteractionLogOptions.md) | interface | Construction options for InteractionLog. |
 | [`InteractionRecord`](InteractionRecord.md) | interface | One stored interaction. `content` holds at most `maxInlineBytes` bytes when `spill` is set; the full text lives in the blob at `spill.path`. |
 | [`InteractionSpill`](InteractionSpill.md) | interface | Pointer to content that was written out of line to a blob file. |
 | [`InverseDuplicatePair`](InverseDuplicatePair.md) | interface | A bidirectional-marked relation that exists in both directions (tier 1). |
@@ -259,41 +259,41 @@
 | [`KnowledgeDiff`](KnowledgeDiff.md) | interface | Difference between two knowledge snapshots, read as "source a to target b". `diffSnapshots(b, a)` is the exact mirror: every `added` becomes |
 | [`KnowledgeEditContext`](KnowledgeEditContext.md) | interface | Context for one edit call. |
 | [`KnowledgeEditor`](KnowledgeEditor.md) | class | Turns diagnoses into a knowledge revision without writing to the repository. |
-| [`KnowledgeEditorDeps`](KnowledgeEditorDeps.md) | interface | Dependencies of {@link KnowledgeEditor}. |
+| [`KnowledgeEditorDeps`](KnowledgeEditorDeps.md) | interface | Dependencies of KnowledgeEditor. |
 | [`KnowledgeEditorLike`](KnowledgeEditorLike.md) | interface | Knowledge editor (RS-16 or a stub). Turns diagnoses into one revision and never writes to `K`. |
-| [`KnowledgeLayerBudgets`](KnowledgeLayerBudgets.md) | interface | Token budgets for {@link knowledgeLayersForWakeUp}. |
+| [`KnowledgeLayerBudgets`](KnowledgeLayerBudgets.md) | interface | Token budgets for knowledgeLayersForWakeUp. |
 | [`KnowledgeLayers`](KnowledgeLayers.md) | interface | Markdown fragments to append to L0 and L1. Either may be empty. |
 | [`knowledgeLayersForWakeUp`](knowledgeLayersForWakeUp.md) | function | Load shared instructions for L0 and matched skill bodies for L1. |
 | [`KnowledgeRepository`](KnowledgeRepository.md) | class | The Recursa knowledge repository `K`: snapshots, diffs, validated revisions, rollback and budgeted context loading. Composes skills + instru |
 | [`KnowledgeRepositoryLike`](KnowledgeRepositoryLike.md) | type | Structural view of a knowledge repository: only `loadForContext` is used. |
-| [`KnowledgeRepositoryOptions`](KnowledgeRepositoryOptions.md) | interface | Dependencies of a {@link KnowledgeRepository}. |
+| [`KnowledgeRepositoryOptions`](KnowledgeRepositoryOptions.md) | interface | Dependencies of a KnowledgeRepository. |
 | [`LeafCallContext`](LeafCallContext.md) | interface | Round context passed as the last argument of a diagnoser or editor call. The learner always supplies it; a stub may ignore it. Built by `Lea |
 | [`LeafDepsParts`](LeafDepsParts.md) | interface | Parts needed to build the leaf learner's diagnoser and editor adapters. |
 | [`LeafLearner`](LeafLearner.md) | class | Resumable leaf learner. Each public call loads the run from its trace, advances it, and saves it, so a reopened storage continues where it s |
-| [`LeafLearnerDeps`](LeafLearnerDeps.md) | interface | The two callback adapters a {@link LeafLearner } is constructed with. |
-| [`LeafLearnerOptions`](LeafLearnerOptions.md) | interface | Dependencies and settings of a {@link LeafLearner }. |
-| [`LeafStartOptions`](LeafStartOptions.md) | type | Input of {@link LeafLearner.start } and {@link LeafLearner.learn }. |
+| [`LeafLearnerDeps`](LeafLearnerDeps.md) | interface | The two callback adapters a LeafLearner is constructed with. |
+| [`LeafLearnerOptions`](LeafLearnerOptions.md) | interface | Dependencies and settings of a LeafLearner. |
+| [`LeafStartOptions`](LeafStartOptions.md) | type | Input of LeafLearner.start and LeafLearner.learn. |
 | [`LearningAccountant`](LearningAccountant.md) | class | Counts learning waste and signal, and enforces budgets. |
-| [`LearningAccountantOptions`](LearningAccountantOptions.md) | interface | Options for {@link LearningAccountant}. |
+| [`LearningAccountantOptions`](LearningAccountantOptions.md) | interface | Options for LearningAccountant. |
 | [`LearningDeps`](LearningDeps.md) | interface | Dependencies injected into a learner. |
-| [`LearningLoadedKnowledge`](LearningLoadedKnowledge.md) | interface | Result of {@link KnowledgeRepository.loadForContext}. |
+| [`LearningLoadedKnowledge`](LearningLoadedKnowledge.md) | interface | Result of KnowledgeRepository.loadForContext. |
 | [`LearningReflector`](LearningReflector.md) | class | Writes one learning reflection per round. |
-| [`LearningReflectorOptions`](LearningReflectorOptions.md) | interface | Options of {@link LearningReflector}. |
+| [`LearningReflectorOptions`](LearningReflectorOptions.md) | interface | Options of LearningReflector. |
 | [`LearningSolver`](LearningSolver.md) | interface | Answers one solver call per task; the solver never sees the rubric. Named `LearningSolver` because the evaluation module's `Solver` is a pla |
 | [`LearningTrace`](LearningTrace.md) | class | Persistence and tree access for learning traces (spec RS-22). |
-| [`LearningTraceDeps`](LearningTraceDeps.md) | interface | Write and relation paths used by {@link LearningTrace}. |
-| [`LearningTraceOptions`](LearningTraceOptions.md) | interface | Options for {@link LearningTrace}. |
-| [`LearnTaskInput`](LearnTaskInput.md) | interface | Input of a `kind: 'learn'` task handled by {@link createInProcessLearnHandler}. |
+| [`LearningTraceDeps`](LearningTraceDeps.md) | interface | Write and relation paths used by LearningTrace. |
+| [`LearningTraceOptions`](LearningTraceOptions.md) | interface | Options for LearningTrace. |
+| [`LearnTaskInput`](LearnTaskInput.md) | interface | Input of a `kind: 'learn'` task handled by createInProcessLearnHandler. |
 | [`ListDecisionsOptions`](ListDecisionsOptions.md) | interface | Options for `list()`. |
 | [`ListPlansOptions`](ListPlansOptions.md) | interface | Filter for `listPlans`. |
 | [`ListReflectionsOptions`](ListReflectionsOptions.md) | interface | Filters for `AgentReflectionManager.list`. All fields are optional. An empty object lists every reflection that is not archived. |
 | [`listRoleProfiles`](listRoleProfiles.md) | function | List all built-in role profiles. |
-| [`LLMRubricJudge`](LLMRubricJudge.md) | class | {@link RubricJudge} that asks an LLM for verdicts and falls back per criterion. |
-| [`LLMRubricJudgeOptions`](LLMRubricJudgeOptions.md) | interface | Options for {@link LLMRubricJudge}. |
+| [`LLMRubricJudge`](LLMRubricJudge.md) | class | RubricJudge that asks an LLM for verdicts and falls back per criterion. |
+| [`LLMRubricJudgeOptions`](LLMRubricJudgeOptions.md) | interface | Options for LLMRubricJudge. |
 | [`LLMSummarizationProvider`](LLMSummarizationProvider.md) | class | Summarization provider that asks an LLM for one summary. |
 | [`loadConfigFromEnv`](loadConfigFromEnv.md) | function | Load configuration from AGENT_MEMORY_* environment variables. |
-| [`LoadedKnowledge`](LoadedKnowledge.md) | interface | Result of {@link KnowledgeRepository.loadForContext}. |
-| [`LoadForContextOptions`](LoadForContextOptions.md) | interface | Options for {@link KnowledgeRepository.loadForContext}. |
+| [`LoadedKnowledge`](LoadedKnowledge.md) | interface | Result of KnowledgeRepository.loadForContext. |
+| [`LoadForContextOptions`](LoadForContextOptions.md) | interface | Options for KnowledgeRepository.loadForContext. |
 | [`loadOptionalYaml`](loadOptionalYaml.md) | function | Load the optional `yaml` package. Resolves to `undefined` when it is not installed. The specifier is a variable so bundlers do not try to re |
 | [`LOCAL_GRAPH_CONTEXT_DESC`](LOCAL_GRAPH_CONTEXT_DESC.md) | const | Local-subgraph `{graph_context_desc}` binding (MemoryJS wording). |
 | [`LOCAL_GRAPH_SOURCE`](LOCAL_GRAPH_SOURCE.md) | const | Local-subgraph `{graph_source}` binding. |
@@ -319,7 +319,7 @@
 | [`MemoryValidatorContradiction`](MemoryValidatorContradiction.md) | interface | Per-spec extended `MemoryContradiction` shape with a conflict type and severity tag. The lighter `ContradictionDetector.Contradiction` shape |
 | [`mergeConfig`](mergeConfig.md) | function | Merge user config with env config, removing undefined values. |
 | [`MergeDeps`](MergeDeps.md) | interface | Solver and judge used to validate a merged revision (and to drive leaf children in-process). |
-| [`MergeOutcome`](MergeOutcome.md) | interface | Outcome of {@link RecursiveLearner.merge}. |
+| [`MergeOutcome`](MergeOutcome.md) | interface | Outcome of RecursiveLearner.merge. |
 | [`migrateLegacyProcedures`](migrateLegacyProcedures.md) | function | Scan every `entityType: 'procedure'` entity and migrate any that still use the legacy JSON-blob encoding to the decomposed graph shape. |
 | [`migrateLegacySessionCheckpoints`](migrateLegacySessionCheckpoints.md) | function | Scan every session entity and migrate any legacy `[CHECKPOINT] {json}` blob observations to the decomposed graph shape (checkpoint entities  |
 | [`migrateLegacyWorkThreads`](migrateLegacyWorkThreads.md) | function | Scan every `entityType: 'work_thread'` entity and migrate any that still use the legacy single-JSON-observation encoding to the decomposed s |
@@ -348,7 +348,7 @@
 | [`ParsedSkillDocument`](ParsedSkillDocument.md) | interface | Fields a SKILL.md file carries. Identifiers, stats and timestamps stay on the entity. |
 | [`parseEditSet`](parseEditSet.md) | function | Strict refiner-output parser (feature plan 9.4). Input must be a single raw JSON object — no fences, no surrounding prose. |
 | [`parseSkillMarkdown`](parseSkillMarkdown.md) | function | Parse SKILL.md text. Returns `{ ok: false, line, reason }` for the first construct the active grammar cannot accept; never throws on bad inp |
-| [`ParseSkillOptions`](ParseSkillOptions.md) | interface | Options for {@link parseSkillMarkdown}. |
+| [`ParseSkillOptions`](ParseSkillOptions.md) | interface | Options for parseSkillMarkdown. |
 | [`parseSnapshot`](parseSnapshot.md) | function | Parse an imported snapshot. Absent `condition` / `guidance` / `pitfalls` fields normalize to `null` (PG-02 / A11) and are reported as `missi |
 | [`PARTICIPANT_IN_RELATION`](PARTICIPANT_IN_RELATION.md) | const | `<participant> —participant_in→ <event>`. |
 | [`Partitioner`](Partitioner.md) | type | Splits sources into shards. Every input source must appear in exactly one shard and no shard may be empty; the mapper rejects anything else. |
@@ -366,12 +366,12 @@
 | [`PGEdgeSchema`](PGEdgeSchema.md) | const | *Unverified: no doc comment* |
 | [`PGEditSetSchema`](PGEditSetSchema.md) | const | *Unverified: no doc comment* |
 | [`PGEvolutionDependencies`](PGEvolutionDependencies.md) | interface | Caller-supplied callbacks for one evolution run. |
-| [`PGEvolutionOptions`](PGEvolutionOptions.md) | interface | Settings for one {@link ProceduralGraphEvolution.run} call: the graph, the task sets, the round and token limits, and the cycle policy. |
+| [`PGEvolutionOptions`](PGEvolutionOptions.md) | interface | Settings for one ProceduralGraphEvolution.run call: the graph, the task sets, the round and token limits, and the cycle policy. |
 | [`PGEvolutionResult`](PGEvolutionResult.md) | interface | Outcome of an evolution run: the run id and manifest, the retained revision, the per-round records, and the stop reason. |
-| [`PGEvolutionStopReason`](PGEvolutionStopReason.md) | type | Why {@link ProceduralGraphEvolution.run} returned. |
-| [`PGGraphStats`](PGGraphStats.md) | interface | Result of {@link ProceduralGraphManager.stats}. |
+| [`PGEvolutionStopReason`](PGEvolutionStopReason.md) | type | Why ProceduralGraphEvolution.run returned. |
+| [`PGGraphStats`](PGGraphStats.md) | interface | Result of ProceduralGraphManager.stats. |
 | [`PGNodeSchema`](PGNodeSchema.md) | const | *Unverified: no doc comment* |
-| [`PGPolicy`](PGPolicy.md) | interface | Access and audit hooks for {@link ProceduralGraphManager}. |
+| [`PGPolicy`](PGPolicy.md) | interface | Access and audit hooks for ProceduralGraphManager. |
 | [`PGRefinerInput`](PGRefinerInput.md) | interface | Bindings for the paper refiner prompt (feature plan 8.5). |
 | [`pgRenderTemplate`](pgRenderTemplate.md) | function | Replace `{identifier}` tokens whose names appear in `bindings`. Literal JSON braces in the refiner output-format block are left intact becau |
 | [`PGSerializerStyle`](PGSerializerStyle.md) | type | Text format for serialized graphs: the paper format or the MemoryJS format. |
@@ -388,20 +388,20 @@
 | [`planValidation`](planValidation.md) | function | Apply a revision to a scratch copy and select the tasks to validate, with the knowledge each one is solved with. Storage is read (to seed th |
 | [`planWrites`](planWrites.md) | function | Diff the working state against live entities into a write plan. Records compared canonically, so unchanged entities are not rewritten. |
 | [`PracticeTaskGenerator`](PracticeTaskGenerator.md) | class | Generates practice tasks and persists them. |
-| [`PracticeTaskGeneratorDeps`](PracticeTaskGeneratorDeps.md) | interface | Dependencies of {@link PracticeTaskGenerator}. |
+| [`PracticeTaskGeneratorDeps`](PracticeTaskGeneratorDeps.md) | interface | Dependencies of PracticeTaskGenerator. |
 | [`PredicateEvaluator`](PredicateEvaluator.md) | type | Evaluates the predicate of a `conditional` trigger during `tick()`. |
 | [`prepareCandidate`](prepareCandidate.md) | function | Builds and validates the next candidate revision from a retained graph and an edit set. |
-| [`PrioritizeOptions`](PrioritizeOptions.md) | interface | Options for {@link ContextWindowManager.prioritize}. |
+| [`PrioritizeOptions`](PrioritizeOptions.md) | interface | Options for ContextWindowManager.prioritize. |
 | [`ProceduralGraph`](ProceduralGraph.md) | class | Immutable, indexed view of one Procedural Graph snapshot. |
 | [`ProceduralGraphEvolution`](ProceduralGraphEvolution.md) | class | Runs offline self-evolution of a Procedural Graph. |
 | [`ProceduralGraphManager`](ProceduralGraphManager.md) | class | Public entry point to create, read, guide, evolve and import Procedural Graphs. |
-| [`ProceduralGraphManagerConfig`](ProceduralGraphManagerConfig.md) | interface | Options for {@link ProceduralGraphManager}. |
+| [`ProceduralGraphManagerConfig`](ProceduralGraphManagerConfig.md) | interface | Options for ProceduralGraphManager. |
 | [`ProceduralGraphSession`](ProceduralGraphSession.md) | class | Guidance session pinned to one frozen graph revision. |
 | [`PROCEDURE_ENTITY_TYPE`](PROCEDURE_ENTITY_TYPE.md) | const | *Unverified: no doc comment* |
 | [`PROCEDURE_NAME_ENTITY_TYPE`](PROCEDURE_NAME_ENTITY_TYPE.md) | const | Entity type of the companion entity that holds a procedure's name. |
 | [`ProcedureInvoker`](ProcedureInvoker.md) | type | Callback fired when a prospective intention with `action.kind === 'invoke'` activates. Dependency-injected per D1 so the manager doesn't imp |
 | [`ProcedureManager`](ProcedureManager.md) | class | Adds, loads, matches and refines stored procedures. |
-| [`ProcedureManagerConfig`](ProcedureManagerConfig.md) | interface | Options for {@link ProcedureManager}. |
+| [`ProcedureManagerConfig`](ProcedureManagerConfig.md) | interface | Options for ProcedureManager. |
 | [`ProcedureStore`](ProcedureStore.md) | class | Saves and loads procedures as graph entities and relations. |
 | [`procedureToGraphInput`](procedureToGraphInput.md) | function | Convert a stored procedure into graph nodes/edges plus conversion notes. |
 | [`ProfileConfig`](ProfileConfig.md) | interface | Configuration for a context profile. |
@@ -419,38 +419,38 @@
 | [`ProspectiveMemoryConfig`](ProspectiveMemoryConfig.md) | interface | Configuration for `ProspectiveMemoryManager`. |
 | [`ProspectiveMemoryManager`](ProspectiveMemoryManager.md) | class | Manages prospective memories with time / event / conditional triggers. |
 | [`ProspectivePromotionStage`](ProspectivePromotionStage.md) | class | Pipeline stage that promotes fired prospective intentions to episodic memory. Closes the prospective-memory lifecycle: a fired intention who |
-| [`PublishOptions`](PublishOptions.md) | interface | Options for {@link SkillPublisher.publish}. |
-| [`PublishResult`](PublishResult.md) | interface | Result of {@link SkillPublisher.publish}. |
+| [`PublishOptions`](PublishOptions.md) | interface | Options for SkillPublisher.publish. |
+| [`PublishResult`](PublishResult.md) | interface | Result of SkillPublisher.publish. |
 | [`PushSubGoalOptions`](PushSubGoalOptions.md) | interface | Options for `pushSubGoal`. |
 | [`QueryRewriter`](QueryRewriter.md) | class | Expands a query with frequent tokens from result snippets. The rewriter needs no LLM. |
-| [`RangeOptions`](RangeOptions.md) | interface | Options for {@link InteractionLog.range }. |
+| [`RangeOptions`](RangeOptions.md) | interface | Options for InteractionLog.range. |
 | [`RbacMiddleware`](RbacMiddleware.md) | class | RBAC policy that grants or denies an action from the role assignments of the agent and the permission matrix. |
-| [`RbacMiddlewareOptions`](RbacMiddlewareOptions.md) | interface | Options for {@link RbacMiddleware}. |
+| [`RbacMiddlewareOptions`](RbacMiddlewareOptions.md) | interface | Options for RbacMiddleware. |
 | [`RbacPolicy`](RbacPolicy.md) | interface | RBAC policy contract. `RbacMiddleware` implements this; consumers can also drop in their own policy if the default matrix is insufficient. |
 | [`readConfinedSkillFile`](readConfinedSkillFile.md) | function | Read `<root>/<id>/SKILL.md` only when it is a regular file (not a symlink) whose real path lies inside the real path of `root`. |
 | [`ReconstructiveBacking`](ReconstructiveBacking.md) | interface | The live-store dependencies the bridge writes through. Satisfied by the `ManagerContext` managers (`entityManager`, `relationManager`, `sema |
 | [`ReconstructiveMemory`](ReconstructiveMemory.md) | class | Public entry point for Cue-Tag-Content memory. |
-| [`ReconstructiveMemoryConfig`](ReconstructiveMemoryConfig.md) | interface | Configuration for {@link ReconstructiveMemory}. |
-| [`RecordCoverageInput`](RecordCoverageInput.md) | interface | Input of {@link BoundaryRecorder.record}. |
+| [`ReconstructiveMemoryConfig`](ReconstructiveMemoryConfig.md) | interface | Configuration for ReconstructiveMemory. |
+| [`RecordCoverageInput`](RecordCoverageInput.md) | interface | Input of BoundaryRecorder.record. |
 | [`RecordOutcomeInput`](RecordOutcomeInput.md) | interface | Input shape for `recordOutcome`. Subset of `ToolCallOutcome` — timestamp is manager-managed. |
 | [`recoverPublishedTree`](recoverPublishedTree.md) | function | Recover from an interrupted publish and sweep its leftovers. |
 | [`RecursiveLearner`](RecursiveLearner.md) | class | Resumable recursive learner. Each public call loads the run from its trace, advances it, and saves it under a per-trace lock, so calls for o |
-| [`RecursiveLearnerOptions`](RecursiveLearnerOptions.md) | interface | Dependencies and settings of a {@link RecursiveLearner}. |
+| [`RecursiveLearnerOptions`](RecursiveLearnerOptions.md) | interface | Dependencies and settings of a RecursiveLearner. |
 | [`RecursivePhase`](RecursivePhase.md) | type | Phases of the recursive state machine. `merge` is persisted while a merge runs. |
-| [`RecursiveStartOptions`](RecursiveStartOptions.md) | type | Input of {@link RecursiveLearner.start} and {@link RecursiveLearner.learn}. |
+| [`RecursiveStartOptions`](RecursiveStartOptions.md) | type | Input of RecursiveLearner.start and RecursiveLearner.learn. |
 | [`RecursiveState`](RecursiveState.md) | interface | Persisted run record of a recursive learner. |
 | [`RedundancyGroup`](RedundancyGroup.md) | interface | Group of entities that `findRedundancies` treats as duplicates of each other. |
 | [`REFINER_PROMPT_TEMPLATE`](REFINER_PROMPT_TEMPLATE.md) | const | Paper refiner prompt (self-evolution). |
 | [`ReflectChild`](ReflectChild.md) | interface | One child's outcome, as the reflector reads it. |
-| [`ReflectDecision`](ReflectDecision.md) | interface | Outcome of {@link RecursiveLearner.reflect}. |
-| [`ReflectInput`](ReflectInput.md) | interface | Input of {@link LearningReflector.reflect}. |
+| [`ReflectDecision`](ReflectDecision.md) | interface | Outcome of RecursiveLearner.reflect. |
+| [`ReflectInput`](ReflectInput.md) | interface | Input of LearningReflector.reflect. |
 | [`ReflectionEntityOptions`](ReflectionEntityOptions.md) | interface | Entity-level options that `create` applies to the reflection entity it writes. |
 | [`ReflectionInput`](ReflectionInput.md) | interface | Input for `AgentReflectionManager.create`. The manager validates the evidence, summary and confidence before it writes the reflection. |
 | [`ReflectionMemoryManager`](ReflectionMemoryManager.md) | class | Writes, reads, lists and archives reflection entities. |
 | [`ReflectionMemoryManagerConfig`](ReflectionMemoryManagerConfig.md) | interface | Configuration for `AgentReflectionManager`. |
 | [`ReflectionStage`](ReflectionStage.md) | class | Pipeline stage that produces `ReflectionEntity` records from candidate episodic memories. Mirrors `ProspectivePromotionStage`'s self-suffici |
 | [`ReflectionStageConfig`](ReflectionStageConfig.md) | interface | Configuration for `ReflectionStage`. |
-| [`ReflectResult`](ReflectResult.md) | interface | Result of {@link LearningReflector.reflect}. |
+| [`ReflectResult`](ReflectResult.md) | interface | Result of LearningReflector.reflect. |
 | [`ReinforcementOptions`](ReinforcementOptions.md) | interface | Options for reinforcing a memory. |
 | [`RejectDecisionResult`](RejectDecisionResult.md) | type | Discriminated return from `reject()`. |
 | [`RelationAnalyzeOptions`](RelationAnalyzeOptions.md) | interface | Options for `analyze()`. |
@@ -481,19 +481,19 @@
 | [`RetrievalRound`](RetrievalRound.md) | interface | Per-round trace for debugging / introspection. |
 | [`RetrieveContextOptions`](RetrieveContextOptions.md) | interface | Options for `retrieveForContext`. The fields select the memory tiers to read, filter by session, task or keywords, and limit the token budge |
 | [`RevisionMerger`](RevisionMerger.md) | class | Merges child knowledge revisions (spec RS-20). |
-| [`RevisionMergerDeps`](RevisionMergerDeps.md) | interface | Dependencies of {@link RevisionMerger }. |
-| [`RevisionMergeResult`](RevisionMergeResult.md) | interface | Result of {@link RevisionMerger.merge }. |
+| [`RevisionMergerDeps`](RevisionMergerDeps.md) | interface | Dependencies of RevisionMerger. |
+| [`RevisionMergeResult`](RevisionMergeResult.md) | interface | Result of RevisionMerger.merge. |
 | [`RevisionValidator`](RevisionValidator.md) | class | Validates revisions against a scratch copy of `K` (spec RS-17). |
 | [`RewriteResult`](RewriteResult.md) | interface | Result of a query rewrite. |
 | [`Role`](Role.md) | type | Built-in roles. Free-form strings are also accepted by `RoleAssignmentStore` so callers can define domain-specific roles. |
 | [`RoleAssignment`](RoleAssignment.md) | interface | Single role grant for one agent. Optional `resourceType` narrows the grant to only that type (omit to apply to all resource types). Optional |
 | [`RoleAssignmentStore`](RoleAssignmentStore.md) | class | Registry of agent role assignments. |
-| [`RoleAssignmentStoreOptions`](RoleAssignmentStoreOptions.md) | interface | Options for {@link RoleAssignmentStore}. |
-| [`RollbackResult`](RollbackResult.md) | type | Result of {@link KnowledgeRepository.rollbackTo}. |
-| [`RubricAudit`](RubricAudit.md) | class | Class wrapper over {@link auditRubrics} with default options, for symmetry with the other manager classes. |
-| [`RubricAuditOptions`](RubricAuditOptions.md) | interface | Options for {@link auditRubrics}. |
+| [`RoleAssignmentStoreOptions`](RoleAssignmentStoreOptions.md) | interface | Options for RoleAssignmentStore. |
+| [`RollbackResult`](RollbackResult.md) | type | Result of KnowledgeRepository.rollbackTo. |
+| [`RubricAudit`](RubricAudit.md) | class | Class wrapper over auditRubrics with default options, for symmetry with the other manager classes. |
+| [`RubricAuditOptions`](RubricAuditOptions.md) | interface | Options for auditRubrics. |
 | [`RubricIssue`](RubricIssue.md) | interface | One rubric defect for human review. |
-| [`RubricIssueKind`](RubricIssueKind.md) | type | Kind of rubric defect reported by {@link auditRubrics}. |
+| [`RubricIssueKind`](RubricIssueKind.md) | type | Kind of rubric defect reported by auditRubrics. |
 | [`RubricJudge`](RubricJudge.md) | interface | Judge of one answer against a task's rubric. |
 | [`Rule`](Rule.md) | interface | Condition-action rule that `extractFromContrastivePairs` derives from successful and failed trajectories. |
 | [`RuleEvaluator`](RuleEvaluator.md) | class | Evaluates rule conditions against entities. |
@@ -501,15 +501,15 @@
 | [`RunAllOptions`](RunAllOptions.md) | interface | Options for `runAll` and `runAllWithStats`. |
 | [`runAllWithStats`](runAllWithStats.md) | function | Same as `runAll`, also returning the run's counters. |
 | [`RunResult`](RunResult.md) | type | Per-item outcome of `runAll`. |
-| [`safeApplyOp`](safeApplyOp.md) | function | {@link applyOp} that never throws: an exception from a malformed op becomes its rejection reason, so `applyRevision` keeps its never-throws  |
+| [`safeApplyOp`](safeApplyOp.md) | function | applyOp that never throws: an exception from a malformed op becomes its rejection reason, so `applyRevision` keeps its never-throws contract |
 | [`SalienceEngine`](SalienceEngine.md) | class | Calculates multi-factor salience scores for memories. |
 | [`ScheduleOptions`](ScheduleOptions.md) | interface | Options shared across all `schedule*` methods. |
 | [`ScoreOptions`](ScoreOptions.md) | interface | Optional text that `score` compares with the new content to measure token overlap. |
 | [`SearchFunction`](SearchFunction.md) | type | Search function type for flexibility in search implementation. |
 | [`SearchHit`](SearchHit.md) | interface | One ranked search result. |
-| [`SearchOptions`](SearchOptions.md) | interface | Options for {@link InteractionLog.search }. |
-| [`SelectOptions`](SelectOptions.md) | interface | Options for {@link InteractionLog.select }. |
-| [`SelectResult`](SelectResult.md) | interface | Excerpt returned by {@link InteractionLog.select }. |
+| [`SearchOptions`](SearchOptions.md) | interface | Options for InteractionLog.search. |
+| [`SelectOptions`](SelectOptions.md) | interface | Options for InteractionLog.select. |
+| [`SelectResult`](SelectResult.md) | interface | Excerpt returned by InteractionLog.select. |
 | [`SemanticDuplicateGroup`](SemanticDuplicateGroup.md) | interface | A same-pair cluster of semantically equivalent relations (tier 2). |
 | [`SemanticSimilarityProvider`](SemanticSimilarityProvider.md) | interface | Structural view of `SemanticSearch` used for the optional blended search. Only `calculateSimilarity` is needed. |
 | [`serializeFullGraph`](serializeFullGraph.md) | function | Writes all nodes and edges of a graph as prompt text, in a stable sorted order. |
@@ -531,26 +531,26 @@
 | [`SKILL_KIND_VALUES`](SKILL_KIND_VALUES.md) | const | Accepted `SkillRecord.kind` values. |
 | [`SKILL_MARKER_FILE`](SKILL_MARKER_FILE.md) | const | Name of the change marker written at the root of a published tree. |
 | [`skillContentHash`](skillContentHash.md) | function | Stable SHA-256 of a skill's serialized file text. Used as the publish and import baseline. |
-| [`SkillContextOptions`](SkillContextOptions.md) | interface | Options for {@link SkillManager.loadForContext}. |
+| [`SkillContextOptions`](SkillContextOptions.md) | interface | Options for SkillManager.loadForContext. |
 | [`skillDedupHash`](skillDedupHash.md) | function | Dedup hash of a skill: SHA-256 of `name + '\0' + body`. The separator keeps `('ab', 'c')` and `('a', 'bc')` apart. |
-| [`SkillListOptions`](SkillListOptions.md) | interface | Filters for {@link SkillManager.list}. |
+| [`SkillListOptions`](SkillListOptions.md) | interface | Filters for SkillManager.list. |
 | [`SkillManager`](SkillManager.md) | class | Skill registry facade over graph storage. |
 | [`SkillManagerLike`](SkillManagerLike.md) | interface | Structural view of the RS-2 `SkillManager` API (only `match` is called; the rest is declared for an explicit contract). |
-| [`SkillMatch`](SkillMatch.md) | interface | Result of {@link SkillManager.match}. |
+| [`SkillMatch`](SkillMatch.md) | interface | Result of SkillManager.match. |
 | [`SkillMatchLike`](SkillMatchLike.md) | interface | A skill retrieved for a task, as returned by `SkillManager.match`. |
-| [`SkillMatchOptions`](SkillMatchOptions.md) | interface | Options for {@link SkillManager.match}. |
+| [`SkillMatchOptions`](SkillMatchOptions.md) | interface | Options for SkillManager.match. |
 | [`skillNameFor`](skillNameFor.md) | function | Skill name for a corpus label (at most 80 characters). |
 | [`skillObservations`](skillObservations.md) | function | Searchable observations for a skill entity (name, kind, scope, description). |
-| [`SkillOutcome`](SkillOutcome.md) | type | Outcome kinds recorded by {@link SkillManager.recordOutcome}. |
-| [`SkillOutcomeResult`](SkillOutcomeResult.md) | type | Result of {@link SkillManager.recordOutcome}. |
+| [`SkillOutcome`](SkillOutcome.md) | type | Outcome kinds recorded by SkillManager.recordOutcome. |
+| [`SkillOutcomeResult`](SkillOutcomeResult.md) | type | Result of SkillManager.recordOutcome. |
 | [`SkillParseFailure`](SkillParseFailure.md) | interface | Failed parse: the first construct the parser cannot accept. |
-| [`SkillParseResult`](SkillParseResult.md) | type | Result of {@link parseSkillMarkdown}. |
-| [`SkillPatch`](SkillPatch.md) | type | Mutable fields accepted by {@link SkillManager.update}. |
+| [`SkillParseResult`](SkillParseResult.md) | type | Result of parseSkillMarkdown. |
+| [`SkillPatch`](SkillPatch.md) | type | Mutable fields accepted by SkillManager.update. |
 | [`SkillPublisher`](SkillPublisher.md) | class | Publishes and imports the SKILL.md tree for a storage. Directories are confined to the publisher's root: `..`, absolute paths outside the ro |
-| [`SkillPublishMarker`](SkillPublishMarker.md) | interface | Contents of {@link SKILL_MARKER_FILE}. |
-| [`SkillRetireResult`](SkillRetireResult.md) | type | Result of {@link SkillManager.retire}. |
+| [`SkillPublishMarker`](SkillPublishMarker.md) | interface | Contents of SKILL_MARKER_FILE. |
+| [`SkillRetireResult`](SkillRetireResult.md) | type | Result of SkillManager.retire. |
 | [`SkillSimilarityProvider`](SkillSimilarityProvider.md) | interface | Minimal similarity surface used for the semantic half of `match`. `SemanticSearch.calculateSimilarity` satisfies it. |
-| [`SkillUpdateResult`](SkillUpdateResult.md) | type | Result of {@link SkillManager.update}. |
+| [`SkillUpdateResult`](SkillUpdateResult.md) | type | Result of SkillManager.update. |
 | [`slugify`](slugify.md) | function | Lower-case ASCII slug (at most 40 characters, never empty). |
 | [`SNAPSHOTS_RELATION`](SNAPSHOTS_RELATION.md) | const | Relation type: checkpoint —snapshots→ working-memory entity. |
 | [`Solver`](Solver.md) | type | Solver: produces an answer for one task. |
@@ -567,8 +567,8 @@
 | [`StepRequest`](StepRequest.md) | type | One unit of external work requested from a harness by a resumable learner (spec RS-18). `done` carries the final result; `solve` and `judge` |
 | [`StepSequencer`](StepSequencer.md) | class | Tracks the position in the steps of one procedure. |
 | [`stratifiedSplit`](stratifiedSplit.md) | function | Split tasks into train and test sets, stratified and reproducible for a seed. |
-| [`StratifiedSplitOptions`](StratifiedSplitOptions.md) | interface | Options for {@link stratifiedSplit}. |
-| [`StratifiedSplitResult`](StratifiedSplitResult.md) | interface | Result of {@link stratifiedSplit}. |
+| [`StratifiedSplitOptions`](StratifiedSplitOptions.md) | interface | Options for stratifiedSplit. |
+| [`StratifiedSplitResult`](StratifiedSplitResult.md) | interface | Result of stratifiedSplit. |
 | [`SubagentHandler`](SubagentHandler.md) | type | Handler for one subagent kind, used by `InProcessSubagentRunner`. |
 | [`SubagentRunner`](SubagentRunner.md) | interface | Runs subagent tasks, possibly in another process. |
 | [`SubagentTask`](SubagentTask.md) | interface | Work unit handed to a subagent runner. |
@@ -578,7 +578,7 @@
 | [`SummarizationService`](SummarizationService.md) | class | Service for summarizing text using LLM or fallback algorithms. |
 | [`SummarizationServiceOptions`](SummarizationServiceOptions.md) | interface | Options for SummarizationService (kept apart from SummarizationConfig). |
 | [`summarizeCoverage`](summarizeCoverage.md) | function | One line per region, absent regions first, then partial, then present (alphabetical within a status). Lines beyond the token budget are drop |
-| [`SupersedeDecisionResult`](SupersedeDecisionResult.md) | type | Discriminated return from `supersede()`. - `'illegal-transition'`: target is not in `accepted` state. - `'not-found'`: either target or repl |
+| [`SupersedeDecisionResult`](SupersedeDecisionResult.md) | type | Discriminated return from `supersede()`. |
 | [`SynthesisResult`](SynthesisResult.md) | interface | Result of a collaborative synthesis operation. |
 | [`TARGETED_RELATION`](TARGETED_RELATION.md) | const | `<event> —targeted→ <target>`. |
 | [`TaskSourceLike`](TaskSourceLike.md) | interface | Source shape the generator reads (metadata drives enumerate tasks). |
@@ -593,24 +593,24 @@
 | [`toolCatalogHash`](toolCatalogHash.md) | function | SHA-256 of the canonical JSON of the sorted unique tool names. |
 | [`ToolSuggestion`](ToolSuggestion.md) | interface | A single ranked suggestion from `suggestTool`. |
 | [`TOPIC_SUMMARIZES`](TOPIC_SUMMARIZES.md) | const | Relation type connecting a topic entity to one of its episodes. |
-| [`TraceTree`](TraceTree.md) | interface | A trace with its child traces, as rebuilt by {@link LearningTrace.load}. |
+| [`TraceTree`](TraceTree.md) | interface | A trace with its child traces, as rebuilt by LearningTrace.load. |
 | [`Trajectory`](Trajectory.md) | interface | One recorded attempt at a task: its observations, actions, outcome and context. |
 | [`TrajectoryCluster`](TrajectoryCluster.md) | interface | Group of similar trajectories that `clusterTrajectories` returns. |
 | [`TrajectoryCompressor`](TrajectoryCompressor.md) | class | Compresses observation histories and merges redundant entities. |
 | [`TrajectoryCompressorConfig`](TrajectoryCompressorConfig.md) | interface | Configuration for `TrajectoryCompressor`. |
 | [`TrajectoryMergeStrategy`](TrajectoryMergeStrategy.md) | type | Named `TrajectoryMergeStrategy` to avoid collision with the existing `MergeStrategy` re-exported under `src/features/`. |
 | [`validateConfig`](validateConfig.md) | function | Validate configuration values. Throws on invalid ranges. |
-| [`ValidateOptions`](ValidateOptions.md) | interface | Options for {@link RevisionValidator.validate}. |
-| [`validateSnapshot`](validateSnapshot.md) | function | Validate a snapshot. Accepts an already-built {@link ProceduralGraph} so callers that hold one (candidate preparation, the manager) do not p |
+| [`ValidateOptions`](ValidateOptions.md) | interface | Options for RevisionValidator.validate. |
+| [`validateSnapshot`](validateSnapshot.md) | function | Validate a snapshot. Accepts an already-built ProceduralGraph so callers that hold one (candidate preparation, the manager) do not pay for a |
 | [`ValidationPlan`](ValidationPlan.md) | interface | What to solve and judge for one validation, with the scratch knowledge for each task. |
 | [`ValidationPlanOptions`](ValidationPlanOptions.md) | interface | Inputs shared by planning and validation. |
-| [`ValidationPlanResult`](ValidationPlanResult.md) | type | Result of {@link planValidation}. A rejected plan means the revision does not apply. |
+| [`ValidationPlanResult`](ValidationPlanResult.md) | type | Result of planValidation. A rejected plan means the revision does not apply. |
 | [`ValidationVerdictResult`](ValidationVerdictResult.md) | interface | Outcome of validating one revision. |
 | [`VisibilityResolver`](VisibilityResolver.md) | class | Determines whether a requesting agent may access a given memory. |
 | [`WakeUpOptions`](WakeUpOptions.md) | interface | Options for the wakeUp method. |
 | [`WakeUpResult`](WakeUpResult.md) | interface | Result from the wakeUp method. |
 | [`WeightedTurn`](WeightedTurn.md) | interface | Result row returned by `get_weighted`: a turn plus its decay-weighted score. |
-| [`withDataHandlingNote`](withDataHandlingNote.md) | function | Append {@link DATA_HANDLING_NOTE} unless paper-compatible mode is on. |
+| [`withDataHandlingNote`](withDataHandlingNote.md) | function | Append DATA_HANDLING_NOTE unless paper-compatible mode is on. |
 | [`WORK_THREAD_ENTITY_TYPE`](WORK_THREAD_ENTITY_TYPE.md) | const | Entity type for work thread entities |
 | [`workFrom`](workFrom.md) | function | Working copy of the live payload. |
 | [`WorkingMemoryConfig`](WorkingMemoryConfig.md) | interface | Configuration for WorkingMemoryManager. |
@@ -619,13 +619,13 @@
 | [`WorkThread`](WorkThread.md) | interface | Represents a unit of work that can be assigned, tracked, and coordinated. |
 | [`WorkThreadFilter`](WorkThreadFilter.md) | interface | Filter criteria for listing work threads. |
 | [`WorkThreadManager`](WorkThreadManager.md) | class | Manages work thread lifecycle and coordination. |
-| [`WorkThreadStatus`](WorkThreadStatus.md) | type | Valid statuses for a work thread. - open: Available for claiming - active: Currently being worked on - blocked: Waiting on other threads - d |
+| [`WorkThreadStatus`](WorkThreadStatus.md) | type | Valid statuses for a work thread. |
 | [`WorldModelManager`](WorldModelManager.md) | class | Gives a world-state view over existing services. |
-| [`WorldModelManagerOptions`](WorldModelManagerOptions.md) | interface | Options for {@link WorldModelManager}. |
+| [`WorldModelManagerOptions`](WorldModelManagerOptions.md) | interface | Options for WorldModelManager. |
 | [`WorldStateChange`](WorldStateChange.md) | interface | Diff between two snapshots. |
 | [`WorldStateEntity`](WorldStateEntity.md) | interface | Snapshot of one entity's state — only the fields that drive change detection. |
 | [`WorldStateSnapshot`](WorldStateSnapshot.md) | class | Immutable set of entity states at one time, indexed by entity name. |
-| [`WriteNotesInput`](WriteNotesInput.md) | interface | Input of {@link ExplorationNotes.write}. |
+| [`WriteNotesInput`](WriteNotesInput.md) | interface | Input of ExplorationNotes.write. |
 | [`YamlModuleLike`](YamlModuleLike.md) | interface | Minimal surface of the optional `yaml` package this module uses. |
 
 <!-- END GENERATED -->

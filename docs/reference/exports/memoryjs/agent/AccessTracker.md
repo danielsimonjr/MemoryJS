@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/AccessTracker.ts:86`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/AccessTracker.ts#L86)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/AccessTracker.ts:86`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/AccessTracker.ts#L86)
 
 **Usage**
 
 ```ts
-new AccessTracker(storage, config)
+new AccessTracker(storage, config?)
 ```
 
 Tracks memory access patterns for decay and retrieval ranking.
@@ -24,9 +24,12 @@ import { AccessTracker } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- The AccessTracker records every memory access and provides: - Access statistics (frequency, recency, patterns) - Recency scoring using exponential decay - Retrieval of frequently/recently accessed entities
+- The AccessTracker records every memory access and provides:
+- Access statistics (frequency, recency, patterns)
+- Recency scoring using exponential decay
+- Retrieval of frequently/recently accessed entities
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class AccessTracker
@@ -38,13 +41,13 @@ new AccessTracker(storage: IGraphStorage, config?: AccessTrackerConfig): AccessT
 <a id="member-static-calculaterecencyscorefromtimestamp"></a>
 - `static calculateRecencyScoreFromTimestamp(lastAccessedAt: string, halfLifeHours?: number): number` — Calculate recency score for a given timestamp. Static utility for use without AccessTracker instance.
 <a id="member-recordaccess"></a>
-- `recordAccess(entityName: string, context?: AccessContext): Promise<void>` — Record an access to an entity.  Updates access counts, timestamps, and maintains the history buffer. Optionally updates the entity's access fields in storage.
+- `recordAccess(entityName: string, context?: AccessContext): Promise<void>` — Record an access to an entity. Updates access counts, timestamps, and maintains the history buffer. Optionally updates the entity's access fields in storage.
 <a id="member-recordaccessbatch"></a>
-- `recordAccessBatch(names: readonly string[], context: AccessContext): Promise<void>` — Records the same access context for many entity names.  With delta-capable storage the access fields of every existing entity are written in one `updateEntities` call. If that write fails, each entity is retried on the per-entity path. Without delta primitives the names are recorded in parallel with `recordAccess`.
+- `recordAccessBatch(names: readonly string[], context: AccessContext): Promise<void>` — Records the same access context for many entity names. With delta-capable storage the access fields of every existing entity are written in one `updateEntities` call. If that write fails, each entity is retried on the per-entity path. Without delta primitives the names are recorded in parallel with `recordAccess`.
 <a id="member-getaccessstats"></a>
 - `getAccessStats(entityName: string): AccessStats` — Get access statistics for an entity.
 <a id="member-calculaterecencyscore"></a>
-- `calculateRecencyScore(entityName: string, halfLifeHours?: number): number` — Calculate recency score based on time since last access.  Uses exponential decay: e^(-ln(2) * hours_since_access / half_life) - Score of 1.0 for just-accessed memories - Score of 0.5 after one half-life - Score approaches 0 for very old accesses
+- `calculateRecencyScore(entityName: string, halfLifeHours?: number): number` — Calculate recency score based on time since last access. Uses exponential decay: e^(-ln(2) * hours_since_access / half_life) - Score of 1.0 for just-accessed memories - Score of 0.5 after one half-life - Score approaches 0 for very old accesses
 <a id="member-getfrequentlyaccessed"></a>
 - `getFrequentlyAccessed(limit: number, timeWindowHours?: number): Promise<AgentEntity[]>` — Get most frequently accessed entities.
 <a id="member-getrecentlyaccessed"></a>
@@ -80,6 +83,6 @@ console.log(stats.accessPattern); // 'frequent', 'occasional', or 'rare'
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/AccessTracker.ts#L86`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/AccessTracker.ts#L86)
+- Source [`src/agent/AccessTracker.ts#L86`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/AccessTracker.ts#L86)
 
 <!-- END GENERATED -->

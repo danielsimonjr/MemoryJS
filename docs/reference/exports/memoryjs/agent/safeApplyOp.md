@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/knowledge/knowledgeRevision.ts:95`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/knowledgeRevision.ts#L95)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/knowledge/knowledgeRevision.ts:95`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/knowledgeRevision.ts#L95)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 safeApplyOp(op, work, now, index)
 ```
 
-{@link applyOp} that never throws: an exception from a malformed op becomes its rejection reason, so `applyRevision` keeps its never-throws contract.
+applyOp that never throws: an exception from a malformed op becomes its rejection reason, so `applyRevision` keeps its never-throws contract.
 
 ## Import
 
@@ -22,7 +22,9 @@ safeApplyOp(op, work, now, index)
 import { safeApplyOp } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function safeApplyOp(op: RevisionOp, work: WorkState, now: string, index: number): string | undefined
@@ -37,6 +39,6 @@ function safeApplyOp(op: RevisionOp, work: WorkState, now: string, index: number
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/knowledge/knowledgeRevision.ts#L95`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/knowledgeRevision.ts#L95)
+- Source [`src/agent/knowledge/knowledgeRevision.ts#L95`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/knowledgeRevision.ts#L95)
 
 <!-- END GENERATED -->

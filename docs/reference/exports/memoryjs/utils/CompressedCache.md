@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/compressedCache.ts:141`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressedCache.ts#L141)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/compressedCache.ts:141`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressedCache.ts#L141)
 
 **Usage**
 
 ```ts
-new CompressedCache(options)
+new CompressedCache(options?)
 ```
 
 LRU cache with automatic compression of old entries.
@@ -24,13 +24,10 @@ import { CompressedCache } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- **Deprecated:** Use `CompressedMap<string, Entity>` from
-`src/utils/compression/CompressedMap.ts` instead. `CompressedMap` is the
-generic replacement already wired into `ManagerContext`. No behaviour
-change in this class; it is scheduled for removal in v5.
+- **Deprecated:** Use `CompressedMap<string, Entity>` from `src/utils/compression/CompressedMap.ts` instead. `CompressedMap` is the generic replacement already wired into `ManagerContext`. No behaviour change in this class; it is scheduled for removal in v5.
 - Reduces memory footprint by compressing infrequently accessed entries using brotli compression. Hot (recently accessed) entries stay uncompressed for fast access.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class CompressedCache
@@ -40,9 +37,9 @@ new CompressedCache(options?: CompressedCacheOptions): CompressedCache
 ## Public Members
 
 <a id="member-get"></a>
-- `get(name: string): Entity | undefined` — Get an entity from the cache.  If the entity is compressed, it will be decompressed on access. The entry is marked as recently accessed to prevent re-compression.
+- `get(name: string): Entity | undefined` — Get an entity from the cache. If the entity is compressed, it will be decompressed on access. The entry is marked as recently accessed to prevent re-compression.
 <a id="member-set"></a>
-- `set(name: string, entity: Entity): void` — Store an entity in the cache.  Entries are stored uncompressed initially. Old entries may be compressed automatically based on cache settings.
+- `set(name: string, entity: Entity): void` — Store an entity in the cache. Entries are stored uncompressed initially. Old entries may be compressed automatically based on cache settings.
 <a id="member-has"></a>
 - `has(name: string): boolean` — Check if an entity exists in the cache.
 <a id="member-delete"></a>
@@ -56,13 +53,13 @@ new CompressedCache(options?: CompressedCacheOptions): CompressedCache
 <a id="member-getstats"></a>
 - `getStats(): CompressedCacheStats` — Get comprehensive cache statistics.
 <a id="member-compressoldentries"></a>
-- `compressOldEntries(): number` — Force compression of entries older than the threshold.  Called automatically after set() when autoCompress is enabled. Can be called manually to trigger compression on demand.
+- `compressOldEntries(): number` — Force compression of entries older than the threshold. Called automatically after set() when autoCompress is enabled. Can be called manually to trigger compression on demand.
 <a id="member-decompressall"></a>
-- `decompressAll(): number` — Decompress all entries in the cache.  Useful when preparing for bulk operations or export.
+- `decompressAll(): number` — Decompress all entries in the cache. Useful when preparing for bulk operations or export.
 <a id="member-getallentities"></a>
 - `getAllEntities(): Entity[]` — Get all entities from the cache (decompressing as needed).
 <a id="member-entries"></a>
-- `entries(): IterableIterator<{ name: string; compressed: boolean; originalSize: number; lastAccessed: number; }>` — Iterate over all entries with their compression status.  Does not decompress entries - useful for inspection.
+- `entries(): IterableIterator<{ name: string; compressed: boolean; originalSize: number; lastAccessed: number; }>` — Iterate over all entries with their compression status. Does not decompress entries - useful for inspection.
 
 ## Examples
 
@@ -94,6 +91,6 @@ console.log(`Memory saved: ${stats.memorySaved} bytes`);
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/compressedCache.ts#L141`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressedCache.ts#L141)
+- Source [`src/utils/compressedCache.ts#L141`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressedCache.ts#L141)
 
 <!-- END GENERATED -->

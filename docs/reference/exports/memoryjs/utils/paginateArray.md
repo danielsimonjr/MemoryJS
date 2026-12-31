@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:157`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L157)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:157`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L157)
 
 **Usage**
 
 ```ts
-paginateArray(items, offset, limit)
+paginateArray(items, offset?, limit?)
 ```
 
 Applies pagination using raw offset and limit values. Combines validation and application in one call.
@@ -29,7 +29,7 @@ import { paginateArray } from '@danielsimonjr/memoryjs';
 - **Param:** limit - Maximum results
 - **Returns:** Paginated slice of the array
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function paginateArray<T>(items: T[], offset?: number, limit?: number): T[]
@@ -44,6 +44,6 @@ function paginateArray<T>(items: T[], offset?: number, limit?: number): T[]
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/formatters.ts#L157`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L157)
+- Source [`src/utils/formatters.ts#L157`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L157)
 
 <!-- END GENERATED -->

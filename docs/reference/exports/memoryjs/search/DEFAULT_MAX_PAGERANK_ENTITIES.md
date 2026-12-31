@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/search/GraphRankPrior.ts:64`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/GraphRankPrior.ts#L64)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/search/GraphRankPrior.ts:64`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/GraphRankPrior.ts#L64)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Default entity-count threshold for skipping PageRank.
 import { DEFAULT_MAX_PAGERANK_ENTITIES } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const DEFAULT_MAX_PAGERANK_ENTITIES: 50000
@@ -37,6 +39,6 @@ const DEFAULT_MAX_PAGERANK_ENTITIES: 50000
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/GraphRankPrior.ts#L64`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/GraphRankPrior.ts#L64)
+- Source [`src/search/GraphRankPrior.ts#L64`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/GraphRankPrior.ts#L64)
 
 <!-- END GENERATED -->

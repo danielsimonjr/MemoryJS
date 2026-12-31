@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrWriter.ts:373`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrWriter.ts#L373)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrWriter.ts:373`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrWriter.ts#L373)
 
 **Usage**
 
@@ -30,7 +30,7 @@ import { checkFileText } from '@danielsimonjr/memoryjs';
 - **Param:** patternsOpt - Secret patterns, or undefined to load the configured ones.
 - **Returns:** The refusal, or null when the file may be written.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function checkFileText(relPath: string, text: string, message: string, patternsOpt: readonly SecretPattern[] | undefined): AmrFileRefusal | null
@@ -45,6 +45,6 @@ function checkFileText(relPath: string, text: string, message: string, patternsO
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrWriter.ts#L373`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrWriter.ts#L373)
+- Source [`src/features/amr/AmrWriter.ts#L373`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrWriter.ts#L373)
 
 <!-- END GENERATED -->

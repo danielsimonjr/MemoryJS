@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/tiered/LRUHotTier.ts:62`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/LRUHotTier.ts#L62)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/tiered/LRUHotTier.ts:62`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/LRUHotTier.ts#L62)
 
 **Usage**
 
 ```ts
-new LRUHotTier(options)
+new LRUHotTier(options?)
 ```
 
 In-memory index tier with least-recently-used eviction.
@@ -26,29 +26,29 @@ import { LRUHotTier } from '@danielsimonjr/memoryjs';
 
 - A get hit moves the entry to the most-recent end. When the entry count or the approximate byte size passes its bound, the oldest entries are evicted and passed to `onEvict`.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
-class LRUHotTier
+class LRUHotTier<K, V>
 new LRUHotTier<K, V>(options?: LRUHotTierOptions<K, V>): LRUHotTier<K, V>
 ```
 
 ## Public Members
 
 <a id="member-name"></a>
-- `readonly name: string` — Stable name for diagnostics (e.g. `'hot'`, `'warm'`, `'cold'`).
+- `readonly name: string` — *Unverified: no doc comment*
 <a id="member-get"></a>
-- `get(key: K): Promise<V | undefined>` — Look up a value. Returns `undefined` when absent.
+- `get(key: K): Promise<V | undefined>` — *Unverified: no doc comment*
 <a id="member-put"></a>
-- `put(key: K, value: V): Promise<void>` — Store a value. Replaces any prior value for the same key.
+- `put(key: K, value: V): Promise<void>` — *Unverified: no doc comment*
 <a id="member-delete"></a>
-- `delete(key: K): Promise<boolean>` — Remove a value. Returns `true` when something was removed.
+- `delete(key: K): Promise<boolean>` — *Unverified: no doc comment*
 <a id="member-has"></a>
-- `has(key: K): Promise<boolean>` — Whether the tier has any value for `key` (without producing it).
+- `has(key: K): Promise<boolean>` — *Unverified: no doc comment*
 <a id="member-size"></a>
-- `size(): Promise<number>` — Total entry count in this tier.
+- `size(): Promise<number>` — *Unverified: no doc comment*
 <a id="member-clear"></a>
-- `clear(): Promise<void>` — Drop every entry.
+- `clear(): Promise<void>` — *Unverified: no doc comment*
 <a id="member-approximatebytes"></a>
 - `approximateBytes(): number` — Current approximate-bytes accounting. Useful for tests + diagnostics.
 <a id="member-getevictioncount"></a>
@@ -63,6 +63,6 @@ new LRUHotTier<K, V>(options?: LRUHotTierOptions<K, V>): LRUHotTier<K, V>
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/tiered/LRUHotTier.ts#L62`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/LRUHotTier.ts#L62)
+- Source [`src/search/tiered/LRUHotTier.ts#L62`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/LRUHotTier.ts#L62)
 
 <!-- END GENERATED -->

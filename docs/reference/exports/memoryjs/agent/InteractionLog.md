@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/harness/InteractionLog.ts:115`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLog.ts#L115)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/harness/InteractionLog.ts:115`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/InteractionLog.ts#L115)
 
 **Usage**
 
 ```ts
-new InteractionLog(storageFilePath, options)
+new InteractionLog(storageFilePath, options?)
 ```
 
 Append-only interaction log with addressed records, spill to blobs, and excerpt-only selection.
@@ -22,7 +22,9 @@ Append-only interaction log with addressed records, spill to blobs, and excerpt-
 import { InteractionLog } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class InteractionLog
@@ -40,15 +42,15 @@ new InteractionLog(storageFilePath: string, options?: InteractionLogOptions): In
 <a id="member-setsemanticsearch"></a>
 - `setSemanticSearch(provider?: SemanticSimilarityProvider): void` — Set or clear the semantic provider used by `search`. With a provider, each hit is scored as the mean of its Jaccard and similarity scores. If the provider throws or rejects, that call falls back to Jaccard alone.
 <a id="member-append"></a>
-- `append(input: InteractionAppendInput): Promise<string>` — Append one record.  Content over `maxInlineBytes` is first written to a blob at `<blobDir>/e<n>`. The record line then keeps only the inline prefix and a `spill` pointer, so a line never refers to a missing blob.
+- `append(input: InteractionAppendInput): Promise<string>` — Append one record. Content over `maxInlineBytes` is first written to a blob at `<blobDir>/e<n>`. The record line then keeps only the inline prefix and a `spill` pointer, so a line never refers to a missing blob.
 <a id="member-read"></a>
-- `read(addr: string): Promise<InteractionRecord>` — Read one record as stored. For a spilled record this is the inline prefix plus `spill`; use {@link select} to read the blob.
+- `read(addr: string): Promise<InteractionRecord>` — Read one record as stored. For a spilled record this is the inline prefix plus `spill`; use select to read the blob.
 <a id="member-range"></a>
 - `range(from: string, to: string, options?: RangeOptions): Promise<InteractionRecord[]>` — Records with addresses from `from` to `to` inclusive, in address order.
 <a id="member-search"></a>
-- `search(query: string, options?: SearchOptions): Promise<SearchHit[]>` — Lexical search over inline content: Jaccard similarity of token sets. With a semantic provider (see {@link setSemanticSearch}) each score is the mean `(jaccard + similarity) / 2`. Only records with a positive score are returned, ordered by score, then by newer address first.  Spilled records are matched on their inline prefix only. An empty query returns no hits.
+- `search(query: string, options?: SearchOptions): Promise<SearchHit[]>` — Lexical search over inline content: Jaccard similarity of token sets. With a semantic provider (see setSemanticSearch) each score is the mean `(jaccard + similarity) / 2`. Only records with a positive score are returned, ordered by score, then by newer address first. Spilled records are matched on their inline prefix only. An empty query returns no hits.
 <a id="member-select"></a>
-- `select(addr: string, options?: SelectOptions): Promise<SelectResult>` — Return only the excerpt of one record that the options select.  Line numbers are 1-based and count lines of the bounded text. Lines split on `\n` (a trailing `\r` is kept in the text). For a spilled record the bounded text is the first `maxInlineBytes` of its blob, so a regex never scans the whole blob.
+- `select(addr: string, options?: SelectOptions): Promise<SelectResult>` — Return only the excerpt of one record that the options select. Line numbers are 1-based and count lines of the bounded text. Lines split on `\n` (a trailing `\r` is kept in the text). For a spilled record the bounded text is the first `maxInlineBytes` of its blob, so a regex never scans the whole blob.
 <a id="member-stats"></a>
 - `stats(): Promise<{ records: number; bytes: number; spilled: number; }>` — Record count, log file size in bytes, and spilled record count.
 <a id="member-close"></a>
@@ -74,6 +76,6 @@ await log.close();
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/harness/InteractionLog.ts#L115`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLog.ts#L115)
+- Source [`src/agent/harness/InteractionLog.ts#L115`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/InteractionLog.ts#L115)
 
 <!-- END GENERATED -->

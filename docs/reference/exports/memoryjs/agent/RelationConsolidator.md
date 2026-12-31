@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/RelationConsolidator.ts:419`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/RelationConsolidator.ts#L419)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/RelationConsolidator.ts:419`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/RelationConsolidator.ts#L419)
 
 **Usage**
 
 ```ts
-new RelationConsolidator(relationOps, entityOps, options)
+new RelationConsolidator(relationOps, entityOps?, options?)
 ```
 
 Three-tier relation janitor. See module doc for tier semantics.
@@ -22,7 +22,9 @@ Three-tier relation janitor. See module doc for tier semantics.
 import { RelationConsolidator } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class RelationConsolidator
@@ -62,6 +64,6 @@ const result = await janitor.consolidate({ apply: true });
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/RelationConsolidator.ts#L419`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/RelationConsolidator.ts#L419)
+- Source [`src/agent/RelationConsolidator.ts#L419`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/RelationConsolidator.ts#L419)
 
 <!-- END GENERATED -->

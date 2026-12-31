@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/HeuristicManager.ts:106`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/HeuristicManager.ts#L106)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/HeuristicManager.ts:106`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/HeuristicManager.ts#L106)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Storage-backed heuristic registry.
 import { HeuristicManager } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class HeuristicManager
@@ -34,7 +36,7 @@ new HeuristicManager(storage: IGraphStorage, entityManager: EntityManager): Heur
 <a id="member-add"></a>
 - `add(options: AddHeuristicOptions): Promise<HeuristicId>` — Register a new heuristic. Returns the generated `HeuristicId`.
 <a id="member-get"></a>
-- `get(id: HeuristicId | string): Heuristic | undefined` — Look up by id. Synchronous via the storage name-index. The storage must have loaded its file before the call: on a storage that has not, the index is empty and the lookup returns `undefined`. Every async method of this class loads first.  On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+- `get(id: HeuristicId | string): Heuristic | undefined` — Look up by id. Synchronous via the storage name-index. The storage must have loaded its file before the call: on a storage that has not, the index is empty and the lookup returns `undefined`. Every async method of this class loads first. On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
 <a id="member-size"></a>
 - `size(): Promise<number>` — Number of registered heuristics.
 <a id="member-remove"></a>
@@ -72,6 +74,6 @@ await mgr.reinforce(id);
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/HeuristicManager.ts#L106`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/HeuristicManager.ts#L106)
+- Source [`src/agent/HeuristicManager.ts#L106`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/HeuristicManager.ts#L106)
 
 <!-- END GENERATED -->

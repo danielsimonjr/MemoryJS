@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/search/HybridSearchManager.ts:76`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridSearchManager.ts#L76)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/search/HybridSearchManager.ts:76`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridSearchManager.ts#L76)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Default damping applied to a neighbor's inherited combined score.
 import { DEFAULT_NEIGHBOR_DAMPING } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const DEFAULT_NEIGHBOR_DAMPING: 0.3
@@ -37,6 +39,6 @@ const DEFAULT_NEIGHBOR_DAMPING: 0.3
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/HybridSearchManager.ts#L76`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridSearchManager.ts#L76)
+- Source [`src/search/HybridSearchManager.ts#L76`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridSearchManager.ts#L76)
 
 <!-- END GENERATED -->

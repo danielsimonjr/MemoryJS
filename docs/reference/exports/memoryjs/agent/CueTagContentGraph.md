@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/reconstruction/CueTagContentGraph.ts:37`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/reconstruction/CueTagContentGraph.ts#L37)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/reconstruction/CueTagContentGraph.ts:37`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/reconstruction/CueTagContentGraph.ts#L37)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { CueTagContentGraph } from '@danielsimonjr/memoryjs';
 
 - Indexes are maintained incrementally on `addTriple`, so traversal operators never scan the full relation set.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class CueTagContentGraph
@@ -36,7 +36,7 @@ new CueTagContentGraph(): CueTagContentGraph
 ## Public Members
 
 <a id="member-static-fromsnapshot"></a>
-- `static fromSnapshot(snap: CTCGraphSnapshot): CueTagContentGraph` — Rebuild a graph from a snapshot produced by {@link toSnapshot}.
+- `static fromSnapshot(snap: CTCGraphSnapshot): CueTagContentGraph` — Rebuild a graph from a snapshot produced by toSnapshot.
 <a id="member-addcue"></a>
 - `addCue(text: string): string` — Insert (or fetch) a cue node, returning its id.
 <a id="member-addtag"></a>
@@ -46,7 +46,7 @@ new CueTagContentGraph(): CueTagContentGraph
 <a id="member-linktopicepisode"></a>
 - `linkTopicEpisode(topicId: string, episodeId: string): void` — Connect a topic node to one of its constituent episodes (topic → episode).
 <a id="member-addtriple"></a>
-- `addTriple(cueText: string, tagText: string, contentId: string): void` — Add a `(cue, tag, content)` association. Cue and tag are created on demand; the content node must already exist (added via {@link addContent}).
+- `addTriple(cueText: string, tagText: string, contentId: string): void` — Add a `(cue, tag, content)` association. Cue and tag are created on demand; the content node must already exist (added via addContent).
 <a id="member-tagsforcue"></a>
 - `tagsForCue(cue: string): TagNode[]` — φ_{c→g}(c) — activate candidate associative tags from a cue. Accepts a cue surface form or id.
 <a id="member-contentsforcuetag"></a>
@@ -77,6 +77,6 @@ new CueTagContentGraph(): CueTagContentGraph
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/reconstruction/CueTagContentGraph.ts#L37`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/reconstruction/CueTagContentGraph.ts#L37)
+- Source [`src/agent/reconstruction/CueTagContentGraph.ts#L37`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/reconstruction/CueTagContentGraph.ts#L37)
 
 <!-- END GENERATED -->

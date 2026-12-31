@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ContextProfileManager.ts:196`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ContextProfileManager.ts#L196)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ContextProfileManager.ts:196`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ContextProfileManager.ts#L196)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { ContextProfileManager } from '@danielsimonjr/memoryjs';
 
 - Provides preset profiles for common scenarios and supports custom profile registration. Can auto-detect appropriate profiles from query text using regex pattern matching.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ContextProfileManager
@@ -36,13 +36,13 @@ new ContextProfileManager(): ContextProfileManager
 ## Public Members
 
 <a id="member-getprofile"></a>
-- `getProfile(name: string): ProfileConfig` — Get profile configuration by name.  For 'auto' profile, returns the default profile config. Use `inferProfile()` to determine the appropriate profile from query text, then call `getProfile()` with the inferred name.
+- `getProfile(name: string): ProfileConfig` — Get profile configuration by name. For 'auto' profile, returns the default profile config. Use `inferProfile()` to determine the appropriate profile from query text, then call `getProfile()` with the inferred name.
 <a id="member-registerprofile"></a>
 - `registerProfile(name: string, config: ProfileConfig): void` — Register a custom profile.
 <a id="member-inferprofile"></a>
-- `inferProfile(query: string): ContextProfile` — Infer appropriate profile from query text using regex pattern matching.  Tests query against known patterns in priority order: 1. incident (outage, sev0-4, broken, emergency, etc.) 2. planning (plan, architect, design, roadmap, etc.) 3. handoff (resume, continue, where left off, etc.) 4. review (review, retrospect, recap, summary, etc.) 5. lookup (who, which, when, where at the start of the query) 6. synthesis (why, how at the start of the query) 7. default (fallback)
+- `inferProfile(query: string): ContextProfile` — Infer appropriate profile from query text using regex pattern matching. Tests query against known patterns in priority order: 1. incident (outage, sev0-4, broken, emergency, etc.) 2. planning (plan, architect, design, roadmap, etc.) 3. handoff (resume, continue, where left off, etc.) 4. review (review, retrospect, recap, summary, etc.) 5. lookup (who, which, when, where at the start of the query) 6. synthesis (why, how at the start of the query) 7. default (fallback)
 <a id="member-buildsaliencecontext"></a>
-- `buildSalienceContext(profile: string, baseContext?: SalienceContext): SalienceContext` — Build a SalienceContext from a profile configuration.  Merges profile settings (temporal focus, metadata) with an optional base context. Profile settings take precedence unless explicitly overridden in the base context.
+- `buildSalienceContext(profile: string, baseContext?: SalienceContext): SalienceContext` — Build a SalienceContext from a profile configuration. Merges profile settings (temporal focus, metadata) with an optional base context. Profile settings take precedence unless explicitly overridden in the base context.
 <a id="member-getavailableprofiles"></a>
 - `getAvailableProfiles(): string[]` — Get all registered profile names.
 
@@ -77,6 +77,6 @@ manager.registerProfile('debugging', {
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ContextProfileManager.ts#L196`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ContextProfileManager.ts#L196)
+- Source [`src/agent/ContextProfileManager.ts#L196`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ContextProfileManager.ts#L196)
 
 <!-- END GENERATED -->

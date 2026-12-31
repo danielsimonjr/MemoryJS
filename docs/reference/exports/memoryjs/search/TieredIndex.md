@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/tiered/TieredIndex.ts:75`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/TieredIndex.ts#L75)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/tiered/TieredIndex.ts:75`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/TieredIndex.ts#L75)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Three-tier (hot, warm, optional cold) composer. Implementations of the tier inte
 import { TieredIndex } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-class TieredIndex
+class TieredIndex<V>
 new TieredIndex<V>(options: TieredIndexOptions<V>): TieredIndex<V>
 ```
 
@@ -42,11 +44,11 @@ new TieredIndex<V>(options: TieredIndexOptions<V>): TieredIndex<V>
 <a id="member-size"></a>
 - `size(): Promise<number>` — *Unverified: no doc comment*
 <a id="member-stats"></a>
-- `stats(): TierAccessStats` — Snapshot of access counters.
+- `stats(): TierAccessStats` — *Unverified: no doc comment*
 <a id="member-recorddemotion"></a>
 - `recordDemotion(): void` — Notify the composer that a demotion occurred. The hot and warm tiers fire this through their `onEvict` callbacks (wired by `chainEvictions` below) so the composer can count.
 <a id="member-clear"></a>
-- `clear(): Promise<void>` — Drop every entry across every tier + reset stats.
+- `clear(): Promise<void>` — *Unverified: no doc comment*
 
 ## Examples
 
@@ -71,6 +73,6 @@ const got = await tiered.get('term');  // hot hit, no disk read
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/tiered/TieredIndex.ts#L75`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/TieredIndex.ts#L75)
+- Source [`src/search/tiered/TieredIndex.ts#L75`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/TieredIndex.ts#L75)
 
 <!-- END GENERATED -->

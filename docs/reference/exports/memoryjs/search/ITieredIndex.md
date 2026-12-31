@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/tiered/ITieredIndex.ts:95`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/ITieredIndex.ts#L95)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/tiered/ITieredIndex.ts:95`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/ITieredIndex.ts#L95)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Composer interface — what callers see. Implementations decide how many tiers t
 import type { ITieredIndex } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ITieredIndex<K, V>
@@ -66,6 +68,6 @@ console.log(`Hit rate: ${stats.hits / (stats.hits + stats.misses)}`);
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/tiered/ITieredIndex.ts#L95`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/ITieredIndex.ts#L95)
+- Source [`src/search/tiered/ITieredIndex.ts#L95`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/ITieredIndex.ts#L95)
 
 <!-- END GENERATED -->

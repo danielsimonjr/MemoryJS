@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/Diagnoser.ts:62`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/Diagnoser.ts#L62)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/Diagnoser.ts:62`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/Diagnoser.ts#L62)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface DiagnoserDeps
 ```
 
-Dependencies of {@link Diagnoser}. All optional; missing ones disable that evidence source.
+Dependencies of Diagnoser. All optional; missing ones disable that evidence source.
 
 ## Import
 
@@ -22,7 +22,9 @@ Dependencies of {@link Diagnoser}. All optional; missing ones disable that evide
 import type { DiagnoserDeps } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface DiagnoserDeps
@@ -31,7 +33,7 @@ interface DiagnoserDeps
 ## Public Members
 
 <a id="member-failuremanager"></a>
-- `failureManager?: Pick<FailureManager, "record"> & Partial<Pick<FailureManager, "recordMany">>` — Receives one failure record per task per round for `missing-knowledge` / `wrong-behaviour`.
+- `failureManager?: (Pick<FailureManager, "record"> & Partial<Pick<FailureManager, "recordMany">>)` — Receives one failure record per task per round for `missing-knowledge` / `wrong-behaviour`.
 <a id="member-reflections"></a>
 - `reflections?: Pick<AgentReflectionManager, "getRelevantForSession">` — Supplies earlier reflections for the session.
 <a id="member-interactionlog"></a>
@@ -48,6 +50,6 @@ interface DiagnoserDeps
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/Diagnoser.ts#L62`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/Diagnoser.ts#L62)
+- Source [`src/agent/learning/Diagnoser.ts#L62`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/Diagnoser.ts#L62)
 
 <!-- END GENERATED -->

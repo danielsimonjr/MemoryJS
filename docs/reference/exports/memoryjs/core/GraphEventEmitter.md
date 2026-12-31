@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/core/GraphEventEmitter.ts:82`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/GraphEventEmitter.ts#L82)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/core/GraphEventEmitter.ts:82`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/GraphEventEmitter.ts#L82)
 
 **Usage**
 
 ```ts
-new GraphEventEmitter(options)
+new GraphEventEmitter(options?)
 ```
 
 Phase 10 Sprint 2: Event emitter for graph change notifications.
@@ -27,10 +27,15 @@ import { GraphEventEmitter } from '@danielsimonjr/memoryjs';
 - Provides a type-safe event system for subscribing to and emitting graph change events. Supports wildcard listeners for all events.
 - ## Event contract (S2 delta persistence)
 - Since manager mutations became delta operations, per-item events fire **exactly once per logical change** for every mutation path — including batch mutations that previously only emitted `graph:saved`:
-- `entity:created`   — per entity, from `appendEntity`/`appendEntities`   (also fired for an INSERT-OR-REPLACE style upsert of an existing name) - `entity:updated`   — per entity, from `updateEntity`/`updateEntities`   and from relation deletes that bump an affected entity's   `lastModified` (changes = `{ lastModified }`) - `entity:deleted`   — per entity, from storage `deleteEntities` - `relation:created` — per relation, from   `appendRelation`/`appendRelations` (including upserts, e.g.   `RelationManager.invalidateRelation`) - `relation:deleted` — per relation, from storage `deleteRelations` and   per cascaded relation from `deleteEntities` - `entity:renamed` → `entity:deleted` → `entity:created` — emitted by   `EntityManager.renameEntity` (manager level, both backends)
+- `entity:created`   — per entity, from `appendEntity`/`appendEntities` (also fired for an INSERT-OR-REPLACE style upsert of an existing name)
+- `entity:updated`   — per entity, from `updateEntity`/`updateEntities` and from relation deletes that bump an affected entity's `lastModified` (changes = `{ lastModified }`)
+- `entity:deleted`   — per entity, from storage `deleteEntities`
+- `relation:created` — per relation, from `appendRelation`/`appendRelations` (including upserts, e.g. `RelationManager.invalidateRelation`)
+- `relation:deleted` — per relation, from storage `deleteRelations` and per cascaded relation from `deleteEntities`
+- `entity:renamed` → `entity:deleted` → `entity:created` — emitted by `EntityManager.renameEntity` (manager level, both backends)
 - `graph:saved` fires **only** for true full-graph writes: explicit `saveGraph` callers (import/restore, transactions, legacy bulk paths) and the JSONL backend's internal compaction / rename rewrites. Derived views (TF-IDF sync, rank priors, columnar stores) should treat `graph:saved` as a "resync everything" signal and the per-item events as targeted invalidations.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class GraphEventEmitter
@@ -62,7 +67,7 @@ new GraphEventEmitter(options?: { suppressListenerErrors?: boolean; }): GraphEve
 <a id="member-emitentitydeleted"></a>
 - `emitEntityDeleted(entityName: string, entity?: Entity): void` — Emit an entity:deleted event.
 <a id="member-emitentityrenamed"></a>
-- `emitEntityRenamed(oldName: string, newName: string, entity: Entity): void` — Emit an entity:renamed event.  Note: `EntityManager.renameEntity` also emits `entity:deleted` (old name) + `entity:created` (renamed entity) immediately after this event so create/delete-only derived views stay consistent.
+- `emitEntityRenamed(oldName: string, newName: string, entity: Entity): void` — Emit an entity:renamed event. Note: `EntityManager.renameEntity` also emits `entity:deleted` (old name) + `entity:created` (renamed entity) immediately after this event so create/delete-only derived views stay consistent.
 <a id="member-emitrelationcreated"></a>
 - `emitRelationCreated(relation: Relation): void` — Emit a relation:created event.
 <a id="member-emitrelationdeleted"></a>
@@ -110,6 +115,6 @@ unsubscribe();
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/GraphEventEmitter.ts#L82`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/GraphEventEmitter.ts#L82)
+- Source [`src/core/GraphEventEmitter.ts#L82`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/GraphEventEmitter.ts#L82)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/knowledge/KnowledgeRepository.ts:140`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/KnowledgeRepository.ts#L140)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/knowledge/KnowledgeRepository.ts:140`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/KnowledgeRepository.ts#L140)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface LoadForContextOptions
 ```
 
-Options for {@link KnowledgeRepository.loadForContext}.
+Options for KnowledgeRepository.loadForContext.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options for {@link KnowledgeRepository.loadForContext}.
 import type { LoadForContextOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface LoadForContextOptions
@@ -39,7 +41,7 @@ interface LoadForContextOptions
 <a id="member-multiplier"></a>
 - `multiplier?: number` — Tokens per word (default 1.3).
 <a id="member-sections"></a>
-- `sections?: readonly ("instructions" | "skills" | "failures")[]` — Sections to load (default all). Omitted sections are not queried; skills are matched only when listed.
+- `sections?: readonly ("failures" | "instructions" | "skills")[]` — Sections to load (default all). Omitted sections are not queried; skills are matched only when listed.
 <a id="member-includeskillids"></a>
 - `includeSkillIds?: readonly (string | SkillId)[]` — Skills loaded before lexical matches, regardless of score (budget still applies).
 <a id="member-maxskills"></a>
@@ -54,6 +56,6 @@ interface LoadForContextOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/knowledge/KnowledgeRepository.ts#L140`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/KnowledgeRepository.ts#L140)
+- Source [`src/agent/knowledge/KnowledgeRepository.ts#L140`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/KnowledgeRepository.ts#L140)
 
 <!-- END GENERATED -->

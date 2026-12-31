@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraph.ts:26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraph.ts#L26)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraph.ts:26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraph.ts#L26)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { ProceduralGraph } from '@danielsimonjr/memoryjs';
 
 - Holds the snapshot, its digest, and node and edge indexes. The class does not validate the snapshot; use `validateSnapshot` for that.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ProceduralGraph
@@ -56,11 +56,11 @@ new ProceduralGraph(snapshot: PGSnapshot): ProceduralGraph
 <a id="member-locate"></a>
 - `locate(lastAction: string | undefined, opts?: { allowActionBinding?: boolean; }): PGLocalization` — PG-03 localization. `undefined` lastAction → entry node. Exact id match first; optional `actionName` binding; hops stay empty (filled by `neighborhood`).
 <a id="member-neighborhood"></a>
-- `neighborhood(nodeId: string, hops: number): PGLocalization["hops"]` — Outgoing BFS by hop. An edge appears in the first hop that reaches it. A visited-edge set bounds cycles.
+- `neighborhood(nodeId: string, hops: number): PGLocalization['hops']` — Outgoing BFS by hop. An edge appears in the first hop that reaches it. A visited-edge set bounds cycles.
 <a id="member-reachesterminal"></a>
 - `reachesTerminal(): { ok: true; } | { ok: false; unreachable: string[]; }` — Every node must have a directed path to some zero-outdegree terminal (PG-08).
 <a id="member-findcycleclosingedges"></a>
-- `findCycleClosingEdges(): PGEdge[]` — Cycle-closing back edges. DFS from `entryNodeId`, then remaining nodes in sorted id order. Back edges are recorded in discovery order.  Iterative (explicit stack) so a `PG_LIMITS.maxNodes`-long chain cannot overflow the call stack.
+- `findCycleClosingEdges(): PGEdge[]` — Cycle-closing back edges. DFS from `entryNodeId`, then remaining nodes in sorted id order. Back edges are recorded in discovery order. Iterative (explicit stack) so a `PG_LIMITS.maxNodes`-long chain cannot overflow the call stack.
 <a id="member-withedits"></a>
 - `withEdits(edits: PGEditSet): { graph: ProceduralGraph; diagnostics: PGDiagnostic[]; }` — Apply feature-plan 9.5 steps 1–4 only (no cycle policy, no validation). Revision identifiers are left unchanged.
 
@@ -73,6 +73,6 @@ new ProceduralGraph(snapshot: PGSnapshot): ProceduralGraph
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraph.ts#L26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraph.ts#L26)
+- Source [`src/agent/procedural/graph/ProceduralGraph.ts#L26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraph.ts#L26)
 
 <!-- END GENERATED -->

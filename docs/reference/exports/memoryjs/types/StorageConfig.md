@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1190`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1190)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1190`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1190)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Storage configuration options.
 import type { StorageConfig } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface StorageConfig
@@ -31,7 +33,7 @@ interface StorageConfig
 ## Public Members
 
 <a id="member-type"></a>
-- `type: "jsonl" | "sqlite" | "postgres" | "postgresql"` — Storage type: 'jsonl', 'sqlite', or 'postgres' / 'postgresql'
+- `type: "jsonl" | "postgres" | "postgresql" | "sqlite"` — Storage type: 'jsonl', 'sqlite', or 'postgres' / 'postgresql'
 <a id="member-path"></a>
 - `path: string` — Path to storage file (or Postgres connection string when type === 'postgres')
 
@@ -44,6 +46,6 @@ interface StorageConfig
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L1190`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1190)
+- Source [`src/types/types.ts#L1190`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1190)
 
 <!-- END GENERATED -->

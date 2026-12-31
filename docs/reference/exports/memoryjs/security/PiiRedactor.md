@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/security/PiiRedactor.ts:103`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/PiiRedactor.ts#L103)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/security/PiiRedactor.ts:103`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/PiiRedactor.ts#L103)
 
 **Usage**
 
 ```ts
-new PiiRedactor(options)
+new PiiRedactor(options?)
 ```
 
 Replaces personally identifiable information in text with placeholder tokens.
@@ -26,7 +26,7 @@ import { PiiRedactor } from '@danielsimonjr/memoryjs';
 
 - The redactor applies each regex pattern in order. It uses the default pattern bank unless the options replace it.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class PiiRedactor
@@ -51,6 +51,6 @@ new PiiRedactor(options?: PiiRedactorOptions): PiiRedactor
 - [Public API index](../../../API.md)
 - [security category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/security/PiiRedactor.ts#L103`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/PiiRedactor.ts#L103)
+- Source [`src/security/PiiRedactor.ts#L103`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/PiiRedactor.ts#L103)
 
 <!-- END GENERATED -->

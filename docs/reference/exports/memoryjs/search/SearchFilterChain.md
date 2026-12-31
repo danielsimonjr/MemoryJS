@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SearchFilterChain.ts:112`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SearchFilterChain.ts#L112)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SearchFilterChain.ts:112`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SearchFilterChain.ts#L112)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Centralized filter chain for all search implementations. Ensures consistent filt
 import { SearchFilterChain } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class SearchFilterChain
@@ -38,7 +40,7 @@ new SearchFilterChain(): SearchFilterChain
 <a id="member-static-creatematcher"></a>
 - `static createMatcher(filters: SearchFilters, corpusEntities?: readonly Entity[], versionContext?: SearchFilterVersionContext): (entity: Entity) => boolean` — Create a reusable per-entity predicate with pre-resolved filter state and lazy draft-head ancestor resolution. Ideal when scoring a selective subset of candidate entities (e.g., from an inverted posting list) without pre-filtering the entire corpus.
 <a id="member-static-filterandpaginatematching"></a>
-- `static filterAndPaginateMatching(entities: readonly Entity[], filters: SearchFilters, pagination: ValidatedPagination, extraPredicate?: (entity: Entity) => boolean, versionContext?: SearchFilterVersionContext): Entity[]` — Filter and paginate entities in a single pass with an optional extra predicate and early termination once the requested page window is filled.  Evaluates cheap metadata filters before `extraPredicate`, and computes draft-head published ancestors lazily only when a matching superseded entity is encountered.
+- `static filterAndPaginateMatching(entities: readonly Entity[], filters: SearchFilters, pagination: ValidatedPagination, extraPredicate?: (entity: Entity) => boolean, versionContext?: SearchFilterVersionContext): Entity[]` — Filter and paginate entities in a single pass with an optional extra predicate and early termination once the requested page window is filled. Evaluates cheap metadata filters before `extraPredicate`, and computes draft-head published ancestors lazily only when a matching superseded entity is encountered.
 <a id="member-static-entitypassesfilters"></a>
 - `static entityPassesFilters(entity: Entity, filters: SearchFilters, normalizedSearchTags?: string[], visibleSupersededNames?: ReadonlySet<string>): boolean` — Checks if an entity passes all active filters. Short-circuits on first failing filter for performance.
 <a id="member-static-hasactivefilters"></a>
@@ -74,6 +76,6 @@ const result = SearchFilterChain.paginate(filtered, pagination);
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/SearchFilterChain.ts#L112`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SearchFilterChain.ts#L112)
+- Source [`src/search/SearchFilterChain.ts#L112`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SearchFilterChain.ts#L112)
 
 <!-- END GENERATED -->

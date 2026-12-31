@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:97`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L97)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:97`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L97)
 
 **Usage**
 
@@ -22,7 +22,9 @@ One validation finding, with its severity, code and the graph element it refers 
 import type { PGDiagnostic } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface PGDiagnostic
@@ -31,7 +33,7 @@ interface PGDiagnostic
 ## Public Members
 
 <a id="member-severity"></a>
-- `severity: "info" | "error" | "warning"` — *Unverified: no doc comment*
+- `severity: "error" | "info" | "warning"` — *Unverified: no doc comment*
 <a id="member-code"></a>
 - `code: string` — *Unverified: no doc comment*
 <a id="member-message"></a>
@@ -52,6 +54,6 @@ interface PGDiagnostic
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/proceduralGraph.ts#L97`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L97)
+- Source [`src/types/proceduralGraph.ts#L97`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L97)
 
 <!-- END GENERATED -->

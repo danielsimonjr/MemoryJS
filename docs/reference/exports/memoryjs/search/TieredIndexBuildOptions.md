@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/tiered/TieredIndex.ts:255`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/TieredIndex.ts#L255)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/tiered/TieredIndex.ts:255`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/TieredIndex.ts#L255)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import type { TieredIndexBuildOptions } from '@danielsimonjr/memoryjs';
 - The composer's `recordDemotion()` is invoked from each eviction callback so `stats().demotions` reflects the actual chain.
 - Tier implementations that don't take an `onEvict` option (e.g. `InMemoryTier`, `BrotliColdTier`) can be passed via plain instance factories — the eviction wiring is only meaningful for the layers that eject things.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface TieredIndexBuildOptions<V>
@@ -40,7 +40,7 @@ interface TieredIndexBuildOptions<V>
 <a id="member-makewarm"></a>
 - `makeWarm: (onEvict: (key: string, value: V) => void) => IIndexTier<string, V>` — Factory for the warm tier. Receives the `onEvict` callback that demotes to cold (or is a no-op when no cold tier is present).
 <a id="member-makecold"></a>
-- `makeCold?: () => IIndexTier<string, V>` — Optional cold-tier factory. When omitted, warm-tier evictions are dropped.
+- `makeCold?: (() => IIndexTier<string, V>)` — Optional cold-tier factory. When omitted, warm-tier evictions are dropped.
 
 ## Examples
 
@@ -63,6 +63,6 @@ const tiered = buildTieredIndex<PostingList>({
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/tiered/TieredIndex.ts#L255`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/TieredIndex.ts#L255)
+- Source [`src/search/tiered/TieredIndex.ts#L255`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/TieredIndex.ts#L255)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/types/learning.ts:215`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/learning.ts#L215)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/types/learning.ts:215`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/learning.ts#L215)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Phase of the leaf learner state machine.
 import type { LeafPhase } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type LeafPhase = 'solve' | 'judge' | 'diagnose' | 'edit' | 'validate' | 'apply' | 'done';
@@ -37,6 +39,6 @@ type LeafPhase = 'solve' | 'judge' | 'diagnose' | 'edit' | 'validate' | 'apply' 
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/learning.ts#L215`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/learning.ts#L215)
+- Source [`src/types/learning.ts#L215`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/learning.ts#L215)
 
 <!-- END GENERATED -->

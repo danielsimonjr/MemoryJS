@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/core/EntityStateMachine.ts:34`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/EntityStateMachine.ts#L34)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/core/EntityStateMachine.ts:34`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/EntityStateMachine.ts#L34)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Whether `from → to` is a legal status transition.
 import { canTransition } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function canTransition(from: EntityStatus, to: EntityStatus): boolean
@@ -37,6 +39,6 @@ function canTransition(from: EntityStatus, to: EntityStatus): boolean
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/EntityStateMachine.ts#L34`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/EntityStateMachine.ts#L34)
+- Source [`src/core/EntityStateMachine.ts#L34`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/EntityStateMachine.ts#L34)
 
 <!-- END GENERATED -->

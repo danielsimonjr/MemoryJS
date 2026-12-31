@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/search/TemporalSearch.ts:22`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TemporalSearch.ts#L22)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/search/TemporalSearch.ts:22`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TemporalSearch.ts#L22)
 
 **Usage**
 
@@ -24,9 +24,11 @@ import type { TemporalFilterField } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- `createdAt`: Match entities created within the range. - `lastModified`: Match entities last modified within the range. - `any`: Match if *either* timestamp falls within the range.
+- `createdAt`: Match entities created within the range.
+- `lastModified`: Match entities last modified within the range.
+- `any`: Match if *either* timestamp falls within the range.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 type TemporalFilterField = 'createdAt' | 'lastModified' | 'any';
@@ -41,6 +43,6 @@ type TemporalFilterField = 'createdAt' | 'lastModified' | 'any';
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/TemporalSearch.ts#L22`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TemporalSearch.ts#L22)
+- Source [`src/search/TemporalSearch.ts#L22`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TemporalSearch.ts#L22)
 
 <!-- END GENERATED -->

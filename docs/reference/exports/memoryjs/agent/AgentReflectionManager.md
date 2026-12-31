@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/AgentReflectionManager.ts:114`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/AgentReflectionManager.ts#L114)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/AgentReflectionManager.ts:114`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/AgentReflectionManager.ts#L114)
 
 **Usage**
 
 ```ts
-new AgentReflectionManager(storage, entityManager, config)
+new AgentReflectionManager(storage, entityManager, config?)
 ```
 
 Writes, reads, lists and archives reflection entities.
@@ -26,7 +26,7 @@ import { AgentReflectionManager } from '@danielsimonjr/memoryjs';
 
 - The manager deduplicates on a content hash of the scope and the sorted evidence. A reflection adds to its evidence entities and does not replace them.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class AgentReflectionManager
@@ -55,6 +55,6 @@ new AgentReflectionManager(storage: IGraphStorage, entityManager: EntityManager,
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/AgentReflectionManager.ts#L114`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/AgentReflectionManager.ts#L114)
+- Source [`src/agent/AgentReflectionManager.ts#L114`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/AgentReflectionManager.ts#L114)
 
 <!-- END GENERATED -->

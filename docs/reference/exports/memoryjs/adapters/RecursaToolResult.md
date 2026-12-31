@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/adapters/recursaToolSupport.ts:25`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/recursaToolSupport.ts#L25)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/adapters/recursaToolSupport.ts:25`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/recursaToolSupport.ts#L25)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Outcome of one tool call. A success carries the JSON result; a failure carries a
 import type { RecursaToolResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type RecursaToolResult =
@@ -39,6 +41,6 @@ type RecursaToolResult =
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/recursaToolSupport.ts#L25`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/recursaToolSupport.ts#L25)
+- Source [`src/adapters/recursaToolSupport.ts#L25`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/recursaToolSupport.ts#L25)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ArtifactManager.ts:94`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ArtifactManager.ts#L94)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ArtifactManager.ts:94`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ArtifactManager.ts#L94)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { ArtifactManager } from '@danielsimonjr/memoryjs';
 
 - Accepts an `IGraphStorage` for direct entity persistence (bypassing the Zod- validated `EntityManager.createEntities()` which only accepts base Entity fields) and an `EntityManager` for its `registerRef` / `resolveRef` methods.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ArtifactManager
@@ -38,11 +38,11 @@ new ArtifactManager(storage: IGraphStorage, entityManager: EntityManager, refInd
 <a id="member-refindex"></a>
 - `readonly refIndex: RefIndex` — *Unverified: no doc comment*
 <a id="member-createartifact"></a>
-- `createArtifact(options: CreateArtifactOptions): Promise<ArtifactEntity>` — Create an artifact entity and register a stable ref in one atomic call.  The entity name is generated as `${toolName}-${YYYY-MM-DD}-${shortId}`. An identical ref string is registered in the RefIndex. On the rare chance of a shortId collision, a new ID is generated (up to 10 attempts) before throwing.
+- `createArtifact(options: CreateArtifactOptions): Promise<ArtifactEntity>` — Create an artifact entity and register a stable ref in one atomic call. The entity name is generated as `${toolName}-${YYYY-MM-DD}-${shortId}`. An identical ref string is registered in the RefIndex. On the rare chance of a shortId collision, a new ID is generated (up to 10 attempts) before throwing.
 <a id="member-getartifact"></a>
 - `getArtifact(ref: string): Promise<ArtifactEntity | null>` — Retrieve an artifact by its stable ref (entity name).
 <a id="member-listartifacts"></a>
-- `listArtifacts(filter?: ArtifactFilter): Promise<ArtifactEntity[]>` — List all artifacts, with optional filtering.  Filtering is applied in-memory after loading all entities from storage.
+- `listArtifacts(filter?: ArtifactFilter): Promise<ArtifactEntity[]>` — List all artifacts, with optional filtering. Filtering is applied in-memory after loading all entities from storage.
 
 ## Examples
 
@@ -71,6 +71,6 @@ const same = await manager.getArtifact(artifact.name);
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ArtifactManager.ts#L94`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ArtifactManager.ts#L94)
+- Source [`src/agent/ArtifactManager.ts#L94`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ArtifactManager.ts#L94)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/TFIDFIndexManager.ts:69`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TFIDFIndexManager.ts#L69)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/TFIDFIndexManager.ts:69`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TFIDFIndexManager.ts#L69)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Manages TF-IDF index lifecycle: building, updating, and persistence.
 import { TFIDFIndexManager } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class TFIDFIndexManager
@@ -40,7 +42,7 @@ new TFIDFIndexManager(storageDir: string): TFIDFIndexManager
 <a id="member-buildindex"></a>
 - `buildIndex(graph: ReadonlyKnowledgeGraph): Promise<TFIDFIndex>` — Build a complete TF-IDF index from a knowledge graph.
 <a id="member-updateindex"></a>
-- `updateIndex(graph: ReadonlyKnowledgeGraph, changedEntityNames: Set<string>): Promise<TFIDFIndex>` — Update the index incrementally when entities change.  More efficient than rebuilding the entire index.
+- `updateIndex(graph: ReadonlyKnowledgeGraph, changedEntityNames: Set<string>): Promise<TFIDFIndex>` — Update the index incrementally when entities change. More efficient than rebuilding the entire index.
 <a id="member-loadindex"></a>
 - `loadIndex(): Promise<TFIDFIndex | undefined>` — Load index from disk.
 <a id="member-saveindex"></a>
@@ -58,17 +60,17 @@ new TFIDFIndexManager(storageDir: string): TFIDFIndexManager
 <a id="member-needsrebuild"></a>
 - `needsRebuild(graph: KnowledgeGraph): boolean` — Check if the index needs rebuilding based on graph state.
 <a id="member-adddocument"></a>
-- `addDocument(entity: { name: string; entityType: string; observations: string[]; }): void` — Phase 10 Sprint 3: Add a single document to the index incrementally.  More efficient than rebuilding the entire index for single entity additions. Updates TF for the new document and recalculates IDF for affected terms.
+- `addDocument(entity: { name: string; entityType: string; observations: string[]; }): void` — Phase 10 Sprint 3: Add a single document to the index incrementally. More efficient than rebuilding the entire index for single entity additions. Updates TF for the new document and recalculates IDF for affected terms.
 <a id="member-removedocument"></a>
-- `removeDocument(entityName: string): void` — Phase 10 Sprint 3: Remove a single document from the index incrementally.  More efficient than rebuilding the entire index for single entity deletions. Recalculates IDF for terms that were in the removed document.
+- `removeDocument(entityName: string): void` — Phase 10 Sprint 3: Remove a single document from the index incrementally. More efficient than rebuilding the entire index for single entity deletions. Recalculates IDF for terms that were in the removed document.
 <a id="member-updatedocument"></a>
-- `updateDocument(entity: { name: string; entityType: string; observations: string[]; }): void` — Phase 10 Sprint 3: Update a single document in the index incrementally.  More efficient than rebuilding the entire index for single entity updates. Handles both term changes and observation updates.
+- `updateDocument(entity: { name: string; entityType: string; observations: string[]; }): void` — Phase 10 Sprint 3: Update a single document in the index incrementally. More efficient than rebuilding the entire index for single entity updates. Handles both term changes and observation updates.
 <a id="member-isinitialized"></a>
 - `isInitialized(): boolean` — Phase 10 Sprint 3: Check if the index is loaded/initialized.
 <a id="member-getdocumentcount"></a>
 - `getDocumentCount(): number` — Phase 10 Sprint 3: Get the number of documents in the index.
 <a id="member-health"></a>
-- `health(): IndexHealthSnapshot` — Health snapshot for `IndexHealthMonitor` / `ctx.indexHealth()`.  Staleness is `'unknown'` because this manager has no graph reference; callers wanting a fresh/dirty signal should call `needsRebuild(graph)` directly.
+- `health(): IndexHealthSnapshot` — Health snapshot for `IndexHealthMonitor` / `ctx.indexHealth()`. Staleness is `'unknown'` because this manager has no graph reference; callers wanting a fresh/dirty signal should call `needsRebuild(graph)` directly.
 
 ## See Also
 
@@ -79,6 +81,6 @@ new TFIDFIndexManager(storageDir: string): TFIDFIndexManager
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/TFIDFIndexManager.ts#L69`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TFIDFIndexManager.ts#L69)
+- Source [`src/search/TFIDFIndexManager.ts#L69`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TFIDFIndexManager.ts#L69)
 
 <!-- END GENERATED -->

@@ -8,7 +8,7 @@
 
 | Export | Kind | Description |
 | --- | --- | --- |
-| [`AcquireOptions`](AcquireOptions.md) | interface | Options for a single {@link AsyncMutex.acquire} call. |
+| [`AcquireOptions`](AcquireOptions.md) | interface | Options for a single AsyncMutex.acquire call. |
 | [`AddObservationInput`](AddObservationInput.md) | type | Validated input for observations to add. The type comes from its Zod schema. |
 | [`AddObservationInputSchema`](AddObservationInputSchema.md) | const | Single observation input for add operations. Empty contents array is allowed (no-op). |
 | [`AddObservationsInputSchema`](AddObservationsInputSchema.md) | const | Batch observation addition validation. Empty array is allowed (no-op). |
@@ -113,8 +113,8 @@
 | [`EntityValidator`](EntityValidator.md) | class | Validates entities against configurable rules. |
 | [`EntityValidatorConfig`](EntityValidatorConfig.md) | interface | Configuration for an `EntityValidator`. |
 | [`ENV_VARS`](ENV_VARS.md) | const | Environment variable names used for configuration. |
-| [`EnvNumberBounds`](EnvNumberBounds.md) | interface | Bounds accepted by {@link readEnvNumber}. |
-| [`EnvStrictIntBounds`](EnvStrictIntBounds.md) | interface | Inclusive bounds accepted by {@link readEnvStrictInt}. |
+| [`EnvNumberBounds`](EnvNumberBounds.md) | interface | Bounds accepted by readEnvNumber. |
+| [`EnvStrictIntBounds`](EnvStrictIntBounds.md) | interface | Inclusive bounds accepted by readEnvStrictInt. |
 | [`ErrorCode`](ErrorCode.md) | enum | Custom error types for knowledge graph operations. |
 | [`ErrorOptions`](ErrorOptions.md) | interface | Optional details for a `KnowledgeGraphError`: context, suggestions and the cause. |
 | [`escapeCsvFormula`](escapeCsvFormula.md) | function | Escapes a CSV field to prevent formula injection attacks. Prepends a single quote to values that start with dangerous characters. A value th |
@@ -240,7 +240,7 @@
 | [`readEnvNumberOrUndefined`](readEnvNumberOrUndefined.md) | function | Read a finite number, or `undefined` when the variable is unset, empty, or not a finite number. Does not trim and does not log. |
 | [`readEnvPositiveIntOrDefault`](readEnvPositiveIntOrDefault.md) | function | Lenient `parseInt` for a value that must be at least 1. `'10abc'` -> 10, `'0'`, `'-5'`, `'abc'`, and unset fall back to `defaultValue`. |
 | [`readEnvStrictFlag`](readEnvStrictFlag.md) | function | Strict flag: enabled only when the variable is exactly `'true'`. Unset, empty, `'TRUE'`, `'1'`, and `'yes'` all read as disabled. |
-| [`readEnvStrictInt`](readEnvStrictInt.md) | function | Read an environment variable as a strict decimal integer. See {@link parseStrictDecimalInt} for the accepted grammar. |
+| [`readEnvStrictInt`](readEnvStrictInt.md) | function | Read an environment variable as a strict decimal integer. See parseStrictDecimalInt for the accepted grammar. |
 | [`RefConflictError`](RefConflictError.md) | class | Error thrown when a ref alias is already registered. |
 | [`RefNotFoundError`](RefNotFoundError.md) | class | Error thrown when a ref alias cannot be found. |
 | [`RelationBuilder`](RelationBuilder.md) | class | Fluent builder for constructing relations. |

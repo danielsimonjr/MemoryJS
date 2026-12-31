@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/prompts.ts:15`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/prompts.ts#L15)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/prompts.ts:15`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/prompts.ts#L15)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Paper guidance-generation prompt (local subgraph; default).
 import { GUIDANCE_PROMPT_TEMPLATE } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-const GUIDANCE_PROMPT_TEMPLATE: "You are an expert cognitive architect and execution guide for an AI agent solving the task: {task_description}\nHere is {graph_context_desc}: {subgraph_summary}\nHere is the current active query / observation: {query}\nHere is the agent's recent execution trajectory: {recent_context}\nAnalyze this {graph_source} in...
+const GUIDANCE_PROMPT_TEMPLATE: "You are an expert cognitive architect and execution guide for an AI agent solving the task: {task_description}\nHere is {graph_context_desc}: {subgraph_summary}\nHere is the current active query / observation: {query}\nHere is the agent's recent execution trajectory: {recent_context}\nAnalyze this {graph_source} in the context of the agent's current progress. Using the condition, guidance, and...
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ const GUIDANCE_PROMPT_TEMPLATE: "You are an expert cognitive architect and execu
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/prompts.ts#L15`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/prompts.ts#L15)
+- Source [`src/agent/procedural/graph/prompts.ts#L15`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/prompts.ts#L15)
 
 <!-- END GENERATED -->

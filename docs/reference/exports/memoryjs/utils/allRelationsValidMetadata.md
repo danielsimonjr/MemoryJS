@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationValidation.ts:254`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationValidation.ts#L254)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationValidation.ts:254`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationValidation.ts#L254)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { allRelationsValidMetadata } from '@danielsimonjr/memoryjs';
 - **Param:** relations - Array of relations to check
 - **Returns:** True if all relations are valid
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function allRelationsValidMetadata(relations: Relation[]): boolean
@@ -42,6 +42,6 @@ function allRelationsValidMetadata(relations: Relation[]): boolean
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/relationValidation.ts#L254`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationValidation.ts#L254)
+- Source [`src/utils/relationValidation.ts#L254`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationValidation.ts#L254)
 
 <!-- END GENERATED -->

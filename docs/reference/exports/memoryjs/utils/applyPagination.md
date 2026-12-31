@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:141`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L141)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:141`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L141)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { applyPagination } from '@danielsimonjr/memoryjs';
 - **Param:** pagination - Validated pagination parameters
 - **Returns:** Paginated slice of the array
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function applyPagination<T>(items: T[], pagination: ValidatedPagination): T[]
@@ -52,6 +52,6 @@ const pageResults = applyPagination(allResults, pagination);
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/formatters.ts#L141`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L141)
+- Source [`src/utils/formatters.ts#L141`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L141)
 
 <!-- END GENERATED -->

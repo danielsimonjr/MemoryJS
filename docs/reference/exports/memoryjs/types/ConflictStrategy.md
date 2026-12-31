@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:363`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L363)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:363`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L363)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type ConflictStrategy
 ```
 
-Strategy for resolving conflicts between memories from different agents. - most_recent: Use the memory with most recent lastModified - highest_confidence: Use the memory with highest confidence score - most_confirmations: Use the memory with most confirmations - trusted_agent: Use the memory from agent with highest trustLevel - trust_level: Use the memory with highest categorical `TrustLevel`   (ground-truth > verified > inferred > unverified); recency tiebreak - merge_all: Combine observations from all conflicting memories
+Strategy for resolving conflicts between memories from different agents.
 
 ## Import
 
@@ -22,7 +22,16 @@ Strategy for resolving conflicts between memories from different agents. - most_
 import type { ConflictStrategy } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+- most_recent: Use the memory with most recent lastModified
+- highest_confidence: Use the memory with highest confidence score
+- most_confirmations: Use the memory with most confirmations
+- trusted_agent: Use the memory from agent with highest trustLevel
+- trust_level: Use the memory with highest categorical `TrustLevel` (ground-truth > verified > inferred > unverified); recency tiebreak
+- merge_all: Combine observations from all conflicting memories
+
+### TypeScript signatures
 
 ```ts
 type ConflictStrategy =
@@ -43,6 +52,6 @@ type ConflictStrategy =
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L363`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L363)
+- Source [`src/types/agent-memory.ts#L363`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L363)
 
 <!-- END GENERATED -->

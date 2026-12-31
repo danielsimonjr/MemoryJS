@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:1075`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L1075)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:1075`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L1075)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Type guard to check if an entity is semantic memory.
 import { isSemanticMemory } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-function isSemanticMemory(entity: unknown): entity is AgentEntity & { memoryType: "semantic"; }
+function isSemanticMemory(entity: unknown): entity is AgentEntity & { memoryType: 'semantic'; }
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ function isSemanticMemory(entity: unknown): entity is AgentEntity & { memoryType
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L1075`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L1075)
+- Source [`src/types/agent-memory.ts#L1075`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L1075)
 
 <!-- END GENERATED -->

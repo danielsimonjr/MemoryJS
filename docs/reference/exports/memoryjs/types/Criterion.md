@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/learning.ts:159`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/learning.ts#L159)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/learning.ts:159`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/learning.ts#L159)
 
 **Usage**
 
@@ -22,7 +22,9 @@ One rubric criterion of a task.
 import type { Criterion } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface Criterion
@@ -35,7 +37,7 @@ interface Criterion
 <a id="member-text"></a>
 - `text: string` — Human-readable criterion text.
 <a id="member-kind"></a>
-- `kind: "number" | "document" | "fact" | "set-exact" | "set-precision" | "free"` — How the criterion is checked.
+- `kind: "document" | "fact" | "free" | "number" | "set-exact" | "set-precision"` — How the criterion is checked.
 <a id="member-expected"></a>
 - `expected?: string | number | string[]` — Expected value, where the kind needs one.
 <a id="member-tolerance"></a>
@@ -52,6 +54,6 @@ interface Criterion
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/learning.ts#L159`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/learning.ts#L159)
+- Source [`src/types/learning.ts#L159`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/learning.ts#L159)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:229`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L229)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:229`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L229)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Result of locating the current step in the graph, with the neighbouring edges pe
 import type { PGLocalization } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface PGLocalization
@@ -39,7 +41,7 @@ interface PGLocalization
 <a id="member-usedfullgraph"></a>
 - `usedFullGraph: boolean` — *Unverified: no doc comment*
 <a id="member-reason"></a>
-- `reason?: "entry" | "exact-id" | "action-binding" | "ambiguous" | "not-found"` — *Unverified: no doc comment*
+- `reason?: "action-binding" | "ambiguous" | "entry" | "exact-id" | "not-found"` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -50,6 +52,6 @@ interface PGLocalization
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/proceduralGraph.ts#L229`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L229)
+- Source [`src/types/proceduralGraph.ts#L229`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L229)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ConsolidationPipeline.ts:1671`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ConsolidationPipeline.ts#L1671)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ConsolidationPipeline.ts:1671`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ConsolidationPipeline.ts#L1671)
 
 **Usage**
 
@@ -24,10 +24,12 @@ import { ProspectivePromotionStage } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- `invoke` and `tag-related` actions are NOT promoted — they have   side-effects but no payload worth archiving as episodic content. - Idempotent: re-running on an already-promoted entity is a no-op   (the entity's `memoryType` is now `'episodic'`, so the prospective   filter excludes it). - Self-sufficient: scans storage independently of the `entities`   argument from the pipeline (prospective intentions aren't in the   working-memory candidate set).
+- `invoke` and `tag-related` actions are NOT promoted — they have side-effects but no payload worth archiving as episodic content.
+- Idempotent: re-running on an already-promoted entity is a no-op (the entity's `memoryType` is now `'episodic'`, so the prospective filter excludes it).
+- Self-sufficient: scans storage independently of the `entities` argument from the pipeline (prospective intentions aren't in the working-memory candidate set).
 - Register via `ConsolidationPipeline.registerStage(new ProspectivePromotionStage(storage))`.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ProspectivePromotionStage
@@ -37,9 +39,9 @@ new ProspectivePromotionStage(storage: IGraphStorage): ProspectivePromotionStage
 ## Public Members
 
 <a id="member-name"></a>
-- `readonly name: "prospective-promotion"` — Stage name for logging/debugging
+- `readonly name: "prospective-promotion"` — *Unverified: no doc comment*
 <a id="member-process"></a>
-- `process(_entities: AgentEntity[], _options: ConsolidateOptions): Promise<StageResult>` — Process entities through this stage
+- `process(_entities: AgentEntity[], _options: ConsolidateOptions): Promise<StageResult>` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -50,6 +52,6 @@ new ProspectivePromotionStage(storage: IGraphStorage): ProspectivePromotionStage
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ConsolidationPipeline.ts#L1671`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ConsolidationPipeline.ts#L1671)
+- Source [`src/agent/ConsolidationPipeline.ts#L1671`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ConsolidationPipeline.ts#L1671)
 
 <!-- END GENERATED -->

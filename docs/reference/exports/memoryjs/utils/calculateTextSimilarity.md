@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:183`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L183)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:183`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L183)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { calculateTextSimilarity } from '@danielsimonjr/memoryjs';
 - **Param:** text2 - Second text
 - **Returns:** Similarity score (0-1)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function calculateTextSimilarity(text1: string, text2: string): number
@@ -43,6 +43,6 @@ function calculateTextSimilarity(text1: string, text2: string): number
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/textSimilarity.ts#L183`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L183)
+- Source [`src/utils/textSimilarity.ts#L183`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L183)
 
 <!-- END GENERATED -->

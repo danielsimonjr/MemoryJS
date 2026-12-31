@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:404`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L404)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:404`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L404)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { BooleanCacheEntry } from '@danielsimonjr/memoryjs';
 
 - Stores both the parsed AST and query results for caching.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface BooleanCacheEntry
@@ -52,6 +52,6 @@ interface BooleanCacheEntry
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L404`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L404)
+- Source [`src/types/types.ts#L404`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L404)
 
 <!-- END GENERATED -->

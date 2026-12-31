@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.0+-blue.svg)](https://www.typescriptlang.org/)
 
-[Website](https://danielsimonjr.com/MemoryJS/) · [API reference](https://danielsimonjr.com/MemoryJS/api/) · [Buy me a coffee](https://buymeacoffee.com/danielsimonjr)
+[Website](https://danielsimonjr.com/MemoryJS/) · [API reference](https://danielsimonjr.com/MemoryJS/reference/) · [Buy me a coffee](https://buymeacoffee.com/danielsimonjr)
 
 A TypeScript knowledge-graph library for AI agents and applications that need structured long-term memory.
 Entities, relations and observations are stored on JSONL, SQLite or (optionally) PostgreSQL. On top sit search

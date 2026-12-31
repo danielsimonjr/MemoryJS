@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/learning/LeafLearnerDeps.ts:60`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/LeafLearnerDeps.ts#L60)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/learning/LeafLearnerDeps.ts:60`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/LeafLearnerDeps.ts#L60)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { createLeafLearnerDeps } from '@danielsimonjr/memoryjs';
 - **Param:** parts - Real diagnoser and editor, round-context getters, and optional solver instruction set and session.
 - **Returns:** Adapters with the `*Like` signatures the leaf learner calls.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createLeafLearnerDeps(parts: LeafDepsParts): LeafLearnerDeps
@@ -42,6 +42,6 @@ function createLeafLearnerDeps(parts: LeafDepsParts): LeafLearnerDeps
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/LeafLearnerDeps.ts#L60`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/LeafLearnerDeps.ts#L60)
+- Source [`src/agent/learning/LeafLearnerDeps.ts#L60`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/LeafLearnerDeps.ts#L60)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/PartialIndexAdvisor.ts:74`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/PartialIndexAdvisor.ts#L74)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/PartialIndexAdvisor.ts:74`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/PartialIndexAdvisor.ts#L74)
 
 **Usage**
 
 ```ts
-new PartialIndexAdvisor(options)
+new PartialIndexAdvisor(options?)
 ```
 
 Per-pattern frequency tracker plus partial-index materialiser.
@@ -24,15 +24,9 @@ import { PartialIndexAdvisor } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- **Deprecated:** See the module note. `MEMORY_SQLITE_AUTO_INDEX` no longer
-affects query plans; construct with `{ enabled }` only in tests.
+- **Deprecated:** See the module note. `MEMORY_SQLITE_AUTO_INDEX` no longer affects query plans; construct with `{ enabled }` only in tests. The advisor is in-memory only — the counts reset when the process restarts. That's intentional: persisting them would require touching the schema, and the advisor recovers within a few hundred queries on a warm-up.
 
-The advisor is in-memory only — the counts reset when the process
-restarts. That's intentional: persisting them would require touching
-the schema, and the advisor recovers within a few hundred queries
-on a warm-up.
-
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class PartialIndexAdvisor
@@ -63,6 +57,6 @@ new PartialIndexAdvisor(options?: PartialIndexAdvisorOptions): PartialIndexAdvis
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/PartialIndexAdvisor.ts#L74`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/PartialIndexAdvisor.ts#L74)
+- Source [`src/search/PartialIndexAdvisor.ts#L74`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/PartialIndexAdvisor.ts#L74)
 
 <!-- END GENERATED -->

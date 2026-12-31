@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/parallelUtils.ts:71`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/parallelUtils.ts#L71)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/parallelUtils.ts:71`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/parallelUtils.ts#L71)
 
 **Usage**
 
 ```ts
-parallelMap(items, fn, _chunkSize)
+parallelMap(items, fn, _chunkSize?)
 ```
 
 Map items in parallel using workerpool.
@@ -31,7 +31,7 @@ import { parallelMap } from '@danielsimonjr/memoryjs';
 - **Param:** _chunkSize - Ignored. The function runs on the main thread. The parameter stays for API compatibility.
 - **Returns:** Promise resolving to array of mapped results
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function parallelMap<T, R>(items: T[], fn: (item: T) => R | Promise<R>, _chunkSize?: number): Promise<R[]>
@@ -57,6 +57,6 @@ const squared = await parallelMap(numbers, (n: number) => n * n);
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/parallelUtils.ts#L71`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/parallelUtils.ts#L71)
+- Source [`src/utils/parallelUtils.ts#L71`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/parallelUtils.ts#L71)
 
 <!-- END GENERATED -->

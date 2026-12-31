@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1063`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1063)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1063`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1063)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { ExportResult } from '@danielsimonjr/memoryjs';
 
 - Provides the exported content along with compression statistics when compression is applied.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface ExportResult
@@ -45,7 +45,7 @@ interface ExportResult
 <a id="member-compressed"></a>
 - `compressed: boolean` — Whether the content is compressed
 <a id="member-encoding"></a>
-- `encoding: "utf-8" | "base64"` — Content encoding: 'utf-8' for plain text, 'base64' for compressed
+- `encoding: "base64" | "utf-8"` — Content encoding: 'utf-8' for plain text, 'base64' for compressed
 <a id="member-originalsize"></a>
 - `originalSize: number` — Original size in bytes before compression
 <a id="member-compressedsize"></a>
@@ -84,6 +84,6 @@ const result: ExportResult = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L1063`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1063)
+- Source [`src/types/types.ts#L1063`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1063)
 
 <!-- END GENERATED -->

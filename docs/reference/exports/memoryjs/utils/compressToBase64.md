@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:396`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L396)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:396`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L396)
 
 **Usage**
 
 ```ts
-compressToBase64(data, options)
+compressToBase64(data, options?)
 ```
 
 Compress a string and return base64-encoded result. Useful for embedding compressed data in JSON responses.
@@ -28,7 +28,7 @@ import { compressToBase64 } from '@danielsimonjr/memoryjs';
 - **Param:** options - Compression options
 - **Returns:** Base64-encoded compressed data
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function compressToBase64(data: string, options?: CompressionOptions): Promise<string>
@@ -52,6 +52,6 @@ const encoded = await compressToBase64(jsonString);
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/compressionUtil.ts#L396`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L396)
+- Source [`src/utils/compressionUtil.ts#L396`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L396)
 
 <!-- END GENERATED -->

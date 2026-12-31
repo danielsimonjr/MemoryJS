@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/features/amr/SecretScanner.ts:38`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/SecretScanner.ts#L38)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/features/amr/SecretScanner.ts:38`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/SecretScanner.ts#L38)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Built-in patterns. Each source is anchored on a fixed prefix and has no nested r
 import { DEFAULT_SECRET_PATTERNS } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const DEFAULT_SECRET_PATTERNS: readonly SecretPattern[]
@@ -37,6 +39,6 @@ const DEFAULT_SECRET_PATTERNS: readonly SecretPattern[]
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/SecretScanner.ts#L38`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/SecretScanner.ts#L38)
+- Source [`src/features/amr/SecretScanner.ts#L38`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/SecretScanner.ts#L38)
 
 <!-- END GENERATED -->

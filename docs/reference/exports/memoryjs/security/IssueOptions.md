@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/security/APIKeyStore.ts:61`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/APIKeyStore.ts#L61)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/security/APIKeyStore.ts:61`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/APIKeyStore.ts#L61)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface IssueOptions
 ```
 
-Options for {@link APIKeyStore.issue}.
+Options for APIKeyStore.issue.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options for {@link APIKeyStore.issue}.
 import type { IssueOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface IssueOptions
@@ -52,6 +54,6 @@ interface IssueOptions
 - [Public API index](../../../API.md)
 - [security category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/security/APIKeyStore.ts#L61`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/APIKeyStore.ts#L61)
+- Source [`src/security/APIKeyStore.ts#L61`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/APIKeyStore.ts#L61)
 
 <!-- END GENERATED -->

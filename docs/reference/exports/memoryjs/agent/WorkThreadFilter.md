@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/WorkThreadManager.ts:77`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/WorkThreadManager.ts#L77)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/WorkThreadManager.ts:77`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/WorkThreadManager.ts#L77)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Filter criteria for listing work threads.
 import type { WorkThreadFilter } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface WorkThreadFilter
@@ -31,7 +33,7 @@ interface WorkThreadFilter
 ## Public Members
 
 <a id="member-status"></a>
-- `status?: WorkThreadStatus | WorkThreadStatus[]` — Filter by status (single or multiple)
+- `status?: WorkThreadStatus[] | WorkThreadStatus` — Filter by status (single or multiple)
 <a id="member-owner"></a>
 - `owner?: string` — Filter by owner agent ID
 <a id="member-parentid"></a>
@@ -46,6 +48,6 @@ interface WorkThreadFilter
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/WorkThreadManager.ts#L77`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/WorkThreadManager.ts#L77)
+- Source [`src/agent/WorkThreadManager.ts#L77`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/WorkThreadManager.ts#L77)
 
 <!-- END GENERATED -->

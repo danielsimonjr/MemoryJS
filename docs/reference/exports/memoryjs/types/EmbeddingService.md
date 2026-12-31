@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1659`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1659)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1659`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1659)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { EmbeddingService } from '@danielsimonjr/memoryjs';
 
 - Provides abstraction over different embedding providers (OpenAI, local models). Implementations can use cloud APIs or local transformer models.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface EmbeddingService
@@ -66,6 +66,6 @@ console.log(`Vector dimensions: ${service.dimensions}`);
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L1659`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1659)
+- Source [`src/types/types.ts#L1659`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1659)
 
 <!-- END GENERATED -->

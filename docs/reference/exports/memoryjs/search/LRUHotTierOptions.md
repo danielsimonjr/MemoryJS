@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/tiered/LRUHotTier.ts:26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/LRUHotTier.ts#L26)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/tiered/LRUHotTier.ts:26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/LRUHotTier.ts#L26)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Options for `LRUHotTier`: entry and byte bounds, size estimator, name and evicti
 import type { LRUHotTierOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface LRUHotTierOptions<K, V>
@@ -35,9 +37,9 @@ interface LRUHotTierOptions<K, V>
 <a id="member-maxbytes"></a>
 - `maxBytes?: number` — Max approximate bytes before LRU eviction kicks in. Default: unbounded.
 <a id="member-onevict"></a>
-- `onEvict?: (key: K, value: V) => void` — Callback fired on each eviction. The orchestrator wires this to a warm tier.
+- `onEvict?: ((key: K, value: V) => void)` — Callback fired on each eviction. The orchestrator wires this to a warm tier.
 <a id="member-estimatebytes"></a>
-- `estimateBytes?: (key: K, value: V) => number` — How to estimate bytes for a (key, value) pair. Default: rough `JSON.stringify` length × 2 (UTF-16). Callers with knowledge of their V shape can pass a tighter estimator.
+- `estimateBytes?: ((key: K, value: V) => number)` — How to estimate bytes for a (key, value) pair. Default: rough `JSON.stringify` length × 2 (UTF-16). Callers with knowledge of their V shape can pass a tighter estimator.
 <a id="member-name"></a>
 - `name?: string` — Stable name for diagnostics. Default: `'hot'`.
 
@@ -50,6 +52,6 @@ interface LRUHotTierOptions<K, V>
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/tiered/LRUHotTier.ts#L26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/tiered/LRUHotTier.ts#L26)
+- Source [`src/search/tiered/LRUHotTier.ts#L26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/tiered/LRUHotTier.ts#L26)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphManager.ts:87`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphManager.ts#L87)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphManager.ts:87`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphManager.ts#L87)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface PGPolicy
 ```
 
-Access and audit hooks for {@link ProceduralGraphManager}.
+Access and audit hooks for ProceduralGraphManager.
 
 ## Import
 
@@ -26,7 +26,7 @@ import type { PGPolicy } from '@danielsimonjr/memoryjs';
 
 - A missing `can*` hook allows the operation. A hook that returns false denies it. `audit` receives an event after each successful mutation.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface PGPolicy
@@ -35,13 +35,13 @@ interface PGPolicy
 ## Public Members
 
 <a id="member-canread"></a>
-- `canRead(graphId: string): boolean | Promise<boolean>` — *Unverified: no doc comment*
+- `canRead?(graphId: string): boolean | Promise<boolean>` — *Unverified: no doc comment*
 <a id="member-canwrite"></a>
-- `canWrite(graphId: string): boolean | Promise<boolean>` — *Unverified: no doc comment*
+- `canWrite?(graphId: string): boolean | Promise<boolean>` — *Unverified: no doc comment*
 <a id="member-canevolve"></a>
-- `canEvolve(graphId: string): boolean | Promise<boolean>` — *Unverified: no doc comment*
+- `canEvolve?(graphId: string): boolean | Promise<boolean>` — *Unverified: no doc comment*
 <a id="member-audit"></a>
-- `audit(event: { op: string; graphId: string; revisionId?: string; at: string; }): void | Promise<void>` — *Unverified: no doc comment*
+- `audit?(event: { op: string; graphId: string; revisionId?: string; at: string; }): void | Promise<void>` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -52,6 +52,6 @@ interface PGPolicy
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphManager.ts#L87`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphManager.ts#L87)
+- Source [`src/agent/procedural/graph/ProceduralGraphManager.ts#L87`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphManager.ts#L87)
 
 <!-- END GENERATED -->

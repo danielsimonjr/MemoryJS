@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:269`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L269)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:269`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L269)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Typed properties for relations. Use this for structured access to common relatio
 import type { RelationProperties } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface RelationProperties
@@ -39,7 +41,7 @@ interface RelationProperties
 <a id="member-source"></a>
 - `source?: string` — Source/provenance of this relation
 <a id="member-method"></a>
-- `method?: "observed" | "inferred" | "declared" | "imported"` — How this relation was established
+- `method?: "declared" | "imported" | "inferred" | "observed"` — How this relation was established
 <a id="member-confirmationcount"></a>
 - `confirmationCount?: number` — Number of times this relation has been confirmed
 <a id="member-contradictioncount"></a>
@@ -74,6 +76,6 @@ const relation: Relation = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L269`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L269)
+- Source [`src/types/types.ts#L269`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L269)
 
 <!-- END GENERATED -->

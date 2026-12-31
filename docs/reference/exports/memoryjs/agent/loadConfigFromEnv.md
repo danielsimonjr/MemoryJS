@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/AgentMemoryConfig.ts:67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/AgentMemoryConfig.ts#L67)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/AgentMemoryConfig.ts:67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/AgentMemoryConfig.ts#L67)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Load configuration from AGENT_MEMORY_* environment variables.
 import { loadConfigFromEnv } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function loadConfigFromEnv(): AgentMemoryConfig
@@ -37,6 +39,6 @@ function loadConfigFromEnv(): AgentMemoryConfig
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/AgentMemoryConfig.ts#L67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/AgentMemoryConfig.ts#L67)
+- Source [`src/agent/AgentMemoryConfig.ts#L67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/AgentMemoryConfig.ts#L67)
 
 <!-- END GENERATED -->

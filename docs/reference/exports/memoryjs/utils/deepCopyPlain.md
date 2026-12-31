@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/graphCopy.ts:32`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/graphCopy.ts#L32)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/graphCopy.ts:32`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/graphCopy.ts#L32)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { deepCopyPlain } from '@danielsimonjr/memoryjs';
 - **Param:** value - Value to copy
 - **Returns:** An independent copy that shares no objects with `value`
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function deepCopyPlain<T>(value: T): T
@@ -43,6 +43,6 @@ function deepCopyPlain<T>(value: T): T
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/graphCopy.ts#L32`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/graphCopy.ts#L32)
+- Source [`src/utils/graphCopy.ts#L32`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/graphCopy.ts#L32)
 
 <!-- END GENERATED -->

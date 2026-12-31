@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/features/amr/AmrWriter.ts:482`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrWriter.ts#L482)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/features/amr/AmrWriter.ts:482`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrWriter.ts#L482)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type AmrBatchResult
 ```
 
-Result of {@link writeAmrFiles}. A refusal of one file names that file in `path`. A refusal of the repository (root, clean tree, git) has no `path`. `left` lists the files that a restore could not put back, because their folder moved.
+Result of writeAmrFiles. A refusal of one file names that file in `path`. A refusal of the repository (root, clean tree, git) has no `path`. `left` lists the files that a restore could not put back, because their folder moved.
 
 ## Import
 
@@ -22,7 +22,9 @@ Result of {@link writeAmrFiles}. A refusal of one file names that file in `path`
 import type { AmrBatchResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type AmrBatchResult =
@@ -39,6 +41,6 @@ type AmrBatchResult =
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrWriter.ts#L482`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrWriter.ts#L482)
+- Source [`src/features/amr/AmrWriter.ts#L482`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrWriter.ts#L482)
 
 <!-- END GENERATED -->

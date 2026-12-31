@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SpellChecker.ts:74`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SpellChecker.ts#L74)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SpellChecker.ts:74`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SpellChecker.ts#L74)
 
 **Usage**
 
 ```ts
-new SpellChecker(storage, config)
+new SpellChecker(storage, config?)
 ```
 
 Suggests vocabulary terms that are close to a possibly misspelled query.
@@ -26,7 +26,7 @@ import { SpellChecker } from '@danielsimonjr/memoryjs';
 
 - An n-gram pre-filter selects candidates. Levenshtein distance ranks them. The vocabulary builds on the first `suggest()` call and on `rebuild()`.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class SpellChecker
@@ -51,6 +51,6 @@ new SpellChecker(storage: IGraphStorage, config?: SpellCheckerConfig): SpellChec
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/SpellChecker.ts#L74`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SpellChecker.ts#L74)
+- Source [`src/search/SpellChecker.ts#L74`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SpellChecker.ts#L74)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/knowledge/KnowledgeRepository.ts:128`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/KnowledgeRepository.ts#L128)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/knowledge/KnowledgeRepository.ts:128`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/KnowledgeRepository.ts#L128)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type ApplyResult
 ```
 
-Result of {@link KnowledgeRepository.applyRevision}. Never thrown. `conflict` also covers an unknown `expectedSnapshotId`.
+Result of KnowledgeRepository.applyRevision. Never thrown. `conflict` also covers an unknown `expectedSnapshotId`.
 
 ## Import
 
@@ -22,7 +22,9 @@ Result of {@link KnowledgeRepository.applyRevision}. Never thrown. `conflict` al
 import type { ApplyResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type ApplyResult =
@@ -40,6 +42,6 @@ type ApplyResult =
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/knowledge/KnowledgeRepository.ts#L128`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/KnowledgeRepository.ts#L128)
+- Source [`src/agent/knowledge/KnowledgeRepository.ts#L128`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/KnowledgeRepository.ts#L128)
 
 <!-- END GENERATED -->

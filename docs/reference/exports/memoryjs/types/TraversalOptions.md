@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1545`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1545)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1545`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1545)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Phase 4 Sprint 6: Options for graph traversal algorithms.
 import type { TraversalOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface TraversalOptions
@@ -31,7 +33,7 @@ interface TraversalOptions
 ## Public Members
 
 <a id="member-direction"></a>
-- `direction?: "outgoing" | "incoming" | "both"` — Direction of traversal: 'outgoing' (default), 'incoming', or 'both'
+- `direction?: "both" | "incoming" | "outgoing"` — Direction of traversal: 'outgoing' (default), 'incoming', or 'both'
 <a id="member-maxdepth"></a>
 - `maxDepth?: number` — Maximum depth to traverse (default: Infinity)
 <a id="member-relationtypes"></a>
@@ -48,6 +50,6 @@ interface TraversalOptions
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L1545`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1545)
+- Source [`src/types/types.ts#L1545`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1545)
 
 <!-- END GENERATED -->

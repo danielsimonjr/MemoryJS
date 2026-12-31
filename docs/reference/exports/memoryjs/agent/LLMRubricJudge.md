@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/evaluation/LLMRubricJudge.ts:155`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/LLMRubricJudge.ts#L155)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/evaluation/LLMRubricJudge.ts:155`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/LLMRubricJudge.ts#L155)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 new LLMRubricJudge(options)
 ```
 
-{@link RubricJudge} that asks an LLM for verdicts and falls back per criterion.
+RubricJudge that asks an LLM for verdicts and falls back per criterion.
 
 ## Import
 
@@ -22,7 +22,9 @@ new LLMRubricJudge(options)
 import { LLMRubricJudge } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class LLMRubricJudge
@@ -43,6 +45,6 @@ new LLMRubricJudge(options: LLMRubricJudgeOptions): LLMRubricJudge
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/evaluation/LLMRubricJudge.ts#L155`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/LLMRubricJudge.ts#L155)
+- Source [`src/agent/evaluation/LLMRubricJudge.ts#L155`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/LLMRubricJudge.ts#L155)
 
 <!-- END GENERATED -->

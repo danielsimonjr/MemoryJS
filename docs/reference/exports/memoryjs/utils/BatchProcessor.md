@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/BatchProcessor.ts:144`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/BatchProcessor.ts#L144)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/BatchProcessor.ts:144`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/BatchProcessor.ts#L144)
 
 **Usage**
 
 ```ts
-new BatchProcessor(options)
+new BatchProcessor(options?)
 ```
 
 BatchProcessor - Generic batch processing with parallel execution
@@ -24,12 +24,17 @@ import { BatchProcessor } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Provides a flexible utility for processing arrays of items with: - Configurable concurrency - Automatic retry with exponential backoff - Progress callbacks for monitoring - Error collection without failing the entire batch - Cancellation support via AbortSignal
+- Provides a flexible utility for processing arrays of items with:
+- Configurable concurrency
+- Automatic retry with exponential backoff
+- Progress callbacks for monitoring
+- Error collection without failing the entire batch
+- Cancellation support via AbortSignal
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
-class BatchProcessor
+class BatchProcessor<TInput, TOutput>
 new BatchProcessor<TInput, TOutput>(options?: BatchProcessorOptions): BatchProcessor<TInput, TOutput>
 ```
 
@@ -71,6 +76,6 @@ console.log(`Succeeded: ${result.succeeded}, Failed: ${result.failed}`);
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/BatchProcessor.ts#L144`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/BatchProcessor.ts#L144)
+- Source [`src/utils/BatchProcessor.ts#L144`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/BatchProcessor.ts#L144)
 
 <!-- END GENERATED -->

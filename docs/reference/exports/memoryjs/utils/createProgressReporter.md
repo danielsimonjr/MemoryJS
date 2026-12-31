@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L51)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L51)
 
 **Usage**
 
 ```ts
-createProgressReporter(callback, throttleMs)
+createProgressReporter(callback?, throttleMs?)
 ```
 
 Create a throttled progress reporter to avoid excessive callback invocations. Returns undefined if no callback is provided.
@@ -28,7 +28,7 @@ import { createProgressReporter } from '@danielsimonjr/memoryjs';
 - **Param:** throttleMs - Minimum time between callbacks (default: 100ms)
 - **Returns:** Throttled callback or undefined
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createProgressReporter(callback?: ProgressCallback, throttleMs?: number): ProgressCallback | undefined
@@ -54,6 +54,6 @@ for (let i = 0; i < total; i++) {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/operationUtils.ts#L51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L51)
+- Source [`src/utils/operationUtils.ts#L51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L51)
 
 <!-- END GENERATED -->

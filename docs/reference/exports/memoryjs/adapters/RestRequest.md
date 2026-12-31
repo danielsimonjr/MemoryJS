@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/RestRouter.ts:36`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RestRouter.ts#L36)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/RestRouter.ts:36`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RestRouter.ts#L36)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Framework-agnostic request envelope.
 import type { RestRequest } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface RestRequest
@@ -33,7 +35,7 @@ interface RestRequest
 <a id="member-method"></a>
 - `method: RestMethod` — *Unverified: no doc comment*
 <a id="member-path"></a>
-- `path: string` — Request path, without a query string. The router replaces it with its canonical form before authentication (see {@link canonicalPath}), so the scope mapping, `onReject`, the route matcher and the handler all see the same value.
+- `path: string` — Request path, without a query string. The router replaces it with its canonical form before authentication (see canonicalPath), so the scope mapping, `onReject`, the route matcher and the handler all see the same value.
 <a id="member-params"></a>
 - `params: Record<string, string>` — Path parameters extracted by the router (e.g. `{ name: 'alice' }`). The router is the only writer: a handler gets exactly the parameters of its route, in an object without a prototype. A value that the caller sets for a route parameter name must equal the path value, else the request gets 400. Any other caller key is dropped.
 <a id="member-query"></a>
@@ -43,7 +45,7 @@ interface RestRequest
 <a id="member-headers"></a>
 - `headers: Record<string, string>` — Incoming headers. `dispatch` accepts any letter case and gives handlers lowercase keys. A repeated value (an array) is joined with `, `, except for `authorization` and `x-api-key`: a repeated or non-string credential header gets 400, because the router cannot tell which copy a proxy wrote.
 <a id="member-auth"></a>
-- `auth?: AuthContext` — Authenticated principal, attached by the router when an {@link ApiKeyAuthMiddleware} is configured (Sec9). Absent on unauthenticated routers. The router is the only writer: `dispatch` and `serve` drop a value that the caller puts here.
+- `auth?: AuthContext` — Authenticated principal, attached by the router when an ApiKeyAuthMiddleware is configured (Sec9). Absent on unauthenticated routers. The router is the only writer: `dispatch` and `serve` drop a value that the caller puts here.
 <a id="member-clientaddress"></a>
 - `clientAddress?: string` — Network address of the client. `serve()` fills it from the socket. The router uses it only to key rate-limit buckets; it is never trusted for authorization. Without it, the pre-authentication budget does not apply. Behind a reverse proxy, set it from a header that only the proxy can write. IPv6 addresses share a bucket per /64.
 
@@ -56,6 +58,6 @@ interface RestRequest
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/RestRouter.ts#L36`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RestRouter.ts#L36)
+- Source [`src/adapters/RestRouter.ts#L36`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RestRouter.ts#L36)
 
 <!-- END GENERATED -->

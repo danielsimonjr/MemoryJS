@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:195`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L195)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:195`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L195)
 
 **Usage**
 
 ```ts
-processBatchesWithProgress(items, batchSize, processBatch, onProgress, signal, operationName)
+processBatchesWithProgress(items, batchSize, processBatch, onProgress?, signal?, operationName?)
 ```
 
 Execute an operation in batches with progress tracking and cancellation support.
@@ -32,7 +32,7 @@ import { processBatchesWithProgress } from '@danielsimonjr/memoryjs';
 - **Param:** operationName - Optional operation name for cancellation error
 - **Returns:** Array of results from all batches
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function processBatchesWithProgress<T, R>(items: T[], batchSize: number, processBatch: (batch: T[], batchIndex: number) => Promise<R>, onProgress?: ProgressCallback, signal?: AbortSignal, operationName?: string): Promise<R[]>
@@ -67,6 +67,6 @@ const results = await processBatchesWithProgress(
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/operationUtils.ts#L195`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L195)
+- Source [`src/utils/operationUtils.ts#L195`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L195)
 
 <!-- END GENERATED -->

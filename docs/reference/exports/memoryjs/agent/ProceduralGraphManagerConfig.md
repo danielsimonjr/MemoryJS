@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphManager.ts:58`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphManager.ts#L58)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphManager.ts:58`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphManager.ts#L58)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface ProceduralGraphManagerConfig
 ```
 
-Options for {@link ProceduralGraphManager}.
+Options for ProceduralGraphManager.
 
 ## Import
 
@@ -26,7 +26,7 @@ import type { ProceduralGraphManagerConfig } from '@danielsimonjr/memoryjs';
 
 - `backing` stores the graphs. Set `ownsBacking` to true to close the backing on dispose. `policy` controls access, and `guidanceProvider` is the default model for sessions.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface ProceduralGraphManagerConfig
@@ -54,6 +54,6 @@ interface ProceduralGraphManagerConfig
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphManager.ts#L58`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphManager.ts#L58)
+- Source [`src/agent/procedural/graph/ProceduralGraphManager.ts#L58`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphManager.ts#L58)
 
 <!-- END GENERATED -->

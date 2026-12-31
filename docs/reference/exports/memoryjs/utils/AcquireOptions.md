@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/AsyncMutex.ts:20`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/AsyncMutex.ts#L20)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/AsyncMutex.ts:20`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/AsyncMutex.ts#L20)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface AcquireOptions
 ```
 
-Options for a single {@link AsyncMutex.acquire} call.
+Options for a single AsyncMutex.acquire call.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options for a single {@link AsyncMutex.acquire} call.
 import type { AcquireOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AcquireOptions
@@ -42,6 +44,6 @@ interface AcquireOptions
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/AsyncMutex.ts#L20`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/AsyncMutex.ts#L20)
+- Source [`src/utils/AsyncMutex.ts#L20`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/AsyncMutex.ts#L20)
 
 <!-- END GENERATED -->

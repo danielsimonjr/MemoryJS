@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validators.ts:396`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validators.ts#L396)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validators.ts:396`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validators.ts#L396)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Synchronous custom validator.
 import { customSync } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function customSync(field: string, validator: (value: unknown, entity: Entity) => boolean, message: string): EntityValidationRule
@@ -37,6 +39,6 @@ function customSync(field: string, validator: (value: unknown, entity: Entity) =
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/validators.ts#L396`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validators.ts#L396)
+- Source [`src/utils/validators.ts#L396`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validators.ts#L396)
 
 <!-- END GENERATED -->

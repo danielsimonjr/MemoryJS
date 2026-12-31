@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RevisionValidator.ts:33`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RevisionValidator.ts#L33)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RevisionValidator.ts:33`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RevisionValidator.ts#L33)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Outcome of validating one revision.
 import type { ValidationVerdictResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ValidationVerdictResult
@@ -31,7 +33,7 @@ interface ValidationVerdictResult
 ## Public Members
 
 <a id="member-verdict"></a>
-- `verdict: "reject" | "accept"` — `accept` only when `fixed.length > 0` and `regressed.length === 0`.
+- `verdict: "accept" | "reject"` — `accept` only when `fixed.length > 0` and `regressed.length === 0`.
 <a id="member-fixed"></a>
 - `fixed: string[]` — Affected tasks that pass on the scratch copy.
 <a id="member-regressed"></a>
@@ -50,6 +52,6 @@ interface ValidationVerdictResult
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/RevisionValidator.ts#L33`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RevisionValidator.ts#L33)
+- Source [`src/agent/learning/RevisionValidator.ts#L33`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RevisionValidator.ts#L33)
 
 <!-- END GENERATED -->

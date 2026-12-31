@@ -1,4 +1,4 @@
-/** Render a self-contained landing page and a searchable reference under any Pages path. */
+/** Render the self-contained landing page of the website under any Pages path. */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -29,13 +29,8 @@ h2 { margin:1.75em 0 .6em; }
 .features h2 { font-size:1.2rem; margin:1rem 0 .5rem; }
 p { margin:.5em 0; }
 code { font: .925rem/1.65 Menlo,Consolas,monospace; }
-pre,input { background:var(--panel); color:inherit; padding:1rem; border:1px solid var(--line); border-radius:.8rem; }
+pre { background:var(--panel); color:inherit; padding:1rem; border:1px solid var(--line); border-radius:.8rem; }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; }
-input { font:inherit; width:100%; margin:.5rem 0; }
-article { padding:.9rem 0; border-top:1px solid var(--line); }
-article h3 { margin:0; }
-article h3 code { font-size:1.05rem; font-weight:bold; }
-article pre { margin:.5rem 0; padding:.55rem .8rem; }
 `;
 
 function escape(value) {
@@ -43,29 +38,29 @@ function escape(value) {
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-function page(site, api, content) {
+function page(site, content) {
   const { name, pitch, github, docs, npm } = site;
-  const home = api ? '../' : './';
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(name)}${api ? ' API reference' : ''}</title>
+<title>${escape(name)}</title>
 <meta name="description" content="${escape(pitch)}">
 <style>${css}</style>
 </head>
 <body>
 <nav aria-label="Main">
-  <a href="${home}">${escape(name)}</a>
-  <a href="${api ? './' : 'api/'}">${api ? 'API reference' : 'Source index'}</a>
+  <a href="./">${escape(name)}</a>
+  <a href="reference/">API reference</a>
+  <a href="reference/api/">Public API index</a>
   <a href="${escape(docs)}">Docs</a>
   ${npm ? `<a href="${escape(npm)}">npm</a>` : ''}
   <a href="${escape(github)}">GitHub</a>
 </nav>
 <main>${content}</main>
 <footer>
-  <a href="${home}">${escape(name)}</a>
+  <a href="./">${escape(name)}</a>
   <a class="button" href="https://buymeacoffee.com/danielsimonjr" target="_blank" rel="noopener">Buy me a coffee</a>
 </footer>
 </body>
@@ -73,55 +68,24 @@ function page(site, api, content) {
 `;
 }
 
-function entry({ name, href, signature, description }) {
-  const label = `<code>${escape(name)}</code>`;
-  return `<article>
-<h3>${href ? `<a href="${escape(href)}">${label}</a>` : label}</h3>
-${signature ? `<pre><code>${escape(signature)}</code></pre>` : ''}
-${description ? `<p>${escape(description)}</p>` : ''}
-</article>`;
-}
-
-function reference({ name, entries }) {
-  if (!entries.length) throw new Error('The API reference is empty');
-  const groups = new Map();
-  const ordered = [...entries].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-  for (const item of ordered) {
-    if (!groups.has(item.group)) groups.set(item.group, []);
-    groups.get(item.group).push(entry(item));
-  }
-  const sections = [...groups.keys()].sort().map(group =>
-    `<section><h2>${escape(group)}</h2>\n${groups.get(group).join('\n')}</section>`
-  );
-  return `
-<h1>${escape(name)} API reference</h1>
-<label hidden>Search the reference<input type="search"></label>
-<p role="status"></p>
-${sections.join('\n')}
-<script>
-const search = document.querySelector('input');
-search.parentElement.hidden = false;
-search.addEventListener('input', () => {
-  const query = search.value.toLowerCase().trim();
-  let matches = 0;
-  for (const section of document.querySelectorAll('section')) {
-    const group = section.querySelector('h2').textContent.toLowerCase();
-    for (const item of section.querySelectorAll('article')) {
-      item.hidden = !group.includes(query) && !item.textContent.toLowerCase().includes(query);
-      if (!item.hidden) matches++;
-    }
-    section.hidden = !section.querySelector('article:not([hidden])');
-  }
-  document.querySelector('[role=status]').textContent = matches ? matches + ' found' : 'No matches';
-});
-</script>
+/** The old address of the API index. It sends the reader to the index of the reference. */
+function moved({ name }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0; url=../reference/api/">
+<link rel="canonical" href="../reference/api/">
+<title>${escape(name)} public API index</title>
+</head>
+<body><p>The index is now at <a href="../reference/api/">Public API index</a>.</p></body>
+</html>
 `;
 }
 
-/** Write both pages from project facts and the generated reference. */
+/** Write the landing page from project facts, and the page at the old address of the index. */
 export function writeSite(outputDir, site) {
-  const api = page(site, true, reference(site));
-  const home = page(site, false, `
+  const home = page(site, `
 <h1>${escape(site.name)}</h1>
 <p class="pitch">${escape(site.pitch)}</p>
 <div class="links"><a class="button" href="reference/">Browse API reference</a><a href="#start">Quick start</a></div>
@@ -137,5 +101,5 @@ ${site.install.map(command => `<pre><code>${escape(command)}</code></pre>`).join
 `);
   mkdirSync(join(outputDir, 'api'), { recursive: true });
   writeFileSync(join(outputDir, 'index.html'), home);
-  writeFileSync(join(outputDir, 'api', 'index.html'), api);
+  writeFileSync(join(outputDir, 'api', 'index.html'), moved(site));
 }

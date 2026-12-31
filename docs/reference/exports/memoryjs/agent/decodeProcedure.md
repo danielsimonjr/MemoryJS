@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/ProcedureStore.ts:724`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/ProcedureStore.ts#L724)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/ProcedureStore.ts:724`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/ProcedureStore.ts#L724)
 
 **Usage**
 
@@ -24,11 +24,9 @@ import { decodeProcedure } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- **Deprecated:** Legacy decoder — kept for reading pre-decomposition
-entities. `ProcedureStore.load()` auto-migrates such entities; new
-code should go through `ProcedureStore`.
+- **Deprecated:** Legacy decoder — kept for reading pre-decomposition entities. `ProcedureStore.load()` auto-migrates such entities; new code should go through `ProcedureStore`.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function decodeProcedure(id: string, observations: string[]): Procedure
@@ -43,6 +41,6 @@ function decodeProcedure(id: string, observations: string[]): Procedure
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/ProcedureStore.ts#L724`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/ProcedureStore.ts#L724)
+- Source [`src/agent/procedural/ProcedureStore.ts#L724`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/ProcedureStore.ts#L724)
 
 <!-- END GENERATED -->

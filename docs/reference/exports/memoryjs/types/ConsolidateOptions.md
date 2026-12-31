@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:2063`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L2063)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:2063`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L2063)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { ConsolidateOptions } from '@danielsimonjr/memoryjs';
 
 - Controls how working memories are transformed and promoted to long-term storage.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface ConsolidateOptions
@@ -45,7 +45,7 @@ interface ConsolidateOptions
 <a id="member-preserveoriginals"></a>
 - `preserveOriginals?: boolean` — Keep original working memories after promotion (default: false)
 <a id="member-targettype"></a>
-- `targetType?: "semantic" | "working" | "episodic" | "procedural" | "prospective" | "failure" | "plan" | "reflection" | "heuristic" | "exclusion" | "decision" | "project_context" | "tool_affordance" | ... 7 more ...` — Target memory type for promotion (default: 'episodic')
+- `targetType?: "coverage" | "decision" | "episodic" | "exclusion" | "failure" | "heuristic" | "instruction_set" | "knowledge_revision" | "knowledge_snapshot" | "learning_trace" | "navigation_node" | "plan" | "pro...` — Target memory type for promotion (default: 'episodic')
 
 ## Examples
 
@@ -69,6 +69,6 @@ const options: ConsolidateOptions = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L2063`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L2063)
+- Source [`src/types/agent-memory.ts#L2063`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L2063)
 
 <!-- END GENERATED -->

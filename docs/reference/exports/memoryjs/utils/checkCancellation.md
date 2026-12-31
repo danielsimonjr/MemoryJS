@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L29)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/operationUtils.ts:29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L29)
 
 **Usage**
 
 ```ts
-checkCancellation(signal, operation)
+checkCancellation(signal?, operation?)
 ```
 
 Check if an operation has been cancelled via AbortSignal. Throws OperationCancelledError if the signal is aborted.
@@ -26,8 +26,9 @@ import { checkCancellation } from '@danielsimonjr/memoryjs';
 
 - **Param:** signal - Optional AbortSignal to check
 - **Param:** operation - Optional operation name for error message
+- **Throws:** OperationCancelledError if signal is aborted
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function checkCancellation(signal?: AbortSignal, operation?: string): void
@@ -53,6 +54,6 @@ for (const item of items) {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/operationUtils.ts#L29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/operationUtils.ts#L29)
+- Source [`src/utils/operationUtils.ts#L29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/operationUtils.ts#L29)
 
 <!-- END GENERATED -->

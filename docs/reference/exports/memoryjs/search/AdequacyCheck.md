@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/EarlyTerminationManager.ts:11`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EarlyTerminationManager.ts#L11)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/EarlyTerminationManager.ts:11`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EarlyTerminationManager.ts#L11)
 
 **Usage**
 
@@ -22,7 +22,9 @@ The adequacy verdict for a set of results.
 import type { AdequacyCheck } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AdequacyCheck
@@ -48,6 +50,6 @@ interface AdequacyCheck
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/EarlyTerminationManager.ts#L11`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EarlyTerminationManager.ts#L11)
+- Source [`src/search/EarlyTerminationManager.ts#L11`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EarlyTerminationManager.ts#L11)
 
 <!-- END GENERATED -->

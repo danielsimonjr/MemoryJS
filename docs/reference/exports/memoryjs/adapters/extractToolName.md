@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/adapters/MCPToolObserverAdapter.ts:29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/MCPToolObserverAdapter.ts#L29)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/adapters/MCPToolObserverAdapter.ts:29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/MCPToolObserverAdapter.ts#L29)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Best-effort extraction of a tool name from an arbitrary MCP-like envelope. Retur
 import { extractToolName } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function extractToolName(envelope: unknown): string
@@ -37,6 +39,6 @@ function extractToolName(envelope: unknown): string
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/MCPToolObserverAdapter.ts#L29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/MCPToolObserverAdapter.ts#L29)
+- Source [`src/adapters/MCPToolObserverAdapter.ts#L29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/MCPToolObserverAdapter.ts#L29)
 
 <!-- END GENERATED -->

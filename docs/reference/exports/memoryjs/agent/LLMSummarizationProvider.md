@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/SummarizationService.ts:40`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SummarizationService.ts#L40)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/SummarizationService.ts:40`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SummarizationService.ts#L40)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { LLMSummarizationProvider } from '@danielsimonjr/memoryjs';
 
 - The prompt carries the optional query. The reply is clipped to the word limit derived from maxTokens. An empty reply throws, so the service falls back to the algorithmic summary.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class LLMSummarizationProvider
@@ -36,9 +36,9 @@ new LLMSummarizationProvider(llm: LLMProvider, maxTokens: number): LLMSummarizat
 ## Public Members
 
 <a id="member-isavailable"></a>
-- `isAvailable(): boolean` — Check if provider is available
+- `isAvailable(): boolean` — *Unverified: no doc comment*
 <a id="member-summarize"></a>
-- `summarize(texts: string[], query?: string): Promise<string>` — Summarize multiple texts into one, optionally focused on a query
+- `summarize(texts: string[], query?: string): Promise<string>` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -49,6 +49,6 @@ new LLMSummarizationProvider(llm: LLMProvider, maxTokens: number): LLMSummarizat
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/SummarizationService.ts#L40`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SummarizationService.ts#L40)
+- Source [`src/agent/SummarizationService.ts#L40`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SummarizationService.ts#L40)
 
 <!-- END GENERATED -->

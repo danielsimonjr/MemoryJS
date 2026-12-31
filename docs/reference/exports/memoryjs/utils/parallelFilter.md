@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/parallelUtils.ts:109`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/parallelUtils.ts#L109)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/parallelUtils.ts:109`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/parallelUtils.ts#L109)
 
 **Usage**
 
 ```ts
-parallelFilter(items, predicate, _chunkSize)
+parallelFilter(items, predicate, _chunkSize?)
 ```
 
 Filter items in parallel using workerpool.
@@ -31,7 +31,7 @@ import { parallelFilter } from '@danielsimonjr/memoryjs';
 - **Param:** _chunkSize - Ignored. The function runs on the main thread. The parameter stays for API compatibility.
 - **Returns:** Promise resolving to filtered array
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function parallelFilter<T>(items: T[], predicate: (item: T) => boolean | Promise<boolean>, _chunkSize?: number): Promise<T[]>
@@ -57,6 +57,6 @@ const evens = await parallelFilter(numbers, (n: number) => n % 2 === 0);
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/parallelUtils.ts#L109`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/parallelUtils.ts#L109)
+- Source [`src/utils/parallelUtils.ts#L109`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/parallelUtils.ts#L109)
 
 <!-- END GENERATED -->

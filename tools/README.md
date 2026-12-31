@@ -17,8 +17,8 @@ folders with their own `package.json` (`chunking-for-files`,
 | `plan-doc-audit` | `audit.ts` (`bun run audit:plans`) | Static check that task symbols named in the plan docs under `docs/superpowers/plans` and `docs/roadmap` exist in the codebase. Dry-run exits 0 and only reports; `--apply` ticks flip-eligible boxes, `--strict` exits 1. |
 | `segment-jsonl` | `segment-jsonl.ts` | Converts between a single-file JSONL graph and the N-segment layout used by `FileSegmentStorage` (`MEMORY_STORAGE_SEGMENT_COUNT`). |
 
-The [site generator](create-dependency-graph/generate-site.mjs) uses the graph tool's TypeScript compiler.
-Run `bun run docs:site` after [installing the tool](../docs/README.md#website).
+The [site generator](create-dependency-graph/generate-site.mjs) writes the landing page of the website.
+Run `bun run docs:site`. The [website section](../docs/README.md#website) also shows how to build the API reference.
 
 Other package scripts that drive these tools include `tools:install`, `tools:build`,
 `tools:deps`, `tools:deps:full`, `tools:check-duplicates`,

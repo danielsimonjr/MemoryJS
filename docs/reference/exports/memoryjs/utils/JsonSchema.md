@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/SchemaValidator.ts:17`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/SchemaValidator.ts#L17)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/SchemaValidator.ts:17`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/SchemaValidator.ts#L17)
 
 **Usage**
 
@@ -22,7 +22,9 @@ JSON Schema type definition (simplified).
 import type { JsonSchema } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface JsonSchema
@@ -30,6 +32,8 @@ interface JsonSchema
 
 ## Public Members
 
+<a id="member-index"></a>
+- `[key: string]: unknown` — *Unverified: no doc comment*
 <a id="member-type"></a>
 - `type?: string | string[]` — *Unverified: no doc comment*
 <a id="member-properties"></a>
@@ -88,6 +92,6 @@ interface JsonSchema
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/SchemaValidator.ts#L17`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/SchemaValidator.ts#L17)
+- Source [`src/utils/SchemaValidator.ts#L17`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/SchemaValidator.ts#L17)
 
 <!-- END GENERATED -->

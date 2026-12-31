@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/search/QueryParser.ts:166`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryParser.ts#L166)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/search/QueryParser.ts:166`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryParser.ts#L166)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Returns true when the text starts with the pattern minus its last character, ign
 import { matchesPrefix } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function matchesPrefix(text: string, pattern: string): boolean
@@ -37,6 +39,6 @@ function matchesPrefix(text: string, pattern: string): boolean
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/QueryParser.ts#L166`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryParser.ts#L166)
+- Source [`src/search/QueryParser.ts#L166`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryParser.ts#L166)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/harness/InteractionLogFormat.ts:258`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLogFormat.ts#L258)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/harness/InteractionLogFormat.ts:258`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/InteractionLogFormat.ts#L258)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface SearchOptions
 ```
 
-Options for {@link InteractionLog.search }.
+Options for InteractionLog.search.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options for {@link InteractionLog.search }.
 import type { SearchOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface SearchOptions
@@ -31,7 +33,7 @@ interface SearchOptions
 ## Public Members
 
 <a id="member-kinds"></a>
-- `kinds?: ("tool_output" | "model" | "tool_call" | "note" | "feedback")[]` — Only records of these kinds. Omit for all kinds.
+- `kinds?: ("feedback" | "model" | "note" | "tool_call" | "tool_output")[]` — Only records of these kinds. Omit for all kinds.
 <a id="member-sessionid"></a>
 - `sessionId?: string` — Only records with this session id.
 <a id="member-limit"></a>
@@ -46,6 +48,6 @@ interface SearchOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/harness/InteractionLogFormat.ts#L258`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLogFormat.ts#L258)
+- Source [`src/agent/harness/InteractionLogFormat.ts#L258`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/InteractionLogFormat.ts#L258)
 
 <!-- END GENERATED -->

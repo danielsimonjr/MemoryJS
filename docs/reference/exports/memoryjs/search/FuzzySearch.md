@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/FuzzySearch.ts:145`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/FuzzySearch.ts#L145)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/FuzzySearch.ts:145`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/FuzzySearch.ts#L145)
 
 **Usage**
 
 ```ts
-new FuzzySearch(storage, options)
+new FuzzySearch(storage, options?)
 ```
 
 Performs fuzzy search with configurable similarity threshold.
@@ -22,7 +22,9 @@ Performs fuzzy search with configurable similarity threshold.
 import { FuzzySearch } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class FuzzySearch
@@ -32,11 +34,11 @@ new FuzzySearch(storage: GraphStorage, options?: FuzzySearchOptions): FuzzySearc
 ## Public Members
 
 <a id="member-static-resolveworkerpath"></a>
-- `static resolveWorkerPath(moduleUrl: string, currentDir: string): string | null` — Resolve the Levenshtein worker path across all build layouts.  Extension preference follows the caller's own module extension (a `.cjs` bundle prefers the CJS worker, otherwise the ESM `.js` worker) so the spawned worker matches the host's module system; the other extension is still tried as a fallback. Returns the first existing candidate, or `null` when no worker binary is present (single-threaded fallback).  Exposed (via a static method) so the resolution logic is unit-testable without constructing a full `FuzzySearch` against real storage.
+- `static resolveWorkerPath(moduleUrl: string, currentDir: string): string | null` — Resolve the Levenshtein worker path across all build layouts. Extension preference follows the caller's own module extension (a `.cjs` bundle prefers the CJS worker, otherwise the ESM `.js` worker) so the spawned worker matches the host's module system; the other extension is still tried as a fallback. Returns the first existing candidate, or `null` when no worker binary is present (single-threaded fallback). Exposed (via a static method) so the resolution logic is unit-testable without constructing a full `FuzzySearch` against real storage.
 <a id="member-name"></a>
 - `readonly name: "search-fuzzy"` — *Unverified: no doc comment*
 <a id="member-setngramindex"></a>
-- `setNgramIndex(index: NGramIndex | null, threshold?: number): void` — Set (or replace) the index used in approximatePrefilter mode.  The index should already be populated with the same documents that are stored in the backing `GraphStorage`. This heuristic is inactive unless approximatePrefilter is enabled. Setting null disables the heuristic.
+- `setNgramIndex(index: NGramIndex | null, threshold?: number): void` — Set (or replace) the index used in approximatePrefilter mode. The index should already be populated with the same documents that are stored in the backing `GraphStorage`. This heuristic is inactive unless approximatePrefilter is enabled. Setting null disables the heuristic.
 <a id="member-setapproximateprefilter"></a>
 - `setApproximatePrefilter(enabled: boolean): void` — Explicitly allow recall-losing n-gram/Bloom rejection (disabled by default).
 <a id="member-getngramindex"></a>
@@ -52,9 +54,9 @@ new FuzzySearch(storage: GraphStorage, options?: FuzzySearchOptions): FuzzySearc
 <a id="member-hasbloomprescreener"></a>
 - `hasBloomPreScreener(): boolean` — Whether a `BloomPreScreener` is currently attached.
 <a id="member-fuzzysearch"></a>
-- `fuzzySearch(query: string, threshold?: number, tags?: string[], minImportance?: number, maxImportance?: number, offset?: number, limit?: number, projectId?: string): Promise<KnowledgeGraph>` — Fuzzy search for entities with typo tolerance and pagination.  Uses Levenshtein distance to calculate similarity between strings. Matches if similarity >= threshold (0.0 to 1.0).  Phase 4 Sprint 3: Implements result caching for repeated queries.
+- `fuzzySearch(query: string, threshold?: number, tags?: string[], minImportance?: number, maxImportance?: number, offset?: number, limit?: number, projectId?: string): Promise<KnowledgeGraph>` — Fuzzy search for entities with typo tolerance and pagination. Uses Levenshtein distance to calculate similarity between strings. Matches if similarity >= threshold (0.0 to 1.0). Phase 4 Sprint 3: Implements result caching for repeated queries.
 <a id="member-shutdown"></a>
-- `shutdown(): Promise<void>` — Phase 8: Shutdown the worker pool and clean up resources.  Should be called when FuzzySearch is no longer needed.
+- `shutdown(): Promise<void>` — Phase 8: Shutdown the worker pool and clean up resources. Should be called when FuzzySearch is no longer needed.
 
 ## See Also
 
@@ -65,6 +67,6 @@ new FuzzySearch(storage: GraphStorage, options?: FuzzySearchOptions): FuzzySearc
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/FuzzySearch.ts#L145`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/FuzzySearch.ts#L145)
+- Source [`src/search/FuzzySearch.ts#L145`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/FuzzySearch.ts#L145)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/BasicSearch.ts:19`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BasicSearch.ts#L19)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/BasicSearch.ts:19`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BasicSearch.ts#L19)
 
 **Usage**
 
 ```ts
-new BasicSearch(storage, enableCache, cachePressure)
+new BasicSearch(storage, enableCache?, cachePressure?)
 ```
 
 Performs basic text search with optional filters and caching.
@@ -22,7 +22,9 @@ Performs basic text search with optional filters and caching.
 import { BasicSearch } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class BasicSearch
@@ -47,6 +49,6 @@ new BasicSearch(storage: GraphStorage, enableCache?: boolean, cachePressure?: Ca
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/BasicSearch.ts#L19`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BasicSearch.ts#L19)
+- Source [`src/search/BasicSearch.ts#L19`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BasicSearch.ts#L19)
 
 <!-- END GENERATED -->

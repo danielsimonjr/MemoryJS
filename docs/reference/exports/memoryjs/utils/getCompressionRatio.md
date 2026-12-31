@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:271`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L271)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:271`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L271)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { getCompressionRatio } from '@danielsimonjr/memoryjs';
 - **Param:** compressedSize - Compressed size in bytes
 - **Returns:** Ratio as a decimal (e.g., 0.25 = 75% compression)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function getCompressionRatio(originalSize: number, compressedSize: number): number
@@ -52,6 +52,6 @@ console.log(`Compression ratio: ${(1 - ratio) * 100}%`); // "Compression ratio: 
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/compressionUtil.ts#L271`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L271)
+- Source [`src/utils/compressionUtil.ts#L271`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L271)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/amr/AmrSync.ts:96`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrSync.ts#L96)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/amr/AmrSync.ts:96`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrSync.ts#L96)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Result of a sync: a graph change or an export write.
 import type { AmrFileReport } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AmrFileReport
@@ -33,7 +35,7 @@ interface AmrFileReport
 <a id="member-path"></a>
 - `path: string` — Repo-relative path with `/`.
 <a id="member-action"></a>
-- `action: "create" | "update" | "refused" | "unchanged"` — What the export does with the file.
+- `action: "create" | "refused" | "unchanged" | "update"` — What the export does with the file.
 <a id="member-changedlines"></a>
 - `changedLines: number` — Number of lines that the export adds or changes.
 <a id="member-stale"></a>
@@ -50,6 +52,6 @@ interface AmrFileReport
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrSync.ts#L96`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrSync.ts#L96)
+- Source [`src/features/amr/AmrSync.ts#L96`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrSync.ts#L96)
 
 <!-- END GENERATED -->

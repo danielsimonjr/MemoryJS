@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/MemoryEngine.ts:144`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryEngine.ts#L144)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/MemoryEngine.ts:144`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryEngine.ts#L144)
 
 **Usage**
 
 ```ts
-new MemoryEngine(storage, entityManager, episodicMemory, workingMemory, importanceScorer, semanticSearch, embeddingService, config)
+new MemoryEngine(storage, entityManager, episodicMemory, workingMemory, importanceScorer, semanticSearch?, embeddingService?, config?)
 ```
 
 Adds conversation turns to memory with a tiered dedup chain and importance scoring.
@@ -26,7 +26,7 @@ import { MemoryEngine } from '@danielsimonjr/memoryjs';
 
 - Writes for one session run in sequence through a per-session queue. The engine emits events on `events` for added, duplicate, blocked and deleted turns.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class MemoryEngine
@@ -36,11 +36,11 @@ new MemoryEngine(storage: IGraphStorage, entityManager: EntityManager, episodicM
 ## Public Members
 
 <a id="member-events"></a>
-- `readonly events: any` — *Unverified: no doc comment*
+- `readonly events: EventEmitter<any>` — *Unverified: no doc comment*
 <a id="member-addturn"></a>
 - `addTurn(content: string, options: AddTurnOptions): Promise<AddTurnResult>` — *Unverified: no doc comment*
 <a id="member-getsessionturns"></a>
-- `getSessionTurns(sessionId: string, options?: { limit?: number; role?: "user" | "assistant" | "system"; }): Promise<AgentEntity[]>` — *Unverified: no doc comment*
+- `getSessionTurns(sessionId: string, options?: { limit?: number; role?: 'user' | 'assistant' | 'system'; }): Promise<AgentEntity[]>` — *Unverified: no doc comment*
 <a id="member-getrepeatedturncount"></a>
 - `getRepeatedTurnCount(sessionId: string): number` — Number of turns the dedup chain rejected for a session in this process. The count is not persisted and resets on deleteSession.
 <a id="member-checkduplicate"></a>
@@ -59,6 +59,6 @@ new MemoryEngine(storage: IGraphStorage, entityManager: EntityManager, episodicM
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/MemoryEngine.ts#L144`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryEngine.ts#L144)
+- Source [`src/agent/MemoryEngine.ts#L144`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryEngine.ts#L144)
 
 <!-- END GENERATED -->

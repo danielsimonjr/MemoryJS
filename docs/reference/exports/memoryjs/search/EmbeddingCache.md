@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/EmbeddingCache.ts:99`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EmbeddingCache.ts#L99)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/EmbeddingCache.ts:99`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EmbeddingCache.ts#L99)
 
 **Usage**
 
 ```ts
-new EmbeddingCache(options)
+new EmbeddingCache(options?)
 ```
 
 LRU cache for embedding vectors with hit/miss tracking.
@@ -24,11 +24,15 @@ import { EmbeddingCache } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Features: - LRU eviction when max size is reached - Text hash-based invalidation (detects stale entries) - TTL support for automatic expiration - Hit/miss statistics tracking
+- Features:
+- LRU eviction when max size is reached
+- Text hash-based invalidation (detects stale entries)
+- TTL support for automatic expiration
+- Hit/miss statistics tracking
 - Implements `PressureAwareCache` — once constructed, callers should register the instance with `ctx.cachePressure` so coordinated eviction can shrink it under memory pressure:
 - ```typescript const cache = new EmbeddingCache({ maxSize: 500 }); ctx.cachePressure.register(cache); ```
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class EmbeddingCache
@@ -40,9 +44,9 @@ new EmbeddingCache(options?: EmbeddingCacheOptions): EmbeddingCache
 <a id="member-name"></a>
 - `readonly name: string` — Stable name — implements `PressureAwareCache` for `CachePressureCoordinator`.
 <a id="member-get"></a>
-- `get(key: string, text: string): number[] | null` — Get an embedding from the cache.  Returns null if: - Key not found - Entry is expired (TTL) - Text hash doesn't match (content changed)
+- `get(key: string, text: string): number[] | null` — Get an embedding from the cache. Returns null if: - Key not found - Entry is expired (TTL) - Text hash doesn't match (content changed)
 <a id="member-set"></a>
-- `set(key: string, text: string, vector: number[]): void` — Set an embedding in the cache.  Automatically evicts LRU entries if max size is reached.
+- `set(key: string, text: string, vector: number[]): void` — Set an embedding in the cache. Automatically evicts LRU entries if max size is reached.
 <a id="member-has"></a>
 - `has(key: string): boolean` — Check if a key exists in the cache (without affecting hit/miss stats).
 <a id="member-delete"></a>
@@ -54,7 +58,7 @@ new EmbeddingCache(options?: EmbeddingCacheOptions): EmbeddingCache
 <a id="member-resetstats"></a>
 - `resetStats(): void` — Reset hit/miss statistics (useful for benchmarks).
 <a id="member-pruneexpired"></a>
-- `pruneExpired(): number` — Remove expired entries from the cache.  Called automatically during get operations, but can be manually triggered for maintenance.
+- `pruneExpired(): number` — Remove expired entries from the cache. Called automatically during get operations, but can be manually triggered for maintenance.
 <a id="member-size"></a>
 - `size(): number` — Get the current cache size.
 <a id="member-currententries"></a>
@@ -64,7 +68,7 @@ new EmbeddingCache(options?: EmbeddingCacheOptions): EmbeddingCache
 <a id="member-keys"></a>
 - `keys(): string[]` — Get all cached keys.
 <a id="member-updateoptions"></a>
-- `updateOptions(options: Partial<EmbeddingCacheOptions>): void` — Update options dynamically.  Note: Reducing maxSize will not immediately evict entries.
+- `updateOptions(options: Partial<EmbeddingCacheOptions>): void` — Update options dynamically. Note: Reducing maxSize will not immediately evict entries.
 
 ## Examples
 
@@ -95,6 +99,6 @@ console.log(cache.getStats()); // { size, memoryBytes, hitRate, hits, misses }
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/EmbeddingCache.ts#L99`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EmbeddingCache.ts#L99)
+- Source [`src/search/EmbeddingCache.ts#L99`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EmbeddingCache.ts#L99)
 
 <!-- END GENERATED -->

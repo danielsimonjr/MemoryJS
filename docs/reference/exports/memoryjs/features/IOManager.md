@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/features/IOManager.ts:876`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/IOManager.ts#L876)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/features/IOManager.ts:876`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/IOManager.ts#L876)
 
 **Usage**
 
 ```ts
-new IOManager(storage, options)
+new IOManager(storage, options?)
 ```
 
 Imports, exports, ingests and backs up the knowledge graph; writes use the supplied managers and governance hooks.
@@ -22,7 +22,9 @@ Imports, exports, ingests and backs up the knowledge graph; writes use the suppl
 import { IOManager } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class IOManager
@@ -38,7 +40,7 @@ new IOManager(storage: GraphStorage, options?: IOManagerOptions): IOManager
 <a id="member-backupmanager"></a>
 - `backupManager: BackupManager` — *Unverified: no doc comment*
 <a id="member-exportgraph"></a>
-- `exportGraph(graph: ReadonlyKnowledgeGraph, format: ExportFormat, options?: PiiRedactionOption & RestrictedExportOption): string` — Export graph to specified format; `redactPii` masks PII on a copy and never changes the input graph.  The importable formats (`json`, `csv`, `graphml`) carry the access-control fields (`agentId`, `visibility`, `allowedRoles`, `visibleFrom`, `visibleUntil`), so an import keeps each restriction. The export-only formats (`gexf`, `dot`, `markdown`, `mermaid`, `turtle`, `rdf-xml`, `json-ld`) do not carry access control: an export in one of them shows every exported entity to each reader of the file.
+- `exportGraph(graph: ReadonlyKnowledgeGraph, format: ExportFormat, options?: PiiRedactionOption & RestrictedExportOption): string` — Export graph to specified format; `redactPii` masks PII on a copy and never changes the input graph. The importable formats (`json`, `csv`, `graphml`) carry the access-control fields (`agentId`, `visibility`, `allowedRoles`, `visibleFrom`, `visibleUntil`), so an import keeps each restriction. The export-only formats (`gexf`, `dot`, `markdown`, `mermaid`, `turtle`, `rdf-xml`, `json-ld`) do not carry access control: an export in one of them shows every exported entity to each reader of the file.
 <a id="member-exportgraphwithcompression"></a>
 - `exportGraphWithCompression(graph: ReadonlyKnowledgeGraph, format: ExportFormat, options?: ExportOptions & PiiRedactionOption & RestrictedExportOption): Promise<ExportResult>` — Export with optional brotli compression and PII redaction; streams to `outputPath` for large graphs.
 <a id="member-importgraph"></a>
@@ -71,6 +73,6 @@ new IOManager(storage: GraphStorage, options?: IOManagerOptions): IOManager
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/IOManager.ts#L876`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/IOManager.ts#L876)
+- Source [`src/features/IOManager.ts#L876`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/IOManager.ts#L876)
 
 <!-- END GENERATED -->

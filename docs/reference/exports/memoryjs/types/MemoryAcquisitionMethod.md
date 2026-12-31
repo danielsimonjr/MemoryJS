@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:223`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L223)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:223`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L223)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type MemoryAcquisitionMethod
 ```
 
-How a memory was acquired. - observed: Directly perceived/received - inferred: Derived through reasoning - told: Communicated by another agent - consolidated: Created by merging other memories
+How a memory was acquired.
 
 ## Import
 
@@ -22,7 +22,14 @@ How a memory was acquired. - observed: Directly perceived/received - inferred: D
 import type { MemoryAcquisitionMethod } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+- observed: Directly perceived/received
+- inferred: Derived through reasoning
+- told: Communicated by another agent
+- consolidated: Created by merging other memories
+
+### TypeScript signatures
 
 ```ts
 type MemoryAcquisitionMethod = 'observed' | 'inferred' | 'told' | 'consolidated';
@@ -37,6 +44,6 @@ type MemoryAcquisitionMethod = 'observed' | 'inferred' | 'told' | 'consolidated'
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L223`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L223)
+- Source [`src/types/agent-memory.ts#L223`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L223)
 
 <!-- END GENERATED -->

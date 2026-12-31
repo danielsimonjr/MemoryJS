@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/CachePressureCoordinator.ts:62`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/CachePressureCoordinator.ts#L62)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/CachePressureCoordinator.ts:62`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/CachePressureCoordinator.ts#L62)
 
 **Usage**
 
 ```ts
-new CachePressureCoordinator(options)
+new CachePressureCoordinator(options?)
 ```
 
 Coordinates eviction across registered caches when the global entry budget is exceeded.
@@ -26,7 +26,7 @@ import { CachePressureCoordinator } from '@danielsimonjr/memoryjs';
 
 - Sizing comes from `MEMORY_CACHE_BUDGET_ENTRIES` (default: not set → disabled). When enabled and the total entries across registered caches exceeds the budget, `evictIfOverBudget()` shrinks each cache proportionally to its current share so a single hot cache doesn't crowd others out. Caches with proportional targets that round to zero get a configurable floor (`minRetentionEntries`, default 16) so a small minority cache is not starved entirely.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class CachePressureCoordinator
@@ -57,6 +57,6 @@ new CachePressureCoordinator(options?: { minRetentionEntries?: number; }): Cache
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/CachePressureCoordinator.ts#L62`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/CachePressureCoordinator.ts#L62)
+- Source [`src/utils/CachePressureCoordinator.ts#L62`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/CachePressureCoordinator.ts#L62)
 
 <!-- END GENERATED -->

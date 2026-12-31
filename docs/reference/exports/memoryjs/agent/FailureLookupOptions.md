@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/FailureManager.ts:84`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/FailureManager.ts#L84)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/FailureManager.ts:84`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/FailureManager.ts#L84)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Options for `lookupForTask`.
 import type { FailureLookupOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface FailureLookupOptions
@@ -33,7 +35,7 @@ interface FailureLookupOptions
 <a id="member-limit"></a>
 - `limit?: number` — Maximum records to return. Default: see `defaultLookupLimit` (5).
 <a id="member-status"></a>
-- `status?: "all" | "resolved" | "open"` — Filter by lifecycle status. Default: `'open'`. `'all'` returns both.
+- `status?: "all" | "open" | "resolved"` — Filter by lifecycle status. Default: `'open'`. `'all'` returns both.
 
 ## See Also
 
@@ -44,6 +46,6 @@ interface FailureLookupOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/FailureManager.ts#L84`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/FailureManager.ts#L84)
+- Source [`src/agent/FailureManager.ts#L84`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/FailureManager.ts#L84)
 
 <!-- END GENERATED -->

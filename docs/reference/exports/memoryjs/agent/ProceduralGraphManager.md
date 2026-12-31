@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphManager.ts:100`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphManager.ts#L100)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphManager.ts:100`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphManager.ts#L100)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { ProceduralGraphManager } from '@danielsimonjr/memoryjs';
 
 - Checks the policy before each operation. Returns expected validation and policy failures as result values, not as exceptions.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ProceduralGraphManager
@@ -48,11 +48,11 @@ new ProceduralGraphManager(config: ProceduralGraphManagerConfig): ProceduralGrap
 <a id="member-evolve"></a>
 - `evolve(options: PGEvolutionOptions, deps: PGEvolutionDependencies): Promise<PGEvolutionResult>` — *Unverified: no doc comment*
 <a id="member-listrevisions"></a>
-- `listRevisions(graphId: string, page?: { offset?: number; limit?: number; }): ReturnType<IProceduralGraphBacking["listRevisions"]>` — *Unverified: no doc comment*
+- `listRevisions(graphId: string, page?: { offset?: number; limit?: number; }): ReturnType<IProceduralGraphBacking['listRevisions']>` — *Unverified: no doc comment*
 <a id="member-listrejections"></a>
-- `listRejections(graphId: string, page?: { offset?: number; limit?: number; }): Promise<{ items: Array<Omit<PGRejectionRecord, "trajectoryRefs"> & { trajectoryRefs?: undefined; }>; total: number; }>` — *Unverified: no doc comment*
+- `listRejections(graphId: string, page?: { offset?: number; limit?: number; }): Promise<{ items: Array<Omit<PGRejectionRecord, 'trajectoryRefs'> & { trajectoryRefs?: undefined; }>; total: number; }>` — *Unverified: no doc comment*
 <a id="member-rollback"></a>
-- `rollback(graphId: string, revisionId: string, expectedHeadVersion: number): Promise<PGCommitResult | { status: "not-found"; }>` — *Unverified: no doc comment*
+- `rollback(graphId: string, revisionId: string, expectedHeadVersion: number): Promise<PGCommitResult | { status: 'not-found'; }>` — *Unverified: no doc comment*
 <a id="member-stats"></a>
 - `stats(graphId: string): Promise<PGGraphStats | undefined>` — Operational snapshot for health/diagnostics (feature plan 14): head identity, graph size, last validation fingerprint, and revision / rejection counts. Never includes prompt or trace bodies.
 <a id="member-exportgraph"></a>
@@ -71,6 +71,6 @@ new ProceduralGraphManager(config: ProceduralGraphManagerConfig): ProceduralGrap
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphManager.ts#L100`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphManager.ts#L100)
+- Source [`src/agent/procedural/graph/ProceduralGraphManager.ts#L100`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphManager.ts#L100)
 
 <!-- END GENERATED -->

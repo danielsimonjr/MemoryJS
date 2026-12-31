@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/ArchiveManager.ts:58`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ArchiveManager.ts#L58)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/ArchiveManager.ts:58`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ArchiveManager.ts#L58)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Result of archive operation. Extends ArchiveResultExtended with compression stat
 import type { ArchiveResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ArchiveResult
@@ -52,6 +54,6 @@ interface ArchiveResult
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/ArchiveManager.ts#L58`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ArchiveManager.ts#L58)
+- Source [`src/features/ArchiveManager.ts#L58`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ArchiveManager.ts#L58)
 
 <!-- END GENERATED -->

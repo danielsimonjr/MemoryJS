@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/errors.ts:367`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errors.ts#L367)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/errors.ts:367`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errors.ts#L367)
 
 **Usage**
 
 ```ts
-new VersionConflictError(entityName, expected, actual, conflictingAgentId)
+new VersionConflictError(entityName, expected, actual, conflictingAgentId?)
 ```
 
 Error thrown when an optimistic-concurrency-controlled update fails because the live entity's `version` field doesn't match the caller-supplied `expectedVersion` (η.5.5.c).
@@ -26,7 +26,7 @@ import { VersionConflictError } from '@danielsimonjr/memoryjs';
 
 - This is the canonical 409 Conflict signal in collaborative scenarios — the η.4.2 REST API translates it to HTTP 409. Callers should refetch the latest entity, reconcile their changes, and retry.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class VersionConflictError
@@ -53,14 +53,6 @@ new VersionConflictError(entityName: string, expected: number, actual: number, c
 - `getDetailedMessage(): string` — Get a formatted error message with suggestions.
 <a id="member-tojson"></a>
 - `toJSON(): Record<string, unknown>` — Convert to a plain object for serialization.
-<a id="member-name"></a>
-- `name: string` — *Unverified: no doc comment*
-<a id="member-message"></a>
-- `message: string` — *Unverified: no doc comment*
-<a id="member-stack"></a>
-- `stack?: string` — *Unverified: no doc comment*
-<a id="member-cause"></a>
-- `cause?: unknown` — *Unverified: no doc comment*
 
 ## Examples
 
@@ -85,6 +77,6 @@ try {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/errors.ts#L367`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errors.ts#L367)
+- Source [`src/utils/errors.ts#L367`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errors.ts#L367)
 
 <!-- END GENERATED -->

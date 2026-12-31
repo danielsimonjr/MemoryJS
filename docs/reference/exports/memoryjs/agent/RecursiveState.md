@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearnerState.ts:135`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearnerState.ts#L135)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearnerState.ts:135`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearnerState.ts#L135)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Persisted run record of a recursive learner.
 import type { RecursiveState } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface RecursiveState
@@ -35,7 +37,7 @@ interface RecursiveState
 <a id="member-kind"></a>
 - `kind: "recursive"` — Discriminator.
 <a id="member-staterev"></a>
-- `stateRev: number` — Compare-and-swap counter (see {@link saveRecursive}).
+- `stateRev: number` — Compare-and-swap counter (see saveRecursive).
 <a id="member-traceid"></a>
 - `traceId: string` — Trace id of this run.
 <a id="member-parenttraceid"></a>
@@ -96,6 +98,6 @@ interface RecursiveState
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/RecursiveLearnerState.ts#L135`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearnerState.ts#L135)
+- Source [`src/agent/learning/RecursiveLearnerState.ts#L135`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearnerState.ts#L135)
 
 <!-- END GENERATED -->

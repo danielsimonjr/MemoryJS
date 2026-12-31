@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/search/EvidencePathBuilder.ts:29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EvidencePathBuilder.ts#L29)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/search/EvidencePathBuilder.ts:29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EvidencePathBuilder.ts#L29)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Default maximum path length in hops.
 import { DEFAULT_EVIDENCE_MAX_DEPTH } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const DEFAULT_EVIDENCE_MAX_DEPTH: 3
@@ -37,6 +39,6 @@ const DEFAULT_EVIDENCE_MAX_DEPTH: 3
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/EvidencePathBuilder.ts#L29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EvidencePathBuilder.ts#L29)
+- Source [`src/search/EvidencePathBuilder.ts#L29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EvidencePathBuilder.ts#L29)
 
 <!-- END GENERATED -->

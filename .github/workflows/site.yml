@@ -29,11 +29,12 @@ jobs:
         with:
           node-version: 22.x
       - run: bun install --frozen-lockfile
-      - run: npm ci --prefix tools/create-dependency-graph --ignore-scripts --no-audit --no-fund
       - run: bun run test tests/unit/tools/generate-site.test.ts
       - run: bun run docs:site
-      - name: Render the API reference
-        run: node tools/api-docs/render.mjs --out=site/reference
+      - name: Install repo-tools (pinned)
+        run: npm install --global --ignore-scripts --no-audit --no-fund @danielsimonjr/repo-tools@2.18.0
+      - name: Build the API reference
+        run: repo-tools api . --source-ref="$GITHUB_SHA"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
