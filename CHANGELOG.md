@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The MemoryJS website includes a quick start and a searchable API reference generated from the TypeScript source.
 - `bun run docs:site` builds both pages for the GitHub Pages workflow.
+- A generated API reference with one page for each public export is in `docs/reference/`. The website serves it at `/reference/`.
 
 ### Changed
 
