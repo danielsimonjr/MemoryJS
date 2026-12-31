@@ -1,0 +1,42 @@
+[MemoryJS Reference](../../index.md) / [types](index.md) / TaskPriority
+
+# TaskPriority
+
+<!-- BEGIN GENERATED (api-docs-gen) -->
+
+**Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
+
+**Kind:** enum · **Entry:** `.` · **Source:** [`src/types/task-scheduler.ts:18`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/task-scheduler.ts#L18)
+
+**Usage**
+
+```ts
+enum TaskPriority
+```
+
+Task priority levels. Higher priority tasks are executed first.
+
+## Import
+
+```ts
+import { TaskPriority } from '@danielsimonjr/memoryjs';
+```
+
+## TypeScript Signatures
+
+```ts
+enum TaskPriority { LOW = 0, NORMAL = 1, HIGH = 2, CRITICAL = 3 }
+```
+
+## See Also
+
+[`ProgressCallback`](ProgressCallback.md) · [`AccessContext`](AccessContext.md) · [`AccessContextBuilder`](AccessContextBuilder.md) · [`AccessPattern`](AccessPattern.md) · [`AdaptiveReductionResult`](AdaptiveReductionResult.md) · [`AgentEntity`](AgentEntity.md)
+
+## Reference
+
+- [Public API index](../../../API.md)
+- [types category index](index.md)
+- [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
+- Source [`src/types/task-scheduler.ts#L18`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/task-scheduler.ts#L18)
+
+<!-- END GENERATED -->

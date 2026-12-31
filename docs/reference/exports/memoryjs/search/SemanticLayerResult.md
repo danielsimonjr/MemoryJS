@@ -1,0 +1,51 @@
+[MemoryJS Reference](../../index.md) / [search](index.md) / SemanticLayerResult
+
+# SemanticLayerResult
+
+<!-- BEGIN GENERATED (api-docs-gen) -->
+
+**Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
+
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/HybridScorer.ts:12`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridScorer.ts#L12)
+
+**Usage**
+
+```ts
+interface SemanticLayerResult
+```
+
+One result from the semantic layer, with its cosine similarity.
+
+## Import
+
+```ts
+import type { SemanticLayerResult } from '@danielsimonjr/memoryjs';
+```
+
+## TypeScript Signatures
+
+```ts
+interface SemanticLayerResult
+```
+
+## Public Members
+
+<a id="member-entityname"></a>
+- `entityName: string` — *Unverified: no doc comment*
+<a id="member-similarity"></a>
+- `similarity: number` — *Unverified: no doc comment*
+<a id="member-entity"></a>
+- `entity?: Entity` — *Unverified: no doc comment*
+
+## See Also
+
+[`DEFAULT_SCORER_WEIGHTS`](DEFAULT_SCORER_WEIGHTS.md) · [`GraphLayerResult`](GraphLayerResult.md) · [`HybridScorer`](HybridScorer.md) · [`HybridScorerOptions`](HybridScorerOptions.md) · [`HybridWeights`](HybridWeights.md) · [`LexicalSearchResult`](LexicalSearchResult.md)
+
+## Reference
+
+- [Public API index](../../../API.md)
+- [search category index](index.md)
+- [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
+- Source [`src/search/HybridScorer.ts#L12`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridScorer.ts#L12)
+
+<!-- END GENERATED -->
