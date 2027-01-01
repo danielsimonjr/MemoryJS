@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphManager.ts:67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphManager.ts#L67)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphManager.ts:67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphManager.ts#L67)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface PGGraphStats
 ```
 
-Result of {@link ProceduralGraphManager.stats}.
+Result of ProceduralGraphManager.stats.
 
 ## Import
 
@@ -22,7 +22,9 @@ Result of {@link ProceduralGraphManager.stats}.
 import type { PGGraphStats } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface PGGraphStats
@@ -39,9 +41,9 @@ interface PGGraphStats
 <a id="member-graphdigest"></a>
 - `graphDigest: string` — *Unverified: no doc comment*
 <a id="member-validationmean"></a>
-- `validationMean: number` — *Unverified: no doc comment*
+- `validationMean: number | null` — *Unverified: no doc comment*
 <a id="member-evaluationfingerprint"></a>
-- `evaluationFingerprint: string` — *Unverified: no doc comment*
+- `evaluationFingerprint: string | null` — *Unverified: no doc comment*
 <a id="member-updatedat"></a>
 - `updatedAt: string` — *Unverified: no doc comment*
 <a id="member-nodecount"></a>
@@ -62,6 +64,6 @@ interface PGGraphStats
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphManager.ts#L67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphManager.ts#L67)
+- Source [`src/agent/procedural/graph/ProceduralGraphManager.ts#L67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphManager.ts#L67)
 
 <!-- END GENERATED -->

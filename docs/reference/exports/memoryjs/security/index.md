@@ -16,11 +16,11 @@
 | [`ABACPolicy`](ABACPolicy.md) | class | Attribute-based policy engine. Evaluates rules against an `ABACContext` and returns `permit` / `deny` / `not-applicable`. |
 | [`ABACRule`](ABACRule.md) | interface | An attribute-based access rule. |
 | [`APIKeyStore`](APIKeyStore.md) | class | In-memory API-key store with constant-time validation. Persisting the underlying records is the caller's responsibility — `serialize` / `loa |
-| [`APIKeyStoreOptions`](APIKeyStoreOptions.md) | interface | Constructor options for {@link APIKeyStore}. |
+| [`APIKeyStoreOptions`](APIKeyStoreOptions.md) | interface | Constructor options for APIKeyStore. |
 | [`APIKeyValidationResult`](APIKeyValidationResult.md) | interface | Result of a `validate()` call. |
 | [`DEFAULT_PII_PATTERNS`](DEFAULT_PII_PATTERNS.md) | const | Default pattern bank. ASCII-only, conservative — false positives are preferred over false negatives for PII. Callers exporting to a regulate |
-| [`IssueOptions`](IssueOptions.md) | interface | Options for {@link APIKeyStore.issue}. |
-| [`IssueResult`](IssueResult.md) | interface | Result of {@link APIKeyStore.issue}. |
+| [`IssueOptions`](IssueOptions.md) | interface | Options for APIKeyStore.issue. |
+| [`IssueResult`](IssueResult.md) | interface | Result of APIKeyStore.issue. |
 | [`KeyRecord`](KeyRecord.md) | interface | Internal representation of a stored key. |
 | [`PiiPattern`](PiiPattern.md) | interface | Single redaction rule. |
 | [`PiiRedactor`](PiiRedactor.md) | class | Replaces personally identifiable information in text with placeholder tokens. |

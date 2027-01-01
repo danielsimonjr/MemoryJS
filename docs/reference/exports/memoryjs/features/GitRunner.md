@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/features/amr/GitRunner.ts:219`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/GitRunner.ts#L219)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/features/amr/GitRunner.ts:219`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/GitRunner.ts#L219)
 
 **Usage**
 
 ```ts
-new GitRunner(root, config)
+new GitRunner(root, config?)
 ```
 
 Runs the allow-listed git commands of one repository root.
@@ -22,7 +22,9 @@ Runs the allow-listed git commands of one repository root.
 import { GitRunner } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class GitRunner
@@ -40,7 +42,7 @@ new GitRunner(root: string, config?: Partial<GitRunnerConfig>): GitRunner
 <a id="member-checkclean"></a>
 - `checkClean(): Promise<GitCleanCheck>` — Check that the root is the top of its repository and that the tree is clean. The root check runs first. A run error becomes `git-failed`; this method never rejects.
 <a id="member-checkcleanwithgitdir"></a>
-- `checkCleanWithGitDir(): Promise<{ ok: true; gitDir: string; } | Extract<GitCleanCheck, { ok: false; }>>` — Run {@link GitRunner.checkClean} and resolve the git directory with the same `rev-parse` call, so a write needs one git process less than `checkClean` followed by `gitDir`. A root path with a line break gives `git-failed`, because the two answers share one output.
+- `checkCleanWithGitDir(): Promise<{ ok: true; gitDir: string; } | Extract<GitCleanCheck, { ok: false; }>>` — Run GitRunner.checkClean and resolve the git directory with the same `rev-parse` call, so a write needs one git process less than `checkClean` followed by `gitDir`. A root path with a line break gives `git-failed`, because the two answers share one output.
 <a id="member-gitdir"></a>
 - `gitDir(): Promise<string>` — Resolve the git directory. A linked worktree has a `.git` file, so this asks git.
 <a id="member-head"></a>
@@ -52,7 +54,7 @@ new GitRunner(root: string, config?: Partial<GitRunnerConfig>): GitRunner
 <a id="member-blobsize"></a>
 - `blobSize(oid: string): Promise<number>` — Read the size of a blob (`git cat-file -s`).
 <a id="member-blobtext"></a>
-- `blobText(oid: string): Promise<string>` — Read the text of a blob (`git cat-file blob`), decoded as UTF-8. Check the size with {@link GitRunner.blobSize} first.
+- `blobText(oid: string): Promise<string>` — Read the text of a blob (`git cat-file blob`), decoded as UTF-8. Check the size with GitRunner.blobSize first.
 <a id="member-commitfiles"></a>
 - `commitFiles(paths: string[], message: string, verify?: StagedVerifier): Promise<GitCommitResult>` — Stage the paths, check the staged set, and commit it. An empty staged set is a no-op. Every staged path must be in `paths`. A staged path outside `paths` refuses the commit. Every staged entry must be stage 0, mode `100644` or `100755`, else the commit is refused with `stage-mismatch` (a symlink or a gitlink). Then `verify`, when given, gets the staged entries; a throw stops the commit. A failed commit or a refusal leaves the paths staged: the caller unstages them. A commit that times out is checked after its process tree is dead. When HEAD moved and the index is empty, the commit landed and this resolves with it.
 
@@ -65,6 +67,6 @@ new GitRunner(root: string, config?: Partial<GitRunnerConfig>): GitRunner
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/GitRunner.ts#L219`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/GitRunner.ts#L219)
+- Source [`src/features/amr/GitRunner.ts#L219`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/GitRunner.ts#L219)
 
 <!-- END GENERATED -->

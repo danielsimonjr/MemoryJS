@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/SemanticForget.ts:20`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/SemanticForget.ts#L20)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/SemanticForget.ts:20`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/SemanticForget.ts#L20)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Result of a forget call: the match method, the deleted observations and entities
 import type { SemanticForgetResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface SemanticForgetResult
@@ -31,7 +33,7 @@ interface SemanticForgetResult
 ## Public Members
 
 <a id="member-method"></a>
-- `method: "semantic" | "exact" | "not_found"` — *Unverified: no doc comment*
+- `method: "exact" | "not_found" | "semantic"` — *Unverified: no doc comment*
 <a id="member-deletedobservations"></a>
 - `deletedObservations: { entityName: string; observation: string; }[]` — *Unverified: no doc comment*
 <a id="member-deletedentities"></a>
@@ -48,6 +50,6 @@ interface SemanticForgetResult
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/SemanticForget.ts#L20`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/SemanticForget.ts#L20)
+- Source [`src/features/SemanticForget.ts#L20`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/SemanticForget.ts#L20)
 
 <!-- END GENERATED -->

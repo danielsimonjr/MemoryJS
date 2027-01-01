@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/MaterializedViews.ts:84`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/MaterializedViews.ts#L84)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/MaterializedViews.ts:84`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/MaterializedViews.ts#L84)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { MaterializedViewsManager } from '@danielsimonjr/memoryjs';
 - Views are registered up-front via `register()`. After that, every `query(name)` returns the cached member list — fast O(view size). Any graph-mutation event that COULD change membership marks every view as dirty; the next `query()` recomputes against the live graph.
 - The manager subscribes to `GraphEventEmitter` lazily (on first `register()`) and unsubscribes via `dispose()`. Multiple views share a single subscription.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class MaterializedViewsManager
@@ -60,6 +60,6 @@ new MaterializedViewsManager(storage: GraphStorage, events: GraphEventEmitter): 
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/MaterializedViews.ts#L84`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/MaterializedViews.ts#L84)
+- Source [`src/search/MaterializedViews.ts#L84`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/MaterializedViews.ts#L84)
 
 <!-- END GENERATED -->

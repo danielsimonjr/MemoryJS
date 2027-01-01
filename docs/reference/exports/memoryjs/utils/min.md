@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validators.ts:228`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validators.ts#L228)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validators.ts:228`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validators.ts#L228)
 
 **Usage**
 
 ```ts
-min(field, minValue, message)
+min(field, minValue, message?)
 ```
 
 Require a numeric field to be at least a minimum value.
@@ -22,7 +22,9 @@ Require a numeric field to be at least a minimum value.
 import { min } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function min(field: string, minValue: number, message?: string): EntityValidationRule
@@ -37,6 +39,6 @@ function min(field: string, minValue: number, message?: string): EntityValidatio
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/validators.ts#L228`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validators.ts#L228)
+- Source [`src/utils/validators.ts#L228`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validators.ts#L228)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/EntropyFilter.ts:91`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/EntropyFilter.ts#L91)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/EntropyFilter.ts:91`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/EntropyFilter.ts#L91)
 
 **Usage**
 
 ```ts
-passesEntropyFilter(text, minEntropy, minLength)
+passesEntropyFilter(text, minEntropy?, minLength?)
 ```
 
 Returns true if the content has sufficient information entropy to be worth storing.
@@ -29,7 +29,7 @@ import { passesEntropyFilter } from '@danielsimonjr/memoryjs';
 - **Param:** minLength - Minimum length before entropy is checked (default: 10)
 - **Returns:** True if the text passes the entropy threshold
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function passesEntropyFilter(text: string, minEntropy?: number, minLength?: number): boolean
@@ -54,6 +54,6 @@ passesEntropyFilter('hi', 1.5);          // true  (too short to check)
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/EntropyFilter.ts#L91`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/EntropyFilter.ts#L91)
+- Source [`src/agent/EntropyFilter.ts#L91`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/EntropyFilter.ts#L91)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrFrontMatter.ts:138`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrFrontMatter.ts#L138)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrFrontMatter.ts:138`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrFrontMatter.ts#L138)
 
 **Usage**
 
@@ -26,8 +26,9 @@ import { renderFrontMatter } from '@danielsimonjr/memoryjs';
 
 - **Param:** values - Scalars or lists of strings.
 - **Returns:** The lines, each ending with `\n`.
+- **Throws:** ValidationError when a key is invalid, or a value holds a line separator or a control character.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function renderFrontMatter(values: FrontMatterValues): string
@@ -42,6 +43,6 @@ function renderFrontMatter(values: FrontMatterValues): string
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrFrontMatter.ts#L138`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrFrontMatter.ts#L138)
+- Source [`src/features/amr/AmrFrontMatter.ts#L138`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrFrontMatter.ts#L138)
 
 <!-- END GENERATED -->

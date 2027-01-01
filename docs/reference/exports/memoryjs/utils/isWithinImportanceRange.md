@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:483`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L483)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:483`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L483)
 
 **Usage**
 
 ```ts
-isWithinImportanceRange(importance, minImportance, maxImportance)
+isWithinImportanceRange(importance, minImportance?, maxImportance?)
 ```
 
 Checks if an entity's importance is within the specified range. Entities without importance are treated as not matching if any filter is set.
@@ -29,7 +29,7 @@ import { isWithinImportanceRange } from '@danielsimonjr/memoryjs';
 - **Param:** maxImportance - Maximum importance filter (inclusive)
 - **Returns:** true if importance is within range or no filters are set
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function isWithinImportanceRange(importance: number | undefined, minImportance?: number, maxImportance?: number): boolean
@@ -55,6 +55,6 @@ if (isWithinImportanceRange(entity.importance, 5, 10)) {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L483`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L483)
+- Source [`src/utils/entityUtils.ts#L483`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L483)
 
 <!-- END GENERATED -->

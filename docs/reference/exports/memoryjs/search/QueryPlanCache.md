@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/QueryPlanCache.ts:47`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryPlanCache.ts#L47)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/QueryPlanCache.ts:47`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryPlanCache.ts#L47)
 
 **Usage**
 
 ```ts
-new QueryPlanCache(options)
+new QueryPlanCache(options?)
 ```
 
 Query plan cache; it also satisfies the pressure-aware cache shape of CachePressureCoordinator.
@@ -22,7 +22,9 @@ Query plan cache; it also satisfies the pressure-aware cache shape of CachePress
 import { QueryPlanCache } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class QueryPlanCache
@@ -81,6 +83,6 @@ new QueryPlanCache(options?: QueryPlanCacheOptions): QueryPlanCache
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/QueryPlanCache.ts#L47`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryPlanCache.ts#L47)
+- Source [`src/search/QueryPlanCache.ts#L47`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryPlanCache.ts#L47)
 
 <!-- END GENERATED -->

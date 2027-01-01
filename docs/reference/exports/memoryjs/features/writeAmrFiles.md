@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrWriter.ts:497`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrWriter.ts#L497)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrWriter.ts:497`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrWriter.ts#L497)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 writeAmrFiles(root, files, opts)
 ```
 
-Write several AMR files and commit them together, with one commit. The guards are those of {@link writeAmrFile}. Every file is checked and planned before the first rename. A failure after a rename restores every file this call touched and unstages them. After `git add`, each staged entry is checked against the scanned bytes, as {@link commitAmrEdits} does. The restore checks the folder of each file again before the restore writes or removes anything.
+Write several AMR files and commit them together, with one commit. The guards are those of writeAmrFile. Every file is checked and planned before the first rename. A failure after a rename restores every file this call touched and unstages them. After `git add`, each staged entry is checked against the scanned bytes, as commitAmrEdits does. The restore checks the folder of each file again before the restore writes or removes anything.
 
 ## Import
 
@@ -29,7 +29,7 @@ import { writeAmrFiles } from '@danielsimonjr/memoryjs';
 - **Param:** opts - Runner, commit message and optional secret patterns.
 - **Returns:** The commit result, or the refusal or failure reason with the path of the file.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function writeAmrFiles(root: string, files: AmrFileText[], opts: AmrWriteOptions): Promise<AmrBatchResult>
@@ -44,6 +44,6 @@ function writeAmrFiles(root: string, files: AmrFileText[], opts: AmrWriteOptions
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrWriter.ts#L497`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrWriter.ts#L497)
+- Source [`src/features/amr/AmrWriter.ts#L497`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrWriter.ts#L497)
 
 <!-- END GENERATED -->

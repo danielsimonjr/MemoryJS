@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/envConfig.ts:118`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/envConfig.ts#L118)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/envConfig.ts:118`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/envConfig.ts#L118)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Read a finite number, or `undefined` when the variable is unset, empty, or not a
 import { readEnvNumberOrUndefined } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function readEnvNumberOrUndefined(name: string): number | undefined
@@ -37,6 +39,6 @@ function readEnvNumberOrUndefined(name: string): number | undefined
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/envConfig.ts#L118`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/envConfig.ts#L118)
+- Source [`src/utils/envConfig.ts#L118`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/envConfig.ts#L118)
 
 <!-- END GENERATED -->

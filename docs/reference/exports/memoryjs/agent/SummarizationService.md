@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/SummarizationService.ts:128`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SummarizationService.ts#L128)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/SummarizationService.ts:128`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SummarizationService.ts#L128)
 
 **Usage**
 
 ```ts
-new SummarizationService(config, options)
+new SummarizationService(config?, options?)
 ```
 
 Service for summarizing text using LLM or fallback algorithms.
@@ -24,9 +24,13 @@ import { SummarizationService } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- SummarizationService provides text summarization capabilities with: - LLM provider support (when configured) - Fallback concatenation for local operation - Text similarity calculation using TF-IDF - Observation grouping by similarity
+- SummarizationService provides text summarization capabilities with:
+- LLM provider support (when configured)
+- Fallback concatenation for local operation
+- Text similarity calculation using TF-IDF
+- Observation grouping by similarity
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class SummarizationService
@@ -36,7 +40,7 @@ new SummarizationService(config?: SummarizationConfig, options?: SummarizationSe
 ## Public Members
 
 <a id="member-summarize"></a>
-- `summarize(texts: string[], query?: string): Promise<string>` — Summarize multiple texts into a single summary.  Uses LLM provider if available, otherwise falls back to algorithmic summarization.
+- `summarize(texts: string[], query?: string): Promise<string>` — Summarize multiple texts into a single summary. Uses LLM provider if available, otherwise falls back to algorithmic summarization.
 <a id="member-calculatesimilarity"></a>
 - `calculateSimilarity(text1: string, text2: string): number` — Calculate similarity between two texts using TF-IDF cosine similarity.
 <a id="member-groupsimilarobservations"></a>
@@ -86,6 +90,6 @@ const groups = await service.groupSimilarObservations(
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/SummarizationService.ts#L128`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SummarizationService.ts#L128)
+- Source [`src/agent/SummarizationService.ts#L128`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SummarizationService.ts#L128)
 
 <!-- END GENERATED -->

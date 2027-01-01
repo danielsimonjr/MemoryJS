@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:300`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L300)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:300`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L300)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { filterByTags } from '@danielsimonjr/memoryjs';
 - **Param:** searchTags - Tags to filter by
 - **Returns:** Filtered entities that have at least one matching tag
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function filterByTags<T extends { tags?: string[]; }>(entities: T[], searchTags: string[] | undefined): T[]
@@ -43,6 +43,6 @@ function filterByTags<T extends { tags?: string[]; }>(entities: T[], searchTags:
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L300`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L300)
+- Source [`src/utils/entityUtils.ts#L300`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L300)
 
 <!-- END GENERATED -->

@@ -1,0 +1,7 @@
+{
+  "api": {
+    "name": "MemoryJS",
+    "htmlOut": "site/reference",
+    "entries": [{ "id": "memoryjs", "entryFile": "src/index.ts" }]
+  }
+}

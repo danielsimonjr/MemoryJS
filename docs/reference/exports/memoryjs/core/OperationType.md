@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** enum · **Entry:** `.` · **Source:** [`src/core/TransactionManager.ts:26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/TransactionManager.ts#L26)
+**Kind:** enum · **Entry:** `.` · **Source:** [`src/core/TransactionManager.ts:26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/TransactionManager.ts#L26)
 
 **Usage**
 
@@ -22,7 +22,9 @@ enum OperationType
 import { OperationType } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 enum OperationType { CREATE_ENTITY = 'CREATE_ENTITY', UPDATE_ENTITY = 'UPDATE_ENTITY', DELETE_ENTITY = 'DELETE_ENTITY', CREATE_RELATION = 'CREATE_RELATION', DELETE_RELATION = 'DELETE_RELATION' }
@@ -37,6 +39,6 @@ enum OperationType { CREATE_ENTITY = 'CREATE_ENTITY', UPDATE_ENTITY = 'UPDATE_EN
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/TransactionManager.ts#L26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/TransactionManager.ts#L26)
+- Source [`src/core/TransactionManager.ts#L26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/TransactionManager.ts#L26)
 
 <!-- END GENERATED -->

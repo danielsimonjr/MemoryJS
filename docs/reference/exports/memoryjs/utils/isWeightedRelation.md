@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationHelpers.ts:31`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationHelpers.ts#L31)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationHelpers.ts:31`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationHelpers.ts#L31)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { isWeightedRelation } from '@danielsimonjr/memoryjs';
 - **Param:** relation - The relation to check
 - **Returns:** True if the relation has a numeric weight
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function isWeightedRelation(relation: Relation): relation is WeightedRelation
@@ -53,6 +53,6 @@ if (isWeightedRelation(rel)) {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/relationHelpers.ts#L31`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationHelpers.ts#L31)
+- Source [`src/utils/relationHelpers.ts#L31`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationHelpers.ts#L31)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/KnowledgeEditor.ts:104`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/KnowledgeEditor.ts#L104)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/KnowledgeEditor.ts:104`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/KnowledgeEditor.ts#L104)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Context for one edit call.
 import type { KnowledgeEditContext } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface KnowledgeEditContext
@@ -52,6 +54,6 @@ interface KnowledgeEditContext
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/KnowledgeEditor.ts#L104`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/KnowledgeEditor.ts#L104)
+- Source [`src/agent/learning/KnowledgeEditor.ts#L104`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/KnowledgeEditor.ts#L104)
 
 <!-- END GENERATED -->

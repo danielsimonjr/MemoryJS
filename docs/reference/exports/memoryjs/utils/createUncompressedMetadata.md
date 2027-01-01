@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:372`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L372)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:372`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L372)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { createUncompressedMetadata } from '@danielsimonjr/memoryjs';
 - **Param:** size - Size of the data in bytes
 - **Returns:** Compression metadata indicating no compression
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createUncompressedMetadata(size: number): CompressionMetadata
@@ -42,6 +42,6 @@ function createUncompressedMetadata(size: number): CompressionMetadata
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/compressionUtil.ts#L372`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L372)
+- Source [`src/utils/compressionUtil.ts#L372`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L372)
 
 <!-- END GENERATED -->

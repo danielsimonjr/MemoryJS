@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/AuditLog.ts:45`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/AuditLog.ts#L45)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/AuditLog.ts:45`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/AuditLog.ts#L45)
 
 **Usage**
 
@@ -22,7 +22,9 @@ A single audit log entry capturing before/after state of an operation.
 import type { AuditEntry } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AuditEntry
@@ -51,7 +53,7 @@ interface AuditEntry
 <a id="member-seq"></a>
 - `seq?: number` — Monotonic sequence number within this log file (0-based line position). Optional on read — entries written before hash chaining existed lack it (legacy entries still load).
 <a id="member-prevhash"></a>
-- `prevHash?: string` — SHA-256 hex digest of the previous line's exact serialized text (the JSON string as written, without the trailing newline). {@link AUDIT_GENESIS_HASH} for the first entry of a fresh file. Optional on read for legacy entries.
+- `prevHash?: string` — SHA-256 hex digest of the previous line's exact serialized text (the JSON string as written, without the trailing newline). AUDIT_GENESIS_HASH for the first entry of a fresh file. Optional on read for legacy entries.
 
 ## See Also
 
@@ -62,6 +64,6 @@ interface AuditEntry
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/AuditLog.ts#L45`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/AuditLog.ts#L45)
+- Source [`src/features/AuditLog.ts#L45`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/AuditLog.ts#L45)
 
 <!-- END GENERATED -->

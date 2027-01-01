@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/EpisodicMemoryManager.ts:117`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/EpisodicMemoryManager.ts#L117)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/EpisodicMemoryManager.ts:117`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/EpisodicMemoryManager.ts#L117)
 
 **Usage**
 
 ```ts
-new EpisodicMemoryManager(storage, config)
+new EpisodicMemoryManager(storage, config?)
 ```
 
 Manages episodic memories with temporal and causal structure.
@@ -24,9 +24,13 @@ import { EpisodicMemoryManager } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Episodic memories represent specific events, conversations, or experiences that have a temporal context. This manager provides: - Event creation with automatic temporal linking - Event sequence management (precedes/follows relations) - Timeline queries for chronological retrieval - Causal relationship tracking (causes/caused_by)
+- Episodic memories represent specific events, conversations, or experiences that have a temporal context. This manager provides:
+- Event creation with automatic temporal linking
+- Event sequence management (precedes/follows relations)
+- Timeline queries for chronological retrieval
+- Causal relationship tracking (causes/caused_by)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class EpisodicMemoryManager
@@ -38,7 +42,7 @@ new EpisodicMemoryManager(storage: IGraphStorage, config?: EpisodicMemoryConfig)
 <a id="member-createepisode"></a>
 - `createEpisode(content: string, options?: CreateEpisodeOptions): Promise<AgentEntity>` — Create an episodic memory.
 <a id="member-createeventsequence"></a>
-- `createEventSequence(contents: string[], options?: Omit<CreateEpisodeOptions, "previousEventId">): Promise<AgentEntity[]>` — Create multiple events as a sequence.
+- `createEventSequence(contents: string[], options?: Omit<CreateEpisodeOptions, 'previousEventId'>): Promise<AgentEntity[]>` — Create multiple events as a sequence.
 <a id="member-linksequence"></a>
 - `linkSequence(entityNames: string[]): Promise<void>` — Link multiple events into a sequence.
 <a id="member-gettimeline"></a>
@@ -54,7 +58,7 @@ new EpisodicMemoryManager(storage: IGraphStorage, config?: EpisodicMemoryConfig)
 <a id="member-addcausallink"></a>
 - `addCausalLink(causeEntity: string, effectEntity: string): Promise<void>` — Add causal relationship between events.
 <a id="member-getcausalchain"></a>
-- `getCausalChain(entityName: string, direction: "causes" | "caused_by"): Promise<AgentEntity[]>` — Get causal chain from an event.
+- `getCausalChain(entityName: string, direction: 'causes' | 'caused_by'): Promise<AgentEntity[]>` — Get causal chain from an event.
 <a id="member-getdirectcauses"></a>
 - `getDirectCauses(entityName: string): Promise<AgentEntity[]>` — Get direct causes of an event.
 <a id="member-getdirecteffects"></a>
@@ -102,6 +106,6 @@ const chain = await emm.getCausalChain(event1.name, 'causes');
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/EpisodicMemoryManager.ts#L117`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/EpisodicMemoryManager.ts#L117)
+- Source [`src/agent/EpisodicMemoryManager.ts#L117`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/EpisodicMemoryManager.ts#L117)
 
 <!-- END GENERATED -->

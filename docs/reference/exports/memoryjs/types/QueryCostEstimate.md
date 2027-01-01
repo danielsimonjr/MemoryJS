@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2391`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2391)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2391`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2391)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { QueryCostEstimate } from '@danielsimonjr/memoryjs';
 
 - Provides information about the estimated cost and complexity of a search query, helping clients choose optimal search methods.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface QueryCostEstimate
@@ -39,7 +39,7 @@ interface QueryCostEstimate
 <a id="member-estimatedtimems"></a>
 - `estimatedTimeMs: number` — Estimated execution time in milliseconds
 <a id="member-complexity"></a>
-- `complexity: "low" | "medium" | "high"` — Query complexity level
+- `complexity: "high" | "low" | "medium"` — Query complexity level
 <a id="member-entitycount"></a>
 - `entityCount: number` — Number of entities in the graph
 <a id="member-recommendation"></a>
@@ -70,6 +70,6 @@ const estimate: QueryCostEstimate = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L2391`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2391)
+- Source [`src/types/types.ts#L2391`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2391)
 
 <!-- END GENERATED -->

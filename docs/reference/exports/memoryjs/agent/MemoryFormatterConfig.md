@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/MemoryFormatter.ts:17`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryFormatter.ts#L17)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/MemoryFormatter.ts:17`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryFormatter.ts#L17)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Configuration for MemoryFormatter.
 import type { MemoryFormatterConfig } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface MemoryFormatterConfig
@@ -52,6 +54,6 @@ interface MemoryFormatterConfig
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/MemoryFormatter.ts#L17`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/MemoryFormatter.ts#L17)
+- Source [`src/agent/MemoryFormatter.ts#L17`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/MemoryFormatter.ts#L17)
 
 <!-- END GENERATED -->

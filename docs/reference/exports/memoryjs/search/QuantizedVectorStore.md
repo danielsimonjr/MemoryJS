@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/QuantizedVectorStore.ts:103`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QuantizedVectorStore.ts#L103)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/QuantizedVectorStore.ts:103`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QuantizedVectorStore.ts#L103)
 
 **Usage**
 
 ```ts
-new QuantizedVectorStore(options)
+new QuantizedVectorStore(options?)
 ```
 
 Quantized Vector Store with 8-bit scalar quantization.
@@ -26,7 +26,7 @@ import { QuantizedVectorStore } from '@danielsimonjr/memoryjs';
 
 - Provides 4x memory reduction while maintaining >95% accuracy using asymmetric similarity computation.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class QuantizedVectorStore
@@ -44,7 +44,7 @@ new QuantizedVectorStore(options?: QuantizedVectorStoreOptions): QuantizedVector
 <a id="member-get"></a>
 - `get(id: string): number[] | undefined` — Get a vector (dequantized if necessary).
 <a id="member-search"></a>
-- `search(query: number[], k: number): QuantizedSearchResult[]` — Search for similar vectors.  The k rule is the rule of `InMemoryVectorStore.search`. A k of 0, a negative k or NaN gives no results. A fractional k rounds down. A k larger than the store gives every vector.
+- `search(query: number[], k: number): QuantizedSearchResult[]` — Search for similar vectors. The k rule is the rule of `InMemoryVectorStore.search`. A k of 0, a negative k or NaN gives no results. A fractional k rounds down. A k larger than the store gives every vector.
 <a id="member-computesimilarity"></a>
 - `computeSimilarity(query: number[], id: string): number | undefined` — Compute similarity between a query and specific entity.
 <a id="member-quantize"></a>
@@ -90,6 +90,6 @@ console.log(`Memory reduction: ${stats.memoryReductionRatio}x`);
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/QuantizedVectorStore.ts#L103`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QuantizedVectorStore.ts#L103)
+- Source [`src/search/QuantizedVectorStore.ts#L103`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QuantizedVectorStore.ts#L103)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:198`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L198)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:198`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L198)
 
 **Usage**
 
@@ -22,7 +22,9 @@ A record of a rejected edit proposal, with the reason and the diagnostics.
 import type { PGRejectionRecord } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface PGRejectionRecord
@@ -45,13 +47,13 @@ interface PGRejectionRecord
 <a id="member-candidaterevisionid"></a>
 - `candidateRevisionId?: string` — *Unverified: no doc comment*
 <a id="member-reason"></a>
-- `reason: "structural" | "validation" | "parse"` — *Unverified: no doc comment*
+- `reason: "parse" | "structural" | "validation"` — *Unverified: no doc comment*
 <a id="member-diagnostics"></a>
 - `diagnostics: PGDiagnostic[]` — *Unverified: no doc comment*
 <a id="member-candidatemean"></a>
 - `candidateMean?: number` — *Unverified: no doc comment*
 <a id="member-retainedmean"></a>
-- `retainedMean: number` — *Unverified: no doc comment*
+- `retainedMean: number | null` — *Unverified: no doc comment*
 <a id="member-retainedrevisionid"></a>
 - `retainedRevisionId: string` — *Unverified: no doc comment*
 <a id="member-trajectoryrefs"></a>
@@ -70,6 +72,6 @@ interface PGRejectionRecord
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/proceduralGraph.ts#L198`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L198)
+- Source [`src/types/proceduralGraph.ts#L198`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L198)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/ProximitySearch.ts:30`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/ProximitySearch.ts#L30)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/ProximitySearch.ts:30`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/ProximitySearch.ts#L30)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Location where proximity match was found.
 import type { ProximityMatchLocation } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ProximityMatchLocation
@@ -46,6 +48,6 @@ interface ProximityMatchLocation
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/ProximitySearch.ts#L30`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/ProximitySearch.ts#L30)
+- Source [`src/search/ProximitySearch.ts#L30`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/ProximitySearch.ts#L30)
 
 <!-- END GENERATED -->

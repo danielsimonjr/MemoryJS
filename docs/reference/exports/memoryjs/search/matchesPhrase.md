@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/search/QueryParser.ts:151`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryParser.ts#L151)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/search/QueryParser.ts:151`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryParser.ts#L151)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Returns true when the lowercased text holds the terms as consecutive words.
 import { matchesPhrase } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function matchesPhrase(text: string, terms: string[]): boolean
@@ -37,6 +39,6 @@ function matchesPhrase(text: string, terms: string[]): boolean
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/QueryParser.ts#L151`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryParser.ts#L151)
+- Source [`src/search/QueryParser.ts#L151`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryParser.ts#L151)
 
 <!-- END GENERATED -->

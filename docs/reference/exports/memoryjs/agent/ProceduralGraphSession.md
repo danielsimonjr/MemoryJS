@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphSession.ts:73`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphSession.ts#L73)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphSession.ts:73`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphSession.ts#L73)
 
 **Usage**
 
 ```ts
-new ProceduralGraphSession(graph, options, ids)
+new ProceduralGraphSession(graph, options, ids?)
 ```
 
 Guidance session pinned to one frozen graph revision.
@@ -26,7 +26,7 @@ import { ProceduralGraphSession } from '@danielsimonjr/memoryjs';
 
 - Records the action and observation trace, locates the active node, and generates guidance. Recording a step never changes the graph.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ProceduralGraphSession
@@ -61,6 +61,6 @@ new ProceduralGraphSession(graph: ProceduralGraph, options: PGSessionOptions, id
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphSession.ts#L73`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphSession.ts#L73)
+- Source [`src/agent/procedural/graph/ProceduralGraphSession.ts#L73`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphSession.ts#L73)
 
 <!-- END GENERATED -->

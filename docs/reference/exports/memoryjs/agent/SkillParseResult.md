@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:80`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L80)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:80`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L80)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type SkillParseResult
 ```
 
-Result of {@link parseSkillMarkdown}.
+Result of parseSkillMarkdown.
 
 ## Import
 
@@ -22,7 +22,9 @@ Result of {@link parseSkillMarkdown}.
 import type { SkillParseResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type SkillParseResult = { ok: true; value: ParsedSkillDocument } | SkillParseFailure;
@@ -37,6 +39,6 @@ type SkillParseResult = { ok: true; value: ParsedSkillDocument } | SkillParseFai
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/SkillFormat.ts#L80`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L80)
+- Source [`src/agent/skills/SkillFormat.ts#L80`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L80)
 
 <!-- END GENERATED -->

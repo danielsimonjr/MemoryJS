@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:749`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L749)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:749`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L749)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Context provided when recording a memory access. Used to track how and why a mem
 import type { AccessContext } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AccessContext
@@ -37,7 +39,7 @@ interface AccessContext
 <a id="member-querycontext"></a>
 - `queryContext?: string` — Search query that triggered this access
 <a id="member-retrievalmethod"></a>
-- `retrievalMethod?: "search" | "direct" | "traversal"` — How the memory was retrieved
+- `retrievalMethod?: "direct" | "search" | "traversal"` — How the memory was retrieved
 
 ## See Also
 
@@ -48,6 +50,6 @@ interface AccessContext
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L749`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L749)
+- Source [`src/types/agent-memory.ts#L749`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L749)
 
 <!-- END GENERATED -->

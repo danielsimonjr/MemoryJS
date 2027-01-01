@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/compression/CompressedMap.ts:61`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compression/CompressedMap.ts#L61)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/compression/CompressedMap.ts:61`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compression/CompressedMap.ts#L61)
 
 **Usage**
 
 ```ts
-new CompressedMap(options)
+new CompressedMap(options?)
 ```
 
 A map that keeps recent entries uncompressed and compresses older entries.
@@ -26,10 +26,10 @@ import { CompressedMap } from '@danielsimonjr/memoryjs';
 
 - The constructor throws when `hotThreshold` is not a positive integer.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
-class CompressedMap
+class CompressedMap<K, V>
 new CompressedMap<K, V>(options?: CompressedMapOptions<V>): CompressedMap<K, V>
 ```
 
@@ -54,7 +54,7 @@ new CompressedMap<K, V>(options?: CompressedMapOptions<V>): CompressedMap<K, V>
 <a id="member-stats"></a>
 - `stats(): { hotCount: number; coldCount: number; coldBytes: number; uncompressedBytesEstimate: number; }` — Diagnostic snapshot: counts of hot vs cold entries + approx-bytes savings.
 <a id="member-entries"></a>
-- `entries(): IterableIterator<[K, V]>` — Yields `[key, value]` pairs. **Order: hot entries (insertion order) first, then cold entries (insertion order).** This is NOT global insertion order — differs from native `Map`. A user calling `new Map([...compressedMap])` will get keys grouped by tier, not by original insertion sequence.  **Iteration does NOT promote cold entries to hot.** Decompression cost is paid per call; iterating twice decompresses each cold entry twice. Callers that need to update entries in-place should iterate `keys()` and then use `get()`/`set()`, which respect the LRU and promote-on-access.
+- `entries(): IterableIterator<[K, V]>` — Yields `[key, value]` pairs. **Order: hot entries (insertion order) first, then cold entries (insertion order).** This is NOT global insertion order — differs from native `Map`. A user calling `new Map([...compressedMap])` will get keys grouped by tier, not by original insertion sequence. **Iteration does NOT promote cold entries to hot.** Decompression cost is paid per call; iterating twice decompresses each cold entry twice. Callers that need to update entries in-place should iterate `keys()` and then use `get()`/`set()`, which respect the LRU and promote-on-access.
 <a id="member-keys"></a>
 - `keys(): IterableIterator<K>` — Hot keys (insertion order) followed by cold keys (insertion order). See `entries()` for the contract.
 <a id="member-values"></a>
@@ -69,6 +69,6 @@ new CompressedMap<K, V>(options?: CompressedMapOptions<V>): CompressedMap<K, V>
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/compression/CompressedMap.ts#L61`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compression/CompressedMap.ts#L61)
+- Source [`src/utils/compression/CompressedMap.ts#L61`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compression/CompressedMap.ts#L61)
 
 <!-- END GENERATED -->

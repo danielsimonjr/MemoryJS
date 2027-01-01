@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/types/result.ts:91`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/result.ts#L91)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/types/result.ts:91`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/result.ts#L91)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Map the success value with `fn`, passing failures through unchanged.
 import { mapOk } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function mapOk<T, U, E>(result: Result<T, E>, fn: (value: T) => U): Result<U, E>
@@ -37,6 +39,6 @@ function mapOk<T, U, E>(result: Result<T, E>, fn: (value: T) => U): Result<U, E>
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/result.ts#L91`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/result.ts#L91)
+- Source [`src/types/result.ts#L91`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/result.ts#L91)
 
 <!-- END GENERATED -->

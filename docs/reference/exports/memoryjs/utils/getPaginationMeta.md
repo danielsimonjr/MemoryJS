@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:174`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L174)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:174`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L174)
 
 **Usage**
 
 ```ts
-getPaginationMeta(totalCount, offset, limit)
+getPaginationMeta(totalCount, offset?, limit?)
 ```
 
 Calculates pagination metadata for a result set.
@@ -29,7 +29,7 @@ import { getPaginationMeta } from '@danielsimonjr/memoryjs';
 - **Param:** limit - Current limit
 - **Returns:** Pagination metadata
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function getPaginationMeta(totalCount: number, offset?: number, limit?: number): { totalCount: number; offset: number; limit: number; hasMore: boolean; pageNumber: number; totalPages: number; }
@@ -44,6 +44,6 @@ function getPaginationMeta(totalCount: number, offset?: number, limit?: number):
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/formatters.ts#L174`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L174)
+- Source [`src/utils/formatters.ts#L174`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L174)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:162`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L162)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:162`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L162)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Entity creation input schema. Used for validating user input when creating new e
 import { CreateEntitySchema } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-const CreateEntitySchema: ObjectSchema<{ id: OptionalSchema<StringSchema>; ... 78 more ...;...
+const CreateEntitySchema: ObjectSchema<{ id: OptionalSchema<StringSchema>; name: StringSchema; entityType: StringSchema; observations: ArraySchema<StringSchema>; tags: OptionalSchema<ArraySchema<StringSchema>>; importance: OptionalSchema<NumberSchema>; parentId: OptionalSchema<StringSchema>; projectId: OptionalSchema<StringSchema>; createdAt: OptionalSchema<StringSchema>; lastModified: OptionalSchema<StringSchema>; ttl:...
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ const CreateEntitySchema: ObjectSchema<{ id: OptionalSchema<StringSchema>; ... 7
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L162`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L162)
+- Source [`src/utils/schemas.ts#L162`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L162)
 
 <!-- END GENERATED -->

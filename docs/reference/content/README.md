@@ -1,6 +1,6 @@
 # Hand-Written Reference Overlays
 
-Optional overlay files in this directory customize generated API reference pages under `docs/reference/exports/` and `site/reference/exports/`. Overlays survive every regeneration by [`api-docs-gen`](https://github.com/danielsimonjr/api-docs-gen).
+Optional overlay files in this directory customize generated API reference pages under `docs/reference/exports/` and `site/reference/exports/`. Overlays survive every regeneration by [`repo-tools api`](https://github.com/danielsimonjr/repo-tools).
 
 Place a JSON (or Markdown) file at:
 

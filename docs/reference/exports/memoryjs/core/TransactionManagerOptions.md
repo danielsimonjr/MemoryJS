@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/core/TransactionManager.ts:478`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/TransactionManager.ts#L478)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/core/TransactionManager.ts:478`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/TransactionManager.ts#L478)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface TransactionManagerOptions
 ```
 
-Options of a {@link TransactionManager}.
+Options of a TransactionManager.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options of a {@link TransactionManager}.
 import type { TransactionManagerOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface TransactionManagerOptions
@@ -42,6 +44,6 @@ interface TransactionManagerOptions
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/TransactionManager.ts#L478`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/TransactionManager.ts#L478)
+- Source [`src/core/TransactionManager.ts#L478`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/TransactionManager.ts#L478)
 
 <!-- END GENERATED -->

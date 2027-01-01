@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/EvidencePathBuilder.ts:51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EvidencePathBuilder.ts#L51)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/EvidencePathBuilder.ts:51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EvidencePathBuilder.ts#L51)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Evidence paths for a single result plus a truncation marker.
 import type { EvidencePathSet } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface EvidencePathSet
@@ -44,6 +46,6 @@ interface EvidencePathSet
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/EvidencePathBuilder.ts#L51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EvidencePathBuilder.ts#L51)
+- Source [`src/search/EvidencePathBuilder.ts#L51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EvidencePathBuilder.ts#L51)
 
 <!-- END GENERATED -->

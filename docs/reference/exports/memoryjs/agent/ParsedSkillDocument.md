@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:47`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L47)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:47`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L47)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Fields a SKILL.md file carries. Identifiers, stats and timestamps stay on the en
 import type { ParsedSkillDocument } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ParsedSkillDocument
@@ -45,7 +47,7 @@ interface ParsedSkillDocument
 <a id="member-resources"></a>
 - `resources: SkillResource[]` — Bundled resources.
 <a id="member-lineage"></a>
-- `lineage: { revisionId?: string; parentSkillId?: SkillId; learnedFromTaskIds?: string[]; producedBy?: "leaf" | "merge" | "bootstrap" | "manual"; }` — Lineage links (only the fields a file may carry).
+- `lineage: { revisionId?: string; parentSkillId?: SkillId; learnedFromTaskIds?: string[]; producedBy?: 'leaf' | 'merge' | 'bootstrap' | 'manual'; }` — Lineage links (only the fields a file may carry).
 <a id="member-body"></a>
 - `body: string` — Markdown body after the closing `---`.
 <a id="member-extra"></a>
@@ -60,6 +62,6 @@ interface ParsedSkillDocument
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/SkillFormat.ts#L47`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L47)
+- Source [`src/agent/skills/SkillFormat.ts#L47`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L47)
 
 <!-- END GENERATED -->

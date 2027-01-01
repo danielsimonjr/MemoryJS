@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/search/HybridSearchManager.ts:86`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridSearchManager.ts#L86)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/search/HybridSearchManager.ts:86`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridSearchManager.ts#L86)
 
 **Usage**
 
@@ -24,12 +24,9 @@ import type { HybridSearchLayer } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- **Deprecated:** The canonical `HybridSearchResult['matchedLayers']` union
-(src/types) now includes `'graph'`. Use
-`HybridSearchResult['matchedLayers'][number]` instead. Kept as an alias
-for back-compat (exported from the search barrel).
+- **Deprecated:** The canonical `HybridSearchResult['matchedLayers']` union (src/types) now includes `'graph'`. Use `HybridSearchResult['matchedLayers'][number]` instead. Kept as an alias for back-compat (exported from the search barrel).
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 type HybridSearchLayer = HybridSearchResult['matchedLayers'][number];
@@ -44,6 +41,6 @@ type HybridSearchLayer = HybridSearchResult['matchedLayers'][number];
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/HybridSearchManager.ts#L86`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridSearchManager.ts#L86)
+- Source [`src/search/HybridSearchManager.ts#L86`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridSearchManager.ts#L86)
 
 <!-- END GENERATED -->

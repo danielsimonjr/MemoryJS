@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/rbac/RbacTypes.ts:16`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/rbac/RbacTypes.ts#L16)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/rbac/RbacTypes.ts:16`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/rbac/RbacTypes.ts#L16)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Built-in roles. Free-form strings are also accepted by `RoleAssignmentStore` so 
 import type { Role } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type Role = 'reader' | 'writer' | 'admin' | 'owner' | (string & {});
@@ -37,6 +39,6 @@ type Role = 'reader' | 'writer' | 'admin' | 'owner' | (string & {});
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/rbac/RbacTypes.ts#L16`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/rbac/RbacTypes.ts#L16)
+- Source [`src/agent/rbac/RbacTypes.ts#L16`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/rbac/RbacTypes.ts#L16)
 
 <!-- END GENERATED -->

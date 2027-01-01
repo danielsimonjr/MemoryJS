@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:2293`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L2293)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:2293`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L2293)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Conditions for rule evaluation.
 import type { RuleConditions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface RuleConditions
@@ -37,7 +39,7 @@ interface RuleConditions
 <a id="member-minaccesscount"></a>
 - `minAccessCount?: number` — Minimum access count
 <a id="member-memorytype"></a>
-- `memoryType?: "semantic" | "working" | "episodic" | "procedural" | "prospective" | "failure" | "plan" | "reflection" | "heuristic" | "exclusion" | "decision" | "project_context" | "tool_affordance" | ... 7 more ...` — Memory type filter
+- `memoryType?: "coverage" | "decision" | "episodic" | "exclusion" | "failure" | "heuristic" | "instruction_set" | "knowledge_revision" | "knowledge_snapshot" | "learning_trace" | "navigation_node" | "plan" | "pro...` — Memory type filter
 <a id="member-entitytype"></a>
 - `entityType?: string` — Entity type filter
 <a id="member-minagehours"></a>
@@ -67,6 +69,6 @@ const conditions: RuleConditions = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L2293`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L2293)
+- Source [`src/types/agent-memory.ts#L2293`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L2293)
 
 <!-- END GENERATED -->

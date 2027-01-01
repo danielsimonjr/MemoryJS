@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/VectorStore.ts:57`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/VectorStore.ts#L57)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/VectorStore.ts:57`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/VectorStore.ts#L57)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { InMemoryVectorStore } from '@danielsimonjr/memoryjs';
 
 - Stores vectors in memory using a Map for O(1) add/remove operations and maintains lazily-built contiguous typed-array slabs per dimension for fast cosine similarity search. Below the WASM crossover threshold (or for low-dimensional vectors), runs an optimized 4x-unrolled Float64 loop with precomputed norms. Above crossover, promotes the slab into resident WebAssembly linear memory and runs a 4x-unrolled SIMD `f32x4` batch kernel with automatic fallback to optimized JS when WebAssembly SIMD is unavailable.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class InMemoryVectorStore
@@ -75,6 +75,6 @@ console.log(results); // [{ name: "entity1", score: 1.0 }, ...]
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/VectorStore.ts#L57`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/VectorStore.ts#L57)
+- Source [`src/search/VectorStore.ts#L57`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/VectorStore.ts#L57)
 
 <!-- END GENERATED -->

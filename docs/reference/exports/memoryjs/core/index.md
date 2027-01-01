@@ -27,7 +27,7 @@
 | [`IllegalStatusTransitionError`](IllegalStatusTransitionError.md) | class | Thrown when `EntityStateMachine.transition` rejects an illegal transition. |
 | [`KnowledgeGraphManager`](KnowledgeGraphManager.md) | class | Holds every manager instance; each is built on first read, apart from the storage, the cache-pressure coordinator, the facades and the obser |
 | [`ManagerContext`](ManagerContext.md) | class | Holds the storage and the manager instances for one knowledge graph. Each manager is built on first read, apart from the storage, the cache- |
-| [`ManagerContextOptions`](ManagerContextOptions.md) | interface | Options for constructing a {@link ManagerContext}. |
+| [`ManagerContextOptions`](ManagerContextOptions.md) | interface | Options for constructing a ManagerContext. |
 | [`ObservationManager`](ObservationManager.md) | class | Manages observation operations for entities in the knowledge graph. |
 | [`ObservationStore`](ObservationStore.md) | class | Content-addressable string store with reference counting. |
 | [`ObservationStoreStats`](ObservationStoreStats.md) | interface | Statistics snapshot. |
@@ -40,9 +40,9 @@
 | [`RelationManager`](RelationManager.md) | class | Manages relation operations with automatic timestamp handling. |
 | [`SQLiteStorage`](SQLiteStorage.md) | class | SQLiteStorage manages persistence of the knowledge graph using native SQLite. |
 | [`TransactionManager`](TransactionManager.md) | class | Manages atomic transactions with backup-based rollback. |
-| [`TransactionManagerOptions`](TransactionManagerOptions.md) | interface | Options of a {@link TransactionManager}. |
-| [`TransactionOperation`](TransactionOperation.md) | type | One staged operation in a {@link TransactionManager} transaction. |
-| [`TransactionResult`](TransactionResult.md) | interface | Outcome of {@link TransactionManager.commit}. |
+| [`TransactionManagerOptions`](TransactionManagerOptions.md) | interface | Options of a TransactionManager. |
+| [`TransactionOperation`](TransactionOperation.md) | type | One staged operation in a TransactionManager transaction. |
+| [`TransactionResult`](TransactionResult.md) | interface | Outcome of TransactionManager.commit. |
 | [`TransitionEvent`](TransitionEvent.md) | interface | Represents a single state transition event in the ledger. |
 | [`TransitionFilter`](TransitionFilter.md) | interface | Filter criteria for querying transition events. |
 | [`TransitionLedger`](TransitionLedger.md) | class | Append-only audit trail for knowledge graph state changes. |

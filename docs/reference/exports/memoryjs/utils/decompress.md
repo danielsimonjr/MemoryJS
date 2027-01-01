@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:216`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L216)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:216`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L216)
 
 **Usage**
 
 ```ts
-decompress(data, options)
+decompress(data, options?)
 ```
 
 Decompress brotli-compressed data.
@@ -28,8 +28,9 @@ import { decompress } from '@danielsimonjr/memoryjs';
 - **Param:** data - The compressed data as a Buffer
 - **Param:** options - Decompression options (output-size cap)
 - **Returns:** The decompressed data as a Buffer
+- **Throws:** Error if decompression fails (corrupt or invalid data) or the decompressed output exceeds the configured cap
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function decompress(data: Buffer, options?: DecompressionOptions): Promise<Buffer>
@@ -54,6 +55,6 @@ const jsonData = decompressed.toString('utf-8');
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/compressionUtil.ts#L216`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L216)
+- Source [`src/utils/compressionUtil.ts#L216`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L216)
 
 <!-- END GENERATED -->

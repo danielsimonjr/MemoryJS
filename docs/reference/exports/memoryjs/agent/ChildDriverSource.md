@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/InProcessLearnHandler.ts:34`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/InProcessLearnHandler.ts#L34)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/InProcessLearnHandler.ts:34`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/InProcessLearnHandler.ts#L34)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Anything that resolves a child trace id to its driver (the learning loop facade 
 import type { ChildDriverSource } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ChildDriverSource
@@ -42,6 +44,6 @@ interface ChildDriverSource
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/InProcessLearnHandler.ts#L34`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/InProcessLearnHandler.ts#L34)
+- Source [`src/agent/learning/InProcessLearnHandler.ts#L34`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/InProcessLearnHandler.ts#L34)
 
 <!-- END GENERATED -->

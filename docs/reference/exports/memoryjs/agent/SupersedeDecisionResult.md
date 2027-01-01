@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/DecisionManager.ts:78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DecisionManager.ts#L78)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/DecisionManager.ts:78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DecisionManager.ts#L78)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type SupersedeDecisionResult
 ```
 
-Discriminated return from `supersede()`. - `'illegal-transition'`: target is not in `accepted` state. - `'not-found'`: either target or replacement is missing.
+Discriminated return from `supersede()`.
 
 ## Import
 
@@ -22,7 +22,12 @@ Discriminated return from `supersede()`. - `'illegal-transition'`: target is not
 import type { SupersedeDecisionResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+- `'illegal-transition'`: target is not in `accepted` state.
+- `'not-found'`: either target or replacement is missing.
+
+### TypeScript signatures
 
 ```ts
 type SupersedeDecisionResult =
@@ -42,6 +47,6 @@ type SupersedeDecisionResult =
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/DecisionManager.ts#L78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DecisionManager.ts#L78)
+- Source [`src/agent/DecisionManager.ts#L78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DecisionManager.ts#L78)
 
 <!-- END GENERATED -->

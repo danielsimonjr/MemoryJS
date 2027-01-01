@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/knowledge/InstructionSetManager.ts:124`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/InstructionSetManager.ts#L124)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/knowledge/InstructionSetManager.ts:124`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/InstructionSetManager.ts#L124)
 
 **Usage**
 
 ```ts
-new InstructionSetManager(storage, options)
+new InstructionSetManager(storage, options?)
 ```
 
 Storage-backed registry of instruction sets.
@@ -22,7 +22,9 @@ Storage-backed registry of instruction sets.
 import { InstructionSetManager } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class InstructionSetManager
@@ -34,7 +36,7 @@ new InstructionSetManager(storage: IGraphStorage, options?: InstructionSetManage
 <a id="member-add"></a>
 - `add(input: { role: InstructionSetRole; sections?: InstructionSection[]; id?: string; }): Promise<string>` — Create an instruction set. Returns its id (`instructions-<role>-<shortId>` unless `id` is given). An existing set with the same explicit id is returned unchanged.
 <a id="member-get"></a>
-- `get(id: string): InstructionSetRecord | undefined` — Look up one instruction set by id (synchronous name-index read).  On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
+- `get(id: string): InstructionSetRecord | undefined` — Look up one instruction set by id (synchronous name-index read). On a storage that cannot load synchronously (JSONL segment mode, a file read by mmap) and has not loaded yet, this method throws `StorageNotLoadedError`: call `await storage.ensureLoaded()` first.
 <a id="member-list"></a>
 - `list(role?: InstructionSetRole): Promise<InstructionSetRecord[]>` — All instruction sets, optionally restricted to one role.
 <a id="member-patchsection"></a>
@@ -64,6 +66,6 @@ const prompt = sets.render('solver', { budgetTokens: 800 });
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/knowledge/InstructionSetManager.ts#L124`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/InstructionSetManager.ts#L124)
+- Source [`src/agent/knowledge/InstructionSetManager.ts#L124`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/InstructionSetManager.ts#L124)
 
 <!-- END GENERATED -->

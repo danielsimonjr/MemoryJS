@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:341`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L341)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:341`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L341)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { removeTags } from '@danielsimonjr/memoryjs';
 - **Param:** tagsToRemove - Tags to remove
 - **Returns:** Tags array with specified tags removed
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function removeTags(existingTags: string[] | undefined, tagsToRemove: string[]): string[]
@@ -43,6 +43,6 @@ function removeTags(existingTags: string[] | undefined, tagsToRemove: string[]):
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L341`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L341)
+- Source [`src/utils/entityUtils.ts#L341`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L341)
 
 <!-- END GENERATED -->

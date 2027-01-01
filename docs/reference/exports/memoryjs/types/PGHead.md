@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:165`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L165)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:165`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L165)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { PGHead } from '@danielsimonjr/memoryjs';
 
 - `headVersion` changes on each head update.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface PGHead
@@ -43,11 +43,11 @@ interface PGHead
 <a id="member-graphdigest"></a>
 - `graphDigest: string` — *Unverified: no doc comment*
 <a id="member-validationmean"></a>
-- `validationMean: number` — *Unverified: no doc comment*
+- `validationMean: number | null` — *Unverified: no doc comment*
 <a id="member-evaluationfingerprint"></a>
-- `evaluationFingerprint: string` — *Unverified: no doc comment*
+- `evaluationFingerprint: string | null` — *Unverified: no doc comment*
 <a id="member-validationreportref"></a>
-- `validationReportRef: string` — *Unverified: no doc comment*
+- `validationReportRef: string | null` — *Unverified: no doc comment*
 <a id="member-updatedat"></a>
 - `updatedAt: string` — *Unverified: no doc comment*
 
@@ -60,6 +60,6 @@ interface PGHead
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/proceduralGraph.ts#L165`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L165)
+- Source [`src/types/proceduralGraph.ts#L165`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L165)
 
 <!-- END GENERATED -->

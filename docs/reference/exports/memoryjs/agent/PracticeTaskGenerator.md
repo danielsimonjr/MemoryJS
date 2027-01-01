@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/bootstrap/PracticeTaskGenerator.ts:124`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/PracticeTaskGenerator.ts#L124)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/bootstrap/PracticeTaskGenerator.ts:124`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/PracticeTaskGenerator.ts#L124)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Generates practice tasks and persists them.
 import { PracticeTaskGenerator } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class PracticeTaskGenerator
@@ -32,7 +34,7 @@ new PracticeTaskGenerator(deps: PracticeTaskGeneratorDeps): PracticeTaskGenerato
 ## Public Members
 
 <a id="member-generate"></a>
-- `generate(input: GenerateTasksInput): Promise<GeneratedTasks>` — Generate tasks from the nodes and sources, persist them and audit their rubrics.  Template task ids are derived from their content, so generating twice over the same material stores each task once.
+- `generate(input: GenerateTasksInput): Promise<GeneratedTasks>` — Generate tasks from the nodes and sources, persist them and audit their rubrics. Template task ids are derived from their content, so generating twice over the same material stores each task once.
 
 ## Examples
 
@@ -52,6 +54,6 @@ const { tasks, audit } = await gen.generate({ nodes, sources, count: 6 });
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/bootstrap/PracticeTaskGenerator.ts#L124`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/PracticeTaskGenerator.ts#L124)
+- Source [`src/agent/bootstrap/PracticeTaskGenerator.ts#L124`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/PracticeTaskGenerator.ts#L124)
 
 <!-- END GENERATED -->

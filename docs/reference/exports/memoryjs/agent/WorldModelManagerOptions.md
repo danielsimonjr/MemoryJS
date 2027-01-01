@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/world/WorldModelManager.ts:31`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/world/WorldModelManager.ts#L31)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/world/WorldModelManager.ts:31`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/world/WorldModelManager.ts#L31)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface WorldModelManagerOptions
 ```
 
-Options for {@link WorldModelManager}.
+Options for WorldModelManager.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options for {@link WorldModelManager}.
 import type { WorldModelManagerOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface WorldModelManagerOptions
@@ -42,6 +44,6 @@ interface WorldModelManagerOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/world/WorldModelManager.ts#L31`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/world/WorldModelManager.ts#L31)
+- Source [`src/agent/world/WorldModelManager.ts#L31`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/world/WorldModelManager.ts#L31)
 
 <!-- END GENERATED -->

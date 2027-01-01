@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/FailureDistillation.ts:63`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/FailureDistillation.ts#L63)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/FailureDistillation.ts:63`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/FailureDistillation.ts#L63)
 
 **Usage**
 
 ```ts
-new FailureDistillation(storage, config)
+new FailureDistillation(storage, config?)
 ```
 
 Distills lessons from failure sessions by tracing causal chains in episodic memory.
@@ -26,7 +26,7 @@ import { FailureDistillation } from '@danielsimonjr/memoryjs';
 
 - The distillation process: 1. Loads the session and verifies it has a 'failure' outcome. 2. Retrieves all episodic memories (episodes) for the session. 3. For each episode, traces backward through CAUSED_BY relations to build a cause chain. 4. Generates a lesson with confidence = 0.5 + 0.1 * chainLength (capped at 0.9). 5. Persists lessons above `minLessonConfidence` as procedural memory entities.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class FailureDistillation
@@ -36,7 +36,7 @@ new FailureDistillation(storage: IGraphStorage, config?: FailureDistillationConf
 ## Public Members
 
 <a id="member-distillfromsession"></a>
-- `distillFromSession(sessionId: string): Promise<FailureDistillationResult>` — Distill lessons from a session.  Returns zero lessons if the session does not exist, is not a session entity, or its outcome is not 'failure'. This is intentional: non-failure sessions should not produce lessons.
+- `distillFromSession(sessionId: string): Promise<FailureDistillationResult>` — Distill lessons from a session. Returns zero lessons if the session does not exist, is not a session entity, or its outcome is not 'failure'. This is intentional: non-failure sessions should not produce lessons.
 
 ## Examples
 
@@ -57,6 +57,6 @@ console.log(`Created ${result.createdEntities.length} lesson entities`);
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/FailureDistillation.ts#L63`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/FailureDistillation.ts#L63)
+- Source [`src/agent/FailureDistillation.ts#L63`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/FailureDistillation.ts#L63)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/HybridSearchManager.ts:121`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridSearchManager.ts#L121)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/HybridSearchManager.ts:121`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridSearchManager.ts#L121)
 
 **Usage**
 
@@ -22,7 +22,9 @@ R2/R7 additive options for hybrid search. All default off — when absent, searc
 import type { ExplainHybridOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ExplainHybridOptions
@@ -46,6 +48,6 @@ interface ExplainHybridOptions
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/HybridSearchManager.ts#L121`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridSearchManager.ts#L121)
+- Source [`src/search/HybridSearchManager.ts#L121`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridSearchManager.ts#L121)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/bootstrap/Bootstrapper.ts:117`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/Bootstrapper.ts#L117)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/bootstrap/Bootstrapper.ts:117`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/Bootstrapper.ts#L117)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Runs the bootstrap pipeline over a corpus.
 import { Bootstrapper } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class Bootstrapper
@@ -52,6 +54,6 @@ const out = await boot.run({ sources, solver, budget: { maxRounds: 3 }, corpusLa
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/bootstrap/Bootstrapper.ts#L117`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/Bootstrapper.ts#L117)
+- Source [`src/agent/bootstrap/Bootstrapper.ts#L117`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/Bootstrapper.ts#L117)
 
 <!-- END GENERATED -->

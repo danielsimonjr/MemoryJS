@@ -12,39 +12,39 @@
 | [`AMR_GIT_DEFAULTS`](AMR_GIT_DEFAULTS.md) | const | The one place for every git runner default. |
 | [`AMR_READER_DEFAULTS`](AMR_READER_DEFAULTS.md) | const | The one place for every reader default. |
 | [`AMR_SYNC_DEFAULTS`](AMR_SYNC_DEFAULTS.md) | const | The one place for the sync defaults. |
-| [`AmrBatchResult`](AmrBatchResult.md) | type | Result of {@link writeAmrFiles}. A refusal of one file names that file in `path`. A refusal of the repository (root, clean tree, git) has no |
-| [`AmrCheckOptions`](AmrCheckOptions.md) | interface | Options of {@link checkAmr}: the reader options plus the secret patterns. |
-| [`AmrCheckReport`](AmrCheckReport.md) | interface | Result of {@link checkAmr}. |
-| [`AmrContext`](AmrContext.md) | interface | Result of {@link loadAmrContext}. |
+| [`AmrBatchResult`](AmrBatchResult.md) | type | Result of writeAmrFiles. A refusal of one file names that file in `path`. A refusal of the repository (root, clean tree, git) has no `path`. |
+| [`AmrCheckOptions`](AmrCheckOptions.md) | interface | Options of checkAmr: the reader options plus the secret patterns. |
+| [`AmrCheckReport`](AmrCheckReport.md) | interface | Result of checkAmr. |
+| [`AmrContext`](AmrContext.md) | interface | Result of loadAmrContext. |
 | [`AmrDocument`](AmrDocument.md) | interface | A parsed AMR document. |
-| [`AmrEditOptions`](AmrEditOptions.md) | interface | Options of {@link commitAmrEdits}. |
+| [`AmrEditOptions`](AmrEditOptions.md) | interface | Options of commitAmrEdits. |
 | [`AmrEntry`](AmrEntry.md) | interface | Parsed content of a bullet entry. |
-| [`AmrEntryEdit`](AmrEntryEdit.md) | interface | One entry edit for {@link setEntries}. |
+| [`AmrEntryEdit`](AmrEntryEdit.md) | interface | One entry edit for setEntries. |
 | [`AmrEol`](AmrEol.md) | type | Line terminator that a physical line can store. |
-| [`AmrExportReport`](AmrExportReport.md) | interface | Report of {@link exportAmr}. Dry and real runs return deep-equal reports. |
+| [`AmrExportReport`](AmrExportReport.md) | interface | Report of exportAmr. Dry and real runs return deep-equal reports. |
 | [`AmrFileRefusal`](AmrFileRefusal.md) | type | A refusal of one file, before any write. |
 | [`AmrFileReport`](AmrFileReport.md) | interface | Result of a sync: a graph change or an export write. |
 | [`AmrFileText`](AmrFileText.md) | interface | One file of a batch write. |
 | [`AmrGitError`](AmrGitError.md) | class | Error of the git runner. The message never holds an absolute path. |
-| [`AmrGitErrorCode`](AmrGitErrorCode.md) | type | Code of an {@link AmrGitError}. |
-| [`AmrImportEntity`](AmrImportEntity.md) | interface | One entity entry of {@link importAmr}. |
-| [`AmrImportOptions`](AmrImportOptions.md) | interface | Options of {@link importAmr}. |
-| [`AmrImportReport`](AmrImportReport.md) | interface | Report of {@link importAmr}. Dry and real runs return deep-equal reports. |
-| [`AmrIssue`](AmrIssue.md) | interface | One problem that {@link checkAmr} found. |
-| [`AmrIssueCode`](AmrIssueCode.md) | type | Code of one {@link AmrIssue}. |
+| [`AmrGitErrorCode`](AmrGitErrorCode.md) | type | Code of an AmrGitError. |
+| [`AmrImportEntity`](AmrImportEntity.md) | interface | One entity entry of importAmr. |
+| [`AmrImportOptions`](AmrImportOptions.md) | interface | Options of importAmr. |
+| [`AmrImportReport`](AmrImportReport.md) | interface | Report of importAmr. Dry and real runs return deep-equal reports. |
+| [`AmrIssue`](AmrIssue.md) | interface | One problem that checkAmr found. |
+| [`AmrIssueCode`](AmrIssueCode.md) | type | Code of one AmrIssue. |
 | [`AmrLine`](AmrLine.md) | interface | One physical line of an AMR document. |
 | [`AmrLineKind`](AmrLineKind.md) | type | Kind of one physical line in an AMR document. |
-| [`AmrLinkCheck`](AmrLinkCheck.md) | type | Result of {@link checkAmrLink}. |
+| [`AmrLinkCheck`](AmrLinkCheck.md) | type | Result of checkAmrLink. |
 | [`AmrLinkReason`](AmrLinkReason.md) | type | Why a link or a path is refused. |
 | [`amrPathForEntity`](amrPathForEntity.md) | function | Give the base path of an entity that has no file. |
 | [`AmrReaderOptions`](AmrReaderOptions.md) | interface | Limits for the reader. Every function takes a partial object over these defaults. |
-| [`AmrReadResult`](AmrReadResult.md) | type | Result of {@link readAmrFile}. `code` is a short error code (for example `EBUSY`), never a path. |
+| [`AmrReadResult`](AmrReadResult.md) | type | Result of readAmrFile. `code` is a short error code (for example `EBUSY`), never a path. |
 | [`AmrSyncDefaults`](AmrSyncDefaults.md) | interface | Defaults of the sync. One place. |
 | [`AmrSyncMode`](AmrSyncMode.md) | type | Export and import mode for observations. |
-| [`AmrSyncOptions`](AmrSyncOptions.md) | interface | Options of the sync. Every field has a default in {@link AMR_SYNC_DEFAULTS}. |
-| [`AmrWriteOptions`](AmrWriteOptions.md) | interface | Options of {@link writeAmrFile}. |
+| [`AmrSyncOptions`](AmrSyncOptions.md) | interface | Options of the sync. Every field has a default in AMR_SYNC_DEFAULTS. |
+| [`AmrWriteOptions`](AmrWriteOptions.md) | interface | Options of writeAmrFile. |
 | [`AmrWriteReason`](AmrWriteReason.md) | type | Why a write is refused or fails. |
-| [`AmrWriteResult`](AmrWriteResult.md) | type | Result of {@link writeAmrFile}. |
+| [`AmrWriteResult`](AmrWriteResult.md) | type | Result of writeAmrFile. |
 | [`AnalyticsManager`](AnalyticsManager.md) | class | Manages analytics operations for the knowledge graph. |
 | [`ArchiveCriteria`](ArchiveCriteria.md) | interface | Criteria for archiving entities. |
 | [`ArchiveManager`](ArchiveManager.md) | class | Manages archive operations for the knowledge graph. |
@@ -64,7 +64,7 @@
 | [`checkAmrLink`](checkAmrLink.md) | function | Check one raw link before any path work. The first failing rule gives the reason. |
 | [`checkAmrWritePath`](checkAmrWritePath.md) | function | Check where one file would go, without a write: the segment spelling, the confinement of the deepest existing ancestor, the ignored names an |
 | [`checkFileText`](checkFileText.md) | function | Check one file and its commit message: path rules, size and secret scan. It writes nothing and reads nothing. The writers and the export use |
-| [`commitAmrEdits`](commitAmrEdits.md) | function | Commit the hand edits of a repository in one commit. Every changed file (modified, added or untracked) must pass the guards of {@link writeA |
+| [`commitAmrEdits`](commitAmrEdits.md) | function | Commit the hand edits of a repository in one commit. Every changed file (modified, added or untracked) must pass the guards of writeAmrFiles |
 | [`CompressionManager`](CompressionManager.md) | class | Manages compression operations for the knowledge graph. |
 | [`Contradiction`](Contradiction.md) | interface | A pair of observations that are semantically close but not identical. |
 | [`ContradictionDetector`](ContradictionDetector.md) | class | Finds new observations that contradict existing observations on an entity. |
@@ -82,15 +82,15 @@
 | [`FreshnessManager`](FreshnessManager.md) | class | Manages temporal governance and freshness auditing for knowledge-graph entities. |
 | [`FreshnessManagerConfig`](FreshnessManagerConfig.md) | interface | Configuration for FreshnessManager. |
 | [`FreshnessReport`](FreshnessReport.md) | interface | A freshness report categorising all entities in storage. |
-| [`FrontMatterParse`](FrontMatterParse.md) | interface | Result of {@link parseFrontMatter}. |
+| [`FrontMatterParse`](FrontMatterParse.md) | interface | Result of parseFrontMatter. |
 | [`FrontMatterValues`](FrontMatterValues.md) | type | Values of a front matter block: scalars or lists of strings. |
-| [`GitCleanCheck`](GitCleanCheck.md) | type | Result of {@link GitRunner.checkClean}. |
-| [`GitCommitResult`](GitCommitResult.md) | type | Result of {@link GitRunner.commitFiles}. |
+| [`GitCleanCheck`](GitCleanCheck.md) | type | Result of GitRunner.checkClean. |
+| [`GitCommitResult`](GitCommitResult.md) | type | Result of GitRunner.commitFiles. |
 | [`GitRunner`](GitRunner.md) | class | Runs the allow-listed git commands of one repository root. |
-| [`GitRunnerConfig`](GitRunnerConfig.md) | interface | Settings of a {@link GitRunner}. Every field has one default in {@link AMR_GIT_DEFAULTS}. |
+| [`GitRunnerConfig`](GitRunnerConfig.md) | interface | Settings of a GitRunner. Every field has one default in AMR_GIT_DEFAULTS. |
 | [`GitRunResult`](GitRunResult.md) | interface | Result of one git child. |
 | [`GovernanceActor`](GovernanceActor.md) | interface | The identity on whose behalf a governed write runs. |
-| [`GovernanceError`](GovernanceError.md) | class | Thrown when a {@link GovernancePolicy} blocks an operation. |
+| [`GovernanceError`](GovernanceError.md) | class | Thrown when a GovernancePolicy blocks an operation. |
 | [`GovernanceManager`](GovernanceManager.md) | class | Applies governance policy, audit logging and rollback to graph mutations. |
 | [`GovernanceManagerOptions`](GovernanceManagerOptions.md) | interface | Manages policy enforcement, audit logging, and operation rollback for the Dynamic Memory Governance system. |
 | [`GovernanceOperationOptions`](GovernanceOperationOptions.md) | interface | Options for operations performed within a governance transaction. |
@@ -121,7 +121,7 @@
 | [`parseEntryText`](parseEntryText.md) | function | Reads the metadata groups and escapes of one entry text. Groups are read right to left while they are consecutive. A group is metadata only  |
 | [`parseFrontMatter`](parseFrontMatter.md) | function | Parse the raw front matter body of an AMR document. A line `key: value` gives a scalar. A line `key: [a, b, "c, d"]` gives a list. Blank lin |
 | [`PiiRedactionOption`](PiiRedactionOption.md) | interface | Opt-in PII redaction for export and backup surfaces; the live graph is never mutated. |
-| [`readAmrFile`](readAmrFile.md) | function | Read one file below `root`. The path must pass the segment rules of {@link checkAmrLink}. A symlink or junction never leaves the root, and n |
+| [`readAmrFile`](readAmrFile.md) | function | Read one file below `root`. The path must pass the segment rules of checkAmrLink. A symlink or junction never leaves the root, and no path b |
 | [`ReadOnlyMemoryGraphDataError`](ReadOnlyMemoryGraphDataError.md) | class | Thrown by the adapter's `set()` and `delete()` methods. Durable state writes go through memoryjs's own transaction API (`ctx.governanceManag |
 | [`renderAmrDocument`](renderAmrDocument.md) | function | Renders a document back to file text. |
 | [`renderFrontMatter`](renderFrontMatter.md) | function | Write a front matter block. Keys keep insertion order, one per line. |
@@ -132,7 +132,7 @@
 | [`SemanticForget`](SemanticForget.md) | class | Deletes an observation by its content. |
 | [`SemanticForgetOptions`](SemanticForgetOptions.md) | interface | Options for a forget call: similarity threshold, project scope, dry run and audit agent ID. |
 | [`SemanticForgetResult`](SemanticForgetResult.md) | interface | Result of a forget call: the match method, the deleted observations and entities, and the similarity for a semantic match. |
-| [`setEntries`](setEntries.md) | function | Replaces the entries of several bullet lines in one pass, with the rules of {@link setEntry}. The result is parsed once, so the cost is line |
+| [`setEntries`](setEntries.md) | function | Replaces the entries of several bullet lines in one pass, with the rules of setEntry. The result is parsed once, so the cost is linear in th |
 | [`setEntry`](setEntry.md) | function | Replaces the entry on one bullet line. The new entry keeps the indent characters, the marker, the whitespace after the marker and the task p |
 | [`SplitOptions`](SplitOptions.md) | interface | Options for splitting a transcript into sessions (`minMessages` defaults to 2). |
 | [`SplitResult`](SplitResult.md) | interface | Result of a transcript split: session counts and a preview of each kept session. |
@@ -144,7 +144,7 @@
 | [`validateSecretPatterns`](validateSecretPatterns.md) | function | Check a parsed list of secret patterns. |
 | [`VisualizeOptions`](VisualizeOptions.md) | interface | Options for the HTML graph visualization; without `outputPath` the HTML is only returned, and a `..` segment in it is refused. |
 | [`walkAmrMarkdown`](walkAmrMarkdown.md) | function | List every Markdown file below a memory root, with no file budget. The walk skips the ignored names and symbolic links, and reports each pat |
-| [`writeAmrFile`](writeAmrFile.md) | function | Write one AMR file, check it for secrets, and commit it alone. It is a batch of one file through {@link writeAmrFiles}, so both writers shar |
-| [`writeAmrFiles`](writeAmrFiles.md) | function | Write several AMR files and commit them together, with one commit. The guards are those of {@link writeAmrFile}. Every file is checked and p |
+| [`writeAmrFile`](writeAmrFile.md) | function | Write one AMR file, check it for secrets, and commit it alone. It is a batch of one file through writeAmrFiles, so both writers share one wr |
+| [`writeAmrFiles`](writeAmrFiles.md) | function | Write several AMR files and commit them together, with one commit. The guards are those of writeAmrFile. Every file is checked and planned b |
 
 <!-- END GENERATED -->

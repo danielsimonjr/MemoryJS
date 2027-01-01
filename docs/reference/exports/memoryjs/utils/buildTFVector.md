@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:111`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L111)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:111`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L111)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { buildTFVector } from '@danielsimonjr/memoryjs';
 - **Param:** vocab - Vocabulary set to build the vector against
 - **Returns:** Array of term frequencies aligned with vocab ordering
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function buildTFVector(tokens: string[], vocab: Set<string>): number[]
@@ -43,6 +43,6 @@ function buildTFVector(tokens: string[], vocab: Set<string>): number[]
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/textSimilarity.ts#L111`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L111)
+- Source [`src/utils/textSimilarity.ts#L111`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L111)
 
 <!-- END GENERATED -->

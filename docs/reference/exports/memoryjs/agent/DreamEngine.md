@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/DreamEngine.ts:207`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DreamEngine.ts#L207)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/DreamEngine.ts:207`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DreamEngine.ts#L207)
 
 **Usage**
 
 ```ts
-new DreamEngine(storage, pipeline, config)
+new DreamEngine(storage, pipeline, config?)
 ```
 
 Background memory maintenance engine.
@@ -22,7 +22,9 @@ Background memory maintenance engine.
 import { DreamEngine } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class DreamEngine
@@ -40,7 +42,7 @@ new DreamEngine(storage: IGraphStorage, pipeline: ConsolidationPipeline, config?
 <a id="member-isrunning"></a>
 - `isRunning(): boolean` — Whether the periodic timer is currently active.
 <a id="member-rundreamcycle"></a>
-- `runDreamCycle(): Promise<DreamCycleResult>` — Run one full dream cycle immediately, regardless of the timer.  Phases run sequentially.  Each phase is wrapped in a try/catch so a single failure cannot abort the remaining phases.  If `maxDurationMs` is reached the remaining phases are skipped and `timedOut` is set.
+- `runDreamCycle(): Promise<DreamCycleResult>` — Run one full dream cycle immediately, regardless of the timer. Phases run sequentially.  Each phase is wrapped in a try/catch so a single failure cannot abort the remaining phases.  If `maxDurationMs` is reached the remaining phases are skipped and `timedOut` is set.
 
 ## Examples
 
@@ -65,6 +67,6 @@ engine.stop();    // cancel periodic timer
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/DreamEngine.ts#L207`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DreamEngine.ts#L207)
+- Source [`src/agent/DreamEngine.ts#L207`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DreamEngine.ts#L207)
 
 <!-- END GENERATED -->

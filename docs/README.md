@@ -13,23 +13,23 @@ in `archive/README.md`.
 ## Website
 
 The [MemoryJS website](https://danielsimonjr.com/MemoryJS/) includes a searchable
-[API reference](https://danielsimonjr.com/MemoryJS/api/).
-The [generator](../tools/create-dependency-graph/generate-site.mjs) reads the install command and quick start from the README.
-The documentation tool's TypeScript compiler resolves the source exports for each package subpath.
-Each entry links to its declaration and shows the import statement.
-Function entries also show the call signatures.
+[API reference](https://danielsimonjr.com/MemoryJS/reference/).
+The [generator](../tools/create-dependency-graph/generate-site.mjs) of the landing page reads the install command and the quick start from the README.
+`repo-tools api` writes one page for each public export: Markdown in [`docs/reference/`](reference/API.md) and the website in `site/reference/`.
+It reads the settings from `repo-tools.config.json` and uses the TypeScript compiler of this repository.
+Hand-written text for a page is in [`docs/reference/content/`](reference/content/README.md).
 
 Run these commands from the repository root.
 
 ```sh
 bun install --frozen-lockfile
-npm ci --prefix tools/create-dependency-graph --ignore-scripts --no-audit --no-fund
 bun run docs:site
+npx @danielsimonjr/repo-tools@2.18.0 api .
 bun run test tests/unit/tools/generate-site.test.ts
 ```
 
-The generator writes `site/index.html` and `site/api/index.html`.
-Serve the `site/` directory with a static HTTP server to preview both pages.
+`bun run docs:site` writes `site/index.html` and `site/api/index.html`. The second page only sends the old address to the new index.
+Serve the `site/` directory with a static HTTP server to preview the website.
 The [Site workflow](../.github/workflows/site.yml) runs on pushes to `master` and manual runs on `master`.
 After a maintainer selects **GitHub Actions** as the Pages source, the workflow deploys the two pages and verifies their contents.
 

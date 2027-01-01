@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/RoleProfiles.ts:215`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/RoleProfiles.ts#L215)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/RoleProfiles.ts:215`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/RoleProfiles.ts#L215)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { createCustomProfile } from '@danielsimonjr/memoryjs';
 - **Param:** overrides - Partial overrides for salience and context configs
 - **Returns:** A new RoleProfile (not registered in the built-in registry)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createCustomProfile(base: AgentRole, overrides: { label?: string; salienceConfig?: Partial<SalienceEngineConfig>; contextConfig?: Partial<ContextWindowManagerConfig>; }): RoleProfile
@@ -53,6 +53,6 @@ const custom = createCustomProfile('researcher', {
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/RoleProfiles.ts#L215`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/RoleProfiles.ts#L215)
+- Source [`src/agent/RoleProfiles.ts#L215`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/RoleProfiles.ts#L215)
 
 <!-- END GENERATED -->

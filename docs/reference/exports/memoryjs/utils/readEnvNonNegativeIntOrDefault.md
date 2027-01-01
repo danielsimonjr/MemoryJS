@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/envConfig.ts:194`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/envConfig.ts#L194)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/envConfig.ts:194`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/envConfig.ts#L194)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Lenient `parseInt` for a value that must be at least 0. `'10abc'` -> 10, `'0'` -
 import { readEnvNonNegativeIntOrDefault } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function readEnvNonNegativeIntOrDefault(name: string, defaultValue: number): number
@@ -37,6 +39,6 @@ function readEnvNonNegativeIntOrDefault(name: string, defaultValue: number): num
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/envConfig.ts#L194`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/envConfig.ts#L194)
+- Source [`src/utils/envConfig.ts#L194`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/envConfig.ts#L194)
 
 <!-- END GENERATED -->

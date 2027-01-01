@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:297`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L297)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:297`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L297)
 
 **Usage**
 
 ```ts
-compressFile(inputPath, outputPath, options)
+compressFile(inputPath, outputPath, options?)
 ```
 
 Compress a file and write the result to disk.
@@ -29,7 +29,7 @@ import { compressFile } from '@danielsimonjr/memoryjs';
 - **Param:** options - Compression options
 - **Returns:** Compression result with statistics
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function compressFile(inputPath: string, outputPath: string, options?: CompressionOptions): Promise<CompressionResult>
@@ -57,6 +57,6 @@ console.log(`Saved ${result.originalSize - result.compressedSize} bytes`);
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/compressionUtil.ts#L297`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L297)
+- Source [`src/utils/compressionUtil.ts#L297`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L297)
 
 <!-- END GENERATED -->

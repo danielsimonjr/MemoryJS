@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/rbac/PermissionMatrix.ts:46`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/rbac/PermissionMatrix.ts#L46)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/rbac/PermissionMatrix.ts:46`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/rbac/PermissionMatrix.ts#L46)
 
 **Usage**
 
 ```ts
-permissionsForRole(role, resourceType, matrix, overrides)
+permissionsForRole(role, resourceType, matrix?, overrides?)
 ```
 
 Look up granted permissions for a role, applying any per-resource overrides. Returns the empty set when the role is unknown — fail-safe default for free-form caller-defined roles that have no matrix entry.
@@ -22,7 +22,9 @@ Look up granted permissions for a role, applying any per-resource overrides. Ret
 import { permissionsForRole } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function permissionsForRole(role: Role, resourceType: ResourceType, matrix?: PermissionMatrix, overrides?: ResourcePermissionOverrides): PermissionMatrixRow
@@ -37,6 +39,6 @@ function permissionsForRole(role: Role, resourceType: ResourceType, matrix?: Per
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/rbac/PermissionMatrix.ts#L46`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/rbac/PermissionMatrix.ts#L46)
+- Source [`src/agent/rbac/PermissionMatrix.ts#L46`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/rbac/PermissionMatrix.ts#L46)
 
 <!-- END GENERATED -->

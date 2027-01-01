@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/security/APIKeyStore.ts:116`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/APIKeyStore.ts#L116)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/security/APIKeyStore.ts:116`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/APIKeyStore.ts#L116)
 
 **Usage**
 
 ```ts
-new APIKeyStore(options)
+new APIKeyStore(options?)
 ```
 
 In-memory API-key store with constant-time validation. Persisting the underlying records is the caller's responsibility — `serialize` / `load` round-trip the store as JSON. Persisting only the `KeyRecord[]` array is sufficient; the plaintext is never written.
@@ -22,7 +22,9 @@ In-memory API-key store with constant-time validation. Persisting the underlying
 import { APIKeyStore } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class APIKeyStore
@@ -32,11 +34,11 @@ new APIKeyStore(options?: APIKeyStoreOptions): APIKeyStore
 ## Public Members
 
 <a id="member-issue"></a>
-- `issue(options?: IssueOptions): IssueResult` — Issue a new key. The plaintext is returned exactly once.  **Default open:** a key issued without `options.projectIds` can access ALL projects through the default `RestRouter` routes. Pass `projectIds` to isolate tenants.  **Persistence requirement:** this store is in-memory. The new record exists only in this process until the caller persists `serialize()`. A crash between `issue()` and persistence loses the key (the issued plaintext will validate as `unknown` after a restart + `load()`). Wire {@link APIKeyStoreOptions.onMutate} for auto-persist.
+- `issue(options?: IssueOptions): IssueResult` — Issue a new key. The plaintext is returned exactly once. **Default open:** a key issued without `options.projectIds` can access ALL projects through the default `RestRouter` routes. Pass `projectIds` to isolate tenants. **Persistence requirement:** this store is in-memory. The new record exists only in this process until the caller persists `serialize()`. A crash between `issue()` and persistence loses the key (the issued plaintext will validate as `unknown` after a restart + `load()`). Wire APIKeyStoreOptions.onMutate for auto-persist.
 <a id="member-validate"></a>
-- `validate(plaintext: string, requiredScopes?: readonly string[]): KeyValidationResult` — Validate a plaintext key. When `requiredScopes` is provided, the key must include every scope listed; missing scopes return `valid: false, reason: 'wrong-scope'`.  **Timing-leak note:** the `reason` field is observable by network callers — `'revoked'`, `'expired'`, and `'wrong-scope'` distinguish between known-but-rejected keys and `'unknown'` reveals an unindexed plaintext. For high-assurance APIs, collapse the reason to a single "invalid" before serializing the result over the wire to avoid leaking key state to an attacker who already knows the plaintext.
+- `validate(plaintext: string, requiredScopes?: readonly string[]): KeyValidationResult` — Validate a plaintext key. When `requiredScopes` is provided, the key must include every scope listed; missing scopes return `valid: false, reason: 'wrong-scope'`. **Timing-leak note:** the `reason` field is observable by network callers — `'revoked'`, `'expired'`, and `'wrong-scope'` distinguish between known-but-rejected keys and `'unknown'` reveals an unindexed plaintext. For high-assurance APIs, collapse the reason to a single "invalid" before serializing the result over the wire to avoid leaking key state to an attacker who already knows the plaintext.
 <a id="member-revoke"></a>
-- `revoke(keyId: string): boolean` — Mark a key revoked. Idempotent.  **Persistence requirement (security-critical):** revocation only takes effect in this process until the caller persists `serialize()`. A crash between `revoke()` and persistence RESURRECTS the key on the next `load()` — the pre-revocation record (no `revokedAt`) is what's on disk, so the supposedly-revoked plaintext validates again. Persist immediately after revoking, or wire {@link APIKeyStoreOptions.onMutate} for auto-persist.
+- `revoke(keyId: string): boolean` — Mark a key revoked. Idempotent. **Persistence requirement (security-critical):** revocation only takes effect in this process until the caller persists `serialize()`. A crash between `revoke()` and persistence RESURRECTS the key on the next `load()` — the pre-revocation record (no `revokedAt`) is what's on disk, so the supposedly-revoked plaintext validates again. Persist immediately after revoking, or wire APIKeyStoreOptions.onMutate for auto-persist.
 <a id="member-list"></a>
 - `list(): ReadonlyArray<Readonly<KeyRecord>>` — List records (revoked entries are included — caller can filter).
 <a id="member-get"></a>
@@ -75,6 +77,6 @@ if (v.valid) console.log('hello', v.ownerId);
 - [Public API index](../../../API.md)
 - [security category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/security/APIKeyStore.ts#L116`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/APIKeyStore.ts#L116)
+- Source [`src/security/APIKeyStore.ts#L116`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/APIKeyStore.ts#L116)
 
 <!-- END GENERATED -->

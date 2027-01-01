@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/RecursaToolAdapter.ts:83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RecursaToolAdapter.ts#L83)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/RecursaToolAdapter.ts:83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RecursaToolAdapter.ts#L83)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface RecursaToolDeps
 ```
 
-Dependencies of {@link createRecursaTools}. Every field is optional.
+Dependencies of createRecursaTools. Every field is optional.
 
 ## Import
 
@@ -22,7 +22,9 @@ Dependencies of {@link createRecursaTools}. Every field is optional.
 import type { RecursaToolDeps } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface RecursaToolDeps
@@ -52,6 +54,6 @@ interface RecursaToolDeps
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/RecursaToolAdapter.ts#L83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/RecursaToolAdapter.ts#L83)
+- Source [`src/adapters/RecursaToolAdapter.ts#L83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/RecursaToolAdapter.ts#L83)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/GraphRankPrior.ts:92`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/GraphRankPrior.ts#L92)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/GraphRankPrior.ts:92`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/GraphRankPrior.ts#L92)
 
 **Usage**
 
 ```ts
-new GraphRankPrior(source, options)
+new GraphRankPrior(source, options?)
 ```
 
 Provides cached graph-connectivity ranking signals (PageRank + degree).
@@ -22,7 +22,9 @@ Provides cached graph-connectivity ranking signals (PageRank + degree).
 import { GraphRankPrior } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class GraphRankPrior
@@ -32,7 +34,7 @@ new GraphRankPrior(source: GraphTraversal | GraphStorage, options?: GraphRankPri
 ## Public Members
 
 <a id="member-getpagerank"></a>
-- `getPageRank(entityName: string): Promise<number>` — Get the raw PageRank score for an entity.  Returns 0 for unknown entities, and 0 for all entities when the graph exceeded `maxPageRankEntities` (degree-only fallback — use {@link getScores} for the fallback-aware normalized signal).
+- `getPageRank(entityName: string): Promise<number>` — Get the raw PageRank score for an entity. Returns 0 for unknown entities, and 0 for all entities when the graph exceeded `maxPageRankEntities` (degree-only fallback — use getScores for the fallback-aware normalized signal).
 <a id="member-getdegree"></a>
 - `getDegree(entityName: string): Promise<number>` — Get the raw degree (incident relation count, both directions) for an entity. Returns 0 for unknown entities.
 <a id="member-getscores"></a>
@@ -65,6 +67,6 @@ prior.dispose(); // unsubscribe from events when done
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/GraphRankPrior.ts#L92`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/GraphRankPrior.ts#L92)
+- Source [`src/search/GraphRankPrior.ts#L92`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/GraphRankPrior.ts#L92)
 
 <!-- END GENERATED -->

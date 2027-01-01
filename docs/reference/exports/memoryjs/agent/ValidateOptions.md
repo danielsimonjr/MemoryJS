@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RevisionValidator.ts:82`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RevisionValidator.ts#L82)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RevisionValidator.ts:82`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RevisionValidator.ts#L82)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface ValidateOptions
 ```
 
-Options for {@link RevisionValidator.validate}.
+Options for RevisionValidator.validate.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options for {@link RevisionValidator.validate}.
 import type { ValidateOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ValidateOptions
@@ -37,7 +39,7 @@ interface ValidateOptions
 <a id="member-judge"></a>
 - `judge: RubricJudge` — Judge used for every judge call.
 <a id="member-signal"></a>
-- `signal?: AbortSignal` — Abort signal; an abort during validation throws {@link AbortError}.
+- `signal?: AbortSignal` — Abort signal; an abort during validation throws AbortError.
 <a id="member-concurrency"></a>
 - `concurrency?: number` — Maximum parallel calls (default 4).
 <a id="member-repository"></a>
@@ -55,7 +57,7 @@ interface ValidateOptions
 <a id="member-budgettokens"></a>
 - `budgetTokens?: number` — Token budget per rendered knowledge (default 4000).
 <a id="member-seed"></a>
-- `seed?: string` — Seed for the deterministic sample (default {@link DEFAULT_VALIDATION_SEED}).
+- `seed?: string` — Seed for the deterministic sample (default DEFAULT_VALIDATION_SEED).
 
 ## See Also
 
@@ -66,6 +68,6 @@ interface ValidateOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/RevisionValidator.ts#L82`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RevisionValidator.ts#L82)
+- Source [`src/agent/learning/RevisionValidator.ts#L82`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RevisionValidator.ts#L82)
 
 <!-- END GENERATED -->

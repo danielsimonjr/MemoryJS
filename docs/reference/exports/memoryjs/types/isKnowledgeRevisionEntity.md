@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:1729`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L1729)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:1729`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L1729)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Type guard for knowledge-revision entities (`knowledgeRevisionRecord`).
 import { isKnowledgeRevisionEntity } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function isKnowledgeRevisionEntity(entity: unknown): entity is KnowledgeRevisionEntity
@@ -37,6 +39,6 @@ function isKnowledgeRevisionEntity(entity: unknown): entity is KnowledgeRevision
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L1729`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L1729)
+- Source [`src/types/agent-memory.ts#L1729`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L1729)
 
 <!-- END GENERATED -->

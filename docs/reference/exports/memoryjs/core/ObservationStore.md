@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/core/ObservationStore.ts:53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/ObservationStore.ts#L53)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/core/ObservationStore.ts:53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/ObservationStore.ts#L53)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Content-addressable string store with reference counting.
 import { ObservationStore } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class ObservationStore
@@ -38,7 +40,7 @@ new ObservationStore(): ObservationStore
 <a id="member-get"></a>
 - `get(hash: string): string | undefined` — Look up the content for a hash. Returns `undefined` if the hash is not in the store (either never interned or fully released).
 <a id="member-release"></a>
-- `release(hash: string): "removed" | "decremented" | "unknown"` — Decrement the reference count for a hash. Returns:   - `'removed'` — the refCount hit zero and the entry was deleted   - `'decremented'` — the entry still has references after the call   - `'unknown'` — no such hash in the store  The tri-state lets callers distinguish "successful decrement" from "no-op unknown hash" — a use case the previous boolean return conflated.
+- `release(hash: string): 'removed' | 'decremented' | 'unknown'` — Decrement the reference count for a hash. Returns: - `'removed'` — the refCount hit zero and the entry was deleted - `'decremented'` — the entry still has references after the call - `'unknown'` — no such hash in the store The tri-state lets callers distinguish "successful decrement" from "no-op unknown hash" — a use case the previous boolean return conflated.
 <a id="member-refcount"></a>
 - `refCount(hash: string): number` — Reference count for a hash, or 0 if unknown.
 <a id="member-size"></a>
@@ -78,6 +80,6 @@ store.release(h2); // refCount -> 0, entry deleted
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/ObservationStore.ts#L53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/ObservationStore.ts#L53)
+- Source [`src/core/ObservationStore.ts#L53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/ObservationStore.ts#L53)
 
 <!-- END GENERATED -->

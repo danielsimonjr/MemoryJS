@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationValidation.ts:76`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationValidation.ts#L76)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationValidation.ts:76`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationValidation.ts#L76)
 
 **Usage**
 
@@ -24,11 +24,16 @@ import { validateRelationMetadata } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Checks: - Required fields (from, to, relationType) - Weight range (0-1) if present - Confidence range (0-1) if present - Temporal consistency (validFrom <= validUntil) if both present - Self-referential relations (warning)
+- Checks:
+- Required fields (from, to, relationType)
+- Weight range (0-1) if present
+- Confidence range (0-1) if present
+- Temporal consistency (validFrom <= validUntil) if both present
+- Self-referential relations (warning)
 - **Param:** relation - The relation to validate
 - **Returns:** Validation result with errors and warnings
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function validateRelationMetadata(relation: Relation): RelationValidationResult
@@ -60,6 +65,6 @@ if (!result.isValid) {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/relationValidation.ts#L76`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationValidation.ts#L76)
+- Source [`src/utils/relationValidation.ts#L76`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationValidation.ts#L76)
 
 <!-- END GENERATED -->

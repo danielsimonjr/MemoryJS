@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/skillTreeFs.ts:120`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/skillTreeFs.ts#L120)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/skillTreeFs.ts:120`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/skillTreeFs.ts#L120)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { readConfinedSkillFile } from '@danielsimonjr/memoryjs';
 - **Param:** filePath - Absolute SKILL.md path under `root`.
 - **Returns:** The text, or why it was refused.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function readConfinedSkillFile(root: string, filePath: string): Promise<ConfinedRead>
@@ -43,6 +43,6 @@ function readConfinedSkillFile(root: string, filePath: string): Promise<Confined
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/skillTreeFs.ts#L120`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/skillTreeFs.ts#L120)
+- Source [`src/agent/skills/skillTreeFs.ts#L120`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/skillTreeFs.ts#L120)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/errors.ts:476`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errors.ts#L476)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/errors.ts:476`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errors.ts#L476)
 
 **Usage**
 
 ```ts
-new OperationCancelledError(operation)
+new OperationCancelledError(operation?)
 ```
 
 Phase 9B: Error thrown when an operation is cancelled via AbortSignal.
@@ -22,7 +22,9 @@ Phase 9B: Error thrown when an operation is cancelled via AbortSignal.
 import { OperationCancelledError } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class OperationCancelledError
@@ -41,14 +43,6 @@ new OperationCancelledError(operation?: string): OperationCancelledError
 - `getDetailedMessage(): string` — Get a formatted error message with suggestions.
 <a id="member-tojson"></a>
 - `toJSON(): Record<string, unknown>` — Convert to a plain object for serialization.
-<a id="member-name"></a>
-- `name: string` — *Unverified: no doc comment*
-<a id="member-message"></a>
-- `message: string` — *Unverified: no doc comment*
-<a id="member-stack"></a>
-- `stack?: string` — *Unverified: no doc comment*
-<a id="member-cause"></a>
-- `cause?: unknown` — *Unverified: no doc comment*
 
 ## Examples
 
@@ -74,6 +68,6 @@ try {
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/errors.ts#L476`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/errors.ts#L476)
+- Source [`src/utils/errors.ts#L476`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/errors.ts#L476)
 
 <!-- END GENERATED -->

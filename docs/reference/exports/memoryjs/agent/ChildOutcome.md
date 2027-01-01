@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/revisionMergeShared.ts:13`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/revisionMergeShared.ts#L13)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/revisionMergeShared.ts:13`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/revisionMergeShared.ts#L13)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface ChildOutcome
 ```
 
-Outcome of one child learner, as handed to {@link RevisionMerger.merge }.
+Outcome of one child learner, as handed to RevisionMerger.merge.
 
 ## Import
 
@@ -22,7 +22,9 @@ Outcome of one child learner, as handed to {@link RevisionMerger.merge }.
 import type { ChildOutcome } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ChildOutcome
@@ -50,6 +52,6 @@ interface ChildOutcome
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/revisionMergeShared.ts#L13`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/revisionMergeShared.ts#L13)
+- Source [`src/agent/learning/revisionMergeShared.ts#L13`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/revisionMergeShared.ts#L13)
 
 <!-- END GENERATED -->

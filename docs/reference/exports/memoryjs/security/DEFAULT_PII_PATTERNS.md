@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/security/PiiRedactor.ts:37`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/PiiRedactor.ts#L37)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/security/PiiRedactor.ts:37`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/PiiRedactor.ts#L37)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Default pattern bank. ASCII-only, conservative — false positives are preferred
 import { DEFAULT_PII_PATTERNS } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const DEFAULT_PII_PATTERNS: readonly PiiPattern[]
@@ -37,6 +39,6 @@ const DEFAULT_PII_PATTERNS: readonly PiiPattern[]
 - [Public API index](../../../API.md)
 - [security category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/security/PiiRedactor.ts#L37`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/PiiRedactor.ts#L37)
+- Source [`src/security/PiiRedactor.ts#L37`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/PiiRedactor.ts#L37)
 
 <!-- END GENERATED -->

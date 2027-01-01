@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/DistillationPolicy.ts:118`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DistillationPolicy.ts#L118)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/DistillationPolicy.ts:118`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DistillationPolicy.ts#L118)
 
 **Usage**
 
 ```ts
-new DefaultDistillationPolicy(freshnessManager)
+new DefaultDistillationPolicy(freshnessManager?)
 ```
 
 Default distillation policy using recency + term overlap + importance.
@@ -24,10 +24,12 @@ import { DefaultDistillationPolicy } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Scoring formula:   distilledScore = (recencyScore * recencyWeight)                  + (termOverlapScore * relevanceWeight)                  + (normalizedImportance * importanceWeight)
-- Additionally: - Expired entities (via FreshnessManager) are always removed. - Near-duplicate detection: entities whose names are very similar to a   previously kept entity are removed.
+- Scoring formula: distilledScore = (recencyScore * recencyWeight) + (termOverlapScore * relevanceWeight) + (normalizedImportance * importanceWeight)
+- Additionally:
+- Expired entities (via FreshnessManager) are always removed.
+- Near-duplicate detection: entities whose names are very similar to a previously kept entity are removed.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class DefaultDistillationPolicy
@@ -37,7 +39,7 @@ new DefaultDistillationPolicy(freshnessManager?: FreshnessManager): DefaultDisti
 ## Public Members
 
 <a id="member-distill"></a>
-- `distill(results: HybridSearchResult[], config: DistillationConfig): Promise<DistilledMemory[]>` — Distill a list of search results, returning scored+filtered memories. Must be pure (no side-effects on storage). Returns only kept memories (kept: true).
+- `distill(results: HybridSearchResult[], config: DistillationConfig): Promise<DistilledMemory[]>` — *Unverified: no doc comment*
 <a id="member-scorerecency"></a>
 - `scoreRecency(entity: Entity): number` — Score entity based on recency. Uses exponential decay with a 24-hour half-life. Returns 1.0 for just-created entities, approaching 0 for old ones.
 <a id="member-scoretermoverlap"></a>
@@ -67,6 +69,6 @@ const kept = await policy.distill(searchResults, {
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/DistillationPolicy.ts#L118`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DistillationPolicy.ts#L118)
+- Source [`src/agent/DistillationPolicy.ts#L118`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DistillationPolicy.ts#L118)
 
 <!-- END GENERATED -->

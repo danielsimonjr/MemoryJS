@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/core/storageCapabilities.ts:108`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/storageCapabilities.ts#L108)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/core/storageCapabilities.ts:108`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/storageCapabilities.ts#L108)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Run `fn` while holding the storage's manager-level write lock. Storages without 
 import { withStorageWriteLock } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function withStorageWriteLock<T>(storage: IGraphStorage, fn: () => Promise<T>): Promise<T>
@@ -37,6 +39,6 @@ function withStorageWriteLock<T>(storage: IGraphStorage, fn: () => Promise<T>): 
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/storageCapabilities.ts#L108`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/storageCapabilities.ts#L108)
+- Source [`src/core/storageCapabilities.ts#L108`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/storageCapabilities.ts#L108)
 
 <!-- END GENERATED -->

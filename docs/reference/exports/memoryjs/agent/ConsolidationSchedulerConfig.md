@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/ConsolidationScheduler.ts:30`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ConsolidationScheduler.ts#L30)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/ConsolidationScheduler.ts:30`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ConsolidationScheduler.ts#L30)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Configuration for ConsolidationScheduler.
 import type { ConsolidationSchedulerConfig } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ConsolidationSchedulerConfig
@@ -37,9 +39,9 @@ interface ConsolidationSchedulerConfig
 <a id="member-duplicatethreshold"></a>
 - `duplicateThreshold?: number` — Similarity threshold for duplicate detection (default: 0.9). Only used when autoMergeDuplicates is true.
 <a id="member-onconsolidationcomplete"></a>
-- `onConsolidationComplete?: (result: ConsolidationCycleResult) => void` — Callback when a consolidation cycle completes successfully
+- `onConsolidationComplete?: ((result: ConsolidationCycleResult) => void)` — Callback when a consolidation cycle completes successfully
 <a id="member-onerror"></a>
-- `onError?: (error: Error) => void` — Callback when an error occurs during a cycle
+- `onError?: ((error: Error) => void)` — Callback when an error occurs during a cycle
 
 ## See Also
 
@@ -50,6 +52,6 @@ interface ConsolidationSchedulerConfig
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ConsolidationScheduler.ts#L30`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ConsolidationScheduler.ts#L30)
+- Source [`src/agent/ConsolidationScheduler.ts#L30`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ConsolidationScheduler.ts#L30)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/DecayScheduler.ts:23`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DecayScheduler.ts#L23)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/DecayScheduler.ts:23`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DecayScheduler.ts#L23)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Configuration for scheduled decay.
 import type { DecaySchedulerConfig } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface DecaySchedulerConfig
@@ -37,11 +39,11 @@ interface DecaySchedulerConfig
 <a id="member-forgetoptions"></a>
 - `forgetOptions?: ForgetOptions` — Options for forget operations when autoForget is enabled
 <a id="member-ondecaycomplete"></a>
-- `onDecayComplete?: (result: DecayResult) => void` — Callback when decay analysis completes
+- `onDecayComplete?: ((result: DecayResult) => void)` — Callback when decay analysis completes
 <a id="member-onforgetcomplete"></a>
-- `onForgetComplete?: (result: ForgetResult) => void` — Callback when forget operation completes
+- `onForgetComplete?: ((result: ForgetResult) => void)` — Callback when forget operation completes
 <a id="member-onerror"></a>
-- `onError?: (error: Error) => void` — Callback when an error occurs during a cycle
+- `onError?: ((error: Error) => void)` — Callback when an error occurs during a cycle
 
 ## See Also
 
@@ -52,6 +54,6 @@ interface DecaySchedulerConfig
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/DecayScheduler.ts#L23`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DecayScheduler.ts#L23)
+- Source [`src/agent/DecayScheduler.ts#L23`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DecayScheduler.ts#L23)
 
 <!-- END GENERATED -->

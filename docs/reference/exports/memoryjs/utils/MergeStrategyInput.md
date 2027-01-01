@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:706`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L706)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:706`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L706)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Validated input for an import merge strategy. The type comes from its Zod schema
 import type { MergeStrategyInput } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type MergeStrategyInput = z.infer<typeof MergeStrategySchema>;
@@ -37,6 +39,6 @@ type MergeStrategyInput = z.infer<typeof MergeStrategySchema>;
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L706`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L706)
+- Source [`src/utils/schemas.ts#L706`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L706)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:622`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L622)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:622`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L622)
 
 **Usage**
 
@@ -22,10 +22,12 @@ Export filter validation.
 import { ExportFilterSchema } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-const ExportFilterSchema: ObjectSchema<{ startDate: OptionalSchema<StringSchema>; endDate: ...
+const ExportFilterSchema: ObjectSchema<{ startDate: OptionalSchema<StringSchema>; endDate: OptionalSchema<StringSchema>; entityType: OptionalSchema<StringSchema>; tags: OptionalSchema<ArraySchema<StringSchema>>; }>
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ const ExportFilterSchema: ObjectSchema<{ startDate: OptionalSchema<StringSchema>
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L622`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L622)
+- Source [`src/utils/schemas.ts#L622`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L622)
 
 <!-- END GENERATED -->

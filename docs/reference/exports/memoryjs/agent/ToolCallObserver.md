@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ToolCallObserver.ts:39`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ToolCallObserver.ts#L39)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ToolCallObserver.ts:39`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ToolCallObserver.ts#L39)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { ToolCallObserver } from '@danielsimonjr/memoryjs';
 
 - Call `observeStart` before a tool runs. Call one of the completion methods after the tool ends. The observer also emits an event for each step.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ToolCallObserver
@@ -36,9 +36,9 @@ new ToolCallObserver(manager: ToolAffordanceManager): ToolCallObserver
 ## Public Members
 
 <a id="member-events"></a>
-- `readonly events: any` — Public event emitter — subscribe for `toolCall:start|complete|error|partial`.
+- `readonly events: EventEmitter<any>` — Public event emitter — subscribe for `toolCall:start|complete|error|partial`.
 <a id="member-setinteractionlog"></a>
-- `setInteractionLog(log?: Pick<InteractionLog, "append">, sessionId?: string): void` — Attach or detach (no argument) the InteractionLog that receives tool_call / tool_output records. Off by default. Appends are fire-and-forget: they never delay `toolCall:*` events.
+- `setInteractionLog(log?: Pick<InteractionLog, 'append'>, sessionId?: string): void` — Attach or detach (no argument) the InteractionLog that receives tool_call / tool_output records. Off by default. Appends are fire-and-forget: they never delay `toolCall:*` events.
 <a id="member-observestart"></a>
 - `observeStart(toolName: string, args?: Record<string, unknown>): string` — Begin observing a tool call. Returns a call id the caller threads through to one of `observeComplete` / `observeError` / `observePartial` / `cancel`. Emits `toolCall:start`.
 <a id="member-observecomplete"></a>
@@ -61,6 +61,6 @@ new ToolCallObserver(manager: ToolAffordanceManager): ToolCallObserver
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ToolCallObserver.ts#L39`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ToolCallObserver.ts#L39)
+- Source [`src/agent/ToolCallObserver.ts#L39`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ToolCallObserver.ts#L39)
 
 <!-- END GENERATED -->

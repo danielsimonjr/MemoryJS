@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/envConfig.ts:79`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/envConfig.ts#L79)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/envConfig.ts:79`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/envConfig.ts#L79)
 
 **Usage**
 
 ```ts
-readEnvNumber(name, defaultValue, bounds)
+readEnvNumber(name, defaultValue, bounds?)
 ```
 
 Read a finite number with optional bounds. Unset or blank values return `defaultValue` silently. Malformed, non-finite, or out-of-bounds values log a warning and return `defaultValue`.
@@ -22,7 +22,9 @@ Read a finite number with optional bounds. Unset or blank values return `default
 import { readEnvNumber } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function readEnvNumber(name: string, defaultValue: number, bounds?: EnvNumberBounds): number
@@ -37,6 +39,6 @@ function readEnvNumber(name: string, defaultValue: number, bounds?: EnvNumberBou
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/envConfig.ts#L79`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/envConfig.ts#L79)
+- Source [`src/utils/envConfig.ts#L79`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/envConfig.ts#L79)
 
 <!-- END GENERATED -->

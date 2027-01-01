@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/BloomFilter.ts:51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BloomFilter.ts#L51)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/BloomFilter.ts:51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BloomFilter.ts#L51)
 
 **Usage**
 
 ```ts
-new BloomFilter(capacity, falsePositiveRate)
+new BloomFilter(capacity, falsePositiveRate?)
 ```
 
 A bit-array-backed Bloom filter. Backed by `Uint8Array` so each bit costs 1/8 byte. Supports `add` / `mayContain` / `clear` / `size`.
@@ -22,7 +22,9 @@ A bit-array-backed Bloom filter. Backed by `Uint8Array` so each bit costs 1/8 by
 import { BloomFilter } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class BloomFilter
@@ -62,6 +64,6 @@ bf.mayContain('alice2');    // false (probably)
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/BloomFilter.ts#L51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BloomFilter.ts#L51)
+- Source [`src/search/BloomFilter.ts#L51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BloomFilter.ts#L51)
 
 <!-- END GENERATED -->

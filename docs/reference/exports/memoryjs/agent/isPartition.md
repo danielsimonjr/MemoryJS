@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/learning/SplitStrategies.ts:259`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/SplitStrategies.ts#L259)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/learning/SplitStrategies.ts:259`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/SplitStrategies.ts#L259)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { isPartition } from '@danielsimonjr/memoryjs';
 - **Param:** subsets - Candidate partition
 - **Returns:** True when the subsets partition the tasks
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function isPartition(tasks: TaskRecord[], subsets: TaskSubset[]): boolean
@@ -43,6 +43,6 @@ function isPartition(tasks: TaskRecord[], subsets: TaskSubset[]): boolean
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/SplitStrategies.ts#L259`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/SplitStrategies.ts#L259)
+- Source [`src/agent/learning/SplitStrategies.ts#L259`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/SplitStrategies.ts#L259)
 
 <!-- END GENERATED -->

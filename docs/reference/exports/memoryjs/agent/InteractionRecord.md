@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/harness/InteractionLogFormat.ts:34`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLogFormat.ts#L34)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/harness/InteractionLogFormat.ts:34`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/InteractionLogFormat.ts#L34)
 
 **Usage**
 
@@ -22,7 +22,9 @@ One stored interaction. `content` holds at most `maxInlineBytes` bytes when `spi
 import type { InteractionRecord } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface InteractionRecord
@@ -37,7 +39,7 @@ interface InteractionRecord
 <a id="member-sessionid"></a>
 - `sessionId: string` — Session the record belongs to.
 <a id="member-kind"></a>
-- `kind: "tool_output" | "model" | "tool_call" | "note" | "feedback"` — Record kind.
+- `kind: "feedback" | "model" | "note" | "tool_call" | "tool_output"` — Record kind.
 <a id="member-tag"></a>
 - `tag?: string` — Optional free-form label.
 <a id="member-content"></a>
@@ -56,6 +58,6 @@ interface InteractionRecord
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/harness/InteractionLogFormat.ts#L34`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLogFormat.ts#L34)
+- Source [`src/agent/harness/InteractionLogFormat.ts#L34`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/InteractionLogFormat.ts#L34)
 
 <!-- END GENERATED -->

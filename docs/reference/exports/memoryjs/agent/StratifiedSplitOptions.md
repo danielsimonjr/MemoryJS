@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/evaluation/Evaluator.ts:49`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/Evaluator.ts#L49)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/evaluation/Evaluator.ts:49`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/Evaluator.ts#L49)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface StratifiedSplitOptions
 ```
 
-Options for {@link stratifiedSplit}.
+Options for stratifiedSplit.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options for {@link stratifiedSplit}.
 import type { StratifiedSplitOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface StratifiedSplitOptions
@@ -37,7 +39,7 @@ interface StratifiedSplitOptions
 <a id="member-seed"></a>
 - `seed: number` — Seed for the deterministic shuffle.
 <a id="member-prior"></a>
-- `prior?: Record<string, boolean> | EvalMetrics` — Prior outcome, required for `priorPassRate`. A record gives each task's prior pass/fail. An `EvalMetrics` value only has aggregates, so each task is bucketed by its category's `allPass` rate (at least 0.5 is `pass-heavy`, otherwise `fail-heavy`).
+- `prior?: EvalMetrics | Record<string, boolean>` — Prior outcome, required for `priorPassRate`. A record gives each task's prior pass/fail. An `EvalMetrics` value only has aggregates, so each task is bucketed by its category's `allPass` rate (at least 0.5 is `pass-heavy`, otherwise `fail-heavy`).
 
 ## See Also
 
@@ -48,6 +50,6 @@ interface StratifiedSplitOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/evaluation/Evaluator.ts#L49`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/Evaluator.ts#L49)
+- Source [`src/agent/evaluation/Evaluator.ts#L49`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/Evaluator.ts#L49)
 
 <!-- END GENERATED -->

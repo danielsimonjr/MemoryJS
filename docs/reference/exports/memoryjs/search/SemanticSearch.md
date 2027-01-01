@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SemanticSearch.ts:129`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SemanticSearch.ts#L129)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SemanticSearch.ts:129`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SemanticSearch.ts#L129)
 
 **Usage**
 
 ```ts
-new SemanticSearch(embeddingService, vectorStore, options)
+new SemanticSearch(embeddingService, vectorStore?, options?)
 ```
 
 Semantic Search Manager
@@ -26,7 +26,7 @@ import { SemanticSearch } from '@danielsimonjr/memoryjs';
 
 - Provides semantic similarity search by converting entities to embeddings and storing them in a vector store. Supports search by query text and finding similar entities.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class SemanticSearch
@@ -36,7 +36,7 @@ new SemanticSearch(embeddingService: EmbeddingService, vectorStore?: IVectorStor
 ## Public Members
 
 <a id="member-indexall"></a>
-- `indexAll(graph: ReadonlyKnowledgeGraph, options?: SemanticIndexOptions): Promise<{ indexed: number; skipped: number; errors: number; }>` — Index all entities in the knowledge graph.  Generates embeddings for all entities and stores them in the vector store. Can be called incrementally - only indexes entities that aren't already indexed, or whose content hash differs from the stored hash (see `hashFor`).  Phase 9B: Supports cancellation via AbortSignal in options.
+- `indexAll(graph: ReadonlyKnowledgeGraph, options?: SemanticIndexOptions): Promise<{ indexed: number; skipped: number; errors: number; }>` — Index all entities in the knowledge graph. Generates embeddings for all entities and stores them in the vector store. Can be called incrementally - only indexes entities that aren't already indexed, or whose content hash differs from the stored hash (see `hashFor`). Phase 9B: Supports cancellation via AbortSignal in options.
 <a id="member-indexentity"></a>
 - `indexEntity(entity: Entity): Promise<boolean>` — Index a single entity.
 <a id="member-removeentity"></a>
@@ -54,7 +54,7 @@ new SemanticSearch(embeddingService: EmbeddingService, vectorStore?: IVectorStor
 <a id="member-getindexedcount"></a>
 - `getIndexedCount(): number` — Get the number of indexed entities.
 <a id="member-calculatesimilarity"></a>
-- `calculateSimilarity(a: string, b: string): Promise<number>` — Calculate semantic similarity between two strings.  Embeds both strings and returns their cosine similarity score (0-1). Returns 1.0 immediately for identical strings without calling the embedding service. Throws if the embedding service is not ready.
+- `calculateSimilarity(a: string, b: string): Promise<number>` — Calculate semantic similarity between two strings. Embeds both strings and returns their cosine similarity score (0-1). Returns 1.0 immediately for identical strings without calling the embedding service. Throws if the embedding service is not ready.
 <a id="member-clearindex"></a>
 - `clearIndex(): void` — Clear all indexed embeddings.
 <a id="member-isavailable"></a>
@@ -81,6 +81,6 @@ const results = await semanticSearch.search(graph, "machine learning");
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/SemanticSearch.ts#L129`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SemanticSearch.ts#L129)
+- Source [`src/search/SemanticSearch.ts#L129`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SemanticSearch.ts#L129)
 
 <!-- END GENERATED -->

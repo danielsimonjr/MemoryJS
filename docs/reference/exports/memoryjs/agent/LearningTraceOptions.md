@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/LearningTrace.ts:49`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/LearningTrace.ts#L49)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/LearningTrace.ts:49`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/LearningTrace.ts#L49)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface LearningTraceOptions
 ```
 
-Options for {@link LearningTrace}.
+Options for LearningTrace.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options for {@link LearningTrace}.
 import type { LearningTraceOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface LearningTraceOptions
@@ -31,7 +33,7 @@ interface LearningTraceOptions
 ## Public Members
 
 <a id="member-maxactions"></a>
-- `maxActions?: number` — Maximum stored actions before folding (default {@link DEFAULT_TRACE_MAX_ACTIONS}, at least 2).
+- `maxActions?: number` — Maximum stored actions before folding (default DEFAULT_TRACE_MAX_ACTIONS, at least 2).
 
 ## See Also
 
@@ -42,6 +44,6 @@ interface LearningTraceOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/LearningTrace.ts#L49`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/LearningTrace.ts#L49)
+- Source [`src/agent/learning/LearningTrace.ts#L49`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/LearningTrace.ts#L49)
 
 <!-- END GENERATED -->

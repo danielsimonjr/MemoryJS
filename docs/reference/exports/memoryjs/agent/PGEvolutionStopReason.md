@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphEvolution.ts:108`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphEvolution.ts#L108)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphEvolution.ts:108`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphEvolution.ts#L108)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type PGEvolutionStopReason
 ```
 
-Why {@link ProceduralGraphEvolution.run} returned.
+Why ProceduralGraphEvolution.run returned.
 
 ## Import
 
@@ -22,7 +22,9 @@ Why {@link ProceduralGraphEvolution.run} returned.
 import type { PGEvolutionStopReason } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type PGEvolutionStopReason =
@@ -45,6 +47,6 @@ type PGEvolutionStopReason =
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphEvolution.ts#L108`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphEvolution.ts#L108)
+- Source [`src/agent/procedural/graph/ProceduralGraphEvolution.ts#L108`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphEvolution.ts#L108)
 
 <!-- END GENERATED -->

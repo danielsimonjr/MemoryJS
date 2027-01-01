@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/ProfileManager.ts:32`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ProfileManager.ts#L32)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/ProfileManager.ts:32`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ProfileManager.ts#L32)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Profile facts in a static list and a dynamic list, with the name of the backing 
 import type { ProfileResponse } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ProfileResponse
@@ -46,6 +48,6 @@ interface ProfileResponse
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ProfileManager.ts#L32`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ProfileManager.ts#L32)
+- Source [`src/agent/ProfileManager.ts#L32`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ProfileManager.ts#L32)
 
 <!-- END GENERATED -->

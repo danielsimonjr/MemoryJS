@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/WorkerTaskManager.ts:118`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/WorkerTaskManager.ts#L118)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/WorkerTaskManager.ts:118`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/WorkerTaskManager.ts#L118)
 
 **Usage**
 
 ```ts
-new WorkerTaskManager(opts)
+new WorkerTaskManager(opts?)
 ```
 
 Unified worker + task manager.
@@ -22,7 +22,9 @@ Unified worker + task manager.
 import { WorkerTaskManager } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class WorkerTaskManager
@@ -74,6 +76,6 @@ const dist = await handle.result;
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/WorkerTaskManager.ts#L118`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/WorkerTaskManager.ts#L118)
+- Source [`src/utils/WorkerTaskManager.ts#L118`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/WorkerTaskManager.ts#L118)
 
 <!-- END GENERATED -->

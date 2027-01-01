@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/DistillationPolicy.ts:296`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DistillationPolicy.ts#L296)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/DistillationPolicy.ts:296`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DistillationPolicy.ts#L296)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Chains multiple distillation policies in sequence. Each policy receives the outp
 import { CompositeDistillationPolicy } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class CompositeDistillationPolicy
@@ -32,7 +34,7 @@ new CompositeDistillationPolicy(policies: IDistillationPolicy[]): CompositeDisti
 ## Public Members
 
 <a id="member-distill"></a>
-- `distill(results: HybridSearchResult[], config: DistillationConfig): Promise<DistilledMemory[]>` — Distill a list of search results, returning scored+filtered memories. Must be pure (no side-effects on storage). Returns only kept memories (kept: true).
+- `distill(results: HybridSearchResult[], config: DistillationConfig): Promise<DistilledMemory[]>` — *Unverified: no doc comment*
 <a id="member-policycount"></a>
 - `policyCount: number` — Get number of policies in the chain.
 
@@ -57,6 +59,6 @@ const kept = await pipeline.distill(results, config);
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/DistillationPolicy.ts#L296`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/DistillationPolicy.ts#L296)
+- Source [`src/agent/DistillationPolicy.ts#L296`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/DistillationPolicy.ts#L296)
 
 <!-- END GENERATED -->

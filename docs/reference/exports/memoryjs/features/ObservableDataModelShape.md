@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/ObservableDataModelAdapter.ts:43`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ObservableDataModelAdapter.ts#L43)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/ObservableDataModelAdapter.ts:43`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ObservableDataModelAdapter.ts#L43)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Structural match for JSON-UI's `ObservableDataModel` interface from `@json-ui/co
 import type { ObservableDataModelShape } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ObservableDataModelShape
@@ -37,7 +39,7 @@ interface ObservableDataModelShape
 <a id="member-delete"></a>
 - `delete(path: string): void` — *Unverified: no doc comment*
 <a id="member-write"></a>
-- `write(path: string, value: JSONValue): void | Promise<void>` — Orchestrator write seam (Neural Computer LLM handler). React DataProvider never calls this; it uses `set()`, which still throws.
+- `write?(path: string, value: JSONValue): void | Promise<void>` — Orchestrator write seam (Neural Computer LLM handler). React DataProvider never calls this; it uses `set()`, which still throws.
 <a id="member-snapshot"></a>
 - `snapshot(): Readonly<Record<string, JSONValue>>` — *Unverified: no doc comment*
 <a id="member-subscribe"></a>
@@ -52,6 +54,6 @@ interface ObservableDataModelShape
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/ObservableDataModelAdapter.ts#L43`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ObservableDataModelAdapter.ts#L43)
+- Source [`src/features/ObservableDataModelAdapter.ts#L43`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ObservableDataModelAdapter.ts#L43)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/knowledgeContext.ts:91`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledgeContext.ts#L91)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/knowledgeContext.ts:91`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledgeContext.ts#L91)
 
 **Usage**
 
@@ -30,7 +30,7 @@ import { knowledgeLayersForWakeUp } from '@danielsimonjr/memoryjs';
 - **Param:** budgets - Token budgets and the estimator multiplier.
 - **Returns:** Markdown for L0 (instructions) and L1 (skill bodies), each within its budget.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function knowledgeLayersForWakeUp(knowledge: KnowledgeRepositoryLike, taskHint: string, budgets: KnowledgeLayerBudgets): Promise<KnowledgeLayers>
@@ -55,6 +55,6 @@ const layers = await knowledgeLayersForWakeUp(repo, 'fix the parser', {
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/knowledgeContext.ts#L91`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledgeContext.ts#L91)
+- Source [`src/agent/knowledgeContext.ts#L91`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledgeContext.ts#L91)
 
 <!-- END GENERATED -->

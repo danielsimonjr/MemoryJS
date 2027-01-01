@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/skills.ts:184`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/skills.ts#L184)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/skills.ts:184`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/skills.ts#L184)
 
 **Usage**
 
@@ -22,7 +22,9 @@ A proposed, validated batch of edits to the knowledge repository.
 import type { KnowledgeRevisionRecord } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface KnowledgeRevisionRecord
@@ -41,7 +43,7 @@ interface KnowledgeRevisionRecord
 <a id="member-diagnosedfailureids"></a>
 - `diagnosedFailureIds: string[]` — Failure records the revision addresses.
 <a id="member-producedby"></a>
-- `producedBy: "manual" | "leaf" | "merge" | "bootstrap"` — Origin of the revision.
+- `producedBy: "bootstrap" | "leaf" | "manual" | "merge"` — Origin of the revision.
 <a id="member-createdat"></a>
 - `createdAt: IsoDateTime` — Creation timestamp.
 
@@ -54,6 +56,6 @@ interface KnowledgeRevisionRecord
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/skills.ts#L184`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/skills.ts#L184)
+- Source [`src/types/skills.ts#L184`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/skills.ts#L184)
 
 <!-- END GENERATED -->

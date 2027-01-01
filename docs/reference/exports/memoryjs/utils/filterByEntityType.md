@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:586`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L586)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:586`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L586)
 
 **Usage**
 
 ```ts
-filterByEntityType(entities, entityType)
+filterByEntityType(entities, entityType?)
 ```
 
 Filters entities by entity type.
@@ -28,7 +28,7 @@ import { filterByEntityType } from '@danielsimonjr/memoryjs';
 - **Param:** entityType - Entity type to filter by (case-sensitive)
 - **Returns:** Filtered entities of the specified type
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function filterByEntityType(entities: Entity[], entityType?: string): Entity[]
@@ -43,6 +43,6 @@ function filterByEntityType(entities: Entity[], entityType?: string): Entity[]
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L586`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L586)
+- Source [`src/utils/entityUtils.ts#L586`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L586)
 
 <!-- END GENERATED -->

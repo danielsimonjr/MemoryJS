@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ConflictResolver.ts:55`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ConflictResolver.ts#L55)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ConflictResolver.ts:55`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ConflictResolver.ts#L55)
 
 **Usage**
 
 ```ts
-new ConflictResolver(config)
+new ConflictResolver(config?)
 ```
 
 Resolves conflicts between memories from different agents.
@@ -22,7 +22,9 @@ Resolves conflicts between memories from different agents.
 import { ConflictResolver } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class ConflictResolver
@@ -32,7 +34,7 @@ new ConflictResolver(config?: ConflictResolverConfig): ConflictResolver
 ## Public Members
 
 <a id="member-detectconflicts"></a>
-- `detectConflicts(memories: AgentEntity[]): ConflictInfo[]` — Detect conflicts between memories.  Compares memories from different agents and identifies contradictions based on observation similarity and negation patterns.
+- `detectConflicts(memories: AgentEntity[]): ConflictInfo[]` — Detect conflicts between memories. Compares memories from different agents and identifies contradictions based on observation similarity and negation patterns.
 <a id="member-resolveconflict"></a>
 - `resolveConflict(conflict: ConflictInfo, memories: AgentEntity[], agents: Map<string, AgentMetadata>, strategy?: ConflictStrategy): ResolutionResult` — Resolve a conflict using the specified strategy.
 <a id="member-getconfig"></a>
@@ -57,6 +59,6 @@ const resolved = resolver.resolveConflict(conflictInfo, memories, agentMetadata,
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ConflictResolver.ts#L55`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ConflictResolver.ts#L55)
+- Source [`src/agent/ConflictResolver.ts#L55`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ConflictResolver.ts#L55)
 
 <!-- END GENERATED -->

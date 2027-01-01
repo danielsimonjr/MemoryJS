@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/BatchProcessor.ts:350`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/BatchProcessor.ts#L350)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/BatchProcessor.ts:350`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/BatchProcessor.ts#L350)
 
 **Usage**
 
 ```ts
-processBatch(items, processor, options)
+processBatch(items, processor, options?)
 ```
 
 Process items in parallel batches (convenience function).
@@ -29,7 +29,7 @@ import { processBatch } from '@danielsimonjr/memoryjs';
 - **Param:** options - Batch processing options
 - **Returns:** Batch processing result
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function processBatch<TInput, TOutput>(items: TInput[], processor: (item: TInput, index: number) => Promise<TOutput>, options?: BatchProcessorOptions): Promise<BatchProcessResult<TOutput>>
@@ -56,6 +56,6 @@ const result = await processBatch(
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/BatchProcessor.ts#L350`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/BatchProcessor.ts#L350)
+- Source [`src/utils/BatchProcessor.ts#L350`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/BatchProcessor.ts#L350)
 
 <!-- END GENERATED -->

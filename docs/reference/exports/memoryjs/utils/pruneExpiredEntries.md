@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/searchCache.ts:488`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/searchCache.ts#L488)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/searchCache.ts:488`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/searchCache.ts#L488)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { pruneExpiredEntries } from '@danielsimonjr/memoryjs';
 - **Param:** isExpired - Returns true when an entry must be removed
 - **Returns:** Number of entries removed
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function pruneExpiredEntries<K, E>(map: Map<K, E>, isExpired: (entry: E) => boolean): number
@@ -43,6 +43,6 @@ function pruneExpiredEntries<K, E>(map: Map<K, E>, isExpired: (entry: E) => bool
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/searchCache.ts#L488`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/searchCache.ts#L488)
+- Source [`src/utils/searchCache.ts#L488`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/searchCache.ts#L488)
 
 <!-- END GENERATED -->

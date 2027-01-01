@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/adapters/LangChainMemoryAdapter.ts:78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/LangChainMemoryAdapter.ts#L78)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/adapters/LangChainMemoryAdapter.ts:78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/LangChainMemoryAdapter.ts#L78)
 
 **Usage**
 
 ```ts
-new LangChainMemoryAdapter(ctx, options)
+new LangChainMemoryAdapter(ctx, options?)
 ```
 
 Bridge from LangChain's chat-memory protocol to the MemoryJS `MemoryEngine`. Each `saveContext` call appends a user turn and an assistant turn (in that order) to the session; `loadMemoryVariables` surfaces the most recent turns as `ChatMessage[]` or a joined string, matching LangChain's `returnMessages` switch.
@@ -28,7 +28,7 @@ import { LangChainMemoryAdapter } from '@danielsimonjr/memoryjs';
 - ```typescript const adapter = new LangChainMemoryAdapter(ctx, { sessionId: 'chat-42' }); await adapter.saveContext({ input: 'hello' }, { output: 'hi there' }); const { history } = await adapter.loadMemoryVariables({}); ```
 - For full LangChain integration, callers can subclass `BaseChatMemory` and forward the methods to this adapter — keeps the adapter and the `langchain` package decoupled.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class LangChainMemoryAdapter
@@ -55,6 +55,6 @@ new LangChainMemoryAdapter(ctx: ManagerContext, options?: LangChainMemoryAdapter
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/LangChainMemoryAdapter.ts#L78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/LangChainMemoryAdapter.ts#L78)
+- Source [`src/adapters/LangChainMemoryAdapter.ts#L78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/LangChainMemoryAdapter.ts#L78)
 
 <!-- END GENERATED -->

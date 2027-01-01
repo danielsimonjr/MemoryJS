@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:61`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L61)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:61`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L61)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Common English stopwords (conservative list). Retains short but meaningful token
 import { ENGLISH_STOPWORDS_SMALL } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const ENGLISH_STOPWORDS_SMALL: ReadonlySet<string>
@@ -37,6 +39,6 @@ const ENGLISH_STOPWORDS_SMALL: ReadonlySet<string>
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/textSimilarity.ts#L61`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L61)
+- Source [`src/utils/textSimilarity.ts#L61`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L61)
 
 <!-- END GENERATED -->

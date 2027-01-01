@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/bootstrap/BoundaryRecorder.ts:72`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/BoundaryRecorder.ts#L72)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/bootstrap/BoundaryRecorder.ts:72`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/BoundaryRecorder.ts#L72)
 
 **Usage**
 
 ```ts
-summarizeCoverage(records, budgetTokens)
+summarizeCoverage(records, budgetTokens?)
 ```
 
 One line per region, absent regions first, then partial, then present (alphabetical within a status). Lines beyond the token budget are dropped and counted in a final line.
@@ -28,7 +28,7 @@ import { summarizeCoverage } from '@danielsimonjr/memoryjs';
 - **Param:** budgetTokens - Token budget of the whole text.
 - **Returns:** Markdown lines joined by newlines (empty when there are no records).
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function summarizeCoverage(records: readonly CoverageRecord[], budgetTokens?: number): string
@@ -43,6 +43,6 @@ function summarizeCoverage(records: readonly CoverageRecord[], budgetTokens?: nu
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/bootstrap/BoundaryRecorder.ts#L72`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/BoundaryRecorder.ts#L72)
+- Source [`src/agent/bootstrap/BoundaryRecorder.ts#L72`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/BoundaryRecorder.ts#L72)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:325`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L325)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/compressionUtil.ts:325`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L325)
 
 **Usage**
 
 ```ts
-decompressFile(inputPath, outputPath, options)
+decompressFile(inputPath, outputPath, options?)
 ```
 
 Decompress a file and write the result to disk.
@@ -24,12 +24,13 @@ import { decompressFile } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Output size is capped like {@link decompress} (256 MB default, `options.maxOutputLength` / `MEMORY_MAX_DECOMPRESSED_BYTES` override).
+- Output size is capped like decompress (256 MB default, `options.maxOutputLength` / `MEMORY_MAX_DECOMPRESSED_BYTES` override).
 - **Param:** inputPath - Path to the compressed input file
 - **Param:** outputPath - Path for the decompressed output file
 - **Param:** options - Decompression options (output-size cap)
+- **Throws:** Error if file not found, decompression fails, or the output exceeds the configured cap
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function decompressFile(inputPath: string, outputPath: string, options?: DecompressionOptions): Promise<void>
@@ -52,6 +53,6 @@ await decompressFile('backup.jsonl.br', 'restored.jsonl');
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/compressionUtil.ts#L325`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/compressionUtil.ts#L325)
+- Source [`src/utils/compressionUtil.ts#L325`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/compressionUtil.ts#L325)
 
 <!-- END GENERATED -->

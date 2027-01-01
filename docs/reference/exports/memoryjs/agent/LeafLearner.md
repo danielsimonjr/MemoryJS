@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/learning/LeafLearner.ts:74`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/LeafLearner.ts#L74)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/learning/LeafLearner.ts:74`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/LeafLearner.ts#L74)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { LeafLearner } from '@danielsimonjr/memoryjs';
 - Single-driver semantics: one run is meant to be driven by one caller at a time. Every save is a compare-and-swap on the run's `stateRev`; when two learners step the same trace, the slower save fails with `LeafLearner: stale state (expected rev N)` and nothing it computed is stored, so the caller reloads (`state` / `next`) and retries. No submit is silently lost.
 - A round that accepts no edit stops the run with `no-progress`; the learner does not retry it. Solver answers are not persisted whole: see `LeafLearnerStore` for the size bound.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class LeafLearner
@@ -45,7 +45,8 @@ new LeafLearner(opts: LeafLearnerOptions): LeafLearner
 <a id="member-next"></a>
 - `next(traceId: string, opts?: { signal?: AbortSignal; }): Promise<StepRequest>` — Advance the run until external work is needed or the run stops. Apply conflicts, rejected ops and publish failures are recorded on the trace, never thrown. An abort of `opts.signal` (also during diagnose or edit) stops the run with `aborted`.
 <a id="member-submit"></a>
-- `submit(traceId: string, kind: "solve", payload: Record<string, SolveResult | null>): Promise<LeafState>` — Store the results of a `solve` or `judge` request and advance the phase when every pending task has a result. A `null` result means the call failed, and that task fails. Judged answers are dropped from the persisted run.
+- `submit(traceId: string, kind: 'solve', payload: Record<string, SolveResult | null>): Promise<LeafState>` — Store the results of a `solve` or `judge` request and advance the phase when every pending task has a result. A `null` result means the call failed, and that task fails. Judged answers are dropped from the persisted run.
+- `submit(traceId: string, kind: 'judge', payload: Record<string, CriterionResult[] | null>): Promise<LeafState>` — *Overload*
 <a id="member-abort"></a>
 - `abort(traceId: string): Promise<LeafState>` — Stop a run with reason `aborted`. A finished run is returned unchanged.
 <a id="member-learn"></a>
@@ -69,6 +70,6 @@ const result = await learner.learn({ taskIds, budget, tasks }, { solver, judge }
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/LeafLearner.ts#L74`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/LeafLearner.ts#L74)
+- Source [`src/agent/learning/LeafLearner.ts#L74`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/LeafLearner.ts#L74)
 
 <!-- END GENERATED -->

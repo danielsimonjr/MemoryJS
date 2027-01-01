@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/StepSequencer.ts:20`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/StepSequencer.ts#L20)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/StepSequencer.ts:20`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/StepSequencer.ts#L20)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { StepSequencer } from '@danielsimonjr/memoryjs';
 
 - Moves to a fallback chain when the executor reports a step failure. The sequencer does no I/O.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class StepSequencer
@@ -59,6 +59,6 @@ new StepSequencer(procedure: Procedure): StepSequencer
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/StepSequencer.ts#L20`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/StepSequencer.ts#L20)
+- Source [`src/agent/procedural/StepSequencer.ts#L20`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/StepSequencer.ts#L20)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/HybridScorer.ts:45`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridScorer.ts#L45)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/HybridScorer.ts:45`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridScorer.ts#L45)
 
 **Usage**
 
@@ -22,7 +22,9 @@ One combined result: normalized per-layer scores, raw scores and the weighted to
 import type { ScoredResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ScoredResult
@@ -37,7 +39,7 @@ interface ScoredResult
 <a id="member-scores"></a>
 - `scores: { semantic: number; lexical: number; symbolic: number; graph: number; combined: number; }` — *Unverified: no doc comment*
 <a id="member-matchedlayers"></a>
-- `matchedLayers: ("semantic" | "lexical" | "symbolic" | "graph")[]` — *Unverified: no doc comment*
+- `matchedLayers: ("graph" | "lexical" | "semantic" | "symbolic")[]` — *Unverified: no doc comment*
 <a id="member-rawscores"></a>
 - `rawScores: { semantic?: number; lexical?: number; symbolic?: number; graph?: number; }` — *Unverified: no doc comment*
 
@@ -50,6 +52,6 @@ interface ScoredResult
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/HybridScorer.ts#L45`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridScorer.ts#L45)
+- Source [`src/search/HybridScorer.ts#L45`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridScorer.ts#L45)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/CompletionProvider.ts:21`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/CompletionProvider.ts#L21)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/CompletionProvider.ts:21`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/CompletionProvider.ts#L21)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { PGCompletionProvider } from '@danielsimonjr/memoryjs';
 
 - `complete` returns the model output for a prompt and honours an optional abort signal. `getLastUsage` reports the token usage of the last call, if the provider knows it. `identity` names the model for run manifests.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface PGCompletionProvider
@@ -37,7 +37,7 @@ interface PGCompletionProvider
 <a id="member-complete"></a>
 - `complete(prompt: string, opts?: { signal?: AbortSignal; }): Promise<string>` — *Unverified: no doc comment*
 <a id="member-getlastusage"></a>
-- `getLastUsage(): { inputTokens: number; outputTokens: number; } | undefined` — *Unverified: no doc comment*
+- `getLastUsage?(): { inputTokens: number; outputTokens: number; } | undefined` — *Unverified: no doc comment*
 <a id="member-identity"></a>
 - `readonly identity?: string` — *Unverified: no doc comment*
 
@@ -50,6 +50,6 @@ interface PGCompletionProvider
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/CompletionProvider.ts#L21`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/CompletionProvider.ts#L21)
+- Source [`src/agent/procedural/graph/CompletionProvider.ts#L21`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/CompletionProvider.ts#L21)
 
 <!-- END GENERATED -->

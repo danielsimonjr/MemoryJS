@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/LSHVectorStore.ts:6`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/LSHVectorStore.ts#L6)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/LSHVectorStore.ts:6`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/LSHVectorStore.ts#L6)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Tuning controls for opt-in approximate angular nearest-neighbor retrieval.
 import type { LSHVectorStoreOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface LSHVectorStoreOptions
@@ -50,6 +52,6 @@ interface LSHVectorStoreOptions
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/LSHVectorStore.ts#L6`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/LSHVectorStore.ts#L6)
+- Source [`src/search/LSHVectorStore.ts#L6`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/LSHVectorStore.ts#L6)
 
 <!-- END GENERATED -->

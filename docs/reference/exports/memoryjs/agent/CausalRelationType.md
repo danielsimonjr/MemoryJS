@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/causal/CausalReasoner.ts:19`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/causal/CausalReasoner.ts#L19)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/causal/CausalReasoner.ts:19`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/causal/CausalReasoner.ts#L19)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Recognized causal relation types. Free-form `string` also accepted.
 import type { CausalRelationType } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type CausalRelationType =
@@ -43,6 +45,6 @@ type CausalRelationType =
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/causal/CausalReasoner.ts#L19`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/causal/CausalReasoner.ts#L19)
+- Source [`src/agent/causal/CausalReasoner.ts#L19`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/causal/CausalReasoner.ts#L19)
 
 <!-- END GENERATED -->

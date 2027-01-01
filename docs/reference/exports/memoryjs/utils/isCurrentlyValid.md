@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationHelpers.ts:86`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationHelpers.ts#L86)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/relationHelpers.ts:86`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationHelpers.ts#L86)
 
 **Usage**
 
 ```ts
-isCurrentlyValid(relation, referenceDate)
+isCurrentlyValid(relation, referenceDate?)
 ```
 
 Check if a relation is currently valid based on temporal properties.
@@ -28,7 +28,7 @@ import { isCurrentlyValid } from '@danielsimonjr/memoryjs';
 - **Param:** referenceDate - Date to check against (default: now)
 - **Returns:** True if the relation is valid at the reference date
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function isCurrentlyValid(relation: Relation, referenceDate?: Date): boolean
@@ -43,6 +43,6 @@ function isCurrentlyValid(relation: Relation, referenceDate?: Date): boolean
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/relationHelpers.ts#L86`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/relationHelpers.ts#L86)
+- Source [`src/utils/relationHelpers.ts#L86`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/relationHelpers.ts#L86)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:2033`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L2033)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:2033`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L2033)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Utility type for episodic memory entities.
 import type { EpisodicMemoryEntity } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type EpisodicMemoryEntity = AgentEntity & { memoryType: 'episodic' };
@@ -37,6 +39,6 @@ type EpisodicMemoryEntity = AgentEntity & { memoryType: 'episodic' };
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L2033`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L2033)
+- Source [`src/types/agent-memory.ts#L2033`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L2033)
 
 <!-- END GENERATED -->

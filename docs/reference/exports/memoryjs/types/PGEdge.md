@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:41`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L41)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/proceduralGraph.ts:41`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L41)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { PGEdge } from '@danielsimonjr/memoryjs';
 
 - `condition`, `guidance` and `pitfalls` hold optional free text. A null value means the edge has no such text.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface PGEdge
@@ -41,11 +41,11 @@ interface PGEdge
 <a id="member-target"></a>
 - `target: string` — *Unverified: no doc comment*
 <a id="member-condition"></a>
-- `condition: string` — *Unverified: no doc comment*
+- `condition: string | null` — *Unverified: no doc comment*
 <a id="member-guidance"></a>
-- `guidance: string` — *Unverified: no doc comment*
+- `guidance: string | null` — *Unverified: no doc comment*
 <a id="member-pitfalls"></a>
-- `pitfalls: string` — *Unverified: no doc comment*
+- `pitfalls: string | null` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -56,6 +56,6 @@ interface PGEdge
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/proceduralGraph.ts#L41`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/proceduralGraph.ts#L41)
+- Source [`src/types/proceduralGraph.ts#L41`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/proceduralGraph.ts#L41)
 
 <!-- END GENERATED -->

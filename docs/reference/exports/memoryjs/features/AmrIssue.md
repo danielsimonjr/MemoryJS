@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/amr/AmrReader.ts:104`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrReader.ts#L104)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/amr/AmrReader.ts:104`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrReader.ts#L104)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface AmrIssue
 ```
 
-One problem that {@link checkAmr} found.
+One problem that checkAmr found.
 
 ## Import
 
@@ -22,7 +22,9 @@ One problem that {@link checkAmr} found.
 import type { AmrIssue } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AmrIssue
@@ -48,6 +50,6 @@ interface AmrIssue
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrReader.ts#L104`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrReader.ts#L104)
+- Source [`src/features/amr/AmrReader.ts#L104`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrReader.ts#L104)
 
 <!-- END GENERATED -->

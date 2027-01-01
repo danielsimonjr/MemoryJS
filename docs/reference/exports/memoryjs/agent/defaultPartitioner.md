@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/bootstrap/bootstrapShared.ts:124`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/bootstrapShared.ts#L124)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/bootstrap/bootstrapShared.ts:124`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/bootstrapShared.ts#L124)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { defaultPartitioner } from '@danielsimonjr/memoryjs';
 - **Param:** shardSize - Chunk size for the fallback.
 - **Returns:** Partitioner over any sources.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function defaultPartitioner<T extends PartitionableSource>(shardSize: number): (sources: T[]) => T[][]
@@ -42,6 +42,6 @@ function defaultPartitioner<T extends PartitionableSource>(shardSize: number): (
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/bootstrap/bootstrapShared.ts#L124`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/bootstrapShared.ts#L124)
+- Source [`src/agent/bootstrap/bootstrapShared.ts#L124`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/bootstrapShared.ts#L124)
 
 <!-- END GENERATED -->

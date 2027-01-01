@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/skillRecordUtils.ts:35`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/skillRecordUtils.ts#L35)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/skillRecordUtils.ts:35`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/skillRecordUtils.ts#L35)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { mintSkillId } from '@danielsimonjr/memoryjs';
 - **Param:** name - Skill name the slug is derived from.
 - **Returns:** A fresh skill id.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function mintSkillId(name: string): SkillId
@@ -42,6 +42,6 @@ function mintSkillId(name: string): SkillId
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/skillRecordUtils.ts#L35`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/skillRecordUtils.ts#L35)
+- Source [`src/agent/skills/skillRecordUtils.ts#L35`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/skillRecordUtils.ts#L35)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/TemporalQueryParser.ts:70`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TemporalQueryParser.ts#L70)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/TemporalQueryParser.ts:70`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TemporalQueryParser.ts#L70)
 
 **Usage**
 
@@ -25,9 +25,18 @@ import { TemporalQueryParser } from '@danielsimonjr/memoryjs';
 ## Details
 
 - Uses the in-repo English date parser for natural language dates, with a set of custom patterns for common relative expressions.
-- Supported expressions (examples): - "10 minutes ago" - "last hour" / "past hour" - "since yesterday" - "last week" / "past week" - "last month" - "this week" / "this month" / "this year" - "between Monday and Wednesday" - "in the past 3 days" - Any expression the English date parser accepts (tomorrow, next Friday,   ISO dates and instants, month-name dates, clock times, and ranges)
+- Supported expressions (examples):
+- "10 minutes ago"
+- "last hour" / "past hour"
+- "since yesterday"
+- "last week" / "past week"
+- "last month"
+- "this week" / "this month" / "this year"
+- "between Monday and Wednesday"
+- "in the past 3 days"
+- Any expression the English date parser accepts (tomorrow, next Friday, ISO dates and instants, month-name dates, clock times, and ranges)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class TemporalQueryParser
@@ -39,7 +48,7 @@ new TemporalQueryParser(): TemporalQueryParser
 <a id="member-parsetemporalexpression"></a>
 - `parseTemporalExpression(text: string, referenceDate?: Date): ParsedTemporalRange | undefined` — Parse a natural language temporal expression into a date range.
 <a id="member-parsetemporalexpressionasync"></a>
-- `parseTemporalExpressionAsync(text: string, referenceDate?: Date): Promise<ParsedTemporalRange | undefined>` — Async variant of {@link parseTemporalExpression}.  The in-repo parser needs no module loading, so this resolves immediately; it stays async for API compatibility with callers that awaited the previous lazily-loaded parser.
+- `parseTemporalExpressionAsync(text: string, referenceDate?: Date): Promise<ParsedTemporalRange | undefined>` — Async variant of parseTemporalExpression. The in-repo parser needs no module loading, so this resolves immediately; it stays async for API compatibility with callers that awaited the previous lazily-loaded parser.
 
 ## Examples
 
@@ -68,6 +77,6 @@ const r3 = parser.parseTemporalExpression('since yesterday');
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/TemporalQueryParser.ts#L70`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TemporalQueryParser.ts#L70)
+- Source [`src/search/TemporalQueryParser.ts#L70`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TemporalQueryParser.ts#L70)
 
 <!-- END GENERATED -->

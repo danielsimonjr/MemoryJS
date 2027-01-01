@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/HybridSearchManager.ts:173`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridSearchManager.ts#L173)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/HybridSearchManager.ts:173`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridSearchManager.ts#L173)
 
 **Usage**
 
 ```ts
-new HybridSearchManager(semanticSearch, rankedSearch, graphPrior, defaults)
+new HybridSearchManager(semanticSearch, rankedSearch, graphPrior?, defaults?)
 ```
 
 Combines semantic, lexical, symbolic, and (optionally) graph-connectivity search layers with configurable weights.
@@ -22,7 +22,9 @@ Combines semantic, lexical, symbolic, and (optionally) graph-connectivity search
 import { HybridSearchManager } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class HybridSearchManager
@@ -32,7 +34,7 @@ new HybridSearchManager(semanticSearch: SemanticSearch | null, rankedSearch: Ran
 ## Public Members
 
 <a id="member-search"></a>
-- `search(graph: ReadonlyKnowledgeGraph, query: string, options?: Partial<HybridSearchOptions> & GraphHybridOptions & ExplainHybridOptions): Promise<ExplainedHybridSearchResult[]>` — Perform hybrid search combining all layers.  When the graph channel or expandNeighbors is enabled, matchedLayers may include 'graph' and results additionally conform to GraphHybridSearchResult (`scores.graph` carries the normalized graph-connectivity score).
+- `search(graph: ReadonlyKnowledgeGraph, query: string, options?: Partial<HybridSearchOptions> & GraphHybridOptions & ExplainHybridOptions): Promise<ExplainedHybridSearchResult[]>` — Perform hybrid search combining all layers. When the graph channel or expandNeighbors is enabled, matchedLayers may include 'graph' and results additionally conform to GraphHybridSearchResult (`scores.graph` carries the normalized graph-connectivity score).
 <a id="member-searchlayer"></a>
 - `searchLayer(graph: ReadonlyKnowledgeGraph, query: string, layer: HybridExecutableLayer, options?: Partial<HybridSearchOptions>): Promise<HybridSearchResult[]>` — Execute exactly one text layer and shape its scores as hybrid results. Used by EarlyTerminationManager so each cost-ordered layer runs once, without repeatedly invoking the full hybrid orchestration.
 <a id="member-searchwithentities"></a>
@@ -49,6 +51,6 @@ new HybridSearchManager(semanticSearch: SemanticSearch | null, rankedSearch: Ran
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/HybridSearchManager.ts#L173`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/HybridSearchManager.ts#L173)
+- Source [`src/search/HybridSearchManager.ts#L173`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/HybridSearchManager.ts#L173)
 
 <!-- END GENERATED -->

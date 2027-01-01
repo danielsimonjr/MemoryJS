@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/EntropyFilter.ts:58`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/EntropyFilter.ts#L58)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/EntropyFilter.ts:58`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/EntropyFilter.ts#L58)
 
 **Usage**
 
@@ -24,11 +24,14 @@ import { computeEntropy } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Entropy measures information density: - 0 bits = single repeated character (e.g. "aaaaaaa") - ~3.32 bits = uniformly distributed over 10 symbols - ~4.7 bits = English prose (typical)
+- Entropy measures information density:
+- 0 bits = single repeated character (e.g. "aaaaaaa")
+- ~3.32 bits = uniformly distributed over 10 symbols
+- ~4.7 bits = English prose (typical)
 - **Param:** text - Input string to measure
 - **Returns:** Entropy in bits (0 = constant, higher = more information)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function computeEntropy(text: string): number
@@ -53,6 +56,6 @@ computeEntropy('');           // 0
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/EntropyFilter.ts#L58`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/EntropyFilter.ts#L58)
+- Source [`src/agent/EntropyFilter.ts#L58`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/EntropyFilter.ts#L58)
 
 <!-- END GENERATED -->

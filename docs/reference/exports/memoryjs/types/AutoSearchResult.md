@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2417`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2417)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2417`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2417)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { AutoSearchResult } from '@danielsimonjr/memoryjs';
 
 - Returned by the search_auto tool to show which method was chosen and why, along with the actual search results.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface AutoSearchResult
@@ -54,6 +54,6 @@ interface AutoSearchResult
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L2417`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2417)
+- Source [`src/types/types.ts#L2417`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2417)
 
 <!-- END GENERATED -->

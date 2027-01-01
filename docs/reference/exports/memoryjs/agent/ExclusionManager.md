@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ExclusionManager.ts:65`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ExclusionManager.ts#L65)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ExclusionManager.ts:65`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ExclusionManager.ts#L65)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { ExclusionManager } from '@danielsimonjr/memoryjs';
 
 - A rule can delete matching existing content and block matching future writes. Matching uses substrings only.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ExclusionManager
@@ -38,7 +38,7 @@ new ExclusionManager(storage: IGraphStorage, entityManager: EntityManager): Excl
 <a id="member-add"></a>
 - `add(input: AddExclusionRuleInput): Promise<ExclusionRule>` — Register a new exclusion rule. When `scope` includes `'past-only'` or `'both'`, runs the past-scan and hard-deletes matching entities before returning the rule (with `deletedCount` populated).
 <a id="member-check"></a>
-- `check(content: string, entityType?: string): Promise<ExclusionCheckResult>` — Check whether the supplied `content` matches any active rule with a forward-blocking scope (`'future-only'` or `'both'`). Past-only rules are intentionally skipped — they record a hard-deletion event but don't block future writes.  Optional `entityType` narrows the rule set: a rule with an `entityType` restriction applies only when the candidate write's `entityType` matches.
+- `check(content: string, entityType?: string): Promise<ExclusionCheckResult>` — Check whether the supplied `content` matches any active rule with a forward-blocking scope (`'future-only'` or `'both'`). Past-only rules are intentionally skipped — they record a hard-deletion event but don't block future writes. Optional `entityType` narrows the rule set: a rule with an `entityType` restriction applies only when the candidate write's `entityType` matches.
 <a id="member-findmatchingmemories"></a>
 - `findMatchingMemories(input: AddExclusionRuleInput): Promise<Entity[]>` — Dry-run: return matching memories for a candidate rule without persisting it.
 <a id="member-list"></a>
@@ -55,6 +55,6 @@ new ExclusionManager(storage: IGraphStorage, entityManager: EntityManager): Excl
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ExclusionManager.ts#L65`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ExclusionManager.ts#L65)
+- Source [`src/agent/ExclusionManager.ts#L65`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ExclusionManager.ts#L65)
 
 <!-- END GENERATED -->

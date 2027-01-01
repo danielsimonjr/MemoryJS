@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1846`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1846)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1846`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1846)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Phase 4 Sprint 12: Options for semantic search indexing.
 import type { SemanticIndexOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface SemanticIndexOptions
@@ -33,7 +35,7 @@ interface SemanticIndexOptions
 <a id="member-forcereindex"></a>
 - `forceReindex?: boolean` — Force re-indexing even if embeddings exist
 <a id="member-onprogress"></a>
-- `onProgress?: (current: number, total: number) => void` — Progress callback for large graphs
+- `onProgress?: ((current: number, total: number) => void)` — Progress callback for large graphs
 <a id="member-batchsize"></a>
 - `batchSize?: number` — Batch size for embedding API calls
 <a id="member-signal"></a>
@@ -48,6 +50,6 @@ interface SemanticIndexOptions
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L1846`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1846)
+- Source [`src/types/types.ts#L1846`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1846)
 
 <!-- END GENERATED -->

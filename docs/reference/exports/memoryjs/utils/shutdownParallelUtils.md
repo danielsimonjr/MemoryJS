@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/parallelUtils.ts:41`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/parallelUtils.ts#L41)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/parallelUtils.ts:41`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/parallelUtils.ts#L41)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Shutdown the shared worker pool and clean up resources. Should be called when pa
 import { shutdownParallelUtils } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function shutdownParallelUtils(): Promise<void>
@@ -37,6 +39,6 @@ function shutdownParallelUtils(): Promise<void>
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/parallelUtils.ts#L41`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/parallelUtils.ts#L41)
+- Source [`src/utils/parallelUtils.ts#L41`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/parallelUtils.ts#L41)
 
 <!-- END GENERATED -->

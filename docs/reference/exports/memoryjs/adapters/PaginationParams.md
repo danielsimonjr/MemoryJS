@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/pagination.ts:14`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/pagination.ts#L14)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/adapters/pagination.ts:14`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/pagination.ts#L14)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { PaginationParams } from '@danielsimonjr/memoryjs';
 
 - Composable utility — handlers parse query params with `parsePaginationParams`, slice their result with `paginate`, and return `{ page, total, nextCursor? }` to the client. Cursor is a stringified next-offset for v1 simplicity; opaque-cursor encoding (HMAC over offset+filters) is a future hardening if drift / scan cost becomes an issue.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface PaginationParams
@@ -48,6 +48,6 @@ interface PaginationParams
 - [Public API index](../../../API.md)
 - [adapters category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/adapters/pagination.ts#L14`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/adapters/pagination.ts#L14)
+- Source [`src/adapters/pagination.ts#L14`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/adapters/pagination.ts#L14)
 
 <!-- END GENERATED -->

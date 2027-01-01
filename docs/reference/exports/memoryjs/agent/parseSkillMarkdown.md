@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:151`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L151)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/skills/SkillFormat.ts:151`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L151)
 
 **Usage**
 
 ```ts
-parseSkillMarkdown(text, options)
+parseSkillMarkdown(text, options?)
 ```
 
 Parse SKILL.md text. Returns `{ ok: false, line, reason }` for the first construct the active grammar cannot accept; never throws on bad input.
@@ -28,7 +28,7 @@ import { parseSkillMarkdown } from '@danielsimonjr/memoryjs';
 - **Param:** options - Pass `yaml` to use the full-YAML path for front matter.
 - **Returns:** The parsed document or the first failure.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function parseSkillMarkdown(text: string, options?: ParseSkillOptions): SkillParseResult
@@ -43,6 +43,6 @@ function parseSkillMarkdown(text: string, options?: ParseSkillOptions): SkillPar
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/SkillFormat.ts#L151`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillFormat.ts#L151)
+- Source [`src/agent/skills/SkillFormat.ts#L151`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillFormat.ts#L151)
 
 <!-- END GENERATED -->

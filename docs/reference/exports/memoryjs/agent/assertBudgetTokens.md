@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/knowledge/knowledgeDigest.ts:129`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/knowledgeDigest.ts#L129)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/knowledge/knowledgeDigest.ts:129`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/knowledgeDigest.ts#L129)
 
 **Usage**
 
@@ -27,8 +27,9 @@ import { assertBudgetTokens } from '@danielsimonjr/memoryjs';
 - **Param:** budget - Requested budget.
 - **Param:** where - Method name for the error message.
 - **Returns:** `budget` when it is a finite number >= 0.
+- **Throws:** RangeError otherwise.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function assertBudgetTokens(budget: number, where: string): number
@@ -43,6 +44,6 @@ function assertBudgetTokens(budget: number, where: string): number
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/knowledge/knowledgeDigest.ts#L129`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/knowledgeDigest.ts#L129)
+- Source [`src/agent/knowledge/knowledgeDigest.ts#L129`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/knowledgeDigest.ts#L129)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/search/BM25Search.ts:85`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BM25Search.ts#L85)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/search/BM25Search.ts:85`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BM25Search.ts#L85)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Default BM25 parameters based on research recommendations.
 import { DEFAULT_BM25_CONFIG } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const DEFAULT_BM25_CONFIG: BM25Config
@@ -37,6 +39,6 @@ const DEFAULT_BM25_CONFIG: BM25Config
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/BM25Search.ts#L85`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BM25Search.ts#L85)
+- Source [`src/search/BM25Search.ts#L85`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BM25Search.ts#L85)
 
 <!-- END GENERATED -->

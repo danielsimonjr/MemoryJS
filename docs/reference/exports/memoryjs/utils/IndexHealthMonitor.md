@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/IndexHealthMonitor.ts:53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/IndexHealthMonitor.ts#L53)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/IndexHealthMonitor.ts:53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/IndexHealthMonitor.ts#L53)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Collects health snapshots from configured index sources.
 import { IndexHealthMonitor } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class IndexHealthMonitor
@@ -55,6 +57,6 @@ console.log(report.tfidf.documentCount);
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/IndexHealthMonitor.ts#L53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/IndexHealthMonitor.ts#L53)
+- Source [`src/utils/IndexHealthMonitor.ts#L53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/IndexHealthMonitor.ts#L53)
 
 <!-- END GENERATED -->

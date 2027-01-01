@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/knowledge/knowledgeDigest.ts:203`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/knowledgeDigest.ts#L203)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/knowledge/knowledgeDigest.ts:203`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/knowledgeDigest.ts#L203)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { diffSnapshots } from '@danielsimonjr/memoryjs';
 - **Param:** b - Target snapshot record.
 - **Returns:** The change set from `a` to `b`.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function diffSnapshots(a: KnowledgeSnapshotRecord, b: KnowledgeSnapshotRecord): KnowledgeDiff
@@ -43,6 +43,6 @@ function diffSnapshots(a: KnowledgeSnapshotRecord, b: KnowledgeSnapshotRecord): 
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/knowledge/knowledgeDigest.ts#L203`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/knowledge/knowledgeDigest.ts#L203)
+- Source [`src/agent/knowledge/knowledgeDigest.ts#L203`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/knowledge/knowledgeDigest.ts#L203)
 
 <!-- END GENERATED -->

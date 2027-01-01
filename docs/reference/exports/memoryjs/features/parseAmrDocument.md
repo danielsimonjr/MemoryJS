@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrCodec.ts:350`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrCodec.ts#L350)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrCodec.ts:350`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrCodec.ts#L350)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { parseAmrDocument } from '@danielsimonjr/memoryjs';
 - **Param:** text - File content.
 - **Returns:** The document model. Unedited lines render back byte for byte.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function parseAmrDocument(text: string): AmrDocument
@@ -42,6 +42,6 @@ function parseAmrDocument(text: string): AmrDocument
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrCodec.ts#L350`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrCodec.ts#L350)
+- Source [`src/features/amr/AmrCodec.ts#L350`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrCodec.ts#L350)
 
 <!-- END GENERATED -->

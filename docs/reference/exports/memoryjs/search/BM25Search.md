@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/BM25Search.ts:113`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BM25Search.ts#L113)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/BM25Search.ts:113`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BM25Search.ts#L113)
 
 **Usage**
 
 ```ts
-new BM25Search(storage, config)
+new BM25Search(storage, config?)
 ```
 
 BM25 Search implementation.
@@ -26,9 +26,13 @@ import { BM25Search } from '@danielsimonjr/memoryjs';
 
 - BM25 improves over TF-IDF by: 1. Saturating term frequency - prevents long documents from dominating 2. Document length normalization - accounts for varying document sizes
 - Formula: score(D,Q) = sum_i( IDF(qi) * (f(qi,D) * (k1 + 1)) / (f(qi,D) + k1 * (1 - b + b * |D|/avgdl)) )
-- Where: - f(qi,D) is the term frequency of qi in document D - |D| is the length of document D - avgdl is the average document length - k1 and b are free parameters
+- Where:
+- f(qi,D) is the term frequency of qi in document D
+- |D| is the length of document D
+- avgdl is the average document length
+- k1 and b are free parameters
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class BM25Search
@@ -44,13 +48,13 @@ new BM25Search(storage: IGraphStorage, config?: Partial<BM25Config>): BM25Search
 <a id="member-tokenize"></a>
 - `tokenize(text: string, filterStopwords?: boolean): string[]` — Tokenize text into lowercase terms with stopword filtering.
 <a id="member-buildindex"></a>
-- `buildIndex(): Promise<void>` — Build the BM25 index from the current graph.  Should be called after significant graph changes.
+- `buildIndex(): Promise<void>` — Build the BM25 index from the current graph. Should be called after significant graph changes.
 <a id="member-search"></a>
-- `search(query: string, limit?: number): Promise<SearchResult[]>` — Search using the BM25 algorithm.  The graph does not reload per query. The method scores candidates from the in-memory index. The method resolves matching candidate entities through the public lookup before bounded selection, so stale hits cannot consume a result slot. The method builds matched fields for each returned hit only. Outside production, each returned entity is a frozen copy, as `loadGraph()` provides. A caller cannot mutate the storage cache through a result.  A `limit` below 1 returns no results.
+- `search(query: string, limit?: number): Promise<SearchResult[]>` — Search using the BM25 algorithm. The graph does not reload per query. The method scores candidates from the in-memory index. The method resolves matching candidate entities through the public lookup before bounded selection, so stale hits cannot consume a result slot. The method builds matched fields for each returned hit only. Outside production, each returned entity is a frozen copy, as `loadGraph()` provides. A caller cannot mutate the storage cache through a result. A `limit` below 1 returns no results.
 <a id="member-update"></a>
 - `update(changedEntityNames: Set<string>): Promise<void>` — Update the index for changed entities.
 <a id="member-adddocument"></a>
-- `addDocument(entity: { name: string; entityType: string; observations: string[]; tags?: string[]; }): void` — Incrementally add an entity to the index, mirroring `TFIDFIndexManager.addDocument`. Maintains the running average document length and per-term document-frequency counts so a full `buildIndex()` is not needed after each entity create.  Idempotent: if `entity.name` is already in the index, it is replaced (equivalent to a remove + add).
+- `addDocument(entity: { name: string; entityType: string; observations: string[]; tags?: string[]; }): void` — Incrementally add an entity to the index, mirroring `TFIDFIndexManager.addDocument`. Maintains the running average document length and per-term document-frequency counts so a full `buildIndex()` is not needed after each entity create. Idempotent: if `entity.name` is already in the index, it is replaced (equivalent to a remove + add).
 <a id="member-updatedocument"></a>
 - `updateDocument(entity: { name: string; entityType: string; observations: string[]; tags?: string[]; }): void` — Update an entity in the index. Equivalent to `removeDocument` followed by `addDocument`; provided for API symmetry with `TFIDFIndexManager`. No-op when the entity is not yet in the index — call `addDocument` directly if you need to insert a new entity.
 <a id="member-removedocument"></a>
@@ -81,6 +85,6 @@ const results = await bm25.search('machine learning');
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/BM25Search.ts#L113`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/BM25Search.ts#L113)
+- Source [`src/search/BM25Search.ts#L113`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/BM25Search.ts#L113)
 
 <!-- END GENERATED -->

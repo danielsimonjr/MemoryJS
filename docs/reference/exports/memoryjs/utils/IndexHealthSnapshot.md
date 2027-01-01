@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/IIndexHealth.ts:17`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/IIndexHealth.ts#L17)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/IIndexHealth.ts:17`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/IIndexHealth.ts#L17)
 
 **Usage**
 
@@ -22,7 +22,9 @@ A single index's health snapshot. Implementers may add provider-specific fields 
 import type { IndexHealthSnapshot } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface IndexHealthSnapshot
@@ -39,7 +41,7 @@ interface IndexHealthSnapshot
 <a id="member-approxmemorybytes"></a>
 - `approxMemoryBytes?: number` — Approximate in-memory footprint in bytes; omitted if unknown.
 <a id="member-staleness"></a>
-- `staleness?: "unknown" | "fresh" | "dirty"` — Whether the index is in sync with the underlying graph. `'fresh'` = up-to-date; `'dirty'` = pending writes / needs rebuild; `'unknown'` = implementer cannot determine.
+- `staleness?: "dirty" | "fresh" | "unknown"` — Whether the index is in sync with the underlying graph. `'fresh'` = up-to-date; `'dirty'` = pending writes / needs rebuild; `'unknown'` = implementer cannot determine.
 <a id="member-warnings"></a>
 - `warnings?: string[]` — Non-fatal warnings (e.g., 'no embedding provider configured').
 <a id="member-extras"></a>
@@ -54,6 +56,6 @@ interface IndexHealthSnapshot
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/IIndexHealth.ts#L17`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/IIndexHealth.ts#L17)
+- Source [`src/utils/IIndexHealth.ts#L17`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/IIndexHealth.ts#L17)
 
 <!-- END GENERATED -->

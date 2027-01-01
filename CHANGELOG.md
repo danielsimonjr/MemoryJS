@@ -9,12 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The MemoryJS website includes a quick start and a searchable API reference generated from the TypeScript source.
-- `bun run docs:site` builds both pages for the GitHub Pages workflow.
-- A generated API reference with one page for each public export is in `docs/reference/`. The website serves it at `/reference/`.
+- The MemoryJS website has a quick start and a searchable API reference in the style of the MathTS reference. `bun run docs:site` builds the landing page.
+- A generated API reference with one page for each public export is in `docs/reference/`. `repo-tools api` generates the pages and the website at `/reference/`. The settings are in `repo-tools.config.json`.
 
 ### Changed
 
+- The development dependency `typescript` is `^7.1.2`, which `repo-tools api` needs.
 - Full-pipeline performance optimization across storage/CRUD, search/indexing, graph algorithms, serialization, security, schema validation, bundle/cold import, and AssemblyScript WebAssembly kernels (see `OPTIMIZATION_LOG.md` for full benchmarks and methodology):
   - **Storage & CRUD**: FIFO-linearizable group commit for concurrent `ObservationManager.addObservations`, stale-line JSONL compaction tracking and `cachedGraph` create paths in `GraphStorage`/`EntityManager`, zero-alloc clean JSONL parsing and single-pass `frozenCopy`/`ObservationIndex` scans, in-place row normalization and fast-path extension serialization in `SQLiteStorage`/`nodeSqliteAdapter`, O(1) indexed `TransactionManager`/`BatchTransaction` mutations, and O(deg) `RelationManager` temporal queries.
   - **Search & Indexing**: Zero-copy read views and early-stop pagination across `BasicSearch`, `BooleanSearch`, `FuzzySearch`, `RankedSearch`, `BM25Search`, and `ProximitySearch`; 27-bit SMI Latin-1 packing and dense integer slots in `NGramIndex`; inverted postings and deferred `matchedFields` in `RankedSearch`/`TFIDFIndexManager`; hoisted filters in `SymbolicSearch`; and candidate-only merging in `HybridSearchManager`.

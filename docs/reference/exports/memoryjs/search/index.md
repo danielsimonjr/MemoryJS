@@ -64,7 +64,7 @@
 | [`GraphHybridSearchResult`](GraphHybridSearchResult.md) | interface | HybridSearchResult variant whose scores may carry the normalized graph-connectivity score. Now that the canonical `matchedLayers` union incl |
 | [`GraphLayerResult`](GraphLayerResult.md) | type | Result from the graph-connectivity layer (e.g. normalized PageRank from GraphRankPrior). Same shape as the symbolic layer results. |
 | [`GraphRankPrior`](GraphRankPrior.md) | class | Provides cached graph-connectivity ranking signals (PageRank + degree). |
-| [`GraphRankPriorOptions`](GraphRankPriorOptions.md) | interface | Options for {@link GraphRankPrior}. |
+| [`GraphRankPriorOptions`](GraphRankPriorOptions.md) | interface | Options for GraphRankPrior. |
 | [`HybridScorer`](HybridScorer.md) | class | Combines multiple search signals using min-max normalization and configurable weights. |
 | [`HybridScorerOptions`](HybridScorerOptions.md) | interface | Options for `HybridScorer`: layer weights, minimum combined score, and weight normalization. |
 | [`HybridSearchLayer`](HybridSearchLayer.md) | type | Matched-layer union including the graph-connectivity channel. |

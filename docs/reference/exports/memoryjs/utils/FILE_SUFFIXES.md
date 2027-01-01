@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:23`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L23)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:23`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L23)
 
 **Usage**
 
@@ -22,10 +22,12 @@ File name suffixes for auxiliary data files. These suffixes are appended to the 
 import { FILE_SUFFIXES } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
-const FILE_SUFFIXES: { readonly SAVED_SEARCHES: "-saved-searches"; readonly TAG_ALIASES: "-tag-aliases"; }
+const FILE_SUFFIXES: { readonly SAVED_SEARCHES: '-saved-searches'; readonly TAG_ALIASES: '-tag-aliases'; }
 ```
 
 ## See Also
@@ -37,6 +39,6 @@ const FILE_SUFFIXES: { readonly SAVED_SEARCHES: "-saved-searches"; readonly TAG_
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/constants.ts#L23`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L23)
+- Source [`src/utils/constants.ts#L23`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L23)
 
 <!-- END GENERATED -->

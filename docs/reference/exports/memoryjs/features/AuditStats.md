@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/AuditLog.ts:111`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/AuditLog.ts#L111)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/AuditLog.ts:111`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/AuditLog.ts#L111)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Summary statistics for the audit log.
 import type { AuditStats } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface AuditStats
@@ -35,9 +37,9 @@ interface AuditStats
 <a id="member-byoperation"></a>
 - `byOperation: Record<AuditOperation, number>` — Count of entries broken down by operation type
 <a id="member-oldestentry"></a>
-- `oldestEntry: string` — Timestamp of the oldest entry, or null if log is empty
+- `oldestEntry: string | null` — Timestamp of the oldest entry, or null if log is empty
 <a id="member-newestentry"></a>
-- `newestEntry: string` — Timestamp of the newest entry, or null if log is empty
+- `newestEntry: string | null` — Timestamp of the newest entry, or null if log is empty
 
 ## See Also
 
@@ -48,6 +50,6 @@ interface AuditStats
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/AuditLog.ts#L111`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/AuditLog.ts#L111)
+- Source [`src/features/AuditLog.ts#L111`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/AuditLog.ts#L111)
 
 <!-- END GENERATED -->

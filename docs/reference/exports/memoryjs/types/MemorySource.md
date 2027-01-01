@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:431`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L431)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:431`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L431)
 
 **Usage**
 
@@ -24,9 +24,14 @@ import type { MemorySource } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Tracks the complete lineage of a memory: - Which agent created it - When it was created - How it was acquired - How reliable it is - What it was derived from (if consolidated)
+- Tracks the complete lineage of a memory:
+- Which agent created it
+- When it was created
+- How it was acquired
+- How reliable it is
+- What it was derived from (if consolidated)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface MemorySource
@@ -69,6 +74,6 @@ const source: MemorySource = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L431`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L431)
+- Source [`src/types/agent-memory.ts#L431`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L431)
 
 <!-- END GENERATED -->

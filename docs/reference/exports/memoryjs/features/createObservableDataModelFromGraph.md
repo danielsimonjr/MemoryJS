@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/features/ObservableDataModelAdapter.ts:226`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ObservableDataModelAdapter.ts#L226)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/features/ObservableDataModelAdapter.ts:226`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ObservableDataModelAdapter.ts#L226)
 
 **Usage**
 
@@ -32,7 +32,7 @@ import { createObservableDataModelFromGraph } from '@danielsimonjr/memoryjs';
 - **Transaction semantics.** `GovernanceManager.withTransaction` is NOT atomic at the storage level — each `tx.createEntity` / `tx.updateEntity` / `tx.deleteEntity` call inside the callback calls `storage.saveGraph` directly, updates the cache synchronously, and emits a `graph:saved` event. The adapter fires its React subscribers once per op, so a 5-op transaction causes 5 invalidations + 5 re-renders. React's own state batching collapses multiple synchronous setState calls in the same tick, so the actual render count is usually lower. If a transaction fails partway through, storage keeps the partial mutations (audit entries are marked `rolled_back` but storage is untouched); the adapter reflects the current storage state in either case. NC consumers that need atomic-at-storage-level rollback should explicitly call `governance.rollback(auditEntryId)` for each committed entry on error, which also routes through `saveGraph` and fires another adapter notification with the restored state.
 - **Cleanup.** The adapter holds one event-emitter subscription for its lifetime. Call `dispose()` on the returned object to release it when the adapter is no longer needed (e.g., on app teardown).
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createObservableDataModelFromGraph(storage: GraphStorage, options: ObservableDataModelAdapterOptions): Promise<ObservableDataModelShape & { dispose(): void; }>
@@ -67,6 +67,6 @@ const adapter = await createObservableDataModelFromGraph(ctx.storage, {
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/ObservableDataModelAdapter.ts#L226`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ObservableDataModelAdapter.ts#L226)
+- Source [`src/features/ObservableDataModelAdapter.ts#L226`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ObservableDataModelAdapter.ts#L226)
 
 <!-- END GENERATED -->

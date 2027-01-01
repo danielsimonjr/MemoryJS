@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/searchAlgorithms.ts:322`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/searchAlgorithms.ts#L322)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/searchAlgorithms.ts:322`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/searchAlgorithms.ts#L322)
 
 **Usage**
 
@@ -27,11 +27,10 @@ import { calculateIDFFromTokenSets } from '@danielsimonjr/memoryjs';
 - IDF = log(Total documents / Documents containing term)
 - **Optimized**: Avoids re-tokenizing documents for each term. Pre-tokenize documents once and convert to Sets for O(1) lookup per document.
 - **Param:** term - The search term (should already be lowercase)
-- **Param:** tokenSets - Array of Sets, each containing unique tokens for a document.
-The array must have no holes. A hole throws a TypeError.
+- **Param:** tokenSets - Array of Sets, each containing unique tokens for a document. The array must have no holes. A hole throws a TypeError.
 - **Returns:** Inverse document frequency
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function calculateIDFFromTokenSets(term: string, tokenSets: Set<string>[]): number
@@ -57,6 +56,6 @@ calculateIDFFromTokenSets("world", tokenSets); // Higher IDF (less common)
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/searchAlgorithms.ts#L322`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/searchAlgorithms.ts#L322)
+- Source [`src/utils/searchAlgorithms.ts#L322`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/searchAlgorithms.ts#L322)
 
 <!-- END GENERATED -->

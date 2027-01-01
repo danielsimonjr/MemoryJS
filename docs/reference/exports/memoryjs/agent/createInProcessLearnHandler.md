@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/learning/InProcessLearnHandler.ts:64`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/InProcessLearnHandler.ts#L64)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/learning/InProcessLearnHandler.ts:64`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/InProcessLearnHandler.ts#L64)
 
 **Usage**
 
@@ -27,8 +27,9 @@ import { createInProcessLearnHandler } from '@danielsimonjr/memoryjs';
 - **Param:** source - Learning loop (or any source of child drivers).
 - **Param:** deps - Solver and judge the child calls use, plus an optional abort signal.
 - **Returns:** A handler for the `learn` kind. It resolves to `{ childTraceId, done: true }`.
+- **Throws:** TypeError (at call time) when the task input has no `childTraceId` string.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createInProcessLearnHandler(source: ChildDriverSource, deps: LearningDeps): SubagentHandler
@@ -52,6 +53,6 @@ await runner.run({ kind: 'learn', input: { childTraceId } });
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/InProcessLearnHandler.ts#L64`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/InProcessLearnHandler.ts#L64)
+- Source [`src/agent/learning/InProcessLearnHandler.ts#L64`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/InProcessLearnHandler.ts#L64)
 
 <!-- END GENERATED -->

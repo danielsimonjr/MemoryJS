@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/types/reconstruction.ts:26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/reconstruction.ts#L26)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/types/reconstruction.ts:26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/reconstruction.ts#L26)
 
 **Usage**
 
@@ -24,9 +24,11 @@ import type { ContentLayer } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- `episodic` — event-specific units grounded in a particular time/context. - `semantic` — stable knowledge (attributes, preferences, facts) anchored to   an entity-level cue via an aspect-level tag. - `topic` — higher-level abstractions summarising recurring patterns across a   coherent set of episodes.
+- `episodic` — event-specific units grounded in a particular time/context.
+- `semantic` — stable knowledge (attributes, preferences, facts) anchored to an entity-level cue via an aspect-level tag.
+- `topic` — higher-level abstractions summarising recurring patterns across a coherent set of episodes.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 type ContentLayer = 'episodic' | 'semantic' | 'topic';
@@ -41,6 +43,6 @@ type ContentLayer = 'episodic' | 'semantic' | 'topic';
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/reconstruction.ts#L26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/reconstruction.ts#L26)
+- Source [`src/types/reconstruction.ts#L26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/reconstruction.ts#L26)
 
 <!-- END GENERATED -->

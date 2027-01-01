@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/searchAlgorithms.ts:246`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/searchAlgorithms.ts#L246)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/searchAlgorithms.ts:246`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/searchAlgorithms.ts#L246)
 
 **Usage**
 
@@ -29,7 +29,7 @@ import { calculateTF } from '@danielsimonjr/memoryjs';
 - **Param:** document - The document text
 - **Returns:** Term frequency (0.0 to 1.0)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function calculateTF(term: string, document: string): number
@@ -44,6 +44,6 @@ function calculateTF(term: string, document: string): number
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/searchAlgorithms.ts#L246`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/searchAlgorithms.ts#L246)
+- Source [`src/utils/searchAlgorithms.ts#L246`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/searchAlgorithms.ts#L246)
 
 <!-- END GENERATED -->

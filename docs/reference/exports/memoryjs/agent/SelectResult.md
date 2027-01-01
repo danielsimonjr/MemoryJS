@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/harness/InteractionLogFormat.ts:316`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLogFormat.ts#L316)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/harness/InteractionLogFormat.ts:316`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/InteractionLogFormat.ts#L316)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface SelectResult
 ```
 
-Excerpt returned by {@link InteractionLog.select }.
+Excerpt returned by InteractionLog.select.
 
 ## Import
 
@@ -24,9 +24,11 @@ import type { SelectResult } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- With no options, `lines` holds every line of the bounded text. - With `lines`, only lines in the range. With `regex`, only matching lines.   With both, lines in the range that also match. - With `fields`, `lines` is empty and `fields` holds the picked values.
+- With no options, `lines` holds every line of the bounded text.
+- With `lines`, only lines in the range. With `regex`, only matching lines. With both, lines in the range that also match.
+- With `fields`, `lines` is empty and `fields` holds the picked values.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface SelectResult
@@ -37,7 +39,7 @@ interface SelectResult
 <a id="member-addr"></a>
 - `addr: string` — Address of the selected record.
 <a id="member-kind"></a>
-- `kind: "tool_output" | "model" | "tool_call" | "note" | "feedback"` — Kind of the selected record.
+- `kind: "feedback" | "model" | "note" | "tool_call" | "tool_output"` — Kind of the selected record.
 <a id="member-lines"></a>
 - `lines: { line: number; text: string; }[]` — Selected lines with 1-based numbers. Empty when `fields` was given.
 <a id="member-fields"></a>
@@ -56,6 +58,6 @@ interface SelectResult
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/harness/InteractionLogFormat.ts#L316`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/InteractionLogFormat.ts#L316)
+- Source [`src/agent/harness/InteractionLogFormat.ts#L316`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/InteractionLogFormat.ts#L316)
 
 <!-- END GENERATED -->

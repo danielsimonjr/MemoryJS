@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/TFIDFEventSync.ts:67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TFIDFEventSync.ts#L67)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/TFIDFEventSync.ts:67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TFIDFEventSync.ts#L67)
 
 **Usage**
 
 ```ts
-new TFIDFEventSync(indexManager, eventEmitter, storage, options)
+new TFIDFEventSync(indexManager, eventEmitter, storage, options?)
 ```
 
 Phase 10 Sprint 3: Synchronizes TF-IDF index with graph changes via events.
@@ -26,7 +26,7 @@ import { TFIDFEventSync } from '@danielsimonjr/memoryjs';
 
 - Listens to graph events and triggers incremental index updates automatically. More efficient than rebuilding the entire index on every change.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class TFIDFEventSync
@@ -36,9 +36,9 @@ new TFIDFEventSync(indexManager: TFIDFIndexManager, eventEmitter: GraphEventEmit
 ## Public Members
 
 <a id="member-enable"></a>
-- `enable(): void` — Enable automatic index synchronization.  Subscribes to entity:created, entity:updated, and entity:deleted events.
+- `enable(): void` — Enable automatic index synchronization. Subscribes to entity:created, entity:updated, and entity:deleted events.
 <a id="member-disable"></a>
-- `disable(): void` — Disable automatic index synchronization.  Unsubscribes from all events. Any pending coalesced operations are applied synchronously before returning so the index is not left in a stale state.
+- `disable(): void` — Disable automatic index synchronization. Unsubscribes from all events. Any pending coalesced operations are applied synchronously before returning so the index is not left in a stale state.
 <a id="member-isenabled"></a>
 - `isEnabled(): boolean` — Check if synchronization is enabled.
 <a id="member-flushnow"></a>
@@ -77,6 +77,6 @@ sync.disable();
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/TFIDFEventSync.ts#L67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TFIDFEventSync.ts#L67)
+- Source [`src/search/TFIDFEventSync.ts#L67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TFIDFEventSync.ts#L67)
 
 <!-- END GENERATED -->

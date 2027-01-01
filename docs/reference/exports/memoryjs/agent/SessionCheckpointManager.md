@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/SessionCheckpoint.ts:130`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SessionCheckpoint.ts#L130)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/SessionCheckpoint.ts:130`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SessionCheckpoint.ts#L130)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { SessionCheckpointManager } from '@danielsimonjr/memoryjs';
 
 - Persists each checkpoint as a dedicated `session-checkpoint` entity linked to its session via a `has_checkpoint` relation (see the module doc for the full decomposed schema). Legacy JSON-blob checkpoints stored as `[CHECKPOINT]` observations on session entities are auto-migrated on read.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class SessionCheckpointManager
@@ -36,17 +36,17 @@ new SessionCheckpointManager(storage: IGraphStorage, workingMemoryManager: Worki
 ## Public Members
 
 <a id="member-checkpoint"></a>
-- `checkpoint(sessionId: string, name?: string): Promise<SessionCheckpointData>` — Create a checkpoint for a session.  Captures the current working memory entity names and their importance values, persisting them as a dedicated `session-checkpoint` entity plus linking relations.
+- `checkpoint(sessionId: string, name?: string): Promise<SessionCheckpointData>` — Create a checkpoint for a session. Captures the current working memory entity names and their importance values, persisting them as a dedicated `session-checkpoint` entity plus linking relations.
 <a id="member-restore"></a>
-- `restore(checkpointId: string): Promise<void>` — Restore from a checkpoint.  For each working memory in the checkpoint that still exists, reinforces it via the decay engine to restore importance. For working memories that expired, attempts to recreate them if their content can be recovered.
+- `restore(checkpointId: string): Promise<void>` — Restore from a checkpoint. For each working memory in the checkpoint that still exists, reinforces it via the decay engine to restore importance. For working memories that expired, attempts to recreate them if their content can be recovered.
 <a id="member-listcheckpoints"></a>
-- `listCheckpoints(sessionId: string): Promise<SessionCheckpointData[]>` — List all checkpoints for a session.  Collects `session-checkpoint` entities linked to the session via `has_checkpoint` relations and returns them sorted by creation time (newest first). Legacy `[CHECKPOINT]` blob observations found on the session entity are auto-migrated to the decomposed shape first.
+- `listCheckpoints(sessionId: string): Promise<SessionCheckpointData[]>` — List all checkpoints for a session. Collects `session-checkpoint` entities linked to the session via `has_checkpoint` relations and returns them sorted by creation time (newest first). Legacy `[CHECKPOINT]` blob observations found on the session entity are auto-migrated to the decomposed shape first.
 <a id="member-detectabnormalendings"></a>
-- `detectAbnormalEndings(thresholdMs?: number): Promise<SessionEntity[]>` — Detect sessions that ended abnormally.  Finds sessions with 'active' status that have not been updated within the threshold period, indicating a possible crash or ungraceful termination.
+- `detectAbnormalEndings(thresholdMs?: number): Promise<SessionEntity[]>` — Detect sessions that ended abnormally. Finds sessions with 'active' status that have not been updated within the threshold period, indicating a possible crash or ungraceful termination.
 <a id="member-sleep"></a>
-- `sleep(sessionId: string): Promise<string>` — Sleep a session: create checkpoint and suspend.  Creates a checkpoint of the current session state and then updates the session status to 'suspended'.
+- `sleep(sessionId: string): Promise<string>` — Sleep a session: create checkpoint and suspend. Creates a checkpoint of the current session state and then updates the session status to 'suspended'.
 <a id="member-wake"></a>
-- `wake(sessionId: string, checkpointId?: string): Promise<void>` — Wake a session: restore from checkpoint and reactivate.  Restores state from the most recent checkpoint (or a specified one) and sets the session status back to 'active'.
+- `wake(sessionId: string, checkpointId?: string): Promise<void>` — Wake a session: restore from checkpoint and reactivate. Restores state from the most recent checkpoint (or a specified one) and sets the session status back to 'active'.
 
 ## Examples
 
@@ -79,6 +79,6 @@ const stale = await mgr.detectAbnormalEndings();
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/SessionCheckpoint.ts#L130`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SessionCheckpoint.ts#L130)
+- Source [`src/agent/SessionCheckpoint.ts#L130`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SessionCheckpoint.ts#L130)
 
 <!-- END GENERATED -->

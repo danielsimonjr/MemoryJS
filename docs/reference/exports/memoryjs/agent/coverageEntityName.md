@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/bootstrap/BoundaryRecorder.ts:60`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/BoundaryRecorder.ts#L60)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/bootstrap/BoundaryRecorder.ts:60`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/BoundaryRecorder.ts#L60)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 coverageEntityName(region)
 ```
 
-Entity name of a region's coverage record (`coverage-<region-slug>`). Two distinct regions with the same slug are rejected by {@link BoundaryRecorder.record}.
+Entity name of a region's coverage record (`coverage-<region-slug>`). Two distinct regions with the same slug are rejected by BoundaryRecorder.record.
 
 ## Import
 
@@ -27,7 +27,7 @@ import { coverageEntityName } from '@danielsimonjr/memoryjs';
 - **Param:** region - Region name.
 - **Returns:** Entity name.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function coverageEntityName(region: string): string
@@ -42,6 +42,6 @@ function coverageEntityName(region: string): string
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/bootstrap/BoundaryRecorder.ts#L60`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/BoundaryRecorder.ts#L60)
+- Source [`src/agent/bootstrap/BoundaryRecorder.ts#L60`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/BoundaryRecorder.ts#L60)
 
 <!-- END GENERATED -->

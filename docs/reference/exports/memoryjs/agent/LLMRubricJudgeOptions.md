@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/evaluation/LLMRubricJudge.ts:29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/LLMRubricJudge.ts#L29)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/evaluation/LLMRubricJudge.ts:29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/LLMRubricJudge.ts#L29)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface LLMRubricJudgeOptions
 ```
 
-Options for {@link LLMRubricJudge}.
+Options for LLMRubricJudge.
 
 ## Import
 
@@ -22,7 +22,9 @@ Options for {@link LLMRubricJudge}.
 import type { LLMRubricJudgeOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface LLMRubricJudgeOptions
@@ -33,7 +35,7 @@ interface LLMRubricJudgeOptions
 <a id="member-provider"></a>
 - `provider: PGCompletionProvider` — Completion provider used to ask for verdicts.
 <a id="member-fallback"></a>
-- `fallback?: RubricJudge` — Judge used for every criterion the model does not validly judge. Defaults to {@link DeterministicJudge}.
+- `fallback?: RubricJudge` — Judge used for every criterion the model does not validly judge. Defaults to DeterministicJudge.
 
 ## See Also
 
@@ -44,6 +46,6 @@ interface LLMRubricJudgeOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/evaluation/LLMRubricJudge.ts#L29`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/LLMRubricJudge.ts#L29)
+- Source [`src/agent/evaluation/LLMRubricJudge.ts#L29`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/LLMRubricJudge.ts#L29)
 
 <!-- END GENERATED -->

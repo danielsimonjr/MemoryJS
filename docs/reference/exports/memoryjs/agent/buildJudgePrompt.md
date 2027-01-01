@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/evaluation/LLMRubricJudge.ts:43`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/LLMRubricJudge.ts#L43)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/evaluation/LLMRubricJudge.ts:43`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/LLMRubricJudge.ts#L43)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { buildJudgePrompt } from '@danielsimonjr/memoryjs';
 - **Param:** answer - Solver answer
 - **Returns:** Prompt text
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function buildJudgePrompt(task: TaskRecord, answer: string): string
@@ -43,6 +43,6 @@ function buildJudgePrompt(task: TaskRecord, answer: string): string
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/evaluation/LLMRubricJudge.ts#L43`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/evaluation/LLMRubricJudge.ts#L43)
+- Source [`src/agent/evaluation/LLMRubricJudge.ts#L43`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/evaluation/LLMRubricJudge.ts#L43)
 
 <!-- END GENERATED -->

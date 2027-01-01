@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/VectorStore.ts:638`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/VectorStore.ts#L638)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/search/VectorStore.ts:638`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/VectorStore.ts#L638)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { SQLiteStorageWithEmbeddings } from '@danielsimonjr/memoryjs';
 
 - This is a subset of SQLiteStorage that only includes embedding-related methods. Allows for loose coupling between VectorStore and SQLiteStorage.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface SQLiteStorageWithEmbeddings
@@ -43,9 +43,9 @@ interface SQLiteStorageWithEmbeddings
 <a id="member-clearallembeddings"></a>
 - `clearAllEmbeddings(): void` — Clear all embeddings from storage.
 <a id="member-loadembeddingmetadata"></a>
-- `loadEmbeddingMetadata(): Promise<Array<{ entityName: string; embeddingModel: string; contentHash: string | null; }>>` — Load the model name and content hash stored with each embedding.
+- `loadEmbeddingMetadata?(): Promise<Array<{ entityName: string; embeddingModel: string; contentHash: string | null; }>>` — Load the model name and content hash stored with each embedding.
 <a id="member-ensureloaded"></a>
-- `ensureLoaded(): Promise<void>` — Load storage that is not loaded yet.
+- `ensureLoaded?(): Promise<void>` — Load storage that is not loaded yet.
 
 ## See Also
 
@@ -56,6 +56,6 @@ interface SQLiteStorageWithEmbeddings
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/VectorStore.ts#L638`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/VectorStore.ts#L638)
+- Source [`src/search/VectorStore.ts#L638`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/VectorStore.ts#L638)
 
 <!-- END GENERATED -->

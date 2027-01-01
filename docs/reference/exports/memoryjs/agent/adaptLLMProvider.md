@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/CompletionProvider.ts:32`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/CompletionProvider.ts#L32)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/CompletionProvider.ts:32`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/CompletionProvider.ts#L32)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 adaptLLMProvider(p)
 ```
 
-Adapt a search-layer {@link LLMProvider} (optional `getLastUsage`) to {@link PGCompletionProvider}. The base `complete(prompt)` signature has no AbortSignal; budgeted cancellation is enforced by {@link completeWithBudget}.
+Adapt a search-layer LLMProvider (optional `getLastUsage`) to PGCompletionProvider. The base `complete(prompt)` signature has no AbortSignal; budgeted cancellation is enforced by completeWithBudget.
 
 ## Import
 
@@ -22,7 +22,9 @@ Adapt a search-layer {@link LLMProvider} (optional `getLastUsage`) to {@link PGC
 import { adaptLLMProvider } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function adaptLLMProvider(p: LLMProvider & { getLastUsage?(): { inputTokens: number; outputTokens: number; } | undefined; }): PGCompletionProvider
@@ -37,6 +39,6 @@ function adaptLLMProvider(p: LLMProvider & { getLastUsage?(): { inputTokens: num
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/CompletionProvider.ts#L32`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/CompletionProvider.ts#L32)
+- Source [`src/agent/procedural/graph/CompletionProvider.ts#L32`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/CompletionProvider.ts#L32)
 
 <!-- END GENERATED -->

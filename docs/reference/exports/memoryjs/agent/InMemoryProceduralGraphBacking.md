@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts:13`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts#L13)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts:13`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts#L13)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Procedural Graph backing that keeps all state in memory. The state is lost when 
 import { InMemoryProceduralGraphBacking } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class InMemoryProceduralGraphBacking
@@ -40,7 +42,7 @@ new InMemoryProceduralGraphBacking(): InMemoryProceduralGraphBacking
 <a id="member-loadrevision"></a>
 - `loadRevision(graphId: string, revisionId: string): Promise<PGSnapshot | undefined>` — *Unverified: no doc comment*
 <a id="member-listrevisions"></a>
-- `listRevisions(graphId: string, page: { offset: number; limit: number; }): ReturnType<IProceduralGraphBacking["listRevisions"]>` — *Unverified: no doc comment*
+- `listRevisions(graphId: string, page: { offset: number; limit: number; }): ReturnType<IProceduralGraphBacking['listRevisions']>` — *Unverified: no doc comment*
 <a id="member-commitretainedrevision"></a>
 - `commitRetainedRevision(input: PGCommitInput): Promise<PGCommitResult>` — *Unverified: no doc comment*
 <a id="member-sethead"></a>
@@ -52,7 +54,7 @@ new InMemoryProceduralGraphBacking(): InMemoryProceduralGraphBacking
 <a id="member-appendrejection"></a>
 - `appendRejection(record: PGRejectionRecord): Promise<void>` — *Unverified: no doc comment*
 <a id="member-listrejections"></a>
-- `listRejections(graphId: string, page: { offset: number; limit: number; }): ReturnType<IProceduralGraphBacking["listRejections"]>` — *Unverified: no doc comment*
+- `listRejections(graphId: string, page: { offset: number; limit: number; }): ReturnType<IProceduralGraphBacking['listRejections']>` — *Unverified: no doc comment*
 <a id="member-appendround"></a>
 - `appendRound(graphId: string, round: PGRoundRecord): Promise<void>` — *Unverified: no doc comment*
 <a id="member-close"></a>
@@ -67,6 +69,6 @@ new InMemoryProceduralGraphBacking(): InMemoryProceduralGraphBacking
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts#L13`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts#L13)
+- Source [`src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts#L13`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/backing/InMemoryProceduralGraphBacking.ts#L13)
 
 <!-- END GENERATED -->

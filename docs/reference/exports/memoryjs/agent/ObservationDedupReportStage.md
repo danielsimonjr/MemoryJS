@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ConsolidationPipeline.ts:2127`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ConsolidationPipeline.ts#L2127)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ConsolidationPipeline.ts:2127`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ConsolidationPipeline.ts#L2127)
 
 **Usage**
 
 ```ts
-new ObservationDedupReportStage(manager, config)
+new ObservationDedupReportStage(manager, config?)
 ```
 
 Diagnostic `PipelineStage` that reports cross-entity duplicate observations without mutating anything. Emits one `[info]`-prefixed entry per duplicate group on `StageResult.errors`, mirroring `ReflectionStage`'s diagnostic convention (the `[info]` prefix marks the entry as non-fatal — aggregators that gate on `errors.length` should filter it out). `transformed` is always 0.
@@ -26,7 +26,7 @@ import { ObservationDedupReportStage } from '@danielsimonjr/memoryjs';
 
 - Not auto-registered on `ConsolidationPipeline` — construct and `registerStage()` explicitly when you want periodic reporting.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ObservationDedupReportStage
@@ -36,9 +36,9 @@ new ObservationDedupReportStage(manager: ObservationDedupManager, config?: Obser
 ## Public Members
 
 <a id="member-name"></a>
-- `readonly name: "observation-dedup-report"` — Stage name for logging/debugging
+- `readonly name: "observation-dedup-report"` — *Unverified: no doc comment*
 <a id="member-process"></a>
-- `process(_entities: AgentEntity[], _options: ConsolidateOptions): Promise<StageResult>` — Process entities through this stage
+- `process(_entities: AgentEntity[], _options: ConsolidateOptions): Promise<StageResult>` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -49,6 +49,6 @@ new ObservationDedupReportStage(manager: ObservationDedupManager, config?: Obser
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ConsolidationPipeline.ts#L2127`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ConsolidationPipeline.ts#L2127)
+- Source [`src/agent/ConsolidationPipeline.ts#L2127`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ConsolidationPipeline.ts#L2127)
 
 <!-- END GENERATED -->

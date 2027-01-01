@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/bootstrap/BoundaryRecorder.ts:26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/BoundaryRecorder.ts#L26)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/bootstrap/BoundaryRecorder.ts:26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/BoundaryRecorder.ts#L26)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface RecordCoverageInput
 ```
 
-Input of {@link BoundaryRecorder.record}.
+Input of BoundaryRecorder.record.
 
 ## Import
 
@@ -22,7 +22,9 @@ Input of {@link BoundaryRecorder.record}.
 import type { RecordCoverageInput } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface RecordCoverageInput
@@ -33,7 +35,7 @@ interface RecordCoverageInput
 <a id="member-region"></a>
 - `region: string` — Region name (upsert key, through its slug).
 <a id="member-status"></a>
-- `status: "partial" | "present" | "absent"` — Status of the region.
+- `status: "absent" | "partial" | "present"` — Status of the region.
 <a id="member-evidence"></a>
 - `evidence?: SkillSource[]` — Sources supporting the status.
 <a id="member-note"></a>
@@ -48,6 +50,6 @@ interface RecordCoverageInput
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/bootstrap/BoundaryRecorder.ts#L26`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/BoundaryRecorder.ts#L26)
+- Source [`src/agent/bootstrap/BoundaryRecorder.ts#L26`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/BoundaryRecorder.ts#L26)
 
 <!-- END GENERATED -->

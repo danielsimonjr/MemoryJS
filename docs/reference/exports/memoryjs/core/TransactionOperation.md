@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/core/TransactionManager.ts:35`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/TransactionManager.ts#L35)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/core/TransactionManager.ts:35`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/TransactionManager.ts#L35)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type TransactionOperation
 ```
 
-One staged operation in a {@link TransactionManager} transaction.
+One staged operation in a TransactionManager transaction.
 
 ## Import
 
@@ -22,7 +22,9 @@ One staged operation in a {@link TransactionManager} transaction.
 import type { TransactionOperation } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type TransactionOperation =
@@ -57,6 +59,6 @@ type TransactionOperation =
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/TransactionManager.ts#L35`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/TransactionManager.ts#L35)
+- Source [`src/core/TransactionManager.ts#L35`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/TransactionManager.ts#L35)
 
 <!-- END GENERATED -->

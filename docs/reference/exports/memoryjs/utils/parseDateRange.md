@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:420`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L420)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:420`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L420)
 
 **Usage**
 
 ```ts
-parseDateRange(startDate, endDate)
+parseDateRange(startDate?, endDate?)
 ```
 
 Parse and validate date range strings.
@@ -28,7 +28,7 @@ import { parseDateRange } from '@danielsimonjr/memoryjs';
 - **Param:** endDate - Optional ISO 8601 end date
 - **Returns:** Parsed Date objects or null
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function parseDateRange(startDate?: string, endDate?: string): { start: Date | null; end: Date | null; }
@@ -43,6 +43,6 @@ function parseDateRange(startDate?: string, endDate?: string): { start: Date | n
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L420`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L420)
+- Source [`src/utils/entityUtils.ts#L420`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L420)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/features/AutoLinker.ts:84`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/AutoLinker.ts#L84)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/features/AutoLinker.ts:84`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/AutoLinker.ts#L84)
 
 **Usage**
 
 ```ts
-new AutoLinker(storage, relationManager, options)
+new AutoLinker(storage, relationManager, options?)
 ```
 
 Automatically detects entity mentions in observation text and creates relations.
@@ -22,7 +22,9 @@ Automatically detects entity mentions in observation text and creates relations.
 import { AutoLinker } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class AutoLinker
@@ -32,9 +34,9 @@ new AutoLinker(storage: IGraphStorage, relationManager: RelationManager, options
 ## Public Members
 
 <a id="member-detectmentions"></a>
-- `detectMentions(text: string, knownEntities: readonly Entity[], sourceEntityName?: string, options?: AutoLinkOptions): string[]` — Detect entity mentions in text using word boundary matching.  Filters candidates by minNameLength, entity type, and stopwords. Skips self-references (the source entity itself).
+- `detectMentions(text: string, knownEntities: readonly Entity[], sourceEntityName?: string, options?: AutoLinkOptions): string[]` — Detect entity mentions in text using word boundary matching. Filters candidates by minNameLength, entity type, and stopwords. Skips self-references (the source entity itself).
 <a id="member-linkobservations"></a>
-- `linkObservations(entityName: string, observations: string[], options?: AutoLinkOptions): Promise<AutoLinkResult>` — Process observations for an entity and create 'mentions' relations.  Scans all provided observations for entity name mentions, checks for existing relations to avoid duplicates, and creates new relations.
+- `linkObservations(entityName: string, observations: string[], options?: AutoLinkOptions): Promise<AutoLinkResult>` — Process observations for an entity and create 'mentions' relations. Scans all provided observations for entity name mentions, checks for existing relations to avoid duplicates, and creates new relations.
 
 ## Examples
 
@@ -68,6 +70,6 @@ const result = await autoLinker.linkObservations('Charlie', [
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/AutoLinker.ts#L84`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/AutoLinker.ts#L84)
+- Source [`src/features/AutoLinker.ts#L84`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/AutoLinker.ts#L84)
 
 <!-- END GENERATED -->

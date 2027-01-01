@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/events/EventManager.ts:137`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/events/EventManager.ts#L137)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/events/EventManager.ts:137`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/events/EventManager.ts#L137)
 
 **Usage**
 
 ```ts
-new EventManager(entityManager, relationManager, config)
+new EventManager(entityManager, relationManager, config?)
 ```
 
 Records and queries reified events. Constructor-injected `EntityManager` / `RelationManager` (ProcedureManager house style).
@@ -22,7 +22,9 @@ Records and queries reified events. Constructor-injected `EntityManager` / `Rela
 import { EventManager } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class EventManager
@@ -32,11 +34,11 @@ new EventManager(entityManager: EntityManager, relationManager: RelationManager,
 ## Public Members
 
 <a id="member-recordevent"></a>
-- `recordEvent(input: RecordEventInput): Promise<EventRecord>` — Reify one action as an event hub entity + role-typed relations.  Missing endpoints are auto-created as `'concept'` stubs (default) or rejected up front — see `EventManagerConfig.autoCreateEndpoints`.
+- `recordEvent(input: RecordEventInput): Promise<EventRecord>` — Reify one action as an event hub entity + role-typed relations. Missing endpoints are auto-created as `'concept'` stubs (default) or rejected up front — see `EventManagerConfig.autoCreateEndpoints`.
 <a id="member-getevent"></a>
 - `getEvent(name: string): Promise<EventRecord | null>` — Load one event by name, joining the hub entity with its role-typed relation endpoints. Returns null for unknown names or non-event entities.
 <a id="member-queryevents"></a>
-- `queryEvents(filter?: EventQueryFilter): Promise<EventRecord[]>` — Query events by any combination of actor, target, action, flowKey, and time range. Results are chronologically ordered (by `occurredAt` ?? `createdAt`, unknown times last) and truncated to `limit` when given.  Candidate selection uses the RelationIndex when an `actor` or `target` filter is present (O(degree)), otherwise the TypeIndex for `'event'` (O(k)) — never a full-graph scan.
+- `queryEvents(filter?: EventQueryFilter): Promise<EventRecord[]>` — Query events by any combination of actor, target, action, flowKey, and time range. Results are chronologically ordered (by `occurredAt` ?? `createdAt`, unknown times last) and truncated to `limit` when given. Candidate selection uses the RelationIndex when an `actor` or `target` filter is present (O(degree)), otherwise the TypeIndex for `'event'` (O(k)) — never a full-graph scan.
 <a id="member-getflow"></a>
 - `getFlow(flowKey: string): Promise<EventRecord[]>` — All events sharing the `flow:<flowKey>` tag, chronologically ordered. Flow keys are case-insensitive (tag normalization lowercases them).
 <a id="member-whodidwhat"></a>
@@ -69,6 +71,6 @@ const who = await events.whoDidWhat({ target: 'api-service' });
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/events/EventManager.ts#L137`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/events/EventManager.ts#L137)
+- Source [`src/agent/events/EventManager.ts#L137`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/events/EventManager.ts#L137)
 
 <!-- END GENERATED -->

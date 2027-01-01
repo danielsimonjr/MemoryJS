@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SymbolicSearch.ts:18`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SymbolicSearch.ts#L18)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/SymbolicSearch.ts:18`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SymbolicSearch.ts#L18)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Filters entities using structured metadata predicates (tags, types, dates, impor
 import { SymbolicSearch } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class SymbolicSearch
@@ -49,6 +51,6 @@ new SymbolicSearch(): SymbolicSearch
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/SymbolicSearch.ts#L18`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/SymbolicSearch.ts#L18)
+- Source [`src/search/SymbolicSearch.ts#L18`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/SymbolicSearch.ts#L18)
 
 <!-- END GENERATED -->

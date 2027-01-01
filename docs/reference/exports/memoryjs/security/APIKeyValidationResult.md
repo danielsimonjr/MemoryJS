@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/security/APIKeyStore.ts:23`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/APIKeyStore.ts#L23)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/security/APIKeyStore.ts:23`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/APIKeyStore.ts#L23)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Result of a `validate()` call.
 import type { APIKeyValidationResult } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface APIKeyValidationResult
@@ -41,7 +43,7 @@ interface APIKeyValidationResult
 <a id="member-projectids"></a>
 - `projectIds?: readonly string[]` — Allowed projects; absent means every project (legacy full access).
 <a id="member-reason"></a>
-- `reason?: "unknown" | "expired" | "revoked" | "wrong-scope"` — *Unverified: no doc comment*
+- `reason?: "expired" | "revoked" | "unknown" | "wrong-scope"` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -52,6 +54,6 @@ interface APIKeyValidationResult
 - [Public API index](../../../API.md)
 - [security category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/security/APIKeyStore.ts#L23`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/security/APIKeyStore.ts#L23)
+- Source [`src/security/APIKeyStore.ts#L23`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/security/APIKeyStore.ts#L23)
 
 <!-- END GENERATED -->

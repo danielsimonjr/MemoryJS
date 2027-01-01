@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphValidator.ts:34`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphValidator.ts#L34)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProceduralGraphValidator.ts:34`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphValidator.ts#L34)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 validateSnapshot(input, opts)
 ```
 
-Validate a snapshot. Accepts an already-built {@link ProceduralGraph} so callers that hold one (candidate preparation, the manager) do not pay for a second clone + digest.
+Validate a snapshot. Accepts an already-built ProceduralGraph so callers that hold one (candidate preparation, the manager) do not pay for a second clone + digest.
 
 ## Import
 
@@ -22,7 +22,9 @@ Validate a snapshot. Accepts an already-built {@link ProceduralGraph} so callers
 import { validateSnapshot } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function validateSnapshot(input: PGSnapshot | ProceduralGraph, opts: PGValidatorOptions): PGValidationReport
@@ -37,6 +39,6 @@ function validateSnapshot(input: PGSnapshot | ProceduralGraph, opts: PGValidator
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProceduralGraphValidator.ts#L34`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProceduralGraphValidator.ts#L34)
+- Source [`src/agent/procedural/graph/ProceduralGraphValidator.ts#L34`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProceduralGraphValidator.ts#L34)
 
 <!-- END GENERATED -->

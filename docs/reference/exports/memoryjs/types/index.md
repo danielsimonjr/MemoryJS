@@ -36,7 +36,7 @@
 | [`CentralityResult`](CentralityResult.md) | interface | Phase 4 Sprint 8: Result of centrality analysis. |
 | [`CognitiveLoadMetrics`](CognitiveLoadMetrics.md) | interface | Metrics measuring cognitive load of a set of agent memories. |
 | [`ConflictInfo`](ConflictInfo.md) | interface | Information about a detected memory conflict. |
-| [`ConflictStrategy`](ConflictStrategy.md) | type | Strategy for resolving conflicts between memories from different agents. - most_recent: Use the memory with most recent lastModified - highe |
+| [`ConflictStrategy`](ConflictStrategy.md) | type | Strategy for resolving conflicts between memories from different agents. |
 | [`ConnectedComponentsResult`](ConnectedComponentsResult.md) | interface | Phase 4 Sprint 8: Result of connected components analysis. |
 | [`ConsolidateOptions`](ConsolidateOptions.md) | interface | Options for memory consolidation operations. |
 | [`ConsolidationAction`](ConsolidationAction.md) | type | Actions for consolidation rules. |
@@ -50,7 +50,7 @@
 | [`ContextRetrievalOptions`](ContextRetrievalOptions.md) | interface | Options for retrieving memories within a token budget. |
 | [`ContextWindowManagerConfig`](ContextWindowManagerConfig.md) | interface | Configuration for the context window manager. |
 | [`ConversationDistillationResult`](ConversationDistillationResult.md) | interface | Result of running the LLM distillation pipeline over a dialogue. |
-| [`CoverageEntity`](CoverageEntity.md) | interface | Entity wrapper for a {@link CoverageRecord}. `name` follows `coverage-<region-slug>`. |
+| [`CoverageEntity`](CoverageEntity.md) | interface | Entity wrapper for a CoverageRecord. `name` follows `coverage-<region-slug>`. |
 | [`CoverageRecord`](CoverageRecord.md) | interface | Recorded coverage status of a region of the corpus. |
 | [`CreateArtifactOptions`](CreateArtifactOptions.md) | interface | Options for creating a new artifact. |
 | [`createDetailedProgressReporter`](createDetailedProgressReporter.md) | function | Create a detailed progress reporter with automatic throttling. Returns an object with report/complete/cancel methods. (Note: utils/operation |
@@ -58,7 +58,7 @@
 | [`createThrottledProgress`](createThrottledProgress.md) | function | Throttle progress callbacks to avoid overwhelming consumers. |
 | [`Criterion`](Criterion.md) | interface | One rubric criterion of a task. |
 | [`CriterionResult`](CriterionResult.md) | interface | Pass/fail outcome for one criterion of a task. |
-| [`CTCGraphSnapshot`](CTCGraphSnapshot.md) | interface | Serialisable snapshot of a {@link CueTagContentGraph }. |
+| [`CTCGraphSnapshot`](CTCGraphSnapshot.md) | interface | Serialisable snapshot of a CueTagContentGraph. |
 | [`CTCTriple`](CTCTriple.md) | interface | A `(cue, tag, content)` association — one edge of the relation set `R`. |
 | [`CueNode`](CueNode.md) | interface | A fine-grained retrieval cue (entity, attribute, or salient descriptor). |
 | [`DecayOptions`](DecayOptions.md) | interface | Options for decay operations. |
@@ -119,7 +119,7 @@
 | [`IGraphStorage`](IGraphStorage.md) | interface | Interface for graph storage implementations. |
 | [`ImportResult`](ImportResult.md) | interface | Result summary from importing a knowledge graph. |
 | [`InstructionSection`](InstructionSection.md) | interface | One heading-addressed section of an instruction set. |
-| [`InstructionSetEntity`](InstructionSetEntity.md) | interface | Entity wrapper for an {@link InstructionSetRecord}. |
+| [`InstructionSetEntity`](InstructionSetEntity.md) | interface | Entity wrapper for an InstructionSetRecord. |
 | [`InstructionSetRecord`](InstructionSetRecord.md) | interface | Editable, versioned, source-linked instructions for a role. |
 | [`InstructionSetRole`](InstructionSetRole.md) | type | Role an instruction set applies to. |
 | [`isAgentEntity`](isAgentEntity.md) | function | Type guard to check if an entity is an AgentEntity. |
@@ -142,16 +142,16 @@
 | [`isWorkingMemory`](isWorkingMemory.md) | function | Type guard to check if an entity is working memory. |
 | [`IVectorStore`](IVectorStore.md) | interface | Phase 4 Sprint 11: Vector store interface for embedding storage and retrieval. |
 | [`KnowledgeGraph`](KnowledgeGraph.md) | interface | Represents the complete knowledge graph structure. |
-| [`KnowledgeRevisionEntity`](KnowledgeRevisionEntity.md) | interface | Entity wrapper for a {@link KnowledgeRevisionRecord}. |
+| [`KnowledgeRevisionEntity`](KnowledgeRevisionEntity.md) | interface | Entity wrapper for a KnowledgeRevisionRecord. |
 | [`KnowledgeRevisionRecord`](KnowledgeRevisionRecord.md) | interface | A proposed, validated batch of edits to the knowledge repository. |
-| [`KnowledgeSnapshotEntity`](KnowledgeSnapshotEntity.md) | interface | Entity wrapper for a {@link KnowledgeSnapshotRecord}. |
+| [`KnowledgeSnapshotEntity`](KnowledgeSnapshotEntity.md) | interface | Entity wrapper for a KnowledgeSnapshotRecord. |
 | [`KnowledgeSnapshotRecord`](KnowledgeSnapshotRecord.md) | interface | Full-payload snapshot of the knowledge repository `K`. `digest` is a SHA-256 over the canonical JSON of `instructionSets` and `skills`. |
 | [`LeafPhase`](LeafPhase.md) | type | Phase of the leaf learner state machine. |
 | [`LeafState`](LeafState.md) | interface | Persisted state of a leaf learner, stored on its learning trace. |
 | [`LearningBudget`](LearningBudget.md) | interface | Resource limits for a learning run. |
 | [`LearningReport`](LearningReport.md) | interface | Snapshot of learning waste, signal, cost and time (spec RS-23). |
 | [`LearningTraceAction`](LearningTraceAction.md) | interface | One action recorded on a learning trace. |
-| [`LearningTraceEntity`](LearningTraceEntity.md) | interface | Entity wrapper for a {@link LearningTraceRecord}. |
+| [`LearningTraceEntity`](LearningTraceEntity.md) | interface | Entity wrapper for a LearningTraceRecord. |
 | [`LearningTraceRecord`](LearningTraceRecord.md) | interface | Persisted learning trace node. Solver output is referenced by address, never copied. |
 | [`LearnOptions`](LearnOptions.md) | interface | Options accepted by a learning run. |
 | [`LearnResult`](LearnResult.md) | interface | Summary returned by a completed learning run. |
@@ -162,13 +162,13 @@
 | [`mapOk`](mapOk.md) | function | Map the success value with `fn`, passing failures through unchanged. |
 | [`MatchedTerm`](MatchedTerm.md) | interface | Information about a matched term. |
 | [`MEMORY_TYPES`](MEMORY_TYPES.md) | const | Single source of truth for the set of memory-type slots. `MemoryType` is derived from this tuple, and runtime guards (`isAgentEntity`) check |
-| [`MemoryAcquisitionMethod`](MemoryAcquisitionMethod.md) | type | How a memory was acquired. - observed: Directly perceived/received - inferred: Derived through reasoning - told: Communicated by another age |
-| [`MemoryMergeStrategy`](MemoryMergeStrategy.md) | type | Strategy for merging duplicate memories. - newest: Keep the most recently modified entity - strongest: Keep entity with highest confidence * |
+| [`MemoryAcquisitionMethod`](MemoryAcquisitionMethod.md) | type | How a memory was acquired. |
+| [`MemoryMergeStrategy`](MemoryMergeStrategy.md) | type | Strategy for merging duplicate memories. |
 | [`MemorySource`](MemorySource.md) | interface | Provenance tracking for memory origin. |
 | [`MemoryType`](MemoryType.md) | type | Kind of agent memory. The values come from `MEMORY_TYPES`. |
-| [`MemoryVisibility`](MemoryVisibility.md) | type | Memory visibility for multi-agent scenarios. - private: Only owning agent can access - team: Agents in the same team can access - org: Agent |
+| [`MemoryVisibility`](MemoryVisibility.md) | type | Memory visibility for multi-agent scenarios. |
 | [`MergeResult`](MergeResult.md) | interface | Result of a memory merge operation. |
-| [`NavigationNodeEntity`](NavigationNodeEntity.md) | interface | Entity wrapper for a {@link NavigationNodeRecord}. |
+| [`NavigationNodeEntity`](NavigationNodeEntity.md) | interface | Entity wrapper for a NavigationNodeRecord. |
 | [`NavigationNodeRecord`](NavigationNodeRecord.md) | interface | A node of the corpus navigation tree (leaf = one source, higher levels = summaries). |
 | [`ObservationAddedEvent`](ObservationAddedEvent.md) | interface | Phase 10 Sprint 2: Event emitted when observations are added to an entity. |
 | [`ObservationDeletedEvent`](ObservationDeletedEvent.md) | interface | Phase 10 Sprint 2: Event emitted when observations are deleted from an entity. |
@@ -254,9 +254,9 @@
 | [`SemanticMemoryEntity`](SemanticMemoryEntity.md) | type | Utility type for semantic memory entities. |
 | [`SemanticSearchResult`](SemanticSearchResult.md) | interface | Phase 4 Sprint 10: Result from semantic search operations. |
 | [`SessionEntity`](SessionEntity.md) | interface | Entity representing a conversation or task session. |
-| [`SessionOutcome`](SessionOutcome.md) | type | Outcome of a completed session. - success: Session achieved its goal - failure: Session failed to achieve its goal - partial: Session partia |
-| [`SessionStatus`](SessionStatus.md) | type | Session lifecycle status. - active: Session is currently in progress - completed: Session ended normally - abandoned: Session ended without  |
-| [`SkillEntity`](SkillEntity.md) | interface | Entity wrapper for a {@link SkillRecord}. `name` follows `skill-<slug>-<shortId>`. |
+| [`SessionOutcome`](SessionOutcome.md) | type | Outcome of a completed session. |
+| [`SessionStatus`](SessionStatus.md) | type | Session lifecycle status. |
+| [`SkillEntity`](SkillEntity.md) | interface | Entity wrapper for a SkillRecord. `name` follows `skill-<slug>-<shortId>`. |
 | [`SkillEvent`](SkillEvent.md) | interface | Recursa (spec RS-2): event emitted by `SkillManager` after a skill write commits. `skill:added` follows a new skill entity, `skill:updated`  |
 | [`SkillId`](SkillId.md) | type | Branded identifier for a skill record. |
 | [`SkillKind`](SkillKind.md) | type | Kind of knowledge a skill captures. |
@@ -271,7 +271,7 @@
 | [`SymbolicFilters`](SymbolicFilters.md) | interface | Symbolic/metadata filters for search. |
 | [`TagAlias`](TagAlias.md) | interface | Represents a tag alias (synonym) mapping. |
 | [`TagNode`](TagNode.md) | interface | An associative tag — a short phrase summarising the relational pattern that links a cue to memory content. Tags are the controllable interme |
-| [`TaskEntity`](TaskEntity.md) | interface | Entity wrapper for a {@link TaskRecord}. |
+| [`TaskEntity`](TaskEntity.md) | interface | Entity wrapper for a TaskRecord. |
 | [`TaskPriority`](TaskPriority.md) | enum | Task priority levels. Higher priority tasks are executed first. |
 | [`TaskRecord`](TaskRecord.md) | interface | Persisted task: an input plus the rubric used to judge its answer. |
 | [`TemporalFocus`](TemporalFocus.md) | type | Temporal focus for salience calculation. |

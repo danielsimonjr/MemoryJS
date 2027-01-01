@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:909`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L909)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:909`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L909)
 
 **Usage**
 
 ```ts
-validateFilePath(filePath, baseDir, confineToBase)
+validateFilePath(filePath, baseDir?, confineToBase?)
 ```
 
 Validate and normalize a file path to prevent path traversal attacks.
@@ -24,13 +24,17 @@ import { validateFilePath } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- This function: - Normalizes the path to canonical form - Converts relative paths to absolute paths - Detects and prevents path traversal attempts (..)
+- This function:
+- Normalizes the path to canonical form
+- Converts relative paths to absolute paths
+- Detects and prevents path traversal attempts (..)
 - **Param:** filePath - The file path to validate
 - **Param:** baseDir - Optional base directory for relative paths (defaults to process.cwd())
 - **Param:** confineToBase - Whether to confine the resolved path to the base directory (defaults to true)
 - **Returns:** Validated absolute file path
+- **Throws:** FileOperationError If path traversal is detected or path is invalid
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function validateFilePath(filePath: string, baseDir?: string, confineToBase?: boolean): string
@@ -59,6 +63,6 @@ validateFilePath('/var/data/../../../etc/passwd', '/var/data', true); // Path is
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L909`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L909)
+- Source [`src/utils/entityUtils.ts#L909`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L909)
 
 <!-- END GENERATED -->

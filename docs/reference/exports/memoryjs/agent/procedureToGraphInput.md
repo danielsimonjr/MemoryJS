@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProcedureGraphAdapter.ts:22`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProcedureGraphAdapter.ts#L22)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/ProcedureGraphAdapter.ts:22`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProcedureGraphAdapter.ts#L22)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { procedureToGraphInput } from '@danielsimonjr/memoryjs';
 
 - Main-step ids are `${procedure.id}:step:${order}`. Nested fallbacks append `:fallback` per level. Start/End and every fallback node are listed in `notes`.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function procedureToGraphInput(procedure: Procedure): { nodes: PGNode[]; edges: PGEdge[]; notes: string[]; }
@@ -41,6 +41,6 @@ function procedureToGraphInput(procedure: Procedure): { nodes: PGNode[]; edges: 
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/ProcedureGraphAdapter.ts#L22`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/ProcedureGraphAdapter.ts#L22)
+- Source [`src/agent/procedural/graph/ProcedureGraphAdapter.ts#L22`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/ProcedureGraphAdapter.ts#L22)
 
 <!-- END GENERATED -->

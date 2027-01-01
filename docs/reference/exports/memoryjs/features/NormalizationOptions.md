@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/ObservationNormalizer.ts:15`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ObservationNormalizer.ts#L15)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/ObservationNormalizer.ts:15`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ObservationNormalizer.ts#L15)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Options for observation normalization.
 import type { NormalizationOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface NormalizationOptions
@@ -48,6 +50,6 @@ interface NormalizationOptions
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/ObservationNormalizer.ts#L15`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ObservationNormalizer.ts#L15)
+- Source [`src/features/ObservationNormalizer.ts#L15`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ObservationNormalizer.ts#L15)
 
 <!-- END GENERATED -->

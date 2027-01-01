@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validators.ts:297`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validators.ts#L297)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/validators.ts:297`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validators.ts#L297)
 
 **Usage**
 
 ```ts
-email(field, message)
+email(field, message?)
 ```
 
 Require a field to be a valid email address.
@@ -22,7 +22,9 @@ Require a field to be a valid email address.
 import { email } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function email(field: string, message?: string): EntityValidationRule
@@ -37,6 +39,6 @@ function email(field: string, message?: string): EntityValidationRule
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/validators.ts#L297`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/validators.ts#L297)
+- Source [`src/utils/validators.ts#L297`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/validators.ts#L297)
 
 <!-- END GENERATED -->

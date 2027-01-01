@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/types/progress.ts:56`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/progress.ts#L56)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/types/progress.ts:56`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/progress.ts#L56)
 
 **Usage**
 
 ```ts
-createProgressInfo(current, total, options)
+createProgressInfo(current, total, options?)
 ```
 
 Helper to create progress info.
@@ -22,7 +22,9 @@ Helper to create progress info.
 import { createProgressInfo } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function createProgressInfo(current: number, total: number, options?: { phase?: string; currentItem?: string; message?: string; startedAt?: Date; cancellable?: boolean; }): ProgressInfo
@@ -37,6 +39,6 @@ function createProgressInfo(current: number, total: number, options?: { phase?: 
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/progress.ts#L56`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/progress.ts#L56)
+- Source [`src/types/progress.ts#L56`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/progress.ts#L56)
 
 <!-- END GENERATED -->

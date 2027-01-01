@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/core/storageCapabilities.ts:51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/storageCapabilities.ts#L51)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/core/storageCapabilities.ts:51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/storageCapabilities.ts#L51)
 
 **Usage**
 
@@ -22,7 +22,9 @@ True when the storage implements all five batch delta primitives. Both first-par
 import { hasDeltaPrimitives } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function hasDeltaPrimitives(storage: IGraphStorage): storage is DeltaCapableStorage
@@ -37,6 +39,6 @@ function hasDeltaPrimitives(storage: IGraphStorage): storage is DeltaCapableStor
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/storageCapabilities.ts#L51`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/storageCapabilities.ts#L51)
+- Source [`src/core/storageCapabilities.ts#L51`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/storageCapabilities.ts#L51)
 
 <!-- END GENERATED -->

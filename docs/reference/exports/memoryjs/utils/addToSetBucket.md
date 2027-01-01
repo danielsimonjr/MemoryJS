@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/indexes.ts:16`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/indexes.ts#L16)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/indexes.ts:16`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/indexes.ts#L16)
 
 **Usage**
 
@@ -28,7 +28,7 @@ import { addToSetBucket } from '@danielsimonjr/memoryjs';
 - **Param:** key - Bucket key
 - **Param:** value - Value to add to the bucket
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function addToSetBucket<K, V>(map: Map<K, Set<V>>, key: K, value: V): void
@@ -43,6 +43,6 @@ function addToSetBucket<K, V>(map: Map<K, Set<V>>, key: K, value: V): void
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/indexes.ts#L16`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/indexes.ts#L16)
+- Source [`src/utils/indexes.ts#L16`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/indexes.ts#L16)
 
 <!-- END GENERATED -->

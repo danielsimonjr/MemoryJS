@@ -1,7 +1,7 @@
 # MemoryJS API Reference
 
 <!-- BEGIN GENERATED (api-docs-gen) -->
-<!-- source-ref: 4096bc9a18c5973b9f46ce44fc2368bc6a68b27d -->
+<!-- source-ref: 21d231d21d753c38a65e83fce792069add5cdfd0 -->
 
 Public API reference for **@danielsimonjr/memoryjs** (1615 exports across 8 categories; 1604 documented, 11 unverified).
 

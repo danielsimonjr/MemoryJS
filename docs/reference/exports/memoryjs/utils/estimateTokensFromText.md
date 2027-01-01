@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/tokenEstimate.ts:24`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/tokenEstimate.ts#L24)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/tokenEstimate.ts:24`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/tokenEstimate.ts#L24)
 
 **Usage**
 
@@ -29,7 +29,7 @@ import { estimateTokensFromText } from '@danielsimonjr/memoryjs';
 - **Param:** multiplier - Tokens per word (typically 1.3)
 - **Returns:** Estimated token count (non-negative integer)
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function estimateTokensFromText(text: string, multiplier: number): number
@@ -44,6 +44,6 @@ function estimateTokensFromText(text: string, multiplier: number): number
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/tokenEstimate.ts#L24`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/tokenEstimate.ts#L24)
+- Source [`src/utils/tokenEstimate.ts#L24`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/tokenEstimate.ts#L24)
 
 <!-- END GENERATED -->

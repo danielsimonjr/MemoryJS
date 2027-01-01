@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/rbac/RoleAssignmentStore.ts:78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/rbac/RoleAssignmentStore.ts#L78)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/rbac/RoleAssignmentStore.ts:78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/rbac/RoleAssignmentStore.ts#L78)
 
 **Usage**
 
 ```ts
-new RoleAssignmentStore(options)
+new RoleAssignmentStore(options?)
 ```
 
 Registry of agent role assignments.
@@ -26,7 +26,7 @@ import { RoleAssignmentStore } from '@danielsimonjr/memoryjs';
 
 - When `persistencePath` is set, each assign and revoke appends one JSONL line. `hydrate` replays that file to rebuild the registry.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class RoleAssignmentStore
@@ -36,11 +36,11 @@ new RoleAssignmentStore(options?: RoleAssignmentStoreOptions): RoleAssignmentSto
 ## Public Members
 
 <a id="member-corruptlinecount"></a>
-- `corruptLineCount: number` — Number of corrupt lines detected during the most recent {@link hydrate} call (`0` before any hydrate, or when the file is clean).
+- `corruptLineCount: number` — Number of corrupt lines detected during the most recent hydrate call (`0` before any hydrate, or when the file is clean).
 <a id="member-integrityvalid"></a>
 - `integrityValid: boolean` — Whether persisted assignments were fully and successfully replayed.
 <a id="member-hydrate"></a>
-- `hydrate(): Promise<void>` — Replay the JSONL persistence file (if configured) into the in-memory map. Idempotent — safe to call multiple times. No-op when no path is set or the file does not exist.  Corrupt or malformed lines abort hydration, clear all replayed grants, and leave {@link integrityValid} false so authorization fails closed.
+- `hydrate(): Promise<void>` — Replay the JSONL persistence file (if configured) into the in-memory map. Idempotent — safe to call multiple times. No-op when no path is set or the file does not exist. Corrupt or malformed lines abort hydration, clear all replayed grants, and leave integrityValid false so authorization fails closed.
 <a id="member-assign"></a>
 - `assign(assignment: RoleAssignment): Promise<void>` — Add an assignment. Multiple grants per agent are allowed (e.g. one agent may be a `reader` for entities and a `writer` for relations). Persists if configured.
 <a id="member-revoke"></a>
@@ -59,6 +59,6 @@ new RoleAssignmentStore(options?: RoleAssignmentStoreOptions): RoleAssignmentSto
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/rbac/RoleAssignmentStore.ts#L78`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/rbac/RoleAssignmentStore.ts#L78)
+- Source [`src/agent/rbac/RoleAssignmentStore.ts#L78`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/rbac/RoleAssignmentStore.ts#L78)
 
 <!-- END GENERATED -->

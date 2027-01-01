@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/SQLiteBackend.ts:47`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SQLiteBackend.ts#L47)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/SQLiteBackend.ts:47`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SQLiteBackend.ts#L47)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Options for `SQLiteBackend`.
 import type { SQLiteBackendOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface SQLiteBackendOptions
@@ -35,7 +37,7 @@ interface SQLiteBackendOptions
 <a id="member-preservecallerids"></a>
 - `preserveCallerIds?: boolean` — When true, preserve caller's `turn.id` by renaming the engine-generated entity name post-creation. Default false (lossy translation: caller IDs are silently overridden).
 <a id="member-renameentity"></a>
-- `renameEntity?: (oldName: string, newName: string) => Promise<unknown>` — Optional rename hook used by `preserveCallerIds=true`. Pass `(a, b) => ctx.entityManager.renameEntity(a, b)` to enable it. Without it, `preserveCallerIds=true` throws on the first id mismatch. Additive; omitting it keeps the previous behaviour.
+- `renameEntity?: ((oldName: string, newName: string) => Promise<unknown>)` — Optional rename hook used by `preserveCallerIds=true`. Pass `(a, b) => ctx.entityManager.renameEntity(a, b)` to enable it. Without it, `preserveCallerIds=true` throws on the first id mismatch. Additive; omitting it keeps the previous behaviour.
 
 ## See Also
 
@@ -46,6 +48,6 @@ interface SQLiteBackendOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/SQLiteBackend.ts#L47`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/SQLiteBackend.ts#L47)
+- Source [`src/agent/SQLiteBackend.ts#L47`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/SQLiteBackend.ts#L47)
 
 <!-- END GENERATED -->

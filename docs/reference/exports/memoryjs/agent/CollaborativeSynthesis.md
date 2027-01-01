@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/CollaborativeSynthesis.ts:122`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/CollaborativeSynthesis.ts#L122)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/CollaborativeSynthesis.ts:122`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/CollaborativeSynthesis.ts#L122)
 
 **Usage**
 
 ```ts
-new CollaborativeSynthesis(storage, traversal, salienceEngine, config)
+new CollaborativeSynthesis(storage, traversal, salienceEngine, config?)
 ```
 
 Collaboratively synthesises context from a seed entity's graph neighbourhood.
@@ -24,9 +24,9 @@ import { CollaborativeSynthesis } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- The synthesis pipeline: 1. BFS-traverse neighbors up to `maxDepth` hops from the seed. 2. Score each neighbor with the provided SalienceEngine. 3. Filter neighbors below `minNeighborSalience`. 4. Keep at most `maxNeighbors` (highest salience first). 5. Group survivors by `entityType` and emit one summary line per group    plus the top observation from the highest-scoring entity in that group.
+- The synthesis pipeline: 1. BFS-traverse neighbors up to `maxDepth` hops from the seed. 2. Score each neighbor with the provided SalienceEngine. 3. Filter neighbors below `minNeighborSalience`. 4. Keep at most `maxNeighbors` (highest salience first). 5. Group survivors by `entityType` and emit one summary line per group plus the top observation from the highest-scoring entity in that group.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class CollaborativeSynthesis
@@ -59,6 +59,6 @@ console.log(result.synthesizedObservations);
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/CollaborativeSynthesis.ts#L122`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/CollaborativeSynthesis.ts#L122)
+- Source [`src/agent/CollaborativeSynthesis.ts#L122`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/CollaborativeSynthesis.ts#L122)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:2147`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L2147)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:2147`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L2147)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { PatternResult } from '@danielsimonjr/memoryjs';
 
 - Represents a detected template pattern with variable slots. Used for identifying recurring patterns and creating semantic memories.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface PatternResult
@@ -67,6 +67,6 @@ for (const p of patterns) {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L2147`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L2147)
+- Source [`src/types/agent-memory.ts#L2147`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L2147)
 
 <!-- END GENERATED -->

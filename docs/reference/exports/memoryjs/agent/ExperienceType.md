@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/ExperienceExtractor.ts:114`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ExperienceExtractor.ts#L114)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/ExperienceExtractor.ts:114`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ExperienceExtractor.ts#L114)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Category of a synthesized experience.
 import type { ExperienceType } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 type ExperienceType = 'heuristic' | 'procedure' | 'constraint' | 'preference';
@@ -37,6 +39,6 @@ type ExperienceType = 'heuristic' | 'procedure' | 'constraint' | 'preference';
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ExperienceExtractor.ts#L114`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ExperienceExtractor.ts#L114)
+- Source [`src/agent/ExperienceExtractor.ts#L114`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ExperienceExtractor.ts#L114)
 
 <!-- END GENERATED -->

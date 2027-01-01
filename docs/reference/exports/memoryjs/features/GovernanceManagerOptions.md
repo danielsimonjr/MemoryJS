@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/GovernanceManager.ts:420`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/GovernanceManager.ts#L420)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/features/GovernanceManager.ts:420`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/GovernanceManager.ts#L420)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Manages policy enforcement, audit logging, and operation rollback for the Dynami
 import type { GovernanceManagerOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface GovernanceManagerOptions
@@ -31,7 +33,7 @@ interface GovernanceManagerOptions
 ## Public Members
 
 <a id="member-redactauditsnapshots"></a>
-- `redactAuditSnapshots?: boolean` — Sec6 (opt-in): apply {@link PiiRedactor} to before/after entity snapshots before they are written to the audit log. The live graph is never mutated — only the audit copies are redacted. Default: false (byte-identical audit behavior to previous releases).
+- `redactAuditSnapshots?: boolean` — Sec6 (opt-in): apply PiiRedactor to before/after entity snapshots before they are written to the audit log. The live graph is never mutated — only the audit copies are redacted. Default: false (byte-identical audit behavior to previous releases).
 <a id="member-redactor"></a>
 - `redactor?: PiiRedactor` — Custom redactor for `redactAuditSnapshots`. Defaults to a `new PiiRedactor()` with the standard pattern bank.
 
@@ -66,6 +68,6 @@ await governance.rollback(auditEntryId);
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/GovernanceManager.ts#L420`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/GovernanceManager.ts#L420)
+- Source [`src/features/GovernanceManager.ts#L420`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/GovernanceManager.ts#L420)
 
 <!-- END GENERATED -->

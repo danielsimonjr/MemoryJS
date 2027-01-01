@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts:83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts#L83)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts:83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts#L83)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { SqliteProceduralGraphBacking } from '@danielsimonjr/memoryjs';
 
 - Create an instance with `open`. A retained-revision commit runs in one transaction.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class SqliteProceduralGraphBacking
@@ -46,7 +46,7 @@ new SqliteProceduralGraphBacking(db: AdaptedDatabase): SqliteProceduralGraphBack
 <a id="member-loadrevision"></a>
 - `loadRevision(graphId: string, revisionId: string): Promise<PGSnapshot | undefined>` — *Unverified: no doc comment*
 <a id="member-listrevisions"></a>
-- `listRevisions(graphId: string, page: { offset: number; limit: number; }): ReturnType<IProceduralGraphBacking["listRevisions"]>` — *Unverified: no doc comment*
+- `listRevisions(graphId: string, page: { offset: number; limit: number; }): ReturnType<IProceduralGraphBacking['listRevisions']>` — *Unverified: no doc comment*
 <a id="member-commitretainedrevision"></a>
 - `commitRetainedRevision(input: PGCommitInput): Promise<PGCommitResult>` — *Unverified: no doc comment*
 <a id="member-sethead"></a>
@@ -58,7 +58,7 @@ new SqliteProceduralGraphBacking(db: AdaptedDatabase): SqliteProceduralGraphBack
 <a id="member-appendrejection"></a>
 - `appendRejection(record: PGRejectionRecord): Promise<void>` — *Unverified: no doc comment*
 <a id="member-listrejections"></a>
-- `listRejections(graphId: string, page: { offset: number; limit: number; }): ReturnType<IProceduralGraphBacking["listRejections"]>` — *Unverified: no doc comment*
+- `listRejections(graphId: string, page: { offset: number; limit: number; }): ReturnType<IProceduralGraphBacking['listRejections']>` — *Unverified: no doc comment*
 <a id="member-appendround"></a>
 - `appendRound(graphId: string, round: PGRoundRecord): Promise<void>` — *Unverified: no doc comment*
 <a id="member-close"></a>
@@ -73,6 +73,6 @@ new SqliteProceduralGraphBacking(db: AdaptedDatabase): SqliteProceduralGraphBack
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts#L83`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts#L83)
+- Source [`src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts#L83`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/backing/SqliteProceduralGraphBacking.ts#L83)
 
 <!-- END GENERATED -->

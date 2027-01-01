@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:81`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L81)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/textSimilarity.ts:81`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L81)
 
 **Usage**
 
@@ -30,7 +30,7 @@ import { tokenSetWithoutStopwords } from '@danielsimonjr/memoryjs';
 - **Param:** minLength - Minimum token length to keep
 - **Returns:** Set of lowercase ASCII-alphanumeric tokens
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function tokenSetWithoutStopwords(text: string, stopwords: ReadonlySet<string>, minLength: number): Set<string>
@@ -45,6 +45,6 @@ function tokenSetWithoutStopwords(text: string, stopwords: ReadonlySet<string>, 
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/textSimilarity.ts#L81`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/textSimilarity.ts#L81)
+- Source [`src/utils/textSimilarity.ts#L81`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/textSimilarity.ts#L81)
 
 <!-- END GENERATED -->

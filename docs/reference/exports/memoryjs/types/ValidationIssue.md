@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:746`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L746)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:746`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L746)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Represents a critical issue found during graph validation. Note: Named Validatio
 import type { ValidationIssue } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface ValidationIssue
@@ -31,7 +33,7 @@ interface ValidationIssue
 ## Public Members
 
 <a id="member-type"></a>
-- `type: "orphaned_relation" | "duplicate_entity" | "invalid_data"` — Type of issue
+- `type: "duplicate_entity" | "invalid_data" | "orphaned_relation"` — Type of issue
 <a id="member-message"></a>
 - `message: string` — Human-readable issue message
 <a id="member-details"></a>
@@ -46,6 +48,6 @@ interface ValidationIssue
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L746`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L746)
+- Source [`src/types/types.ts#L746`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L746)
 
 <!-- END GENERATED -->

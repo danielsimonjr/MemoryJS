@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/features/ObservableDataModelAdapter.ts:62`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ObservableDataModelAdapter.ts#L62)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/features/ObservableDataModelAdapter.ts:62`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ObservableDataModelAdapter.ts#L62)
 
 **Usage**
 
@@ -22,23 +22,19 @@ Thrown by the adapter's `set()` and `delete()` methods. Durable state writes go 
 import { ReadOnlyMemoryGraphDataError } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class ReadOnlyMemoryGraphDataError
-new ReadOnlyMemoryGraphDataError(operation: "set" | "delete", path: string): ReadOnlyMemoryGraphDataError
+new ReadOnlyMemoryGraphDataError(operation: 'set' | 'delete', path: string): ReadOnlyMemoryGraphDataError
 ```
 
 ## Public Members
 
 <a id="member-name"></a>
 - `readonly name: "ReadOnlyMemoryGraphDataError"` — *Unverified: no doc comment*
-<a id="member-message"></a>
-- `message: string` — *Unverified: no doc comment*
-<a id="member-stack"></a>
-- `stack?: string` — *Unverified: no doc comment*
-<a id="member-cause"></a>
-- `cause?: unknown` — *Unverified: no doc comment*
 
 ## See Also
 
@@ -49,6 +45,6 @@ new ReadOnlyMemoryGraphDataError(operation: "set" | "delete", path: string): Rea
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/ObservableDataModelAdapter.ts#L62`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/ObservableDataModelAdapter.ts#L62)
+- Source [`src/features/ObservableDataModelAdapter.ts#L62`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/ObservableDataModelAdapter.ts#L62)
 
 <!-- END GENERATED -->

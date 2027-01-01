@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ContextWindowManager.ts:173`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ContextWindowManager.ts#L173)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/ContextWindowManager.ts:173`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ContextWindowManager.ts#L173)
 
 **Usage**
 
 ```ts
-new ContextWindowManager(storage, salienceEngine, config)
+new ContextWindowManager(storage, salienceEngine, config?)
 ```
 
 Manages memory retrieval within LLM token budget constraints.
@@ -26,7 +26,7 @@ import { ContextWindowManager } from '@danielsimonjr/memoryjs';
 
 - The ContextWindowManager combines salience scoring with token estimation to select the most relevant memories that fit within a given token budget. It uses a greedy algorithm that maximizes total salience while respecting the budget constraint.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ContextWindowManager
@@ -36,21 +36,21 @@ new ContextWindowManager(storage: IGraphStorage, salienceEngine: SalienceEngine,
 ## Public Members
 
 <a id="member-setdistillationpolicy"></a>
-- `setDistillationPolicy(policy: IDistillationPolicy | undefined): void` — Set an optional distillation policy.  When set, `retrieveForContext` will apply the policy to the raw candidate entities (converted to synthetic HybridSearchResult objects) before salience scoring.  Only memories that survive distillation are scored and considered for the context window.
+- `setDistillationPolicy(policy: IDistillationPolicy | undefined): void` — Set an optional distillation policy. When set, `retrieveForContext` will apply the policy to the raw candidate entities (converted to synthetic HybridSearchResult objects) before salience scoring.  Only memories that survive distillation are scored and considered for the context window.
 <a id="member-setevictionindex"></a>
 - `setEvictionIndex(index?: EvictionIndex): void` — Set (or clear, with undefined) the eviction index that spillover records into.
 <a id="member-getdistillationpolicy"></a>
 - `getDistillationPolicy(): IDistillationPolicy | undefined` — Get the currently configured distillation policy.
 <a id="member-sethybridsearch"></a>
-- `setHybridSearch(search: Pick<HybridSearchManager, "search"> | undefined): void` — Set an optional hybrid search for query-ranked retrieval.  When set and `context.queryText` is non-blank, `retrieveForContext` orders the candidates by hybrid rank before the salience cut. Only entities that hybrid search returns enter the result, plus must-include entities. An entity with no lexical or semantic match drops out. If the search throws, retrieval logs a warning and uses the salience order. Without a set search, retrieval is unchanged.
+- `setHybridSearch(search: Pick<HybridSearchManager, 'search'> | undefined): void` — Set an optional hybrid search for query-ranked retrieval. When set and `context.queryText` is non-blank, `retrieveForContext` orders the candidates by hybrid rank before the salience cut. Only entities that hybrid search returns enter the result, plus must-include entities. An entity with no lexical or semantic match drops out. If the search throws, retrieval logs a warning and uses the salience order. Without a set search, retrieval is unchanged.
 <a id="member-setsummarizer"></a>
-- `setSummarizer(summarizer: Pick<SummarizationService, "summarize"> | undefined): void` — Set an optional summarizer for the excluded memories.  When set and a retrieval passes `summarizeExcluded: true`, `retrieveForContext` summarizes the entities the budget or slot cut excluded. A failing summarizer logs a warning and leaves `excludedSummary` unset.
+- `setSummarizer(summarizer: Pick<SummarizationService, 'summarize'> | undefined): void` — Set an optional summarizer for the excluded memories. When set and a retrieval passes `summarizeExcluded: true`, `retrieveForContext` summarizes the entities the budget or slot cut excluded. A failing summarizer logs a warning and leaves `excludedSummary` unset.
 <a id="member-estimatetokens"></a>
-- `estimateTokens(entity: AgentEntity): number` — Estimate token count for an entity.  Uses a simple heuristic: word count * multiplier (default 1.3). Includes name, entityType, and all observations.
+- `estimateTokens(entity: AgentEntity): number` — Estimate token count for an entity. Uses a simple heuristic: word count * multiplier (default 1.3). Includes name, entityType, and all observations.
 <a id="member-estimatetotaltokens"></a>
 - `estimateTotalTokens(entities: AgentEntity[]): number` — Estimate total tokens for multiple entities.
 <a id="member-prioritize"></a>
-- `prioritize(entities: AgentEntity[], budget: number, context?: SalienceContext, mustInclude?: string[], options?: PrioritizeOptions): Promise<{ selected: ScoredEntity[]; excluded: ExcludedEntity[]; }>` — Prioritize entities to fit within token budget.  Uses a greedy algorithm that selects entities by salience/token ratio to maximize total salience within the budget constraint.
+- `prioritize(entities: AgentEntity[], budget: number, context?: SalienceContext, mustInclude?: string[], options?: PrioritizeOptions): Promise<{ selected: ScoredEntity[]; excluded: ExcludedEntity[]; }>` — Prioritize entities to fit within token budget. Uses a greedy algorithm that selects entities by salience/token ratio to maximize total salience within the budget constraint.
 <a id="member-retrieveforcontext"></a>
 - `retrieveForContext(options: ContextRetrievalOptions): Promise<ContextPackage>` — Retrieve memories for context within token budget.
 <a id="member-retrieveworkingmemory"></a>
@@ -62,7 +62,7 @@ new ContextWindowManager(storage: IGraphStorage, salienceEngine: SalienceEngine,
 <a id="member-retrievemustinclude"></a>
 - `retrieveMustInclude(names: string[], budget: number): Promise<{ entities: AgentEntity[]; tokens: number; warnings: string[]; }>` — Retrieve must-include entities with budget warning.
 <a id="member-retrievewithbudgetallocation"></a>
-- `retrieveWithBudgetAllocation(options: ContextRetrievalOptions): Promise<ContextPackage>` — Retrieve memories with budget allocation across memory types.  Allocates budget percentages to each memory type: - Working: 30% (configurable) - Episodic: 30% (configurable) - Semantic: 40% (configurable)  Must-include entities are subtracted from total first.  `maxSlots` caps the combined result; must-include entities are never cut.  `sourceTokens` is a lower bound. Only low-salience and slot-limit exclusions are tracked here, because the per-type retrievals do not report their budget cuts.
+- `retrieveWithBudgetAllocation(options: ContextRetrievalOptions): Promise<ContextPackage>` — Retrieve memories with budget allocation across memory types. Allocates budget percentages to each memory type: - Working: 30% (configurable) - Episodic: 30% (configurable) - Semantic: 40% (configurable) Must-include entities are subtracted from total first. `maxSlots` caps the combined result; must-include entities are never cut. `sourceTokens` is a lower bound. Only low-salience and slot-limit exclusions are tracked here, because the per-type retrievals do not report their budget cuts.
 <a id="member-handlespillover"></a>
 - `handleSpillover(excluded: ExcludedEntity[], _context?: SalienceContext, pageSize?: number): SpilloverResult` — Handle spillover when content exceeds budget. Tracks excluded entities, generates suggestions, and provides pagination cursor.
 <a id="member-retrievespilloverpage"></a>
@@ -106,6 +106,6 @@ console.log(`Retrieved ${result.memories.length} memories using ${result.totalTo
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/ContextWindowManager.ts#L173`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/ContextWindowManager.ts#L173)
+- Source [`src/agent/ContextWindowManager.ts#L173`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/ContextWindowManager.ts#L173)
 
 <!-- END GENERATED -->

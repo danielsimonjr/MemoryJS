@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/WorkerTaskManager.ts:346`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/WorkerTaskManager.ts#L346)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/WorkerTaskManager.ts:346`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/WorkerTaskManager.ts#L346)
 
 **Usage**
 
 ```ts
-batchProcessViaWorkers(items, workerType, methodName, mapArgs, opts)
+batchProcessViaWorkers(items, workerType, methodName, mapArgs, opts?)
 ```
 
 Batch-process `items` by submitting one task per item to the named worker pool. Tasks share the manager's priority queue so a higher-priority batch elsewhere doesn't get blocked.
@@ -30,10 +30,9 @@ import { batchProcessViaWorkers } from '@danielsimonjr/memoryjs';
 - **Param:** methodName — pool method name
 - **Param:** mapArgs — turn each item into the positional args array for the worker
 - **Param:** opts — priority / timeout / poolConfig
-- **Returns:** Array of results in the same order as `items`. Rejects on the
-first task failure (does NOT cancel siblings — those are abandoned).
+- **Returns:** Array of results in the same order as `items`. Rejects on the first task failure (does NOT cancel siblings — those are abandoned).
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function batchProcessViaWorkers<T, R>(items: T[], workerType: string, methodName: string, mapArgs: (item: T, index: number) => unknown[], opts?: TaskSubmitOptions): Promise<R[]>
@@ -62,6 +61,6 @@ const distances = await batchProcessViaWorkers(
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/WorkerTaskManager.ts#L346`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/WorkerTaskManager.ts#L346)
+- Source [`src/utils/WorkerTaskManager.ts#L346`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/WorkerTaskManager.ts#L346)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/harness/EvictionIndex.ts:38`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/EvictionIndex.ts#L38)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/harness/EvictionIndex.ts:38`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/EvictionIndex.ts#L38)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { EvictionIndex } from '@danielsimonjr/memoryjs';
 
 - Ranges are kept in insertion order. The index stores copies, so callers may reuse their objects after `record`.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class EvictionIndex
@@ -57,6 +57,6 @@ new EvictionIndex(): EvictionIndex
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/harness/EvictionIndex.ts#L38`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/harness/EvictionIndex.ts#L38)
+- Source [`src/agent/harness/EvictionIndex.ts#L38`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/harness/EvictionIndex.ts#L38)
 
 <!-- END GENERATED -->

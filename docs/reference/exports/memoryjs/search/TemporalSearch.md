@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/TemporalSearch.ts:56`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TemporalSearch.ts#L56)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/TemporalSearch.ts:56`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TemporalSearch.ts#L56)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { TemporalSearch } from '@danielsimonjr/memoryjs';
 
 - Supports both JSONL and SQLite backends via the shared IGraphStorage interface — all filtering is performed in-memory after loading the graph, so behaviour is identical for both backends.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class TemporalSearch
@@ -38,7 +38,7 @@ new TemporalSearch(storage: GraphStorage): TemporalSearch
 <a id="member-searchbytimerange"></a>
 - `searchByTimeRange(range: ParsedTemporalRange, options?: TemporalSearchOptions): Promise<Entity[]>` — Return all entities whose relevant timestamp falls within `range`.
 <a id="member-searchbytimequery"></a>
-- `searchByTimeQuery(query: string, options?: TemporalSearchOptions, referenceDate?: Date): Promise<Entity[]>` — Convenience method: parse a natural language string and search.  Returns an empty array (not null) if the expression cannot be parsed.
+- `searchByTimeQuery(query: string, options?: TemporalSearchOptions, referenceDate?: Date): Promise<Entity[]>` — Convenience method: parse a natural language string and search. Returns an empty array (not null) if the expression cannot be parsed.
 
 ## Examples
 
@@ -63,6 +63,6 @@ const entities = await ts.searchByTimeRange(range);
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/TemporalSearch.ts#L56`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/TemporalSearch.ts#L56)
+- Source [`src/search/TemporalSearch.ts#L56`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/TemporalSearch.ts#L56)
 
 <!-- END GENERATED -->

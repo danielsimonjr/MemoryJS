@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:334`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L334)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:334`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L334)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import { STREAMING_CONFIG } from '@danielsimonjr/memoryjs';
 
 - Controls when to use streaming mode and buffer sizes for optimal memory usage.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 const STREAMING_CONFIG: { readonly STREAMING_THRESHOLD: 5000; readonly CHUNK_SIZE: 500; readonly HIGH_WATER_MARK: number; readonly FLUSH_INTERVAL_MS: 100; }
@@ -41,6 +41,6 @@ const STREAMING_CONFIG: { readonly STREAMING_THRESHOLD: 5000; readonly CHUNK_SIZ
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/constants.ts#L334`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L334)
+- Source [`src/utils/constants.ts#L334`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L334)
 
 <!-- END GENERATED -->

@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/envConfig.ts:132`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/envConfig.ts#L132)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/envConfig.ts:132`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/envConfig.ts#L132)
 
 **Usage**
 
 ```ts
-parseStrictDecimalInt(raw, bounds)
+parseStrictDecimalInt(raw, bounds?)
 ```
 
 Parse a raw string as a strict decimal integer with optional inclusive bounds. Returns `undefined` for `undefined`, `''`, any non-matching literal, or an out-of-bounds value. Never throws and never logs.
@@ -22,7 +22,9 @@ Parse a raw string as a strict decimal integer with optional inclusive bounds. R
 import { parseStrictDecimalInt } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 function parseStrictDecimalInt(raw: string | undefined, bounds?: EnvStrictIntBounds): number | undefined
@@ -37,6 +39,6 @@ function parseStrictDecimalInt(raw: string | undefined, bounds?: EnvStrictIntBou
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/envConfig.ts#L132`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/envConfig.ts#L132)
+- Source [`src/utils/envConfig.ts#L132`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/envConfig.ts#L132)
 
 <!-- END GENERATED -->

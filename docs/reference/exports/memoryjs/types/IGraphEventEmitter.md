@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2325`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2325)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:2325`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2325)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { IGraphEventEmitter } from '@danielsimonjr/memoryjs';
 
 - Mirrors the public API of `core/GraphEventEmitter.ts` (which declares `implements IGraphEventEmitter`), so the storage interface can type its `events` member without the types layer importing implementation code. All parameter/return types already live in this module.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface IGraphEventEmitter
@@ -80,6 +80,6 @@ interface IGraphEventEmitter
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L2325`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L2325)
+- Source [`src/types/types.ts#L2325`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L2325)
 
 <!-- END GENERATED -->

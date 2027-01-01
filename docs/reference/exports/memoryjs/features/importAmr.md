@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrSync.ts:1208`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrSync.ts#L1208)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/features/amr/AmrSync.ts:1208`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrSync.ts#L1208)
 
 **Usage**
 
 ```ts
-importAmr(ctx, root, opts)
+importAmr(ctx, root, opts?)
 ```
 
 Import the memory repo into the graph. Each entity runs on its own. Relations are created in a second pass.
@@ -29,7 +29,7 @@ import { importAmr } from '@danielsimonjr/memoryjs';
 - **Param:** opts - Import options.
 - **Returns:** The import report.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function importAmr(ctx: ManagerContext, root: string, opts?: AmrImportOptions): Promise<AmrImportReport>
@@ -44,6 +44,6 @@ function importAmr(ctx: ManagerContext, root: string, opts?: AmrImportOptions): 
 - [Public API index](../../../API.md)
 - [features category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/features/amr/AmrSync.ts#L1208`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/features/amr/AmrSync.ts#L1208)
+- Source [`src/features/amr/AmrSync.ts#L1208`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/features/amr/AmrSync.ts#L1208)
 
 <!-- END GENERATED -->

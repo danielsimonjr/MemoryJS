@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/indexes.ts:188`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/indexes.ts#L188)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/indexes.ts:188`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/indexes.ts#L188)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Pre-computes lowercase versions of all searchable fields for O(1) lookup.
 import { LowercaseCache } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class LowercaseCache
@@ -55,6 +57,6 @@ new LowercaseCache(): LowercaseCache
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/indexes.ts#L188`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/indexes.ts#L188)
+- Source [`src/utils/indexes.ts#L188`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/indexes.ts#L188)
 
 <!-- END GENERATED -->

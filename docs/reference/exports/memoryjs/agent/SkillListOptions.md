@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/skills/SkillManager.ts:73`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillManager.ts#L73)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/skills/SkillManager.ts:73`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillManager.ts#L73)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface SkillListOptions
 ```
 
-Filters for {@link SkillManager.list}.
+Filters for SkillManager.list.
 
 ## Import
 
@@ -22,7 +22,9 @@ Filters for {@link SkillManager.list}.
 import type { SkillListOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface SkillListOptions
@@ -46,6 +48,6 @@ interface SkillListOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/skills/SkillManager.ts#L73`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/skills/SkillManager.ts#L73)
+- Source [`src/agent/skills/SkillManager.ts#L73`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/skills/SkillManager.ts#L73)
 
 <!-- END GENERATED -->

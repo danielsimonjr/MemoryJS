@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearner.ts:141`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearner.ts#L141)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearner.ts:141`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearner.ts#L141)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Resumable recursive learner. Each public call loads the run from its trace, adva
 import { RecursiveLearner } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class RecursiveLearner
@@ -52,7 +54,7 @@ new RecursiveLearner(opts: RecursiveLearnerOptions): RecursiveLearner
 <a id="member-learn"></a>
 - `learn(opts: RecursiveStartOptions, deps: LearningDeps): Promise<LearnResult>` — In-process loop: plan, children, merge, reflect, until done.
 <a id="member-drive"></a>
-- `drive(traceId: string, deps: LearningDeps): Promise<LearnResult>` — Advance a run to completion in this process (the loop behind {@link learn}; also used for nested children).
+- `drive(traceId: string, deps: LearningDeps): Promise<LearnResult>` — Advance a run to completion in this process (the loop behind learn; also used for nested children).
 
 ## Examples
 
@@ -72,6 +74,6 @@ const result = await learner.learn({ taskIds, tasks, budget: { maxRounds: 3 }, m
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/RecursiveLearner.ts#L141`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearner.ts#L141)
+- Source [`src/agent/learning/RecursiveLearner.ts#L141`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearner.ts#L141)
 
 <!-- END GENERATED -->

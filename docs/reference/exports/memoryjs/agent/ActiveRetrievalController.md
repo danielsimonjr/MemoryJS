@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/retrieval/ActiveRetrievalController.ts:92`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/retrieval/ActiveRetrievalController.ts#L92)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/retrieval/ActiveRetrievalController.ts:92`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/retrieval/ActiveRetrievalController.ts#L92)
 
 **Usage**
 
 ```ts
-new ActiveRetrievalController(rankedSearch, config)
+new ActiveRetrievalController(rankedSearch, config?)
 ```
 
 Decides whether to retrieve, then runs rounds of ranked search.
@@ -26,7 +26,7 @@ import { ActiveRetrievalController } from '@danielsimonjr/memoryjs';
 
 - Each round expands the query with tokens from the previous results. The loop stops at the round limit or when coverage reaches the threshold.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class ActiveRetrievalController
@@ -49,6 +49,6 @@ new ActiveRetrievalController(rankedSearch: RankedSearch, config?: ActiveRetriev
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/retrieval/ActiveRetrievalController.ts#L92`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/retrieval/ActiveRetrievalController.ts#L92)
+- Source [`src/agent/retrieval/ActiveRetrievalController.ts#L92`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/retrieval/ActiveRetrievalController.ts#L92)
 
 <!-- END GENERATED -->

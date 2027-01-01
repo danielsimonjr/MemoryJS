@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/skills.ts:44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/skills.ts#L44)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/skills.ts:44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/skills.ts#L44)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Persisted skill: an Agent-Skills-style unit of retrievable knowledge. `body` is 
 import type { SkillRecord } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface SkillRecord
@@ -49,7 +51,7 @@ interface SkillRecord
 <a id="member-sources"></a>
 - `sources: SkillSource[]` — Sources the skill was derived from.
 <a id="member-lineage"></a>
-- `lineage: { revisionId?: string; parentSkillId?: SkillId; learnedFromTaskIds?: string[]; producedBy?: "leaf" | "merge" | "bootstrap" | "manual"; }` — Lineage back to the revision and tasks that produced the skill.
+- `lineage: { revisionId?: string; parentSkillId?: SkillId; learnedFromTaskIds?: string[]; producedBy?: 'leaf' | 'merge' | 'bootstrap' | 'manual'; }` — Lineage back to the revision and tasks that produced the skill.
 <a id="member-stats"></a>
 - `stats: { applied: number; helped: number; hurt: number; }` — Usage outcome counters.
 <a id="member-retired"></a>
@@ -72,6 +74,6 @@ interface SkillRecord
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/skills.ts#L44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/skills.ts#L44)
+- Source [`src/types/skills.ts#L44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/skills.ts#L44)
 
 <!-- END GENERATED -->

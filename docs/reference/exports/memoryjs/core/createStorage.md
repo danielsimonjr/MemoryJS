@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/core/StorageFactory.ts:137`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/StorageFactory.ts#L137)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/core/StorageFactory.ts:137`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/StorageFactory.ts#L137)
 
 **Usage**
 
@@ -27,8 +27,9 @@ import { createStorage } from '@danielsimonjr/memoryjs';
 - Uses environment variable MEMORY_STORAGE_TYPE to override default.
 - **Param:** config - Storage configuration
 - **Returns:** IGraphStorage implementation
+- **Throws:** Error if storage type is not supported
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function createStorage(config: StorageConfig): IGraphStorage
@@ -58,6 +59,6 @@ const storage = createStorageFromPath('./memory.jsonl');
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/StorageFactory.ts#L137`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/StorageFactory.ts#L137)
+- Source [`src/core/StorageFactory.ts#L137`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/StorageFactory.ts#L137)
 
 <!-- END GENERATED -->

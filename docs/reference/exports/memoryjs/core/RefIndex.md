@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/core/RefIndex.ts:55`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/RefIndex.ts#L55)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/core/RefIndex.ts:55`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/RefIndex.ts#L55)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { RefIndex } from '@danielsimonjr/memoryjs';
 - Persisted as a JSONL sidecar file. In-memory Map is the source of truth once loaded; reads never hit disk after the first load.
 - Uses a `RunExclusiveMutex` so concurrent callers do not corrupt the JSONL file.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class RefIndex
@@ -49,7 +49,7 @@ new RefIndex(indexFilePath: string): RefIndex
 <a id="member-renameentity"></a>
 - `renameEntity(oldName: string, newName: string): Promise<number>` — Remap every alias pointing at `oldName` to point at `newName`. Called by `EntityManager.renameEntity` so registered refs survive entity renames (the reason this index exists). Silent no-op when no refs point at `oldName`.
 <a id="member-purgeentities"></a>
-- `purgeEntities(entityNames: string[]): Promise<number>` — Batch {@link purgeEntity} — rewrites the JSONL sidecar once for the whole set instead of once per name.
+- `purgeEntities(entityNames: string[]): Promise<number>` — Batch purgeEntity — rewrites the JSONL sidecar once for the whole set instead of once per name.
 <a id="member-listrefs"></a>
 - `listRefs(entityName?: string): Promise<RefEntry[]>` — List all registered refs, optionally filtered to one entity.
 <a id="member-stats"></a>
@@ -74,6 +74,6 @@ const entityName = await index.resolve('step5_output'); // 'EntityName'
 - [Public API index](../../../API.md)
 - [core category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/core/RefIndex.ts#L55`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/core/RefIndex.ts#L55)
+- Source [`src/core/RefIndex.ts#L55`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/core/RefIndex.ts#L55)
 
 <!-- END GENERATED -->

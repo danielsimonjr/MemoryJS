@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/WorkThreadManager.ts:44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/WorkThreadManager.ts#L44)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/agent/WorkThreadManager.ts:44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/WorkThreadManager.ts#L44)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 type WorkThreadStatus
 ```
 
-Valid statuses for a work thread. - open: Available for claiming - active: Currently being worked on - blocked: Waiting on other threads - done: Completed (terminal) - cancelled: Cancelled (terminal)
+Valid statuses for a work thread.
 
 ## Import
 
@@ -22,7 +22,15 @@ Valid statuses for a work thread. - open: Available for claiming - active: Curre
 import type { WorkThreadStatus } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+- open: Available for claiming
+- active: Currently being worked on
+- blocked: Waiting on other threads
+- done: Completed (terminal)
+- cancelled: Cancelled (terminal)
+
+### TypeScript signatures
 
 ```ts
 type WorkThreadStatus = 'open' | 'active' | 'blocked' | 'done' | 'cancelled';
@@ -37,6 +45,6 @@ type WorkThreadStatus = 'open' | 'active' | 'blocked' | 'done' | 'cancelled';
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/WorkThreadManager.ts#L44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/WorkThreadManager.ts#L44)
+- Source [`src/agent/WorkThreadManager.ts#L44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/WorkThreadManager.ts#L44)
 
 <!-- END GENERATED -->

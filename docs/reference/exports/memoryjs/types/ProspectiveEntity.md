@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:1264`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L1264)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/agent-memory.ts:1264`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L1264)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { ProspectiveEntity } from '@danielsimonjr/memoryjs';
 
 - Extends `AgentEntity` with trigger / action / lifecycle fields. Persisted via the standard `agentMetadata` round-trip on SQLite or as plain JSON properties on JSONL.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface ProspectiveEntity
@@ -81,7 +81,7 @@ interface ProspectiveEntity
 <a id="member-source"></a>
 - `source?: MemorySource` — Provenance tracking for memory origin
 <a id="member-allowedroles"></a>
-- `allowedRoles?: string[]` — Optional role gate. When set, requesting agents whose `AgentMetadata.role` is NOT in this list are denied access — even if the visibility level would otherwise grant it. AND-combined with the level check; this tightens, never widens.  Free-form strings; aligns with the five built-in `RoleProfiles` (`researcher`/`planner`/`executor`/`reviewer`/`coordinator`) but accepts any caller-defined role.
+- `allowedRoles?: string[]` — Optional role gate. When set, requesting agents whose `AgentMetadata.role` is NOT in this list are denied access — even if the visibility level would otherwise grant it. AND-combined with the level check; this tightens, never widens. Free-form strings; aligns with the five built-in `RoleProfiles` (`researcher`/`planner`/`executor`/`reviewer`/`coordinator`) but accepts any caller-defined role.
 <a id="member-visiblefrom"></a>
 - `visibleFrom?: string` — ISO 8601 — memory becomes visible at this instant. Absent ⇒ visible since creation. Evaluated FIRST in the resolver, before owner/level rules: a memory whose `visibleFrom` is in the future is unreachable even by its owner until then.
 <a id="member-visibleuntil"></a>
@@ -127,7 +127,7 @@ interface ProspectiveEntity
 <a id="member-contenthash"></a>
 - `contentHash?: string` — SHA-256 of raw content (pre-role-prefix). Populated by MemoryEngine for conversation turns to enable O(1) Tier 1 exact-equality dedup. Other entity types leave this undefined.
 <a id="member-lifecyclestatus"></a>
-- `lifecycleStatus?: EntityStatus` — Lifecycle state. `'draft'` is in-flight / pre-publish, `'published'` is the live default, `'archived'` is removed from default search. Undefined is treated as `'published'` for back-compat with entities created before this field existed.  Named `lifecycleStatus` (not `status`) to avoid a name clash with the pre-existing `SessionEntity.status` (`SessionStatus` union), which is a different concept on a subtype.  Allowed transitions: `draft → published`, `published → archived`, `archived → published` (un-archive). See `EntityStateMachine`.
+- `lifecycleStatus?: EntityStatus` — Lifecycle state. `'draft'` is in-flight / pre-publish, `'published'` is the live default, `'archived'` is removed from default search. Undefined is treated as `'published'` for back-compat with entities created before this field existed. Named `lifecycleStatus` (not `status`) to avoid a name clash with the pre-existing `SessionEntity.status` (`SessionStatus` union), which is a different concept on a subtype. Allowed transitions: `draft → published`, `published → archived`, `archived → published` (un-archive). See `EntityStateMachine`.
 <a id="member-validfrom"></a>
 - `validFrom?: string` — ISO 8601 — entity is valid from this instant. Absent ⇒ always-valid since creation. Orthogonal to `version`/`supersededBy` (those answer "which version is current?"; this answers "was the entity true at time T?").
 <a id="member-validuntil"></a>
@@ -144,6 +144,6 @@ interface ProspectiveEntity
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/agent-memory.ts#L1264`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/agent-memory.ts#L1264)
+- Source [`src/types/agent-memory.ts#L1264`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/agent-memory.ts#L1264)
 
 <!-- END GENERATED -->

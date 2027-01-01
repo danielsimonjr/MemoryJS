@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/EntropyFilter.ts:119`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/EntropyFilter.ts#L119)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/agent/EntropyFilter.ts:119`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/EntropyFilter.ts#L119)
 
 **Usage**
 
 ```ts
-new EntropyFilterStage(config)
+new EntropyFilterStage(config?)
 ```
 
 ConsolidationPipeline stage that filters out low-entropy observations.
@@ -27,7 +27,7 @@ import { EntropyFilterStage } from '@danielsimonjr/memoryjs';
 - Attaches to the ConsolidationPipeline via `registerStage()`. The stage records skipped entities in its own tracking array and returns a `StageResult` that reports them as "processed but not transformed".
 - Note: ConsolidationPipeline passes the full entity list through each stage sequentially. The entropy stage marks filtered entities by not transforming them; actual exclusion behaviour depends on how the pipeline uses the result.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class EntropyFilterStage
@@ -37,7 +37,7 @@ new EntropyFilterStage(config?: EntropyFilterConfig): EntropyFilterStage
 ## Public Members
 
 <a id="member-name"></a>
-- `readonly name: "entropy-filter"` — Stage name for logging/debugging
+- `readonly name: "entropy-filter"` — *Unverified: no doc comment*
 <a id="member-rejectednames"></a>
 - `rejectedNames: string[]` — Returns a snapshot copy of the names rejected in the most recent `process()` call. A copy is returned to prevent external mutation of the internal array.
 <a id="member-process"></a>
@@ -63,6 +63,6 @@ pipeline.registerStage(stage);
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/EntropyFilter.ts#L119`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/EntropyFilter.ts#L119)
+- Source [`src/agent/EntropyFilter.ts#L119`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/EntropyFilter.ts#L119)
 
 <!-- END GENERATED -->

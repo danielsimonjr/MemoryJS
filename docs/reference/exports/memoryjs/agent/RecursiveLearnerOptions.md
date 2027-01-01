@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearner.ts:44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearner.ts#L44)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/learning/RecursiveLearner.ts:44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearner.ts#L44)
 
 **Usage**
 
@@ -14,7 +14,7 @@
 interface RecursiveLearnerOptions
 ```
 
-Dependencies and settings of a {@link RecursiveLearner}.
+Dependencies and settings of a RecursiveLearner.
 
 ## Import
 
@@ -22,7 +22,9 @@ Dependencies and settings of a {@link RecursiveLearner}.
 import type { RecursiveLearnerOptions } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface RecursiveLearnerOptions
@@ -45,7 +47,7 @@ interface RecursiveLearnerOptions
 <a id="member-reflector"></a>
 - `reflector: LearningReflector` — Reflector that writes one reflection per round.
 <a id="member-split"></a>
-- `split?: (name: SplitStrategyName, tasks: TaskRecord[], ctx?: SplitContext) => Promise<TaskSubs...` — Split function (default: the 5A {@link defaultSplit}).
+- `split?: ((name: SplitStrategyName, tasks: TaskRecord[], ctx?: SplitContext) => Promise<TaskSubset[]>)` — Split function (default: the 5A defaultSplit).
 <a id="member-merger"></a>
 - `merger?: Pick<RevisionMerger, "merge">` — Revision merger (default: `new RevisionMerger()`).
 <a id="member-validator"></a>
@@ -66,6 +68,6 @@ interface RecursiveLearnerOptions
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/learning/RecursiveLearner.ts#L44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/learning/RecursiveLearner.ts#L44)
+- Source [`src/agent/learning/RecursiveLearner.ts#L44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/learning/RecursiveLearner.ts#L44)
 
 <!-- END GENERATED -->

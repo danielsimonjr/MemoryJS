@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/WorkerPoolManager.ts:67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/WorkerPoolManager.ts#L67)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/WorkerPoolManager.ts:67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/WorkerPoolManager.ts#L67)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Centralized management of named worker pools with lifecycle and statistics track
 import { WorkerPoolManager } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class WorkerPoolManager
@@ -77,6 +79,6 @@ new WorkerPoolManager(): WorkerPoolManager
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/WorkerPoolManager.ts#L67`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/WorkerPoolManager.ts#L67)
+- Source [`src/utils/WorkerPoolManager.ts#L67`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/WorkerPoolManager.ts#L67)
 
 <!-- END GENERATED -->

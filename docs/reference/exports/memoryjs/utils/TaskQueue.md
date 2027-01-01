@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/taskScheduler.ts:165`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/taskScheduler.ts#L165)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/taskScheduler.ts:165`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/taskScheduler.ts#L165)
 
 **Usage**
 
 ```ts
-new TaskQueue(options)
+new TaskQueue(options?)
 ```
 
 Priority Task Queue with advanced scheduling.
@@ -24,9 +24,14 @@ import { TaskQueue } from '@danielsimonjr/memoryjs';
 
 ## Details
 
-- Features: - Priority-based execution (CRITICAL > HIGH > NORMAL > LOW) - Configurable concurrency limits - Progress tracking - Graceful error handling - Task cancellation
+- Features:
+- Priority-based execution (CRITICAL > HIGH > NORMAL > LOW)
+- Configurable concurrency limits
+- Progress tracking
+- Graceful error handling
+- Task cancellation
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class TaskQueue
@@ -76,6 +81,6 @@ const results = await queue.processAll();
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/taskScheduler.ts#L165`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/taskScheduler.ts#L165)
+- Source [`src/utils/taskScheduler.ts#L165`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/taskScheduler.ts#L165)
 
 <!-- END GENERATED -->

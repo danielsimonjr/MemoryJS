@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:56`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L56)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/formatters.ts:56`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L56)
 
 **Usage**
 
@@ -27,10 +27,10 @@ import { formatRawResponse } from '@danielsimonjr/memoryjs';
 - **Param:** content - Raw string content
 - **Returns:** Formatted MCP tool response
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
-function formatRawResponse(content: string): { content: { type: "text"; text: string; }[]; }
+function formatRawResponse(content: string): { content: { type: 'text'; text: string; }[]; }
 ```
 
 ## See Also
@@ -42,6 +42,6 @@ function formatRawResponse(content: string): { content: { type: "text"; text: st
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/formatters.ts#L56`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/formatters.ts#L56)
+- Source [`src/utils/formatters.ts#L56`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/formatters.ts#L56)
 
 <!-- END GENERATED -->

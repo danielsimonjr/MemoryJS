@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:292`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L292)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/schemas.ts:292`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L292)
 
 **Usage**
 
@@ -29,10 +29,10 @@ import { UpdateEntitySchema } from '@danielsimonjr/memoryjs';
 - **Maintenance contract:** when adding a new persisted Entity / AgentEntity / SessionEntity / ArtifactEntity / subclass-record field, add it BOTH to `OPTIONAL_PERSISTED_ENTITY_FIELDS` in `src/core/persistedEntityFields.ts` (persistence allow-list) AND here (update allow-list) — otherwise updates carrying the new field are silently stripped before they reach storage. The two lists intentionally mirror each other; this one additionally admits `createdAt` / `lastModified` (always-serialized timestamps that subclass managers set explicitly).
 - Loose types (`z.unknown()`, plain `z.string()`) are deliberate for subclass-owned fields: their shapes are validated by the owning managers; this schema only gates WHICH keys may pass.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
-const UpdateEntitySchema: ObjectSchema<{ entityType: OptionalSchema<StringSchema>; ... 71 m...
+const UpdateEntitySchema: ObjectSchema<{ entityType: OptionalSchema<StringSchema>; observations: OptionalSchema<ArraySchema<StringSchema>>; tags: OptionalSchema<ArraySchema<StringSchema>>; importance: OptionalSchema<NumberSchema>; parentId: OptionalSchema<StringSchema>; createdAt: OptionalSchema<StringSchema>; lastModified: OptionalSchema<StringSchema>; ttl: OptionalSchema<NumberSchema>; confidence: OptionalSchema<Numbe...
 ```
 
 ## See Also
@@ -44,6 +44,6 @@ const UpdateEntitySchema: ObjectSchema<{ entityType: OptionalSchema<StringSchema
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/schemas.ts#L292`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/schemas.ts#L292)
+- Source [`src/utils/schemas.ts#L292`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/schemas.ts#L292)
 
 <!-- END GENERATED -->

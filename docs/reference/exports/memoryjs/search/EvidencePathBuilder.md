@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/EvidencePathBuilder.ts:81`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EvidencePathBuilder.ts#L81)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/EvidencePathBuilder.ts:81`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EvidencePathBuilder.ts#L81)
 
 **Usage**
 
 ```ts
-new EvidencePathBuilder(graph, options)
+new EvidencePathBuilder(graph, options?)
 ```
 
 Builds traceable evidence paths from query-anchor entities to result entities over a graph snapshot.
@@ -26,7 +26,7 @@ import { EvidencePathBuilder } from '@danielsimonjr/memoryjs';
 
 - Construction cost is one pass over `graph.relations` (adjacency index); instances are cheap and intended to be created per search call when `explain: true` is requested.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 class EvidencePathBuilder
@@ -36,7 +36,7 @@ new EvidencePathBuilder(graph: ReadonlyKnowledgeGraph, options?: EvidencePathOpt
 ## Public Members
 
 <a id="member-buildforresult"></a>
-- `buildForResult(resultName: string, anchors: readonly EvidenceAnchor[]): EvidencePathSet` — Build evidence paths from the given anchors to a result entity.  Anchors are deduplicated by name (first occurrence wins — pass them in layer-priority order) and tried in descending `score` order. A result that is itself an anchor yields a trivial single-node path.
+- `buildForResult(resultName: string, anchors: readonly EvidenceAnchor[]): EvidencePathSet` — Build evidence paths from the given anchors to a result entity. Anchors are deduplicated by name (first occurrence wins — pass them in layer-priority order) and tried in descending `score` order. A result that is itself an anchor yields a trivial single-node path.
 
 ## See Also
 
@@ -47,6 +47,6 @@ new EvidencePathBuilder(graph: ReadonlyKnowledgeGraph, options?: EvidencePathOpt
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/EvidencePathBuilder.ts#L81`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/EvidencePathBuilder.ts#L81)
+- Source [`src/search/EvidencePathBuilder.ts#L81`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/EvidencePathBuilder.ts#L81)
 
 <!-- END GENERATED -->

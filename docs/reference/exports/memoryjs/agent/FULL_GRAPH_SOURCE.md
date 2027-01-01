@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/prompts.ts:56`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/prompts.ts#L56)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/agent/procedural/graph/prompts.ts:56`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/prompts.ts#L56)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Full-graph `{graph_source}` binding (paper text).
 import { FULL_GRAPH_SOURCE } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const FULL_GRAPH_SOURCE: "complete Procedural Graph"
@@ -37,6 +39,6 @@ const FULL_GRAPH_SOURCE: "complete Procedural Graph"
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/procedural/graph/prompts.ts#L56`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/procedural/graph/prompts.ts#L56)
+- Source [`src/agent/procedural/graph/prompts.ts#L56`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/procedural/graph/prompts.ts#L56)
 
 <!-- END GENERATED -->

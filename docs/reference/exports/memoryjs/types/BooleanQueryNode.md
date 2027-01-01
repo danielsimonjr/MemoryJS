@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** type · **Entry:** `.` · **Source:** [`src/types/types.ts:574`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L574)
+**Kind:** type · **Entry:** `.` · **Source:** [`src/types/types.ts:574`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L574)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { BooleanQueryNode } from '@danielsimonjr/memoryjs';
 
 - Supports AND, OR, NOT operators and field-specific searches. Used by the boolean query parser to build and evaluate complex queries.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 type BooleanQueryNode =
@@ -66,6 +66,6 @@ const ast: BooleanQueryNode = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L574`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L574)
+- Source [`src/types/types.ts#L574`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L574)
 
 <!-- END GENERATED -->

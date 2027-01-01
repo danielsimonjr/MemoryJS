@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1156`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1156)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:1156`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1156)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { TagAlias } from '@danielsimonjr/memoryjs';
 
 - Tag aliases allow multiple tag names to map to a canonical tag, enabling synonym support and tag normalization.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface TagAlias
@@ -65,6 +65,6 @@ const alias: TagAlias = {
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L1156`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L1156)
+- Source [`src/types/types.ts#L1156`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L1156)
 
 <!-- END GENERATED -->

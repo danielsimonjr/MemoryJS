@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/IIndexHealth.ts:44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/IIndexHealth.ts#L44)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/IIndexHealth.ts:44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/IIndexHealth.ts#L44)
 
 **Usage**
 
@@ -26,7 +26,7 @@ import type { IIndexHealth } from '@danielsimonjr/memoryjs';
 
 - Adoption is incremental: the aggregator in `IndexHealthMonitor` probes for a `health()` method via duck-typing, so non-implementers degrade gracefully.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface IIndexHealth
@@ -46,6 +46,6 @@ interface IIndexHealth
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/IIndexHealth.ts#L44`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/IIndexHealth.ts#L44)
+- Source [`src/utils/IIndexHealth.ts#L44`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/IIndexHealth.ts#L44)
 
 <!-- END GENERATED -->

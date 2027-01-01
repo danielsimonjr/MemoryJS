@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:90`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L90)
+**Kind:** const · **Entry:** `.` · **Source:** [`src/utils/constants.ts:90`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L90)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Search result limits to prevent resource exhaustion.
 import { SEARCH_LIMITS } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 const SEARCH_LIMITS: { readonly DEFAULT: 50; readonly MAX: 200; readonly MIN: 1; }
@@ -37,6 +39,6 @@ const SEARCH_LIMITS: { readonly DEFAULT: 50; readonly MAX: 200; readonly MIN: 1;
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/constants.ts#L90`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/constants.ts#L90)
+- Source [`src/utils/constants.ts#L90`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/constants.ts#L90)
 
 <!-- END GENERATED -->

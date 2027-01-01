@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L53)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/types.ts:53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L53)
 
 **Usage**
 
@@ -22,7 +22,9 @@ A knowledge-graph node: a uniquely named item with a type and observations.
 import type { Entity } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface Entity
@@ -73,7 +75,7 @@ interface Entity
 <a id="member-contenthash"></a>
 - `contentHash?: string` — SHA-256 of raw content (pre-role-prefix). Populated by MemoryEngine for conversation turns to enable O(1) Tier 1 exact-equality dedup. Other entity types leave this undefined.
 <a id="member-lifecyclestatus"></a>
-- `lifecycleStatus?: EntityStatus` — Lifecycle state. `'draft'` is in-flight / pre-publish, `'published'` is the live default, `'archived'` is removed from default search. Undefined is treated as `'published'` for back-compat with entities created before this field existed.  Named `lifecycleStatus` (not `status`) to avoid a name clash with the pre-existing `SessionEntity.status` (`SessionStatus` union), which is a different concept on a subtype.  Allowed transitions: `draft → published`, `published → archived`, `archived → published` (un-archive). See `EntityStateMachine`.
+- `lifecycleStatus?: EntityStatus` — Lifecycle state. `'draft'` is in-flight / pre-publish, `'published'` is the live default, `'archived'` is removed from default search. Undefined is treated as `'published'` for back-compat with entities created before this field existed. Named `lifecycleStatus` (not `status`) to avoid a name clash with the pre-existing `SessionEntity.status` (`SessionStatus` union), which is a different concept on a subtype. Allowed transitions: `draft → published`, `published → archived`, `archived → published` (un-archive). See `EntityStateMachine`.
 <a id="member-validfrom"></a>
 - `validFrom?: string` — ISO 8601 — entity is valid from this instant. Absent ⇒ always-valid since creation. Orthogonal to `version`/`supersededBy` (those answer "which version is current?"; this answers "was the entity true at time T?").
 <a id="member-validuntil"></a>
@@ -90,6 +92,6 @@ interface Entity
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/types.ts#L53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/types.ts#L53)
+- Source [`src/types/types.ts#L53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/types.ts#L53)
 
 <!-- END GENERATED -->

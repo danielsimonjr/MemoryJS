@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/search/QueryLogger.ts:24`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryLogger.ts#L24)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/search/QueryLogger.ts:24`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryLogger.ts#L24)
 
 **Usage**
 
 ```ts
-new QueryLogger(config)
+new QueryLogger(config?)
 ```
 
 Query logger that drops events below its level and never lets an output failure reach the search.
@@ -22,7 +22,9 @@ Query logger that drops events below its level and never lets an output failure 
 import { QueryLogger } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class QueryLogger
@@ -59,6 +61,6 @@ new QueryLogger(config?: QueryLoggerConfig): QueryLogger
 - [Public API index](../../../API.md)
 - [search category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/search/QueryLogger.ts#L24`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/search/QueryLogger.ts#L24)
+- Source [`src/search/QueryLogger.ts#L24`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/search/QueryLogger.ts#L24)
 
 <!-- END GENERATED -->

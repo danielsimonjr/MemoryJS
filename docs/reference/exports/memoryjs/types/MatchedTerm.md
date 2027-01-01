@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/search.ts:120`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/search.ts#L120)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/types/search.ts:120`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/search.ts#L120)
 
 **Usage**
 
@@ -22,7 +22,9 @@ Information about a matched term.
 import type { MatchedTerm } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface MatchedTerm
@@ -33,7 +35,7 @@ interface MatchedTerm
 <a id="member-term"></a>
 - `term: string` — The term that matched
 <a id="member-field"></a>
-- `field: "name" | "entityType" | "observation" | "tag"` — Where it matched (name, observation, tag)
+- `field: "entityType" | "name" | "observation" | "tag"` — Where it matched (name, observation, tag)
 <a id="member-frequency"></a>
 - `frequency: number` — Number of times it matched
 <a id="member-termscore"></a>
@@ -48,6 +50,6 @@ interface MatchedTerm
 - [Public API index](../../../API.md)
 - [types category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/types/search.ts#L120`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/types/search.ts#L120)
+- Source [`src/types/search.ts#L120`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/types/search.ts#L120)
 
 <!-- END GENERATED -->

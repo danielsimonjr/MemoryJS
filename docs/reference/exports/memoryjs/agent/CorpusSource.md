@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/bootstrap/CorpusMapper.ts:53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/CorpusMapper.ts#L53)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/agent/bootstrap/CorpusMapper.ts:53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/CorpusMapper.ts#L53)
 
 **Usage**
 
@@ -22,7 +22,9 @@ One document of the corpus.
 import type { CorpusSource } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 interface CorpusSource
@@ -37,7 +39,7 @@ interface CorpusSource
 <a id="member-text"></a>
 - `text?: string` — Full text. Either this or `loader` must be given.
 <a id="member-loader"></a>
-- `loader?: () => Promise<string>` — Lazy text loader, used when `text` is absent.
+- `loader?: (() => Promise<string>)` — Lazy text loader, used when `text` is absent.
 <a id="member-metadata"></a>
 - `metadata?: Record<string, unknown>` — Free-form metadata; `group` drives the default partitioner.
 
@@ -50,6 +52,6 @@ interface CorpusSource
 - [Public API index](../../../API.md)
 - [agent category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/agent/bootstrap/CorpusMapper.ts#L53`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/agent/bootstrap/CorpusMapper.ts#L53)
+- Source [`src/agent/bootstrap/CorpusMapper.ts#L53`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/agent/bootstrap/CorpusMapper.ts#L53)
 
 <!-- END GENERATED -->

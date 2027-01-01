@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:724`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L724)
+**Kind:** function · **Entry:** `.` · **Source:** [`src/utils/entityUtils.ts:724`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L724)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import { escapeCsvFormula } from '@danielsimonjr/memoryjs';
 - **Param:** field - The field value to escape
 - **Returns:** Escaped field value safe for CSV export
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 function escapeCsvFormula(field: string | undefined | null): string
@@ -52,6 +52,6 @@ escapeCsvFormula('normal text'); // 'normal text'
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/entityUtils.ts#L724`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/entityUtils.ts#L724)
+- Source [`src/utils/entityUtils.ts#L724`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/entityUtils.ts#L724)
 
 <!-- END GENERATED -->

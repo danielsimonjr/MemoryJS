@@ -6,12 +6,12 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/MemoryMonitor.ts:103`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/MemoryMonitor.ts#L103)
+**Kind:** class · **Entry:** `.` · **Source:** [`src/utils/MemoryMonitor.ts:103`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/MemoryMonitor.ts#L103)
 
 **Usage**
 
 ```ts
-new MemoryMonitor(thresholds)
+new MemoryMonitor(thresholds?)
 ```
 
 Memory Monitor for tracking usage across components.
@@ -22,7 +22,9 @@ Memory Monitor for tracking usage across components.
 import { MemoryMonitor } from '@danielsimonjr/memoryjs';
 ```
 
-## TypeScript Signatures
+## Details
+
+### TypeScript signatures
 
 ```ts
 class MemoryMonitor
@@ -88,6 +90,6 @@ const alerts = monitor.checkThresholds();
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/MemoryMonitor.ts#L103`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/MemoryMonitor.ts#L103)
+- Source [`src/utils/MemoryMonitor.ts#L103`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/MemoryMonitor.ts#L103)
 
 <!-- END GENERATED -->

@@ -6,7 +6,7 @@
 
 **Package:** [`@danielsimonjr/memoryjs`](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
 
-**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/AsyncMutex.ts:12`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/AsyncMutex.ts#L12)
+**Kind:** interface · **Entry:** `.` · **Source:** [`src/utils/AsyncMutex.ts:12`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/AsyncMutex.ts#L12)
 
 **Usage**
 
@@ -27,7 +27,7 @@ import type { AsyncMutexOptions } from '@danielsimonjr/memoryjs';
 - Promise-based mutual exclusion for serializing async operations.
 - **Scope:** one instance coordinates callers inside ONE process. It cannot coordinate a second process that opens the same file.
 
-## TypeScript Signatures
+### TypeScript signatures
 
 ```ts
 interface AsyncMutexOptions
@@ -49,6 +49,6 @@ interface AsyncMutexOptions
 - [Public API index](../../../API.md)
 - [utils category index](index.md)
 - [`@danielsimonjr/memoryjs` on npm](https://www.npmjs.com/package/@danielsimonjr/memoryjs)
-- Source [`src/utils/AsyncMutex.ts#L12`](https://github.com/danielsimonjr/MemoryJS/blob/4096bc9a18c5973b9f46ce44fc2368bc6a68b27d/src/utils/AsyncMutex.ts#L12)
+- Source [`src/utils/AsyncMutex.ts#L12`](https://github.com/danielsimonjr/memoryjs/blob/21d231d21d753c38a65e83fce792069add5cdfd0/src/utils/AsyncMutex.ts#L12)
 
 <!-- END GENERATED -->
